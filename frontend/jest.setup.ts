@@ -14,6 +14,14 @@ jest.mock('react-native-worklets', () => ({
   getUIRuntimeHolder: () => ({}),
 }));
 
+// Las decoraciones pesadas esperan a que termine la transición de pantalla
+// (components/use-tras-transicion.ts). En Jest no hay transiciones: se dibujan
+// enseguida. El hook se prueba aparte con su versión real.
+jest.mock('@/components/use-tras-transicion', () => ({
+  ...jest.requireActual('@/components/use-tras-transicion'),
+  useTrasTransicion: () => true,
+}));
+
 // El almacén cifrado del teléfono no existe en Jest: se reemplaza por uno en
 // memoria con las mismas funciones. Las pruebas lo vacían con __vaciar().
 jest.mock('expo-secure-store', () => {

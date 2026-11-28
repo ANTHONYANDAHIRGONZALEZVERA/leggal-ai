@@ -56,7 +56,10 @@ function Navegacion() {
   }, [acceso]);
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.fondo } }}>
+    // Entre grupos (entrar a la app, cerrar sesión, pasar al onboarding) se
+    // cambia de "mundo": fundido. Las pantallas que se abren encima (Elige tu
+    // espacio, Mis empresas) entran deslizando de lado.
+    <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.fondo } }}>
       <Stack.Screen name="index" />
       <Stack.Protected guard={acceso === 'invitado'}>
         <Stack.Screen name="(auth)" />
@@ -69,8 +72,8 @@ function Navegacion() {
       </Stack.Protected>
       <Stack.Protected guard={acceso === 'app'}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="espacios" />
-        <Stack.Screen name="mis-empresas" />
+        <Stack.Screen name="espacios" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="mis-empresas" options={{ animation: 'ios_from_right' }} />
       </Stack.Protected>
     </Stack>
   );
