@@ -121,7 +121,8 @@ function publico({ contrasena: _contrasena, ...usuario }: UsuarioSimulado): Usua
 /** Respuesta de sesión del contrato, con un refresco nuevo para esa sesión. */
 function respuestaSesion(usuario: UsuarioSimulado, sid: string) {
   contador += 1;
-  const tokenRefresco = `mock-refresco.${arranque}.${usuario.id}.${contador}`;
+  // Lleva el espacio (tid) para recordarlo si la app se recarga.
+  const tokenRefresco = `mock-refresco.${arranque}.${usuario.id}.${contador}.${sesiones.get(sid)?.tid ?? ''}`;
   refrescos.set(tokenRefresco, { sid, usado: false });
   return {
     tokenAcceso: tokenDeAcceso(usuario.id, sid, sesiones.get(sid)?.tid ?? null),
@@ -147,11 +148,13 @@ const usuarioPorId = (id: string) => [...usuarios.values()].find((u) => u.id ===
  * existe (las cuentas creadas con el registro también se olvidan al recargar).
  */
 function recordarRefresco(token: string) {
-  const [prefijo, deArranque, usuarioId] = token.split('.');
+  const [prefijo, deArranque, usuarioId, , tid] = token.split('.');
   const usuario = usuarioPorId(usuarioId ?? '');
   if (prefijo !== 'mock-refresco' || deArranque === arranque || !usuario || refrescos.has(token)) return;
   const sid = `ses-${sesiones.size + 1}`;
-  sesiones.set(sid, { usuarioId: usuario.id, revocada: false });
+  // El espacio solo vuelve si la persona sigue siendo miembro activo.
+  const sigueActiva = empresasDe(usuario.id).some((e) => e.id === tid && e.estadoMembresia === 'activa');
+  sesiones.set(sid, { usuarioId: usuario.id, revocada: false, tid: sigueActiva ? tid : undefined });
   refrescos.set(token, { sid, usado: false });
 }
 
@@ -216,6 +219,17 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
     fallar,
     sesionEnEmpresa: (persona, empresaId) => abrirSesion(persona as UsuarioSimulado, empresaId),
   }),
+  // Elegir el espacio (B45, propuesta): la misma sesión pasa a esa empresa y
+  // entrega tokens nuevos con su tid. Solo a un espacio donde es miembro activo.
+  [`POST ${RUTAS_AUTH.cambiarEspacio}`]: ({ empresaId }, persona, sid) => {
+    const id = texto(empresaId);
+    if (!id) return fallar(400, 'VALIDACION', 'Revisa los datos enviados.', { empresaId: 'Elige un espacio' });
+    const esMiembro = empresasDe(persona.id).some((e) => e.id === id && e.estadoMembresia === 'activa');
+    if (!esMiembro) return fallar(403, 'SIN_ACCESO_EMPRESA', 'No eres miembro activo de ese espacio.');
+    const sesion = sesiones.get(sid);
+    if (sesion) sesion.tid = id;
+    return responder(200, respuestaSesion(persona as UsuarioSimulado, sid));
+  },
   // empresaActivaId es el tid de esta sesión (contrato B03).
   [`GET ${RUTAS_AUTH.yo}`]: (_cuerpo, persona, sid) =>
     responder(200, { usuario: publico(persona), empresaActivaId: sesiones.get(sid)?.tid ?? null, empresas: empresasDe(persona.id) }),
