@@ -1,0 +1,99 @@
+---
+name: revisar-fluidez
+description: Revisa y mejora la fluidez de Leggal AI pantalla por pantalla (animaciones, transiciones entre pantallas, esperas y procesos) pensando en celulares de gama baja. Úsala siempre que Anthony pida optimizar, que algo "se ve tosco", "lagueado", "trabado", "no fluido", "lento", que mejoremos animaciones o el paso de una pantalla a otra, o que sigamos la revisión de fluidez con la siguiente pantalla, aunque no diga "skill" ni "fluidez".
+---
+
+# Revisar fluidez (Leggal AI)
+
+La app tiene que ir fluida en **celulares baratos y viejos**, no solo en el de
+Anthony. Cada pantalla se revisa con el mismo método, se mide en el teléfono
+y queda anotada en `docs/pruebas/fluidez.md`, para no revisar dos veces lo mismo
+ni olvidar lo pendiente.
+
+Stack: Expo SDK 58, Expo Router (Stack nativo y NativeTabs), Reanimated 4
+(animaciones CSS y valores compartidos), Skia (esferas y ondas), Gesture
+Handler 3. Para decisiones de animación sigue también el skill
+`expo:expo-animation`.
+
+## Método, una pantalla a la vez
+
+1. **Mira el registro** (`docs/pruebas/fluidez.md`): qué pantallas ya se
+   revisaron y cuál sigue. Si Anthony nombra una, empieza por esa.
+2. **Lee la pantalla y lo que usa**: la ruta en `frontend/src/app/`, su
+   `_layout.tsx` (de ahí salen las transiciones) y los componentes animados.
+3. **Recorre la lista de abajo** y anota cada hallazgo con su causa. No
+   cambies algo que no puedas explicar.
+4. **Arregla** de lo más barato a lo más caro. Si el arreglo cambia cómo se
+   ve (no solo cómo corre), díselo a Anthony antes.
+5. **Prueba y controla**: agrega o ajusta pruebas, rompe el arreglo a
+   propósito y confirma que una prueba falla (regla del proyecto). Lo que Jest
+   no puede probar (Skia, transiciones nativas) se dice claramente y se
+   verifica en el teléfono.
+6. **Mide en el teléfono** (abajo cómo) y pide a Anthony que lo sienta.
+7. **Anota** en el registro: pantalla, fecha, qué se encontró, qué se hizo y
+   qué falta.
+
+## Lista de revisión
+
+### Transiciones entre pantallas
+Las hace el sistema (Stack nativo): no cuestan JavaScript y por eso son lo
+mejor para gama baja. Nunca se rehacen en JS.
+- **Ir y volver** dentro de un flujo (Crear cuenta, Olvidaste tu contraseña,
+  pantallas que se abren encima): `animation: 'ios_from_right'`. La de Android
+  por defecto cambia según la versión y en muchos celulares es un salto.
+- **Cambio de "mundo"** (entrar a la app, cerrar sesión, pasar al onboarding,
+  Splash → login): `animation: 'fade'`.
+- **Pestañas**: sin animación (son pares, no se "entra" a ellas).
+- `animationDuration` solo funciona en iOS; en Android no se puede cambiar.
+
+### Lo pesado espera a que termine la transición
+Si la pantalla nueva dibuja Skia mientras se desliza, el celular hace las dos
+cosas a la vez y la transición se traba. `Esfera` y `Ondas` ya usan
+`DespuesDeTransicion` (`components/despues-de-transicion.tsx`): se dibujan
+al terminar la transición, con un fundido de 300 ms. Todo componente pesado
+nuevo (Canvas de Skia, listas largas, imágenes grandes) debe usarlo o
+justificar por qué no.
+
+### Animaciones
+- **Pausar lo que no se ve**: en pestañas (que quedan montadas) usar
+  `useIsFocused()` y la prop `pausada`, y reanudar sin salto con `bucleDesde`.
+- **En el hilo de UI**: valores compartidos con `.get()/.set()`, nunca
+  `setState` por cuadro ni avisar a React en cada cuadro.
+- **Solo `transform` y `opacity`**. El ancho solo en piezas absolutas sin hijos.
+- **Curvas con `cubicBezier()`** (tokens en `theme/tokens.ts`), nunca el texto
+  `"cubic-bezier(...)"`: en Android rompe la pantalla.
+- **Una animación CSS debe estar desde que la vista se monta**; agregada
+  después (por ejemplo tras `onLayout`) en Android no arranca. Para eso,
+  valores compartidos.
+- **Funciones usadas dentro de un worklet**: con `'worklet'` y declaradas
+  antes de usarse (el plugin las vuelve constantes).
+- **Inercia (`withDecay`)** en puntos por segundo, con `velocityFactor` si el
+  valor va en otra unidad, y el frenado por defecto (0.998).
+- **"Reducir movimiento"**: la animación se apaga o se suaviza (`useReducedMotion`).
+
+### Esperas y procesos
+- **Ninguna espera artificial**: si una barra o un retraso no espera algo
+  real, se acorta o se quita (el Splash esperaba 2,7 s sin cargar nada).
+- **Entradas escalonadas cortas**: hasta ~100 ms entre bloques; nada
+  importante (botones) debería aparecer después de ~0,6 s.
+- **Datos antes de mostrar**: si al llegar a una pantalla se ve el estado
+  anterior un instante (otra empresa, otro usuario), espera los datos nuevos
+  antes de navegar.
+
+## Cómo medir en el teléfono
+- En Expo Go: agitar el celular → **"Toggle performance monitor"**. Muestra
+  **UI** (animaciones nativas y worklets) y **JS** (React) en cuadros por
+  segundo. Pide a Anthony los números mientras usa la pantalla.
+  - UI cerca de 60: bien. Si baja de ~50 durante una transición o animación,
+    hay trabajo de más en el hilo de UI (casi siempre Skia).
+  - JS bajo al navegar: algo se renderiza de más al montar.
+- Expo Go corre en modo desarrollo y es más lento que la app publicada: si va
+  fluido ahí, en la versión final irá mejor. Lo que se trabe en Expo Go igual
+  se revisa.
+- Para ver el Splash otra vez: cerrar sesión y recargar con `r`.
+
+## Al terminar cada pantalla
+Responde con el formato de siempre (tareas hechas y pendientes, qué estamos
+haciendo, lo que se hizo) e incluye: qué se encontró y por qué pasaba, qué se
+cambió, cómo probarlo en el teléfono y qué controles hicieron fallar las
+pruebas. Deja el registro al día y sugiere la siguiente pantalla.
