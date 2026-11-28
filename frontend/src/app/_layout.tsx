@@ -69,6 +69,8 @@ function Navegacion() {
       </Stack.Protected>
       <Stack.Protected guard={acceso === 'app'}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="espacios" />
+        <Stack.Screen name="mis-empresas" />
       </Stack.Protected>
     </Stack>
   );

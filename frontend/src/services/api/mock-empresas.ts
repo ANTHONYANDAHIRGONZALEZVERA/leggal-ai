@@ -87,22 +87,26 @@ let personales = new Map<string, string>();
 let creadas: { usuarioId: string; empresa: EmpresaResumen }[] = [];
 let contador = 0;
 
-/** Id de la cuenta demo de mock.ts: ya es Administrador de ACCONS. */
+/** Id de la cuenta demo de mock.ts. */
 const ID_DEMO = 'usr-demo';
-const ACCONS: EmpresaApi = {
-  id: 'emp-accons',
-  nombre: 'ACCONS S.A.S.',
-  tipo: 'empresa',
-  rol: 'Administrador',
-  estadoMembresia: 'activa',
-};
+/**
+ * Espacios de la cuenta demo, para probar "Elige tu espacio" y "Mis
+ * empresas": dos empresas con roles distintos, su espacio personal y una
+ * solicitud que sigue pendiente.
+ */
+export const ESPACIOS_DEMO: EmpresaApi[] = [
+  { id: 'emp-accons', nombre: 'ACCONS S.A.S.', tipo: 'empresa', rol: 'Administrador', estadoMembresia: 'activa' },
+  { id: 'emp-andrade', nombre: 'Bufete Andrade & Asociados', tipo: 'empresa', rol: 'Abogado/a', estadoMembresia: 'activa' },
+  { id: 'esp-demo', nombre: 'Espacio personal', tipo: 'personal', rol: 'Administrador', estadoMembresia: 'activa' },
+  { id: 'emp-notaria', nombre: 'Notaría Primera de Quito', tipo: 'empresa', rol: 'Asistente legal', estadoMembresia: 'en_espera' },
+];
 
 /**
  * Empresas de la persona para GET /auth/me (contrato B03): solo membresías
  * `activa` o `en_espera`. Las rechazadas o canceladas no aparecen.
  */
 export function empresasDe(usuarioId: string): EmpresaApi[] {
-  const lista: EmpresaApi[] = usuarioId === ID_DEMO ? [ACCONS] : [];
+  const lista: EmpresaApi[] = usuarioId === ID_DEMO ? ESPACIOS_DEMO.map((e) => ({ ...e })) : [];
   const personal = personales.get(usuarioId);
   if (personal) {
     lista.push({ id: personal, nombre: 'Espacio personal', tipo: 'personal', rol: 'Administrador', estadoMembresia: 'activa' });
