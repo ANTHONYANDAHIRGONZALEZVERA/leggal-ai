@@ -46,7 +46,7 @@ workflow deja un comentario con el error.
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (469)
+## Pruebas actuales (470)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -145,12 +145,13 @@ Desde F10 la pantalla no navega: guarda la sesión y la navegación (probada en
 | Onboarding hecho en otro dispositivo | El usuario al día del refresh lleva a Inicio, no al paso 1/5 |
 | Sin red al abrir | Entra igual con la sesión guardada |
 
-### Acceso rápido de desarrollo: `src/features/auth/__tests__/acceso-rapido-dev-test.tsx` (3)
+### Acceso rápido de desarrollo: `src/features/auth/__tests__/acceso-rapido-dev-test.tsx` (4)
 Botones del Login que solo existen en desarrollo con la API simulada.
 | Prueba | Qué asegura |
 |---|---|
 | Visible | Aparece con `__DEV__` y la API simulada |
-| Demo · Inicio | Entra con `demo@leggal.ai` (onboarding hecho) |
+| Demo · Empresa | Entra con `demo@leggal.ai` (onboarding hecho, en empresas) |
+| Personal · Inicio | Entra con `personal@leggal.ai` (modo Personal): onboarding hecho y solo su espacio personal |
 | Cuenta nueva · Onboarding | Entra con `nuevo@leggal.ai` (onboarding pendiente, "Andrea Ruiz") |
 
 ### Cerrar sesión: `src/features/auth/__tests__/cerrar-sesion-test.ts` (3)
@@ -715,6 +716,8 @@ Contra la API simulada con sesión real (F38, B45).
   brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
   a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
   pasar por React, así que el contador del control anterior ya no existe.
+- 28 nov 2026 (cuenta personal de prueba): darle las empresas de la demo
+  (falló 1). Luego se restauró.
 - 28 nov 2026 (espacios, F38): no borrar los datos de la empresa anterior
   (falló 1), volver al Inicio sin esperar la empresa nueva (1; al principio
   no fallaba ninguna, por eso la prueba ahora mira la caché en el instante en

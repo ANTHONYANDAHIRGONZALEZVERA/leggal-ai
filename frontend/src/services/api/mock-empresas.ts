@@ -87,8 +87,16 @@ let personales = new Map<string, string>();
 let creadas: { usuarioId: string; empresa: EmpresaResumen }[] = [];
 let contador = 0;
 
-/** Id de la cuenta demo de mock.ts. */
+/** Ids de las cuentas de prueba de mock.ts. */
 const ID_DEMO = 'usr-demo';
+const ID_PERSONAL = 'usr-personal';
+const ESPACIO_PERSONAL_DE_PRUEBA: EmpresaApi = {
+  id: 'esp-personal',
+  nombre: 'Espacio personal',
+  tipo: 'personal',
+  rol: 'Administrador',
+  estadoMembresia: 'activa',
+};
 /**
  * Espacios de la cuenta demo, para probar "Elige tu espacio" y "Mis
  * empresas": dos empresas con roles distintos, su espacio personal y una
@@ -107,6 +115,8 @@ export const ESPACIOS_DEMO: EmpresaApi[] = [
  */
 export function empresasDe(usuarioId: string): EmpresaApi[] {
   const lista: EmpresaApi[] = usuarioId === ID_DEMO ? ESPACIOS_DEMO.map((e) => ({ ...e })) : [];
+  // La cuenta de prueba en modo Personal: solo su espacio personal.
+  if (usuarioId === ID_PERSONAL) lista.push({ ...ESPACIO_PERSONAL_DE_PRUEBA });
   const personal = personales.get(usuarioId);
   if (personal) {
     lista.push({ id: personal, nombre: 'Espacio personal', tipo: 'personal', rol: 'Administrador', estadoMembresia: 'activa' });

@@ -15,7 +15,7 @@ import { crearRutasEmpresas, empresasDe, reiniciarEmpresas } from './mock-empres
 type UsuarioSimulado = UsuarioApi & { contrasena: string };
 type Cuerpo = Record<string, unknown>;
 
-/** Cuenta lista para probar sin registrarse (ya hizo el onboarding). */
+/** Cuenta lista para probar sin registrarse (ya hizo el onboarding en modo Empresa). */
 export const USUARIO_DEMO = { nombre: 'Usuario Demo', correo: 'demo@leggal.ai', contrasena: 'Leggal2026!' } as const;
 
 /**
@@ -45,19 +45,23 @@ let arranque = '';
 let reinicios = 0;
 
 // @usuarios ya tomados por otras personas (además de los reservados del sistema).
+/** Cuenta lista que eligió el modo Personal: solo tiene su espacio personal. */
+export const USUARIO_PERSONAL = { nombre: 'Luis Paredes', correo: 'personal@leggal.ai', contrasena: 'Leggal2026!' } as const;
+
 const USUARIOS_TOMADOS = ['admin', 'soporte', 'leggal', 'accons', 'usuario.demo', 'andrea.ruiz'];
 let usuariosTomados = new Set<string>();
 
 function cuentaDePrueba(
   id: string,
-  { nombre, correo, contrasena }: typeof USUARIO_DEMO | typeof USUARIO_NUEVO,
+  { nombre, correo, contrasena }: typeof USUARIO_DEMO | typeof USUARIO_NUEVO | typeof USUARIO_PERSONAL,
   onboardingCompleto: boolean,
+  nombreUsuario = 'usuario.demo',
 ): UsuarioSimulado {
   return {
     id,
     nombre,
     nombreVisible: onboardingCompleto ? nombre : null,
-    nombreUsuario: onboardingCompleto ? 'usuario.demo' : null,
+    nombreUsuario: onboardingCompleto ? nombreUsuario : null,
     correo,
     correoVerificado: true,
     onboardingCompleto,
@@ -71,6 +75,7 @@ export function reiniciarMock() {
   usuarios = new Map([
     [USUARIO_DEMO.correo, cuentaDePrueba('usr-demo', USUARIO_DEMO, true)],
     [USUARIO_NUEVO.correo, cuentaDePrueba('usr-nuevo', USUARIO_NUEVO, false)],
+    [USUARIO_PERSONAL.correo, cuentaDePrueba('usr-personal', USUARIO_PERSONAL, true, 'luis.paredes')],
   ]);
   sesiones = new Map();
   refrescos = new Map();
