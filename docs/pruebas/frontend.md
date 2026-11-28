@@ -46,7 +46,7 @@ workflow deja un comentario con el error.
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (472)
+## Pruebas actuales (478)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -596,6 +596,19 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
 | Solicitud en espera | Nunca es el espacio activo |
 | Sin nada | Ninguno |
 
+### Después de la transición: `src/components/__tests__/use-tras-transicion-test.tsx` (4) y `despues-de-transicion-test.tsx` (2)
+Las esferas y ondas (Skia) se dibujan cuando la pantalla terminó de entrar,
+para que la transición no se trabe en celulares de gama baja. En el resto de
+pruebas `jest.setup.ts` hace que se dibujen enseguida.
+| Prueba | Qué asegura |
+|---|---|
+| Espera la entrada | No está lista hasta el aviso `transitionEnd` de la pantalla |
+| La salida no cuenta | El fin de la transición de salida no la marca lista |
+| Respaldo | Sin aviso (primera pantalla, pestañas), igual se dibuja a los 400 ms |
+| Limpieza | Al terminar deja de escuchar y apaga su reloj |
+| Mientras entra | `DespuesDeTransicion` no dibuja nada |
+| Ya entró | Lo dibuja |
+
 ### Splash: `src/features/auth/__tests__/splash-test.tsx` (2)
 | Prueba | Qué asegura |
 |---|---|
@@ -722,6 +735,12 @@ Contra la API simulada con sesión real (F38, B45).
   brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
   a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
   pasar por React, así que el contador del control anterior ya no existe.
+- 28 nov 2026 (transiciones): contar también la transición de salida
+  (falló 1), quitar el respaldo de 400 ms (1), no apagar el reloj (1) y que
+  `DespuesDeTransicion` dibuje sin esperar (1; al principio no fallaba
+  ninguna, por eso se agregó su prueba propia). Que la esfera no use
+  `DespuesDeTransicion` no se puede probar en Jest (Skia no corre ahí): se
+  verifica en el teléfono. Luego se restauró.
 - 28 nov 2026 (Splash más rápido): volver a la espera de 2,5 s (fallaron 2).
   Luego se restauró.
 - 28 nov 2026 (cuenta personal de prueba): darle las empresas de la demo
