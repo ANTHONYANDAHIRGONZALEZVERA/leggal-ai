@@ -46,7 +46,7 @@ workflow deja un comentario con el error.
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (470)
+## Pruebas actuales (472)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -596,6 +596,12 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
 | Solicitud en espera | Nunca es el espacio activo |
 | Sin nada | Ninguno |
 
+### Splash: `src/features/auth/__tests__/splash-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Sin esperar | Comenzar lleva a "Bienvenido de nuevo" en menos de 1 s (antes esperaba 2,7 s sin cargar nada) |
+| Un solo toque cuenta | Tocar Comenzar varias veces navega una sola vez |
+
 ### Espacios: `src/features/espacios/__tests__/espacios-test.ts` (11)
 Qué espacios se ven y cómo (F38).
 | Prueba | Qué asegura |
@@ -716,6 +722,8 @@ Contra la API simulada con sesión real (F38, B45).
   brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
   a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
   pasar por React, así que el contador del control anterior ya no existe.
+- 28 nov 2026 (Splash más rápido): volver a la espera de 2,5 s (fallaron 2).
+  Luego se restauró.
 - 28 nov 2026 (cuenta personal de prueba): darle las empresas de la demo
   (falló 1). Luego se restauró.
 - 28 nov 2026 (espacios, F38): no borrar los datos de la empresa anterior

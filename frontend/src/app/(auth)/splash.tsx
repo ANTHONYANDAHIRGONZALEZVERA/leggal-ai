@@ -18,9 +18,10 @@ import { colors, spacing } from '@/theme';
 // teléfono para que la composición se vea igual en cualquier tamaño.
 const DISENO = { ancho: 390, alto: 844 };
 
-// Tiempo de carga al pulsar Comenzar. En F10 se reemplaza por la revisión real
-// de la sesión guardada (lo que tarde, con este valor como referencia).
-const DURACION_CARGA = 2500;
+// Llenado de la barra al pulsar Comenzar. La sesión ya se revisó antes de
+// mostrar el Splash (F10): aquí no se carga nada, la barra solo acompaña el
+// paso al login. Antes eran 2,5 s de espera sin motivo.
+const DURACION_CARGA = 700;
 
 // Las ondas miden 160 y su cresta más alta queda a ~120 del borde inferior;
 // el bloque de abajo empieza justo encima con un pequeño respiro.
@@ -43,7 +44,7 @@ export default function Splash() {
     if (cargando) return;
     setCargando(true);
     // Se navega un instante después de llenarse, para que se vea la barra completa.
-    temporizador.current = setTimeout(() => router.replace('/iniciar-sesion'), DURACION_CARGA + 200);
+    temporizador.current = setTimeout(() => router.replace('/iniciar-sesion'), DURACION_CARGA + 100);
   };
 
   return (
@@ -79,7 +80,7 @@ export default function Splash() {
       }>
       <StatusBar style="light" />
 
-      <Aparecer retraso={500} style={{ marginTop: 520 * y - spacing.xxxl, alignItems: 'center', gap: spacing.sm }}>
+      <Aparecer retraso={300} style={{ marginTop: 520 * y - spacing.xxxl, alignItems: 'center', gap: spacing.sm }}>
         <Logo />
         <Texto variante="subtitulo" style={{ color: colors.splash.texto, fontSize: 15 }}>
           Asistencia y trazabilidad jurídica
@@ -90,7 +91,7 @@ export default function Splash() {
 
       {/* Queda por encima de las ondas (no dentro de ellas) para que el botón
           y la firma se lean limpios sobre el fondo oscuro. */}
-      <Aparecer retraso={1000} style={{ alignItems: 'center', gap: 18, paddingBottom: ALTO_ONDAS }}>
+      <Aparecer retraso={600} style={{ alignItems: 'center', gap: 18, paddingBottom: ALTO_ONDAS }}>
         <BarraCarga activa={cargando} duracion={DURACION_CARGA} />
         <Boton titulo="Comenzar" variante="vidrio" onPress={comenzar} />
         <Texto variante="nota" style={{ color: colors.splash.texto }}>
