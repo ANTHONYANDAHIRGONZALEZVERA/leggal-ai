@@ -15,18 +15,37 @@ export interface ResultadoRolesBase {
   permisosCorregidos: number;
 }
 
+/** Las filas de `modulos`, sacadas del catálogo: el orden es el de la pantalla. */
+const FILAS_MODULOS = MODULOS.map(({ clave, nombre }, indice) => ({
+  clave,
+  nombre,
+  orden: indice + 1,
+}));
+
 /**
- * Deja el catálogo `modulos` igual al de la app. Es global (no lleva
- * tenant_id) y nadie lo edita desde la API, así que aquí sí se sobrescribe.
+ * Para el seed: deja el catálogo `modulos` igual al de la app, también los
+ * nombres y el orden. Es global (no lleva tenant_id) y nadie lo edita desde
+ * la API, así que aquí sí se sobrescribe.
  */
 export async function sincronizarModulos(bd: Bd): Promise<void> {
-  for (const [indice, { clave, nombre }] of MODULOS.entries()) {
+  for (const { clave, nombre, orden } of FILAS_MODULOS) {
     await bd.modulo.upsert({
       where: { clave },
-      create: { clave, nombre, orden: indice + 1 },
-      update: { nombre, orden: indice + 1 },
+      create: { clave, nombre, orden },
+      update: { nombre, orden },
     });
   }
+}
+
+/**
+ * Inserta solo los módulos que falten, sin tocar los que ya están. Se usa al
+ * aplicar los roles de una empresa: rol_permisos apunta a `modulos`, y en el
+ * servidor solo corre `prisma migrate deploy` (no el seed), así que sin esto
+ * no se podría crear ninguna empresa. No escribe filas existentes, para no
+ * bloquearlas cuando se crean dos empresas a la vez.
+ */
+async function asegurarModulos(bd: Bd): Promise<void> {
+  await bd.modulo.createMany({ data: FILAS_MODULOS, skipDuplicates: true });
 }
 
 /**
@@ -46,6 +65,8 @@ export async function aplicarRolesBase(
   bd: Bd,
   tenantId: string,
 ): Promise<ResultadoRolesBase> {
+  await asegurarModulos(bd);
+
   let rolesCreados = 0;
   const idsPorClave = new Map<string, string>();
   for (const rolBase of ROLES_BASE) {

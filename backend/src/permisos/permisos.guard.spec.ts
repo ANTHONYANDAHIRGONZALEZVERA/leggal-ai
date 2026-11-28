@@ -121,29 +121,29 @@ describe('PermisosGuard', () => {
   });
 
   it.each(['en_espera', 'suspendida', 'rechazada'])(
-    '403 SIN_PERMISO con la membresía %s, aunque el rol tenga el permiso',
+    '403 SIN_ACCESO_EMPRESA con la membresía %s, aunque el rol tenga el permiso',
     async (estado) => {
       const { pasa } = armar(casosVer, {
         estado,
         clave: 'administrador',
         nivel: 'editar',
       });
-      expect(await resultado(pasa())).toBe('403 SIN_PERMISO');
+      expect(await resultado(pasa())).toBe('403 SIN_ACCESO_EMPRESA');
     },
   );
 
-  it('403 SIN_PERMISO si no es miembro de la empresa del token', async () => {
+  it('403 SIN_ACCESO_EMPRESA si no es miembro de la empresa del token', async () => {
     const { pasa } = armar(casosVer, null);
-    expect(await resultado(pasa())).toBe('403 SIN_PERMISO');
+    expect(await resultado(pasa())).toBe('403 SIN_ACCESO_EMPRESA');
   });
 
-  it('403 SIN_PERMISO si el token no trae empresa (tid null), sin consultar la base', async () => {
+  it('403 EMPRESA_NO_ELEGIDA si el token no trae empresa (tid null), sin consultar la base', async () => {
     const { pasa, findUnique } = armar(
       casosVer,
       { estado: 'activa', clave: 'administrador', nivel: 'editar' },
       { empresaId: null },
     );
-    expect(await resultado(pasa())).toBe('403 SIN_PERMISO');
+    expect(await resultado(pasa())).toBe('403 EMPRESA_NO_ELEGIDA');
     expect(findUnique).not.toHaveBeenCalled();
   });
 

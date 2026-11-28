@@ -15,6 +15,7 @@ import {
   type SesionActual,
   UsuarioActual,
 } from './../src/auth/guardia/sesion-actual';
+import type { Prisma } from './../src/generated/prisma/client';
 import type { EstadoMembresia } from './../src/generated/prisma/enums';
 import {
   type ClaveRolBase,
@@ -29,9 +30,12 @@ import {
 } from './../src/permisos/roles-base';
 import { PrismaService } from './../src/prisma/prisma.service';
 
-// B08 y B09 contra PostgreSQL real (docker compose up -d): el seed de roles
-// sobre empresas de prueba y el guard de permisos con rutas de prueba (los
-// módulos reales, como casos, llegan en fases posteriores).
+// B08 y el adelanto de B43 contra PostgreSQL real (docker compose up -d): el
+// seed de roles sobre empresas de prueba y el guard de permisos con rutas de
+// prueba (los módulos reales, como casos, llegan en fases posteriores).
+//
+// No se corre el seed antes: como en el servidor, aplicarRolesBase tiene que
+// arreglárselas aunque el catálogo de módulos esté vacío.
 const DOMINIO = '@pruebas-b08.leggal.test';
 const PREFIJO_EMPRESA = 'Empresa de prueba B08';
 
@@ -131,7 +135,6 @@ describe('Roles y permisos (e2e)', () => {
     await app.init();
     prisma = app.get(PrismaService);
     jwt = app.get(JwtService);
-    await sincronizarModulos(prisma);
   });
 
   afterAll(async () => {
@@ -146,14 +149,91 @@ describe('Roles y permisos (e2e)', () => {
   });
 
   describe('Seed de roles base (B08)', () => {
-    it('el catálogo de módulos queda con los 8 de la app, en orden', async () => {
-      const modulos = await prisma.modulo.findMany({
-        orderBy: { orden: 'asc' },
+    /**
+     * Corre `paso` dentro de una transacción y la deshace al final, para
+     * poder vaciar el catálogo sin borrar nada de la base local.
+     */
+    async function sinGuardar<T>(
+      paso: (tx: Prisma.TransactionClient) => Promise<T>,
+    ) {
+      const deshacer = new Error('deshacer');
+      let resultado: T | undefined;
+      await expect(
+        prisma.$transaction(
+          async (tx) => {
+            resultado = await paso(tx);
+            throw deshacer;
+          },
+          { timeout: 20_000 },
+        ),
+      ).rejects.toBe(deshacer);
+      return resultado as T;
+    }
+
+    const catalogoEsperado = MODULOS.map(({ clave, nombre }, indice) => ({
+      clave,
+      nombre,
+      orden: indice + 1,
+    }));
+
+    it('aplicarRolesBase funciona en una base limpia sin módulos previos (solo migraciones)', async () => {
+      // Como en el servidor, donde solo corre `prisma migrate deploy`: sin
+      // filas en modulos. Los permisos se vacían antes porque apuntan a ellas.
+      const visto = await sinGuardar(async (tx) => {
+        await tx.rolPermiso.deleteMany({});
+        await tx.modulo.deleteMany({});
+        const vacio = await tx.modulo.count();
+        const empresa = await tx.empresa.create({
+          data: { nombre: `${PREFIJO_EMPRESA} ${randomUUID()}` },
+        });
+        const resultado = await aplicarRolesBase(tx, empresa.id);
+        return {
+          vacio,
+          resultado,
+          modulos: await tx.modulo.findMany({ orderBy: { orden: 'asc' } }),
+          permisos: await tx.rolPermiso.count({
+            where: { tenantId: empresa.id },
+          }),
+        };
       });
-      expect(modulos.map((m) => m.clave)).toEqual(MODULOS.map((m) => m.clave));
-      expect(modulos.map((m) => m.nombre)).toEqual(
-        MODULOS.map((m) => m.nombre),
-      );
+
+      expect(visto.vacio).toBe(0);
+      expect(visto.resultado).toEqual({
+        rolesCreados: 5,
+        permisosCreados: 40,
+        permisosCorregidos: 0,
+      });
+      expect(visto.modulos).toEqual(catalogoEsperado);
+      expect(visto.permisos).toBe(40);
+    });
+
+    it('aplicarRolesBase no reescribe los módulos que ya existen; el seed sí corrige nombre y orden', async () => {
+      const visto = await sinGuardar(async (tx) => {
+        await sincronizarModulos(tx);
+        await tx.modulo.update({
+          where: { clave: 'casos' },
+          data: { nombre: 'Nombre viejo', orden: 99 },
+        });
+        const empresa = await tx.empresa.create({
+          data: { nombre: `${PREFIJO_EMPRESA} ${randomUUID()}` },
+        });
+        await aplicarRolesBase(tx, empresa.id);
+        const trasAplicar = await tx.modulo.findUniqueOrThrow({
+          where: { clave: 'casos' },
+        });
+        await sincronizarModulos(tx);
+        return {
+          trasAplicar,
+          trasSeed: await tx.modulo.findMany({ orderBy: { orden: 'asc' } }),
+        };
+      });
+
+      expect(visto.trasAplicar).toEqual({
+        clave: 'casos',
+        nombre: 'Nombre viejo',
+        orden: 99,
+      });
+      expect(visto.trasSeed).toEqual(catalogoEsperado);
     });
 
     it('crea los 5 roles base con la matriz completa (5 × 8 permisos)', async () => {
@@ -336,7 +416,7 @@ describe('Roles y permisos (e2e)', () => {
     });
   });
 
-  describe('Guard de permisos (B09)', () => {
+  describe('Guard de permisos (adelanto de B43)', () => {
     let empresaId: string;
     const tokens = {} as Record<ClaveRolBase, string>;
 
@@ -390,7 +470,7 @@ describe('Roles y permisos (e2e)', () => {
     });
 
     it.each(['en_espera', 'suspendida', 'rechazada'] as const)(
-      '403 SIN_PERMISO con la membresía %s, aunque sea Administrador',
+      '403 SIN_ACCESO_EMPRESA con la membresía %s, aunque sea Administrador',
       async (estado) => {
         const { token } = await personaCon(empresaId, 'administrador', estado);
         const { body } = await http()
@@ -398,21 +478,21 @@ describe('Roles y permisos (e2e)', () => {
           .set('Authorization', `Bearer ${token}`)
           .expect(403);
         expect(body).toEqual({
-          codigo: 'SIN_PERMISO',
+          codigo: 'SIN_ACCESO_EMPRESA',
           mensaje: 'No tienes acceso a esta empresa.',
           campos: null,
         });
       },
     );
 
-    it('403 SIN_PERMISO si el token no trae empresa (tid null)', async () => {
+    it('403 EMPRESA_NO_ELEGIDA si el token no trae empresa (tid null)', async () => {
       const { token } = await personaCon(null);
       const { body } = await http()
         .get('/prueba-permisos/casos')
         .set('Authorization', `Bearer ${token}`)
         .expect(403);
       expect(body).toEqual({
-        codigo: 'SIN_PERMISO',
+        codigo: 'EMPRESA_NO_ELEGIDA',
         mensaje: 'Elige una empresa para continuar.',
         campos: null,
       });
@@ -434,7 +514,7 @@ describe('Roles y permisos (e2e)', () => {
         .get('/prueba-permisos/casos')
         .set('Authorization', `Bearer ${token}`)
         .expect(403);
-      expect(body.codigo).toBe('SIN_PERMISO');
+      expect(body.codigo).toBe('SIN_ACCESO_EMPRESA');
     });
 
     it('un rol creado por la empresa con aprobar_ia en "editar" igual no aprueba', async () => {

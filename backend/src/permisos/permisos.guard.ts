@@ -46,15 +46,15 @@ export const RequierePermiso = (
   );
 
 /**
- * Pasos 3 y 4 del guard de permisos (los pasos 1 y 2 son de JwtAuthGuard):
- * 3. El token trae una empresa (tid) y la persona tiene una membresía
- *    activa en ella.
- * 4. El rol de esa membresía tiene, en el módulo, al menos el nivel pedido
- *    ("editar" incluye "ver").
- * Cualquier fallo es 403 SIN_PERMISO: la persona sí inició sesión.
+ * Pasos 3 y 4 del guard de permisos (los pasos 1 y 2 son de JwtAuthGuard).
+ * Cada fallo tiene su propio código porque la app reacciona distinto:
+ * 3a. El token no trae empresa (tid)       → 403 EMPRESA_NO_ELEGIDA (a "Elige tu espacio")
+ * 3b. Sin membresía activa en esa empresa  → 403 SIN_ACCESO_EMPRESA (refresca /auth/me)
+ * 4.  El rol no alcanza el nivel pedido     → 403 SIN_PERMISO ("No tienes permiso")
+ *     ("editar" incluye "ver")
  *
- * La empresa sale siempre del token y nunca de la petición. La caché corta en
- * Redis de esta consulta llega con B43.
+ * La empresa sale siempre del token y nunca de la petición. Es un adelanto de
+ * B43: la caché corta en Redis de esta consulta llega con esa tarea.
  */
 @Injectable()
 export class PermisosGuard implements CanActivate {
@@ -81,7 +81,11 @@ export class PermisosGuard implements CanActivate {
     }
 
     if (!sesion.empresaId) {
-      throw sinPermiso('Elige una empresa para continuar.');
+      throw new ErrorApi(
+        HttpStatus.FORBIDDEN,
+        'EMPRESA_NO_ELEGIDA',
+        'Elige una empresa para continuar.',
+      );
     }
 
     const membresia = await this.prisma.membresia.findUnique({
@@ -107,7 +111,14 @@ export class PermisosGuard implements CanActivate {
       },
     });
     if (membresia?.estado !== 'activa') {
-      throw sinPermiso('No tienes acceso a esta empresa.');
+      // Mismo código si no es miembro o si la membresía está en espera,
+      // suspendida o rechazada: en los dos casos la app tiene que refrescar
+      // la lista de empresas, y es información de la propia persona.
+      throw new ErrorApi(
+        HttpStatus.FORBIDDEN,
+        'SIN_ACCESO_EMPRESA',
+        'No tienes acceso a esta empresa.',
+      );
     }
 
     // Sin fila para el módulo cuenta como "ninguno".
@@ -118,7 +129,11 @@ export class PermisosGuard implements CanActivate {
     const rolHabilitado =
       requerido.modulo !== 'aprobar_ia' || puedeAprobarIa(membresia.rol.clave);
     if (!rolHabilitado || !alcanzaNivel(nivel, requerido.nivel)) {
-      throw sinPermiso('No tienes permiso para hacer esto.');
+      throw new ErrorApi(
+        HttpStatus.FORBIDDEN,
+        'SIN_PERMISO',
+        'No tienes permiso para hacer esto.',
+      );
     }
 
     sesion.membresia = {
@@ -129,6 +144,3 @@ export class PermisosGuard implements CanActivate {
     return true;
   }
 }
-
-const sinPermiso = (mensaje: string) =>
-  new ErrorApi(HttpStatus.FORBIDDEN, 'SIN_PERMISO', mensaje);

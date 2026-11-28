@@ -1,7 +1,7 @@
 import type { NivelPermiso } from '../generated/prisma/enums';
 
 // Única fuente de los módulos y de los roles base: la usan el seed (B08), el
-// guard de permisos (B09) y las pruebas. Viene de la tabla "Roles y permisos"
+// guard de permisos (adelanto de B43) y las pruebas. Viene de la tabla "Roles y permisos"
 // del plan de las semanas 1 y 2 y de la pantalla "Permisos por rol".
 
 /** Los 8 módulos de "Permisos por rol", en el orden en que se muestran. */

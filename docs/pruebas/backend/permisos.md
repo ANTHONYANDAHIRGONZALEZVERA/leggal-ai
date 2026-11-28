@@ -1,9 +1,13 @@
-# Pruebas: roles y permisos (B08 y B09)
+# Pruebas: roles y permisos (B08 y adelanto de B43)
 
 > Contrato que se prueba: [`docs/api/permisos.md`](../../api/permisos.md).
 > Cómo correr las pruebas: [`docs/pruebas/backend.md`](../backend.md).
 
-Fecha: 2026-11-23 · Rama: `feat/B08-B09-roles-permisos` · Responsable: Joel
+Fechas: 2026-11-23 y 2026-11-28 (revisión de Anthony) · Rama: `feat/B08-B09-roles-permisos` · Responsable: Joel
+
+> El nombre de la rama dice B09 por error: en el plan, B09 es el rol
+> `claude_lectura` y sigue pendiente. El guard es un adelanto de B43 (sin la
+> caché en Redis).
 
 ## Resumen
 
@@ -11,7 +15,7 @@ Fecha: 2026-11-23 · Rama: `feat/B08-B09-roles-permisos` · Responsable: Joel
 |---|---|---|---|
 | Unitarias | `src/permisos/catalogo.spec.ts` | 19 | ✅ |
 | Unitarias | `src/permisos/permisos.guard.spec.ts` | 17 | ✅ |
-| E2E (PostgreSQL real) | `test/permisos.e2e-spec.ts` | 21 | ✅ |
+| E2E (PostgreSQL real) | `test/permisos.e2e-spec.ts` | 22 | ✅ |
 
 Las e2e crean empresas `Empresa de prueba B08 …` y correos
 `@pruebas-b08.leggal.test`, y los borran al terminar. El guard se prueba con
@@ -29,8 +33,8 @@ llegan después), importando `PermisosModule` igual que lo hará un módulo real
 | `alcanzaNivel` | `editar` incluye `ver`; `ninguno` no alcanza para nada |
 | Guard: membresía activa con el nivel | Pasa y deja la membresía para la ruta; busca por la empresa y la persona **del token** y solo el módulo pedido |
 | Guard: nivel insuficiente o sin fila para el módulo | `403 SIN_PERMISO` |
-| Guard: membresía `en_espera`, `suspendida` o `rechazada`, o no es miembro | `403 SIN_PERMISO` |
-| Guard: `tid` null | `403 SIN_PERMISO` sin consultar la base |
+| Guard: membresía `en_espera`, `suspendida` o `rechazada`, o no es miembro | `403 SIN_ACCESO_EMPRESA` |
+| Guard: `tid` null | `403 EMPRESA_NO_ELEGIDA` sin consultar la base |
 | Guard: aprobar IA con nivel `editar` en la base | Solo pasan Administrador y Abogado/a |
 | Guard usado sin `@RequierePermiso()` o sin `JwtAuthGuard` | `500` (error de programación) |
 
@@ -40,7 +44,8 @@ llegan después), importando `PermisosModule` igual que lo hará un módulo real
 
 | Caso | Esperado | Resultado |
 |---|---|---|
-| Catálogo `modulos` | Los 8 de la app, en orden y con su nombre | ✅ |
+| **Base limpia, solo migraciones** (sin filas en `modulos`, como en el servidor) | `aplicarRolesBase` crea los 8 módulos, 5 roles y 40 permisos. Corre en una transacción que se deshace al final: no borra nada de la base local | ✅ |
+| Módulo con nombre y orden cambiados | `aplicarRolesBase` no lo reescribe; el seed (`sincronizarModulos`) lo deja igual al catálogo | ✅ |
 | Empresa nueva | 5 roles (`es_sistema`) y 40 permisos iguales a la matriz | ✅ |
 | Correrlo otra vez | 0 creados, 0 corregidos y las filas idénticas | ✅ |
 | Personalización del administrador (nivel y nombre) | Se respeta | ✅ |
@@ -63,9 +68,9 @@ llegan después), importando `PermisosModule` igual que lo hará un módulo real
 | Las 20 combinaciones de la tabla | Como en la tabla | ✅ |
 | Formato del 403 | `{ codigo: "SIN_PERMISO", mensaje, campos: null }` | ✅ |
 | La ruta recibe la membresía | `rolClave` y la empresa del token | ✅ |
-| Administrador con membresía `en_espera`, `suspendida` o `rechazada` | `403 SIN_PERMISO` "No tienes acceso a esta empresa." | ✅ |
-| Token con `tid: null` | `403 SIN_PERMISO` "Elige una empresa para continuar." | ✅ |
-| **Aislamiento**: Administrador de una empresa con el `tid` de otra | `403 SIN_PERMISO` | ✅ |
+| Administrador con membresía `en_espera`, `suspendida` o `rechazada` | `403 SIN_ACCESO_EMPRESA` "No tienes acceso a esta empresa." | ✅ |
+| Token con `tid: null` | `403 EMPRESA_NO_ELEGIDA` "Elige una empresa para continuar." | ✅ |
+| **Aislamiento**: Administrador de una empresa con el `tid` de otra | `403 SIN_ACCESO_EMPRESA` | ✅ |
 | Rol propio con `aprobar_ia` en `editar` en la base | `403 SIN_PERMISO` igual | ✅ |
 | Sin token / después del logout | `401` / `401 SESION_REVOCADA` (JwtAuthGuard va primero) | ✅ |
 
@@ -77,9 +82,13 @@ llegan después), importando `PermisosModule` igual que lo hará un módulo real
 | El guard acepta cualquier membresía, no solo la activa | 3 | 3 |
 | El guard deja pasar tokens sin empresa | 1 | 1 |
 | El seed deja de corregir `aprobar_ia` | 0 | 1 |
+| `aplicarRolesBase` deja de asegurar los módulos (el fallo que encontró Anthony) | 0 | 1 (base limpia) |
 
 ## Probado contra la base de Docker
 
 `npm run db:seed` dos veces con una empresa de demostración: la primera crea 5
 roles y 40 permisos; la segunda, 0 y 0. La consulta de la matriz en
 PostgreSQL coincide con la tabla del contrato.
+
+Las e2e ya no corren el seed antes de empezar: como en el servidor, la
+creación de roles tiene que funcionar con el catálogo vacío.
