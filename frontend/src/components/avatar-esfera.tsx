@@ -6,10 +6,12 @@ import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-na
 import { colors, fontFamily, sizes } from '@/theme';
 import { iniciales } from '@/utils/texto';
 
+import { DespuesDeTransicion } from './despues-de-transicion';
 import { Esfera } from './esfera';
 import { Icono } from './icono';
 import { Presionable } from './presionable';
 import { Texto } from './texto';
+import { useEnPausa } from './use-en-pausa';
 
 const LADO = 118;
 // El aro tornasol rodea la esfera con 8 px de separación y 8 de grosor.
@@ -35,6 +37,8 @@ type Props = {
 // nombre; si la persona elige una foto, la foto ocupa el lugar de la esfera.
 export function AvatarEsfera({ nombre, foto, onSubirFoto }: Props) {
   const reducido = useReducedMotion();
+  // El aro deja de girar cuando el 1/5 queda detrás de los pasos siguientes.
+  const pausada = useEnPausa();
   const letras = iniciales(nombre);
   const descripcion = foto
     ? 'Tu foto de perfil'
@@ -57,13 +61,17 @@ export function AvatarEsfera({ nombre, foto, onSubirFoto }: Props) {
             animationDuration: 6000,
             animationIterationCount: 'infinite',
             animationTimingFunction: 'linear',
+            animationPlayState: pausada ? 'paused' : 'running',
           },
         ]}>
-        <Canvas style={{ width: ARO, height: ARO }}>
-          <Circle cx={ARO / 2} cy={ARO / 2} r={(ARO - GROSOR_ARO) / 2} style="stroke" strokeWidth={GROSOR_ARO}>
-            <SweepGradient c={vec(ARO / 2, ARO / 2)} colors={IRIS} />
-          </Circle>
-        </Canvas>
+        {/* Skia: se dibuja cuando la pantalla terminó de entrar. */}
+        <DespuesDeTransicion>
+          <Canvas style={{ width: ARO, height: ARO }}>
+            <Circle cx={ARO / 2} cy={ARO / 2} r={(ARO - GROSOR_ARO) / 2} style="stroke" strokeWidth={GROSOR_ARO}>
+              <SweepGradient c={vec(ARO / 2, ARO / 2)} colors={IRIS} />
+            </Circle>
+          </Canvas>
+        </DespuesDeTransicion>
       </Animated.View>
 
       {foto ? (

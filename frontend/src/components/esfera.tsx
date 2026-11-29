@@ -25,6 +25,7 @@ import { motion } from '@/theme';
 import { bucleDesde } from '@/utils/animacion';
 
 import { DespuesDeTransicion } from './despues-de-transicion';
+import { useEnPausa } from './use-en-pausa';
 
 // Esfera cromada del diseño, dibujada con Skia en lugar de exportarla como
 // imagen: se ve nítida en cualquier pantalla y conserva su animación.
@@ -108,8 +109,10 @@ function trazarForma(p: SkPathBuilder, r: readonly number[], x: number, y: numbe
   p.close();
 }
 
-export function Esfera({ ancho: w, alto: h, tono = 'claro', ciclo = 9000, entrada, flotar, pausada, style }: Props) {
+export function Esfera({ ancho: w, alto: h, tono = 'claro', ciclo = 9000, entrada, flotar, pausada: pausaPedida, style }: Props) {
   const reducido = useReducedMotion();
+  // Quieta si se pide o si su pantalla no está al frente (use-en-pausa).
+  const pausada = useEnPausa(pausaPedida);
   const paleta = paletas[tono];
 
   // Margen alrededor para que el halo exterior no quede cortado.

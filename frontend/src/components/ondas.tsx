@@ -3,6 +3,7 @@ import { useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react
 import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { DespuesDeTransicion } from './despues-de-transicion';
+import { useEnPausa } from './use-en-pausa';
 
 // Ondas del pie de Splash y Login. En el diseño el SVG mide 780 de ancho (dos
 // pantallas de 390) y se desplaza 390: al terminar el ciclo la onda coincide
@@ -52,9 +53,11 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function Ondas({ juego, pausada, style }: Props) {
+export function Ondas({ juego, pausada: pausaPedida, style }: Props) {
   const { width } = useWindowDimensions();
   const reducido = useReducedMotion();
+  // Quietas si se pide o si su pantalla no está al frente (use-en-pausa).
+  const pausada = useEnPausa(pausaPedida);
   const { alto, capas } = juegos[juego];
   const escala = width / ANCHO_DISENO;
 
