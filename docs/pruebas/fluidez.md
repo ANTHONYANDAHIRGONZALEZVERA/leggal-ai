@@ -12,8 +12,10 @@ pensando en celulares de gama baja. El método está en la skill
     que se abren encima (Elige tu espacio, Mis empresas): deslizamiento lateral
     `ios_from_right`.
 - **Esferas y ondas (Skia) se dibujan al terminar la transición**, con un
-  fundido de 300 ms (`DespuesDeTransicion`). Así la transición no compite con
-  lo más pesado.
+  fundido de 300 ms dentro del propio dibujo (`DespuesDeTransicion` le pasa la
+  opacidad al `<Group>` del Canvas). Así la transición no compite con lo más
+  pesado. Nunca una vista con opacidad 0 alrededor del Canvas: en Android la
+  esfera a veces quedaba en blanco.
 - **Lo que queda detrás no se anima** (`useEnPausa`): en un Stack las
   pantallas de atrás siguen montadas. Esfera, Ondas y Anillo se quedan quietos
   solos cuando su pantalla no está al frente y siguen donde iban al volver.
@@ -35,5 +37,6 @@ pensando en celulares de gama baja. El método está en la skill
 | Onboarding 3/5 ¿Cómo vas a trabajar? | 28 nov 2026 | Revisada | Líneas punteadas después de la transición y con pausa (reanudan sin salto). Las 4 esferas chicas del Colaborativo quietas (aprobado por Anthony). Elegir una tarjeta se veía trabado: borde, fondo y una sombra de 40 px cambiaban de golpe. 1er intento (transición de color) no sirvió: `Presionable` pisaba `transitionProperty` y el borde seguía saltando. Ahora la tarjeta nunca cambia de estilo: el aspecto de elegida es una capa fija y solo cambia su opacidad (180 ms); el check igual; las ilustraciones se crean una vez | Sentirlo en el teléfono |
 | Onboarding 2/5, 4/5, 5/5 y Solicitud | 28 nov 2026 | Revisada | Sin esperas artificiales; entradas de 0 a 300 ms | |
 | Entrar a la app (login o fin del onboarding) | 28 nov 2026 | Revisada | Antes el Inicio aparecía de golpe y a medio dibujar. Ahora una carga (insignia que respira y "Preparando tu espacio…") lo tapa mientras se arma detrás (transición, espacio activo, esferas) y se desvanece en 0,6 s mientras el contenido sube un poco. Una sola vez por entrada | Sentirlo en el teléfono |
-| Cambiar de pestaña | 28 nov 2026 | Revisada | Android cambia el contenido de golpe y las esferas tardaban un cuadro en redibujarse (parpadeo, "una esfera desapareció"). Ahora cada pestaña aparece con un fundido de 180 ms al volver. Inicio ya no se redibuja entero al cambiar: cada animación se pausa sola | Sentirlo en el teléfono |
+| Cambiar de pestaña | 28 nov 2026 | Revisada | 1er intento (fundido de 180 ms al volver a cada pestaña) empeoró: el contenido se apagaba y prendía, eran los "espasmos". Se quitó: Android cambia de pestaña sin animación y así debe quedar. Inicio ya no se redibuja entero al cambiar: cada animación se pausa sola | Sentirlo en el teléfono |
+| Esferas en blanco al entrar al Inicio | 28 nov 2026 | Revisada | A veces faltaban las dos esferas y las ondas (todo lo de Skia). Causa probable: el Canvas se creaba dentro de la vista del fundido, con opacidad 0, y en Android a veces no llegaba a dibujarse. Ahora el fundido va dentro del dibujo | Confirmar en el teléfono que no vuelve a pasar |
 | Inicio (por dentro) | — | Pendiente | | Medir FPS con el monitor |

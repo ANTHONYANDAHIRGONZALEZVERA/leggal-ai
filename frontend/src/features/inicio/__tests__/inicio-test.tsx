@@ -211,8 +211,6 @@ describe('Entrada al Inicio', () => {
     expect(screen.getByTestId('contenido-inicio')).toHaveStyle({ transform: [{ translateY: 16 }] });
     // Detrás ya se está armando.
     expect(screen.getByRole('header', { name: 'Hola, Usuario' })).toBeOnTheScreen();
-    // Va dentro del contenido de pestaña: al volver de otra pestaña aparece con fundido.
-    expect(screen.getByTestId('contenido-pestana', { includeHiddenElements: true })).toBeOnTheScreen();
 
     await waitFor(() => expect(carga()).toHaveStyle({ opacity: 0 }));
     await waitFor(() => expect(carga()).not.toBeOnTheScreen(), { timeout: 2000 });

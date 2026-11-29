@@ -43,10 +43,11 @@ mejor para gama baja. Nunca se rehacen en JS.
   por defecto cambia según la versión y en muchos celulares es un salto.
 - **Cambio de "mundo"** (entrar a la app, cerrar sesión, pasar al onboarding,
   Splash → login): `animation: 'fade'`.
-- **Pestañas**: sin deslizamiento (son pares). Android cambia el contenido
-  de golpe y lo de Skia tarda un cuadro en redibujarse: cada pestaña va dentro
-  de `ContenidoPestana` (fundido de 180 ms al volver, solo opacidad). Toda
-  pestaña nueva debe usarlo.
+- **Pestañas**: sin ninguna animación propia, ni deslizamiento ni fundido.
+  Se probó un fundido de 180 ms al volver y fue peor: el contenido se apagaba
+  y prendía en cada cambio ("espasmos"). Al cambiar de pestaña lo único que
+  debe pasar en JS es pausar o reanudar animaciones (`useEnPausa`), sin nada
+  que cambie cómo se ve.
 - **Entrar a la app** (login, fin del onboarding): nada aparece de golpe ni a
   medio dibujar. `CargaEntrada` tapa el Inicio mientras se arma detrás
   (transición terminada, datos del espacio, esferas) y se desvanece en 0,6 s
@@ -58,9 +59,14 @@ mejor para gama baja. Nunca se rehacen en JS.
 Si la pantalla nueva dibuja Skia mientras se desliza, el celular hace las dos
 cosas a la vez y la transición se traba. `Esfera` y `Ondas` ya usan
 `DespuesDeTransicion` (`components/despues-de-transicion.tsx`): se dibujan
-al terminar la transición, con un fundido de 300 ms. Todo componente pesado
-nuevo (Canvas de Skia, listas largas, imágenes grandes) debe usarlo o
-justificar por qué no.
+al terminar la transición. Todo componente pesado nuevo (Canvas de Skia,
+listas largas, imágenes grandes) debe usarlo o justificar por qué no.
+
+**Skia en Android: nunca un Canvas dentro de una vista con opacidad 0** (un
+fundido de entrada, `entering`, una capa que empieza invisible). A veces el
+Canvas no llega a dibujarse y queda en blanco hasta que algo lo obliga. El
+fundido va dentro del dibujo: `DespuesDeTransicion` pasa `aparicion` y el
+Canvas la usa en `<Group opacity={aparicion}>`.
 
 ### Animaciones
 - **Pausar lo que no se ve**: en un Stack las pantallas de atrás siguen

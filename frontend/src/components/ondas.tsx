@@ -76,27 +76,33 @@ export function Ondas({ juego, pausada: pausaPedida, style }: Props) {
       style={[{ height: alto, overflow: 'hidden' }, style]}>
       {/* Se dibujan cuando la pantalla terminó de entrar (DespuesDeTransicion). */}
       <DespuesDeTransicion style={{ height: alto }}>
-        {capas.map((capa: Capa) => (
-          <Animated.View
-            key={capa.d}
-            style={[
-              { position: 'absolute', left: 0, top: 0, width: width * 2, height: alto },
-              !reducido && {
-                animationName: desplazar,
-                animationDuration: capa.duracion,
-                animationIterationCount: 'infinite',
-                animationTimingFunction: 'linear',
-                animationDirection: capa.inversa ? 'reverse' : 'normal',
-                animationPlayState: pausada ? 'paused' : 'running',
-              },
-            ]}>
-            <Canvas style={{ width: width * 2, height: alto }}>
-              <Group transform={[{ scaleX: escala }]}>
-                <Path path={capa.d} color={capa.color} />
-              </Group>
-            </Canvas>
-          </Animated.View>
-        ))}
+        {(aparicion) => (
+          <>
+            {capas.map((capa: Capa) => (
+              <Animated.View
+                key={capa.d}
+                style={[
+                  { position: 'absolute', left: 0, top: 0, width: width * 2, height: alto },
+                  !reducido && {
+                    animationName: desplazar,
+                    animationDuration: capa.duracion,
+                    animationIterationCount: 'infinite',
+                    animationTimingFunction: 'linear',
+                    animationDirection: capa.inversa ? 'reverse' : 'normal',
+                    animationPlayState: pausada ? 'paused' : 'running',
+                  },
+                ]}>
+                <Canvas style={{ width: width * 2, height: alto }}>
+                  <Group opacity={aparicion}>
+                    <Group transform={[{ scaleX: escala }]}>
+                      <Path path={capa.d} color={capa.color} />
+                    </Group>
+                  </Group>
+                </Canvas>
+              </Animated.View>
+            ))}
+          </>
+        )}
       </DespuesDeTransicion>
     </View>
   );
