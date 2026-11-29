@@ -22,6 +22,13 @@ jest.mock('@/components/use-tras-transicion', () => ({
   useTrasTransicion: () => true,
 }));
 
+// Micrófono (expo-audio): en Jest no hay módulo nativo. Por defecto el permiso
+// todavía se puede pedir; cada prueba cambia la respuesta si necesita otra.
+jest.mock('expo-audio', () => ({
+  getRecordingPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true, status: 'undetermined', expires: 'never' })),
+  requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true, status: 'granted', expires: 'never' })),
+}));
+
 // Las decoraciones se pausan cuando su pantalla no está al frente
 // (components/use-en-pausa.ts). En Jest se renderizan sin navegación: se toma
 // como pantalla al frente. El hook se prueba aparte con su versión real.
