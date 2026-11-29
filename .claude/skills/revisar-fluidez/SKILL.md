@@ -43,7 +43,15 @@ mejor para gama baja. Nunca se rehacen en JS.
   por defecto cambia según la versión y en muchos celulares es un salto.
 - **Cambio de "mundo"** (entrar a la app, cerrar sesión, pasar al onboarding,
   Splash → login): `animation: 'fade'`.
-- **Pestañas**: sin animación (son pares, no se "entra" a ellas).
+- **Pestañas**: sin deslizamiento (son pares). Android cambia el contenido
+  de golpe y lo de Skia tarda un cuadro en redibujarse: cada pestaña va dentro
+  de `ContenidoPestana` (fundido de 180 ms al volver, solo opacidad). Toda
+  pestaña nueva debe usarlo.
+- **Entrar a la app** (login, fin del onboarding): nada aparece de golpe ni a
+  medio dibujar. `CargaEntrada` tapa el Inicio mientras se arma detrás
+  (transición terminada, datos del espacio, esferas) y se desvanece en 0,6 s
+  mientras el contenido sube un poco. Una sola vez por entrada. Toda pantalla
+  de "llegada" con datos y Skia sigue la misma idea.
 - `animationDuration` solo funciona en iOS; en Android no se puede cambiar.
 
 ### Lo pesado espera a que termine la transición
@@ -63,10 +71,13 @@ justificar por qué no.
 - **En el hilo de UI**: valores compartidos con `.get()/.set()`, nunca
   `setState` por cuadro ni avisar a React en cada cuadro.
 - **Solo `transform` y `opacity`**. El ancho solo en piezas absolutas sin hijos.
-- **Selección (tarjetas, opciones)**: nada cambia de golpe. Colores con
-  transición CSS corta (150–200 ms); una sombra grande (`boxShadow`) va en una
-  capa fija y solo cambia su opacidad; lo que aparece (check) ya está montado.
-  Ejemplo: `components/tarjeta-modo.tsx`.
+- **Selección (tarjetas, opciones)**: nada cambia de golpe. Lo elegido
+  (borde, fondo, sombra, check) es una capa fija encima de la base y solo
+  cambia su opacidad (150–200 ms); la tarjeta en sí nunca cambia de estilo.
+  Ojo: `Presionable` pone su propio `transitionProperty: 'transform'` y pisa
+  cualquier transición que se le pase en `style`; por eso nada de transiciones
+  de color en él. Lo pesado que va dentro (ilustraciones Skia) se crea una sola
+  vez (constante fuera del componente). Ejemplo: `components/tarjeta-modo.tsx`.
 - **Esferas muy chicas** (< ~32 px): quietas (`pausada`); su movimiento no se
   ve y cuesta lo mismo que el de una grande.
 - **Curvas con `cubicBezier()`** (tokens en `theme/tokens.ts`), nunca el texto
