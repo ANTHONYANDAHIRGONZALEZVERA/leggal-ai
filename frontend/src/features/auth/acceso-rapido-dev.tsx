@@ -6,7 +6,7 @@ import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { aplicarErrorApi } from '@/services/api/errores-formulario';
 import { configApi } from '@/services/api/config';
-import { USUARIO_DEMO, USUARIO_NUEVO, USUARIO_PERSONAL } from '@/services/api/mock';
+import { reiniciarCuentaNueva, USUARIO_DEMO, USUARIO_NUEVO, USUARIO_PERSONAL } from '@/services/api/mock';
 import { useSesion } from '@/services/sesion';
 import { colors, radius, spacing } from '@/theme';
 
@@ -21,7 +21,8 @@ export const mostrarAccesoRapido = __DEV__ && configApi.usarMock;
 const cuentas = [
   { titulo: 'Demo · Empresa', cuenta: USUARIO_DEMO },
   { titulo: 'Personal · Inicio', cuenta: USUARIO_PERSONAL },
-  { titulo: 'Cuenta nueva · Onboarding', cuenta: USUARIO_NUEVO },
+  // Cada vez empieza el onboarding desde cero, aunque ya lo haya terminado.
+  { titulo: 'Cuenta nueva · Onboarding', cuenta: USUARIO_NUEVO, antes: reiniciarCuentaNueva },
 ] as const;
 
 // Atajo para revisar pantallas sin escribir correo y contraseña cada vez:
@@ -32,9 +33,10 @@ export function AccesoRapidoDev() {
 
   if (!mostrarAccesoRapido) return null;
 
-  async function entrar({ correo, contrasena }: { correo: string; contrasena: string }) {
+  async function entrar({ correo, contrasena }: { correo: string; contrasena: string }, antes?: () => void) {
     setError(undefined);
     try {
+      antes?.();
       iniciar(await iniciarSesion({ correo, contrasena }));
     } catch (e) {
       setError(aplicarErrorApi(e, () => {}, []));
@@ -56,11 +58,11 @@ export function AccesoRapidoDev() {
         Solo desarrollo · entrar sin escribir
       </Texto>
       <View style={{ flexDirection: 'row', gap: spacing.xs }}>
-        {cuentas.map(({ titulo, cuenta }) => (
+        {cuentas.map(({ titulo, cuenta, ...opciones }) => (
           <Presionable
             key={cuenta.correo}
             accessibilityLabel={`Entrar como ${titulo}`}
-            onPress={() => void entrar(cuenta)}
+            onPress={() => void entrar(cuenta, 'antes' in opciones ? opciones.antes : undefined)}
             style={{
               flex: 1,
               minHeight: 40,

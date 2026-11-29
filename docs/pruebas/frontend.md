@@ -46,7 +46,7 @@ workflow deja un comentario con el error.
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (470)
+## Pruebas actuales (495)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -145,7 +145,7 @@ Desde F10 la pantalla no navega: guarda la sesión y la navegación (probada en
 | Onboarding hecho en otro dispositivo | El usuario al día del refresh lleva a Inicio, no al paso 1/5 |
 | Sin red al abrir | Entra igual con la sesión guardada |
 
-### Acceso rápido de desarrollo: `src/features/auth/__tests__/acceso-rapido-dev-test.tsx` (4)
+### Acceso rápido de desarrollo: `src/features/auth/__tests__/acceso-rapido-dev-test.tsx` (5)
 Botones del Login que solo existen en desarrollo con la API simulada.
 | Prueba | Qué asegura |
 |---|---|
@@ -153,6 +153,7 @@ Botones del Login que solo existen en desarrollo con la API simulada.
 | Demo · Empresa | Entra con `demo@leggal.ai` (onboarding hecho, en empresas) |
 | Personal · Inicio | Entra con `personal@leggal.ai` (modo Personal): onboarding hecho y solo su espacio personal |
 | Cuenta nueva · Onboarding | Entra con `nuevo@leggal.ai` (onboarding pendiente, "Andrea Ruiz") |
+| Cuenta nueva otra vez | Aunque ya terminó el onboarding, el botón la deja como recién creada: sin la empresa de antes, con su @usuario y su RUC libres; las demás cuentas no se tocan |
 
 ### Cerrar sesión: `src/features/auth/__tests__/cerrar-sesion-test.ts` (3)
 `cerrarSesion` (F10), según el contrato B03.
@@ -547,7 +548,7 @@ Según `docs/api/codigos-borrador-frontend.md` (B27 y B28).
 | Errores | Sin código pedido 410, incorrecto 400, contraseña corta 400 |
 | Cuenta inexistente | Nunca puede restablecer |
 
-### Inicio: `src/features/inicio/__tests__/inicio-test.tsx` (18)
+### Inicio: `src/features/inicio/__tests__/inicio-test.tsx` (23)
 Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión real.
 | Prueba | Qué asegura |
 |---|---|
@@ -561,8 +562,13 @@ Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión rea
 | Próximamente (2) | La lupa y la campana avisan que llegan pronto |
 | El aviso se va solo | A los 2,2 s desaparece |
 | Avatar | Lleva a Más |
-| Pausa (2) | A la vista, esferas, anillo y ondas se animan; en otra pestaña se pausan (las pestañas nativas dejan Inicio montado) |
-| Asistente | Se ve (sugerencias y caja) pero no se puede tocar; sin "Continuar chat" (no hay chats reales) |
+| Asistente | Se ven las sugerencias, la caja y el micrófono; las sugerencias todavía no se tocan; sin "Continuar chat" (no hay chats reales) |
+| Caja de pregunta | Tocarla avisa "El asistente llega pronto" |
+| Micrófono, primera vez | Explica para qué es (diseño PermisoSistema) antes del aviso del sistema; al permitir pide el permiso y avisa "Las consultas por voz llegan pronto" |
+| Micrófono con permiso | No vuelve a preguntar: avisa directo |
+| Ahora no | Cierra sin pedir el permiso |
+| Negado para siempre (2) | Al negarlo o si ya estaba desactivado, ofrece "Abrir Ajustes" y lo abre |
+| Carga al entrar | Una carga tapa el Inicio mientras se arma detrás; cuando terminó la transición y llegó el espacio se desvanece y se quita sola. El contenido sube un poco al aparecer. Va dentro del contenido de pestaña |
 | Sugerencias en movimiento (4) | La 1 y la 3 hacia la derecha y la 2 hacia la izquierda; cada ciclo corre exactamente una copia (sin salto). En Jest la animación no corre: se prueba `desplazamiento`. Que en el teléfono se mueva sola se revisa a mano |
 
 ### Reanudar sin salto: `src/utils/__tests__/animacion-test.ts` (5)
@@ -595,6 +601,58 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
 | Sin empresas | Su espacio personal |
 | Solicitud en espera | Nunca es el espacio activo |
 | Sin nada | Ninguno |
+
+### Después de la transición: `src/components/__tests__/use-tras-transicion-test.tsx` (4) y `despues-de-transicion-test.tsx` (3)
+Las esferas y ondas (Skia) se dibujan cuando la pantalla terminó de entrar,
+para que la transición no se trabe en celulares de gama baja. En el resto de
+pruebas `jest.setup.ts` hace que se dibujen enseguida.
+| Prueba | Qué asegura |
+|---|---|
+| Espera la entrada | No está lista hasta el aviso `transitionEnd` de la pantalla |
+| La salida no cuenta | El fin de la transición de salida no la marca lista |
+| Respaldo | Sin aviso (primera pantalla, pestañas), igual se dibuja a los 400 ms |
+| Limpieza | Al terminar deja de escuchar y apaga su reloj |
+| Mientras entra | `DespuesDeTransicion` no dibuja nada |
+| Ya entró | Lo dibuja y le pasa la opacidad de aparición, para el fundido dentro del Canvas |
+| Sin vista con opacidad | No envuelve el Canvas en una vista con opacidad: en Android un Canvas creado dentro de una vista invisible a veces no se dibujaba (esferas y ondas en blanco) |
+
+### Pausa fuera de foco: `src/components/__tests__/use-en-pausa-test.tsx` (3)
+En un Stack las pantallas de atrás siguen montadas (en el 5/5 siguen vivas la
+1/5 a la 4/5). Esferas, ondas, anillo, aro del avatar, líneas del 3/5 y ondas
+de Solicitud se quedan quietas cuando su pantalla no está al frente. En el
+resto de pruebas `jest.setup.ts` las toma como pantalla al frente.
+| Prueba | Qué asegura |
+|---|---|
+| Al frente | Se anima |
+| Detrás de otra pantalla | Queda quieta |
+| Pausa pedida | Quien la usa (Inicio al cambiar de pestaña) la puede pausar igual |
+
+### Transiciones: `src/components/__tests__/transiciones-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Onboarding | Los pasos 1/5 a 5/5 avanzan y vuelven deslizando de lado (`ios_from_right`) |
+| Acceso | Crear cuenta y ¿Olvidaste tu contraseña? deslizan de lado |
+
+### Tarjeta de modo (3/5): `src/components/__tests__/tarjeta-modo-test.tsx` (3)
+Elegir Personal o Colaborativo debe verse fluido en gama baja: lo único que
+se anima es la opacidad de capas ya dibujadas.
+| Prueba | Qué asegura |
+|---|---|
+| La tarjeta no cambia | Su borde y fondo son los mismos elegida o no (antes saltaban de golpe) |
+| Capa de elegida fija | Borde morado, halo y sombra siempre están dibujados; al elegir solo aparecen |
+| Check montado | El check ya existe y solo aparece; tocar no monta nada nuevo |
+
+### Carga una sola vez: `src/components/__tests__/carga-entrada-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Sin estar listo | La carga sigue |
+| Ya estuvo lista | Sigue lista aunque la pantalla vuelva a cargar (otro espacio): no la tapa otra vez |
+
+### Splash: `src/features/auth/__tests__/splash-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Sin esperar | Comenzar lleva a "Bienvenido de nuevo" en menos de 1 s (antes esperaba 2,7 s sin cargar nada) |
+| Un solo toque cuenta | Tocar Comenzar varias veces navega una sola vez |
 
 ### Espacios: `src/features/espacios/__tests__/espacios-test.ts` (11)
 Qué espacios se ven y cómo (F38).
@@ -716,6 +774,43 @@ Contra la API simulada con sesión real (F38, B45).
   brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
   a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
   pasar por React, así que el contador del control anterior ya no existe.
+- 28 nov 2026 (esferas en blanco y parpadeo al cambiar de pestaña): volver a
+  envolver el Canvas en una vista con opacidad (falló 1) y dibujar sin esperar
+  la transición (1). Luego se restauró. Se quitó el fundido de pestañas
+  (`ContenidoPestana` y sus 2 pruebas): era el parpadeo.
+- 28 nov 2026 (micrófono del Inicio): pedir el permiso al sistema sin
+  explicarlo antes (fallaron 4), mostrar la pantalla aunque ya tenga permiso
+  (2), no abrir Ajustes si está bloqueado (1), que la carga no quede fija (1)
+  y que la caja no avise (1). Luego se restauró. La prueba anterior de
+  "cambiar de espacio" usaba relojes falsos y dejaba rotas las siguientes
+  pruebas del archivo; se reemplazó por la prueba de `useListaUnaVez`.
+- 28 nov 2026 (repetir el onboarding): que el botón no reinicie la cuenta
+  (falló 1), que el @usuario quede tomado (1), que la empresa de antes siga
+  (1) y que el RUC quede tomado (1). Luego se restauró.
+- 28 nov 2026 (3/5 todavía trabado, Inicio y pestañas): que la tarjeta cambie
+  su borde al elegir (falló 1; así estaba en la versión anterior: Presionable
+  pisaba la transición del borde y el fondo, por eso saltaban), prender y
+  apagar la sombra (1), que la carga del Inicio nunca se vaya (3), que no
+  quede fija y vuelva a tapar al cambiar de espacio (1; al principio no
+  fallaba ninguna porque el espacio llegaba antes de mirar, por eso la prueba
+  ahora mira con relojes falsos mientras carga), que la pestaña no se
+  desvanezca (1) e Inicio sin el contenido de pestaña (1). Luego se restauró.
+- 28 nov 2026 (selección del 3/5): volver a prender y apagar la sombra al
+  elegir (falló 1) y montar el check al tocar (1). Luego se restauró.
+- 28 nov 2026 (fluidez del onboarding): dejar el onboarding con la
+  transición de Android por defecto (falló 1), que la pausa ignore si la
+  pantalla está al frente (1) y que ignore la pausa pedida (1). Que cada
+  decoración use la pausa no se puede ver en Jest (Reanimated quita las
+  propiedades de animación CSS y Skia no corre): se verifica en el teléfono.
+  Luego se restauró.
+- 28 nov 2026 (transiciones): contar también la transición de salida
+  (falló 1), quitar el respaldo de 400 ms (1), no apagar el reloj (1) y que
+  `DespuesDeTransicion` dibuje sin esperar (1; al principio no fallaba
+  ninguna, por eso se agregó su prueba propia). Que la esfera no use
+  `DespuesDeTransicion` no se puede probar en Jest (Skia no corre ahí): se
+  verifica en el teléfono. Luego se restauró.
+- 28 nov 2026 (Splash más rápido): volver a la espera de 2,5 s (fallaron 2).
+  Luego se restauró.
 - 28 nov 2026 (cuenta personal de prueba): darle las empresas de la demo
   (falló 1). Luego se restauró.
 - 28 nov 2026 (espacios, F38): no borrar los datos de la empresa anterior

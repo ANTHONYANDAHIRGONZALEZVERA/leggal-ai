@@ -1,11 +1,9 @@
-import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { router, useIsFocused } from 'expo-router';
+import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from 'expo-audio';
+import { router } from 'expo-router';
+import { Linking } from 'react-native';
 
-import { Anillo } from '@/components/anillo';
-import { Esfera } from '@/components/esfera';
-import { Ondas } from '@/components/ondas';
-
-import Inicio from '@/app/(tabs)/inicio';
+import Inicio, { AVISO_ASISTENTE, AVISO_VOZ } from '@/app/(tabs)/inicio';
 import { DURACION_AVISO_MS } from '@/components/aviso-flotante';
 import { iniciarSesion } from '@/features/auth/api';
 import { crearEmpresa, solicitarAcceso } from '@/features/empresas/api';
@@ -19,11 +17,14 @@ import { useSesion } from '@/services/sesion';
 import { DESCRIPCION_SUGERENCIAS, desplazamiento, FILAS } from '../sugerencias-asistente';
 
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
-jest.mock('@/components/esfera', () => ({ Esfera: jest.fn(() => null) }));
-jest.mock('@/components/ondas', () => ({ Ondas: jest.fn(() => null) }));
-jest.mock('@/components/anillo', () => ({ Anillo: jest.fn(() => null) }));
+jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
+jest.mock('@/components/ondas', () => ({ Ondas: () => null }));
+jest.mock('@/components/anillo', () => ({ Anillo: () => null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
-jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), push: jest.fn() }, useIsFocused: jest.fn(() => true) }));
+const mockNavegacion = {};
+jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), push: jest.fn() }, useNavigation: () => mockNavegacion }));
+// La entrada usa la espera real de la transición (en una pestaña, el respaldo de 400 ms).
+jest.unmock('@/components/use-tras-transicion');
 
 const PREFERENCIAS = { usos: ['resumir_documentos' as const], canal: 'ambos' as const, notificaciones: { plazos: false, resumenDiario: false } };
 
@@ -163,31 +164,13 @@ describe('Inicio', () => {
     expect(router.navigate).toHaveBeenCalledWith('/mas');
   });
 
-  test.each([
-    ['a la vista, se animan', true, false],
-    ['en otra pestaña, se pausan (no gastan batería sin verse)', false, true],
-  ])('esferas, anillo y ondas: %s', async (_caso, enfocada, pausada) => {
-    jest.mocked(useIsFocused).mockReturnValue(enfocada);
-    await entrar(USUARIO_DEMO);
-    await renderizar(<Inicio />);
-
-    const ultimas = [Esfera, Anillo, Ondas].map((c) => jest.mocked(c).mock.calls.at(-1)?.[0]);
-    expect(ultimas).toEqual([
-      expect.objectContaining({ pausada }),
-      expect.objectContaining({ pausada }),
-      expect.objectContaining({ pausada }),
-    ]);
-    // Las dos esferas.
-    expect(jest.mocked(Esfera).mock.calls.slice(-2).map(([p]) => p.pausada)).toEqual([pausada, pausada]);
-    jest.mocked(useIsFocused).mockReturnValue(true);
-  });
-
-  test('el asistente se ve pero no se puede tocar todavía', async () => {
+  test('el asistente se ve; sus sugerencias todavía no se pueden tocar', async () => {
     await entrar(USUARIO_DEMO);
     await renderizar(<Inicio />);
 
     expect(screen.getByLabelText(DESCRIPCION_SUGERENCIAS)).toBeOnTheScreen();
-    expect(screen.getByLabelText('Pregunta sobre tus casos. El asistente estará disponible pronto.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Pregunta sobre tus casos' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Hablar con el asistente' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /Resume este contrato/ })).not.toBeOnTheScreen();
     expect(screen.queryByText('Continuar chat')).not.toBeOnTheScreen(); // no hay chats reales que continuar
   });
@@ -212,5 +195,126 @@ describe('Sugerencias del asistente en movimiento', () => {
     for (const haciaDerecha of [true, false]) {
       expect(Math.abs(desplazamiento(1, 700, haciaDerecha) - desplazamiento(0, 700, haciaDerecha))).toBe(700);
     }
+  });
+});
+
+const carga = () => screen.queryByRole('progressbar', { name: 'Preparando tu espacio' });
+
+// Al entrar a la app no se ve nada aparecer de golpe: una carga tapa el Inicio
+// mientras se arma detrás y después se desvanece despacio.
+describe('Entrada al Inicio', () => {
+  test('la carga tapa el Inicio mientras se arma y después se desvanece y se quita', async () => {
+    await entrar(USUARIO_DEMO);
+    await renderizar(<Inicio />);
+
+    expect(carga()).toHaveStyle({ opacity: 1 });
+    expect(screen.getByTestId('contenido-inicio')).toHaveStyle({ transform: [{ translateY: 16 }] });
+    // Detrás ya se está armando.
+    expect(screen.getByRole('header', { name: 'Hola, Usuario' })).toBeOnTheScreen();
+
+    await waitFor(() => expect(carga()).toHaveStyle({ opacity: 0 }));
+    await waitFor(() => expect(carga()).not.toBeOnTheScreen(), { timeout: 2000 });
+  });
+});
+
+type RespuestaPermiso = Awaited<ReturnType<typeof getRecordingPermissionsAsync>>;
+const PERMISO = {
+  pendiente: { granted: false, canAskAgain: true, status: 'undetermined', expires: 'never' },
+  dado: { granted: true, canAskAgain: true, status: 'granted', expires: 'never' },
+  bloqueado: { granted: false, canAskAgain: false, status: 'denied', expires: 'never' },
+} as Record<'pendiente' | 'dado' | 'bloqueado', RespuestaPermiso>;
+
+const microfono = () => screen.getByRole('button', { name: 'Hablar con el asistente' });
+
+// El asistente y la voz llegan después del plan actual: la caja y el
+// micrófono avisan que llegan pronto. El permiso de micrófono se pide solo la
+// primera vez que se toca el micrófono, explicando antes para qué es.
+describe('Caja de pregunta y micrófono', () => {
+  test('tocar la caja avisa que el asistente llega pronto', async () => {
+    const user = userEvent.setup();
+    await entrar(USUARIO_DEMO);
+    await renderizar(<Inicio />);
+
+    await user.press(screen.getByRole('button', { name: 'Pregunta sobre tus casos' }));
+
+    expect(screen.getByText(AVISO_ASISTENTE)).toBeOnTheScreen();
+  });
+
+  test('la primera vez explica para qué es antes de pedir el permiso; al permitir, avisa que la voz llega pronto', async () => {
+    const user = userEvent.setup();
+    jest.mocked(getRecordingPermissionsAsync).mockResolvedValueOnce(PERMISO.pendiente);
+    jest.mocked(requestRecordingPermissionsAsync).mockResolvedValueOnce(PERMISO.dado);
+    await entrar(USUARIO_DEMO);
+    await renderizar(<Inicio />);
+
+    await user.press(microfono());
+
+    expect(await screen.findByText('Permitir micrófono')).toBeOnTheScreen();
+    expect(screen.getByText('Lo usamos solo cuando tocas el botón de voz. No grabamos en segundo plano.')).toBeOnTheScreen();
+    // El aviso del sistema todavía no apareció.
+    expect(requestRecordingPermissionsAsync).not.toHaveBeenCalled();
+
+    await user.press(screen.getByText('Permitir micrófono'));
+
+    expect(requestRecordingPermissionsAsync).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Permitir micrófono')).not.toBeOnTheScreen();
+    expect(await screen.findByText(AVISO_VOZ)).toBeOnTheScreen();
+  });
+
+  test('con el permiso ya dado no vuelve a preguntar', async () => {
+    const user = userEvent.setup();
+    jest.mocked(getRecordingPermissionsAsync).mockResolvedValueOnce(PERMISO.dado);
+    await entrar(USUARIO_DEMO);
+    await renderizar(<Inicio />);
+
+    await user.press(microfono());
+
+    expect(await screen.findByText(AVISO_VOZ)).toBeOnTheScreen();
+    expect(screen.queryByText('Permitir micrófono')).not.toBeOnTheScreen();
+    expect(requestRecordingPermissionsAsync).not.toHaveBeenCalled();
+  });
+
+  test('"Ahora no" cierra sin pedir el permiso', async () => {
+    const user = userEvent.setup();
+    jest.mocked(getRecordingPermissionsAsync).mockResolvedValueOnce(PERMISO.pendiente);
+    await entrar(USUARIO_DEMO);
+    await renderizar(<Inicio />);
+
+    await user.press(microfono());
+    await user.press(await screen.findByText('Ahora no'));
+
+    expect(screen.queryByText('Permitir micrófono')).not.toBeOnTheScreen();
+    expect(requestRecordingPermissionsAsync).not.toHaveBeenCalled();
+    expect(screen.queryByText(AVISO_VOZ)).not.toBeOnTheScreen();
+  });
+
+  test('si lo niega para siempre, ofrece abrir Ajustes', async () => {
+    const user = userEvent.setup();
+    const abrirAjustes = jest.spyOn(Linking, 'openSettings').mockResolvedValue();
+    jest.mocked(getRecordingPermissionsAsync).mockResolvedValueOnce(PERMISO.pendiente);
+    jest.mocked(requestRecordingPermissionsAsync).mockResolvedValueOnce(PERMISO.bloqueado);
+    await entrar(USUARIO_DEMO);
+    await renderizar(<Inicio />);
+
+    await user.press(microfono());
+    await user.press(await screen.findByText('Permitir micrófono'));
+    await user.press(await screen.findByText('Abrir Ajustes'));
+
+    expect(abrirAjustes).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Abrir Ajustes')).not.toBeOnTheScreen();
+    abrirAjustes.mockRestore();
+  });
+
+  test('si ya estaba desactivado, explica que se activa en Ajustes', async () => {
+    const user = userEvent.setup();
+    jest.mocked(getRecordingPermissionsAsync).mockResolvedValueOnce(PERMISO.bloqueado);
+    await entrar(USUARIO_DEMO);
+    await renderizar(<Inicio />);
+
+    await user.press(microfono());
+
+    expect(await screen.findByText('Abrir Ajustes')).toBeOnTheScreen();
+    expect(screen.getByText('El micrófono está desactivado para Leggal AI. Actívalo en los Ajustes del teléfono.')).toBeOnTheScreen();
+    expect(requestRecordingPermissionsAsync).not.toHaveBeenCalled();
   });
 });
