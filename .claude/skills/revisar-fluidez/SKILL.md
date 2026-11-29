@@ -63,6 +63,12 @@ justificar por qué no.
 - **En el hilo de UI**: valores compartidos con `.get()/.set()`, nunca
   `setState` por cuadro ni avisar a React en cada cuadro.
 - **Solo `transform` y `opacity`**. El ancho solo en piezas absolutas sin hijos.
+- **Selección (tarjetas, opciones)**: nada cambia de golpe. Colores con
+  transición CSS corta (150–200 ms); una sombra grande (`boxShadow`) va en una
+  capa fija y solo cambia su opacidad; lo que aparece (check) ya está montado.
+  Ejemplo: `components/tarjeta-modo.tsx`.
+- **Esferas muy chicas** (< ~32 px): quietas (`pausada`); su movimiento no se
+  ve y cuesta lo mismo que el de una grande.
 - **Curvas con `cubicBezier()`** (tokens en `theme/tokens.ts`), nunca el texto
   `"cubic-bezier(...)"`: en Android rompe la pantalla.
 - **Una animación CSS debe estar desde que la vista se monta**; agregada

@@ -32,6 +32,6 @@ pensando en celulares de gama baja. El método está en la skill
 | Onboarding 1/5 a 5/5 (transiciones) | 28 nov 2026 | Revisada | Deslizamiento lateral entre pasos (antes, la de Android por defecto) | Sentirlo en el teléfono |
 | Onboarding: pasos de atrás | 28 nov 2026 | Revisada | En el 5/5 se animaban sin verse ~10 decoraciones de los pasos anteriores (esferas, aro del avatar, 7 dibujos del 3/5, ondas de Solicitud); ahora quedan quietas | Medir FPS en el 5/5 |
 | Onboarding 1/5 ¿Cómo te llamamos? | 28 nov 2026 | Revisada | El aro del avatar se dibuja al terminar la transición y se pausa detrás | |
-| Onboarding 3/5 ¿Cómo vas a trabajar? | 28 nov 2026 | Revisada | Líneas punteadas después de la transición y con pausa (reanudan sin salto) | Propuesta: las 4 esferas chicas del Colaborativo quietas (7 dibujos animados a la vez) |
+| Onboarding 3/5 ¿Cómo vas a trabajar? | 28 nov 2026 | Revisada | Líneas punteadas después de la transición y con pausa (reanudan sin salto). Las 4 esferas chicas del Colaborativo quietas (aprobado por Anthony). Elegir una tarjeta se veía trabado: borde, fondo y una sombra de 40 px cambiaban de golpe; ahora transición de 180 ms y la sombra en capa fija que solo cambia su opacidad; el check aparece con fundido | Sentirlo en el teléfono |
 | Onboarding 2/5, 4/5, 5/5 y Solicitud | 28 nov 2026 | Revisada | Sin esperas artificiales; entradas de 0 a 300 ms | |
 | Inicio | — | Pendiente | | |
