@@ -3,6 +3,7 @@ import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-na
 
 import { Icono } from '@/components/icono';
 import { Texto } from '@/components/texto';
+import { useEnPausa } from '@/components/use-en-pausa';
 import { colors, gradients, sizes } from '@/theme';
 
 // @keyframes "pulse" del diseño: un halo que crece y se apaga alrededor del
@@ -14,7 +15,9 @@ const latir: CSSAnimationKeyframes = {
 
 // Caja "Pregunta sobre tus casos…" con el micrófono, como en el diseño. El
 // asistente todavía no existe: se ve, pero no recibe texto ni toques.
-export function CajaPregunta({ pausada }: { pausada?: boolean }) {
+export function CajaPregunta({ pausada: pausaPedida }: { pausada?: boolean }) {
+  // Quieta si se pide o si el Inicio no está al frente.
+  const pausada = useEnPausa(pausaPedida);
   const reducido = useReducedMotion();
 
   return (

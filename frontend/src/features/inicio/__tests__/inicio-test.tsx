@@ -1,5 +1,5 @@
-import { act, fireEvent, screen, userEvent } from '@testing-library/react-native';
-import { router, useIsFocused } from 'expo-router';
+import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import { Anillo } from '@/components/anillo';
 import { Esfera } from '@/components/esfera';
@@ -12,6 +12,7 @@ import { crearEmpresa, solicitarAcceso } from '@/features/empresas/api';
 import { useBorradorOnboarding } from '@/features/onboarding/borrador';
 import { enviarOnboarding } from '@/features/onboarding/envio';
 import { renderizar } from '@/pruebas/renderizar';
+import { crearClienteConsultas } from '@/services/consultas';
 import { reiniciarMock, USUARIO_DEMO, USUARIO_NUEVO } from '@/services/api/mock';
 import { CODIGOS_DE_PRUEBA } from '@/services/api/mock-empresas';
 import { useSesion } from '@/services/sesion';
@@ -23,7 +24,10 @@ jest.mock('@/components/esfera', () => ({ Esfera: jest.fn(() => null) }));
 jest.mock('@/components/ondas', () => ({ Ondas: jest.fn(() => null) }));
 jest.mock('@/components/anillo', () => ({ Anillo: jest.fn(() => null) }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
-jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), push: jest.fn() }, useIsFocused: jest.fn(() => true) }));
+const mockNavegacion = {};
+jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), push: jest.fn() }, useNavigation: () => mockNavegacion }));
+// La entrada usa la espera real de la transición (en una pestaña, el respaldo de 400 ms).
+jest.unmock('@/components/use-tras-transicion');
 
 const PREFERENCIAS = { usos: ['resumir_documentos' as const], canal: 'ambos' as const, notificaciones: { plazos: false, resumenDiario: false } };
 
@@ -163,25 +167,6 @@ describe('Inicio', () => {
     expect(router.navigate).toHaveBeenCalledWith('/mas');
   });
 
-  test.each([
-    ['a la vista, se animan', true, false],
-    ['en otra pestaña, se pausan (no gastan batería sin verse)', false, true],
-  ])('esferas, anillo y ondas: %s', async (_caso, enfocada, pausada) => {
-    jest.mocked(useIsFocused).mockReturnValue(enfocada);
-    await entrar(USUARIO_DEMO);
-    await renderizar(<Inicio />);
-
-    const ultimas = [Esfera, Anillo, Ondas].map((c) => jest.mocked(c).mock.calls.at(-1)?.[0]);
-    expect(ultimas).toEqual([
-      expect.objectContaining({ pausada }),
-      expect.objectContaining({ pausada }),
-      expect.objectContaining({ pausada }),
-    ]);
-    // Las dos esferas.
-    expect(jest.mocked(Esfera).mock.calls.slice(-2).map(([p]) => p.pausada)).toEqual([pausada, pausada]);
-    jest.mocked(useIsFocused).mockReturnValue(true);
-  });
-
   test('el asistente se ve pero no se puede tocar todavía', async () => {
     await entrar(USUARIO_DEMO);
     await renderizar(<Inicio />);
@@ -211,6 +196,52 @@ describe('Sugerencias del asistente en movimiento', () => {
   test('cada ciclo corre exactamente una copia: el bucle no tiene salto', () => {
     for (const haciaDerecha of [true, false]) {
       expect(Math.abs(desplazamiento(1, 700, haciaDerecha) - desplazamiento(0, 700, haciaDerecha))).toBe(700);
+    }
+  });
+});
+
+const carga = () => screen.queryByRole('progressbar', { name: 'Preparando tu espacio' });
+
+// Al entrar a la app no se ve nada aparecer de golpe: una carga tapa el Inicio
+// mientras se arma detrás y después se desvanece despacio.
+describe('Entrada al Inicio', () => {
+  test('la carga tapa el Inicio mientras se arma y después se desvanece y se quita', async () => {
+    await entrar(USUARIO_DEMO);
+    await renderizar(<Inicio />);
+
+    expect(carga()).toHaveStyle({ opacity: 1 });
+    expect(screen.getByTestId('contenido-inicio')).toHaveStyle({ transform: [{ translateY: 16 }] });
+    // Detrás ya se está armando.
+    expect(screen.getByRole('header', { name: 'Hola, Usuario' })).toBeOnTheScreen();
+    // Va dentro del contenido de pestaña: al volver de otra pestaña aparece con fundido.
+    expect(screen.getByTestId('contenido-pestana', { includeHiddenElements: true })).toBeOnTheScreen();
+
+    await waitFor(() => expect(carga()).toHaveStyle({ opacity: 0 }));
+    await waitFor(() => expect(carga()).not.toBeOnTheScreen(), { timeout: 2000 });
+  });
+
+  test('cambiar de espacio después no vuelve a tapar el Inicio', async () => {
+    const cliente = crearClienteConsultas();
+    await entrar(USUARIO_DEMO);
+    await renderizar(<Inicio />, cliente);
+    await waitFor(() => expect(carga()).not.toBeOnTheScreen(), { timeout: 2000 });
+
+    // Como al elegir otro espacio: los datos se vuelven a pedir. Con relojes
+    // falsos se mira justo mientras cargan, antes de que lleguen.
+    jest.useFakeTimers();
+    try {
+      act(() => {
+        void cliente.resetQueries();
+        jest.advanceTimersByTime(0);
+      });
+      expect(screen.getByLabelText('Leggal AI, cargando tu espacio')).toBeOnTheScreen();
+
+      expect(carga()).not.toBeOnTheScreen();
+      // Y el contenido no vuelve a bajar para subir otra vez.
+      expect(screen.getByTestId('contenido-inicio')).toHaveStyle({ transform: [{ translateY: 0 }] });
+      await act(() => jest.runOnlyPendingTimersAsync());
+    } finally {
+      jest.useRealTimers();
     }
   });
 });
