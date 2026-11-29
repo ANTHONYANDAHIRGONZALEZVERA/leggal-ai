@@ -17,6 +17,17 @@ const respirar: CSSAnimationKeyframes = {
   to: { opacity: 1, transform: [{ scale: 1 }] },
 };
 
+/**
+ * true desde que todo estuvo listo por primera vez (la transición terminó y
+ * llegaron los datos). Queda fijo: si después vuelve a cargar (otro espacio),
+ * la carga no tapa otra vez la pantalla.
+ */
+export function useListaUnaVez(listo: boolean) {
+  const [revelado, setRevelado] = useState(false);
+  if (listo && !revelado) setRevelado(true);
+  return revelado || listo;
+}
+
 type Props = {
   /** true cuando todo lo de atrás está listo (datos y decoraciones). */
   lista: boolean;

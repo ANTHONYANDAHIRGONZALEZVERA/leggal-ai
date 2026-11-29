@@ -1,28 +1,40 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { Modal, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Anillo } from '@/components/anillo';
 import { Aparecer } from '@/components/aparecer';
 import { AvisoFlotante } from '@/components/aviso-flotante';
-import { CargaEntrada, SALIDA_CARGA_MS } from '@/components/carga-entrada';
+import { CargaEntrada, SALIDA_CARGA_MS, useListaUnaVez } from '@/components/carga-entrada';
 import { ContenidoPestana } from '@/components/contenido-pestana';
 import { Esfera } from '@/components/esfera';
 import { Icono } from '@/components/icono';
 import { Ondas } from '@/components/ondas';
+import { PantallaPermiso, type PuntoPermiso } from '@/components/pantalla-permiso';
 import { Texto } from '@/components/texto';
 import { useTrasTransicion } from '@/components/use-tras-transicion';
 import { CajaPregunta } from '@/features/inicio/caja-pregunta';
 import { EncabezadoInicio } from '@/features/inicio/encabezado-inicio';
 import { useEspacioActivo } from '@/features/inicio/espacio';
 import { SugerenciasAsistente } from '@/features/inicio/sugerencias-asistente';
+import { useMicrofono } from '@/features/microfono/use-microfono';
 import { useSesion } from '@/services/sesion';
 import { colors, destacado, fontFamily, gradients, motion } from '@/theme';
 import { iniciales, primerNombre } from '@/utils/texto';
 
 const ALTO_ESCENA = 262;
+
+export const AVISO_ASISTENTE = 'El asistente llega pronto';
+export const AVISO_VOZ = 'Las consultas por voz llegan pronto';
+
+// Para qué se usa el micrófono, antes de pedir el permiso (diseño PermisoSistema).
+const PUNTOS_MICROFONO: PuntoPermiso[] = [
+  { icono: 'microfono', texto: 'Consultas por voz al asistente', fondo: '#ECE7FF', color: colors.acento },
+  { icono: 'documento', texto: 'Dictado de notas en cada caso', fondo: '#DDF4F6', color: colors.verdeAzuladoOscuro },
+  { icono: 'escudo', texto: 'Puedes desactivarlo en Ajustes', fondo: '#FFF1DC', color: '#A15C00' },
+];
 
 // Inicio (F12, diseño "Main"): encabezado con el espacio activo y el avatar,
 // la esfera, el saludo y el asistente (sugerencias y caja de pregunta, que se
@@ -35,6 +47,9 @@ export default function Inicio() {
   const { espacio, cargando } = useEspacioActivo();
   const [aviso, setAviso] = useState<string | null>(null);
   const quitarAviso = useCallback(() => setAviso(null), []);
+  // Micrófono: la primera vez explica y pide el permiso; con permiso, como la
+  // voz todavía no existe, avisa que llega pronto.
+  const microfono = useMicrofono({ alTenerPermiso: () => setAviso(AVISO_VOZ) });
   const reducido = useReducedMotion();
   // Al entrar a la app (login o fin del onboarding) se ve una carga hasta que
   // lo de atrás esté listo: la transición terminó (las esferas ya se dibujan)
@@ -42,10 +57,7 @@ export default function Inicio() {
   // vuelve a mostrar. Esferas, ondas, sugerencias y micrófono se pausan solos
   // en otra pestaña (use-en-pausa): Inicio no se redibuja entero al cambiar.
   const trasTransicion = useTrasTransicion();
-  const [revelado, setRevelado] = useState(false);
-  const lista = revelado || (trasTransicion && !cargando);
-  // Queda fija: si después vuelve a cargar (otro espacio), no se tapa otra vez.
-  if (lista && !revelado) setRevelado(true);
+  const lista = useListaUnaVez(trasTransicion && !cargando);
 
   const nombre = usuario?.nombreVisible ?? usuario?.nombre ?? '';
   const paraQuien = espacio?.tipo === 'empresa' ? 'Personalizado para tu despacho' : 'Personalizado para ti';
@@ -132,11 +144,28 @@ export default function Inicio() {
             </Aparecer>
 
             <View style={{ flex: 1, minHeight: 16 }} />
-            <CajaPregunta />
+            <CajaPregunta onPreguntar={() => setAviso(AVISO_ASISTENTE)} onMicrofono={() => void microfono.tocar()} />
           </ScrollView>
         </Animated.View>
 
         <AvisoFlotante mensaje={aviso} onTerminar={quitarAviso} />
+
+        <Modal visible={microfono.aviso !== null} animationType="slide" statusBarTranslucent onRequestClose={microfono.ahoraNo}>
+          <PantallaPermiso
+            icono="microfono"
+            titulo="Activa el"
+            destacado="micrófono"
+            descripcion={
+              microfono.aviso === 'bloqueado'
+                ? 'El micrófono está desactivado para Leggal AI. Actívalo en los Ajustes del teléfono.'
+                : 'Lo usamos solo cuando tocas el botón de voz. No grabamos en segundo plano.'
+            }
+            puntos={PUNTOS_MICROFONO}
+            textoPermitir={microfono.aviso === 'bloqueado' ? 'Abrir Ajustes' : 'Permitir micrófono'}
+            onPermitir={() => void microfono.permitir()}
+            onAhoraNo={microfono.ahoraNo}
+          />
+        </Modal>
         <CargaEntrada lista={lista} />
       </View>
     </ContenidoPestana>

@@ -46,7 +46,7 @@ workflow deja un comentario con el error.
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (489)
+## Pruebas actuales (496)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -548,7 +548,7 @@ Según `docs/api/codigos-borrador-frontend.md` (B27 y B28).
 | Errores | Sin código pedido 410, incorrecto 400, contraseña corta 400 |
 | Cuenta inexistente | Nunca puede restablecer |
 
-### Inicio: `src/features/inicio/__tests__/inicio-test.tsx` (18)
+### Inicio: `src/features/inicio/__tests__/inicio-test.tsx` (23)
 Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión real.
 | Prueba | Qué asegura |
 |---|---|
@@ -562,9 +562,13 @@ Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión rea
 | Próximamente (2) | La lupa y la campana avisan que llegan pronto |
 | El aviso se va solo | A los 2,2 s desaparece |
 | Avatar | Lleva a Más |
-| Asistente | Se ve (sugerencias y caja) pero no se puede tocar; sin "Continuar chat" (no hay chats reales) |
+| Asistente | Se ven las sugerencias, la caja y el micrófono; las sugerencias todavía no se tocan; sin "Continuar chat" (no hay chats reales) |
+| Caja de pregunta | Tocarla avisa "El asistente llega pronto" |
+| Micrófono, primera vez | Explica para qué es (diseño PermisoSistema) antes del aviso del sistema; al permitir pide el permiso y avisa "Las consultas por voz llegan pronto" |
+| Micrófono con permiso | No vuelve a preguntar: avisa directo |
+| Ahora no | Cierra sin pedir el permiso |
+| Negado para siempre (2) | Al negarlo o si ya estaba desactivado, ofrece "Abrir Ajustes" y lo abre |
 | Carga al entrar | Una carga tapa el Inicio mientras se arma detrás; cuando terminó la transición y llegó el espacio se desvanece y se quita sola. El contenido sube un poco al aparecer. Va dentro del contenido de pestaña |
-| Cambiar de espacio | Después, que vuelvan a cargar los datos no tapa otra vez el Inicio ni baja el contenido |
 | Sugerencias en movimiento (4) | La 1 y la 3 hacia la derecha y la 2 hacia la izquierda; cada ciclo corre exactamente una copia (sin salto). En Jest la animación no corre: se prueba `desplazamiento`. Que en el teléfono se mueva sola se revisa a mano |
 
 ### Reanudar sin salto: `src/utils/__tests__/animacion-test.ts` (5)
@@ -636,6 +640,12 @@ se anima es la opacidad de capas ya dibujadas.
 | La tarjeta no cambia | Su borde y fondo son los mismos elegida o no (antes saltaban de golpe) |
 | Capa de elegida fija | Borde morado, halo y sombra siempre están dibujados; al elegir solo aparecen |
 | Check montado | El check ya existe y solo aparece; tocar no monta nada nuevo |
+
+### Carga una sola vez: `src/components/__tests__/carga-entrada-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Sin estar listo | La carga sigue |
+| Ya estuvo lista | Sigue lista aunque la pantalla vuelva a cargar (otro espacio): no la tapa otra vez |
 
 ### Contenido de pestaña: `src/components/__tests__/contenido-pestana-test.tsx` (2)
 | Prueba | Qué asegura |
@@ -769,6 +779,12 @@ Contra la API simulada con sesión real (F38, B45).
   brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
   a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
   pasar por React, así que el contador del control anterior ya no existe.
+- 28 nov 2026 (micrófono del Inicio): pedir el permiso al sistema sin
+  explicarlo antes (fallaron 4), mostrar la pantalla aunque ya tenga permiso
+  (2), no abrir Ajustes si está bloqueado (1), que la carga no quede fija (1)
+  y que la caja no avise (1). Luego se restauró. La prueba anterior de
+  "cambiar de espacio" usaba relojes falsos y dejaba rotas las siguientes
+  pruebas del archivo; se reemplazó por la prueba de `useListaUnaVez`.
 - 28 nov 2026 (repetir el onboarding): que el botón no reinicie la cuenta
   (falló 1), que el @usuario quede tomado (1), que la empresa de antes siga
   (1) y que el RUC quede tomado (1). Luego se restauró.
