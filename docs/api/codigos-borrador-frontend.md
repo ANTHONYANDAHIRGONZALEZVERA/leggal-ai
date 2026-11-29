@@ -64,8 +64,12 @@ Cuerpo: `{ "correo": "...", "codigo": "123456", "contrasena": "..." }`
   (plan B28). La app lleva a "Iniciar sesión".
 - **400** `CODIGO_INCORRECTO` (cuenta un intento) o `VALIDACION` con
   `campos.contrasena` (mismas reglas del registro: 8 a 72 caracteres).
-- **410** `CODIGO_EXPIRADO`: venció, no se pidió o la cuenta no existe (mismo
-  error en los tres casos).
+- **Correo sin cuenta:** exactamente el mismo `400 CODIGO_INCORRECTO`
+  (mismo mensaje y mismos `campos`), haciendo antes el mismo trabajo
+  criptográfico contra un hash falso para que el tiempo tampoco lo delate
+  (como el login). Así `forgot` + `reset` no revelan qué correos tienen cuenta.
+- **410** `CODIGO_EXPIRADO`: solo para una cuenta que existe y cuyo código
+  venció o nunca se pidió.
 - **429** `DEMASIADOS_INTENTOS`.
 
 ## API simulada

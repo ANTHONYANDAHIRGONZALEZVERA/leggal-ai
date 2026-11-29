@@ -57,6 +57,8 @@ export type HerramientasCodigos = {
 const texto = (v: unknown) => (typeof v === 'string' ? v : '');
 
 export function crearRutasCodigos({ responder, fallar, publico, buscarPorCorreo, cambiarCorreo, cerrarSesionesDe }: HerramientasCodigos) {
+  const codigoIncorrecto = () => fallar(400, 'CODIGO_INCORRECTO', 'El código no es correcto.', { codigo: 'El código no es correcto' });
+
   /** Revisa un código: null si es correcto; si no, la respuesta de error. Cuenta el intento. */
   function revisar(pendiente: Codigo | undefined, escrito: string): RespuestaTransporte | null {
     if (!pendiente || Date.now() - pendiente.emitido > VIGENCIA_CODIGO_MS) {
@@ -67,7 +69,7 @@ export function crearRutasCodigos({ responder, fallar, publico, buscarPorCorreo,
     }
     if (escrito !== CODIGO_DE_PRUEBA) {
       pendiente.intentos += 1;
-      return fallar(400, 'CODIGO_INCORRECTO', 'El código no es correcto.', { codigo: 'El código no es correcto' });
+      return codigoIncorrecto();
     }
     return null;
   }
@@ -129,10 +131,13 @@ export function crearRutasCodigos({ responder, fallar, publico, buscarPorCorreo,
       if (contrasena.length < MINIMO_CONTRASENA || contrasena.length > 72) {
         return fallar(400, 'VALIDACION', 'Revisa los datos.', { contrasena: `Mínimo ${MINIMO_CONTRASENA} caracteres` });
       }
+      const persona = buscarPorCorreo(correo);
+      // Sin cuenta: exactamente lo mismo que un código equivocado, así no se
+      // revela qué correos están registrados (pedido de Joel en la #35). El
+      // backend además compara contra un hash falso para que el tiempo tampoco lo delate.
+      if (!persona) return codigoIncorrecto();
       const error = revisar(recuperaciones.get(correo), texto(cuerpo.codigo));
       if (error) return error;
-      const persona = buscarPorCorreo(correo);
-      if (!persona) return fallar(410, 'CODIGO_EXPIRADO', 'El código venció. Pide uno nuevo.');
       persona.contrasena = contrasena;
       recuperaciones.delete(correo);
       cerrarSesionesDe(persona.id);

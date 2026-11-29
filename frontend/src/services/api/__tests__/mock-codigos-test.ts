@@ -122,6 +122,18 @@ describe('API simulada: recuperar la contraseña (B28)', () => {
     expect(await pedir('GET', '/auth/me', undefined, sesion.tokenAcceso)).toMatchObject({ estado: 401, datos: { codigo: 'SESION_REVOCADA' } });
   });
 
+  test('un correo sin cuenta responde igual que un código equivocado: no revela qué correos existen', async () => {
+    await olvide(USUARIO_DEMO.correo);
+    await olvide('nadie@ejemplo.com');
+    const conCuenta = await restablecer({ correo: USUARIO_DEMO.correo, codigo: '000000', contrasena: 'NuevaClave2026!' });
+
+    for (const codigo of ['000000', CODIGO_DE_PRUEBA]) {
+      const sinCuenta = await restablecer({ correo: 'nadie@ejemplo.com', codigo, contrasena: 'NuevaClave2026!' });
+      expect(sinCuenta).toEqual(conCuenta);
+    }
+    expect(conCuenta).toMatchObject({ estado: 400, datos: { codigo: 'CODIGO_INCORRECTO' } });
+  });
+
   test('código incorrecto (400), contraseña corta (400 VALIDACION) y sin haber pedido código (410)', async () => {
     expect((await restablecer({ correo: USUARIO_DEMO.correo, codigo: CODIGO_DE_PRUEBA, contrasena: 'NuevaClave2026!' })).datos.codigo).toBe(
       'CODIGO_EXPIRADO',
@@ -139,6 +151,10 @@ describe('API simulada: recuperar la contraseña (B28)', () => {
   test('una cuenta que no existe nunca puede restablecer', async () => {
     await olvide('nadie@empresa.com');
 
-    expect((await restablecer({ correo: 'nadie@empresa.com', codigo: CODIGO_DE_PRUEBA, contrasena: 'NuevaClave2026!' })).estado).toBe(410);
+    // Mismo 400 que un código equivocado (no 410): no revela que la cuenta no existe.
+    expect(await restablecer({ correo: 'nadie@empresa.com', codigo: CODIGO_DE_PRUEBA, contrasena: 'NuevaClave2026!' })).toMatchObject({
+      estado: 400,
+      datos: { codigo: 'CODIGO_INCORRECTO' },
+    });
   });
 });
