@@ -522,10 +522,11 @@ Pantalla F24 contra la API simulada (B28).
 | Reiniciar | Vuelve a 45 después de reenviar |
 | Formato (4) | 45 → 0:45, 5 → 0:05, 90 → 1:30, 0 → 0:00 |
 
-### API simulada de códigos: `src/services/api/__tests__/mock-codigos-test.ts` (15)
+### API simulada de códigos: `src/services/api/__tests__/mock-codigos-test.ts` (16)
 Según `docs/api/codigos-borrador-frontend.md` (B27 y B28).
 | Prueba | Qué asegura |
 |---|---|
+| Correo sin cuenta | `reset` responde igual que un código equivocado (400 CODIGO_INCORRECTO): no revela qué correos existen |
 | Verificar | Cuenta nueva sin verificar; el código correcto la verifica |
 | Incorrecto | 400 `CODIGO_INCORRECTO` con el campo |
 | Intentos | Tras 5 fallos, 429 aunque luego acierte |
@@ -686,6 +687,8 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
   una letra (1) y que nunca se quite (1; al principio no fallaba ninguna, por
   eso se agregó la prueba "si el servidor no tiene sugerencias"). Luego se
   restauró.
+- 29 nov 2026 (pedido de Joel en la #35): volver a responder 410 a un correo
+  sin cuenta en `reset` (fallaron 2). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la
