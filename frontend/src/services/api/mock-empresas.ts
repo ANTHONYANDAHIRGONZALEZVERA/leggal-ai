@@ -84,7 +84,7 @@ let rucs = new Set<string>();
 /** Espacio personal de cada persona (uno solo: crearlo otra vez devuelve el mismo). */
 let personales = new Map<string, string>();
 /** Empresas creadas en "Crear empresa": su creador queda como Administrador. */
-let creadas: { usuarioId: string; empresa: EmpresaResumen }[] = [];
+let creadas: { usuarioId: string; empresa: EmpresaResumen; ruc: string }[] = [];
 let contador = 0;
 
 /** Ids de las cuentas de prueba de mock.ts. */
@@ -146,6 +146,19 @@ export function reiniciarEmpresas() {
   contador = 0;
 }
 reiniciarEmpresas();
+
+/**
+ * Borra lo que una persona hizo en el onboarding (solicitudes, espacio
+ * personal y empresas creadas, con sus RUC libres otra vez). Lo usa el acceso
+ * rápido de desarrollo para repetir el onboarding de la cuenta nueva.
+ */
+export function olvidarEmpresasDe(usuarioId: string) {
+  solicitudes = solicitudes.filter((s) => s.usuarioId !== usuarioId);
+  intentos.delete(usuarioId);
+  personales.delete(usuarioId);
+  for (const { ruc } of creadas.filter((c) => c.usuarioId === usuarioId)) rucs.delete(ruc);
+  creadas = creadas.filter((c) => c.usuarioId !== usuarioId);
+}
 
 /** Solo pruebas: simula la respuesta del administrador a una solicitud (B40). */
 export function decidirSolicitud(id: string, estado: 'aprobada' | 'rechazada') {
@@ -263,7 +276,7 @@ export function crearRutasEmpresas({ responder, fallar, sesionEnEmpresa }: Herra
         verificada: false,
         tipo: 'empresa' as const,
       };
-      creadas.push({ usuarioId: persona.id, empresa });
+      creadas.push({ usuarioId: persona.id, empresa, ruc });
       return responder(201, {
         ...sesionEnEmpresa(persona, empresa.id),
         empresa,

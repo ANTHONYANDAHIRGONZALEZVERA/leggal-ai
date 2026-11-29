@@ -5,7 +5,7 @@ import type { RespuestaTransporte, Transporte } from './cliente';
 import { RUTAS_AUTH, type UsuarioApi } from './contrato';
 import { leerCarga, leerVencimiento } from './jwt';
 import { crearRutasCodigos, emitirVerificacion, reiniciarCodigos } from './mock-codigos';
-import { crearRutasEmpresas, empresasDe, reiniciarEmpresas } from './mock-empresas';
+import { crearRutasEmpresas, empresasDe, olvidarEmpresasDe, reiniciarEmpresas } from './mock-empresas';
 
 // API simulada (F11): responde dentro de la app como el backend según su
 // contrato (B03, docs/api/auth.md), para avanzar sin servidor. Se activa con
@@ -87,6 +87,19 @@ export function reiniciarMock() {
   reiniciarCodigos();
 }
 reiniciarMock();
+
+/**
+ * Deja la cuenta nueva como recién creada (onboarding pendiente), sin tocar
+ * las demás. Al terminar el onboarding la API simulada la recuerda como
+ * completa hasta recargar la app; así el acceso rápido la puede repetir.
+ */
+export function reiniciarCuentaNueva() {
+  const anterior = usuarios.get(USUARIO_NUEVO.correo);
+  if (anterior?.nombreUsuario && !USUARIOS_TOMADOS.includes(anterior.nombreUsuario)) usuariosTomados.delete(anterior.nombreUsuario);
+  usuarios.set(USUARIO_NUEVO.correo, cuentaDePrueba('usr-nuevo', USUARIO_NUEVO, false));
+  for (const [sid, sesion] of sesiones) if (sesion.usuarioId === 'usr-nuevo') sesiones.delete(sid);
+  olvidarEmpresasDe('usr-nuevo');
+}
 
 function responder(estado: number, cuerpo?: unknown): RespuestaTransporte {
   return {
