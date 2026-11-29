@@ -41,7 +41,13 @@ export const esquemaRefresco = z.strictObject({
   tokenRefresco: z.string().min(1).max(128),
 });
 
+/** B45: la empresa a la que pasa la sesión. Solo el id: el resto lo valida el servidor. */
+export const esquemaCambiarEmpresa = z.strictObject({
+  empresaId: z.uuid('Elige un espacio'),
+});
+
 export type DatosRegistro = z.output<typeof esquemaRegistro>;
+export type DatosCambiarEmpresa = z.output<typeof esquemaCambiarEmpresa>;
 export type DatosLogin = z.output<typeof esquemaLogin>;
 export type DatosRefresco = z.output<typeof esquemaRefresco>;
 

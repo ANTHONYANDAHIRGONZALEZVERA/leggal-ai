@@ -24,9 +24,11 @@ import { ValidacionZodPipe } from '../comun/validacion/validacion-zod.pipe';
 import { ESQUEMA_JWT } from '../swagger';
 import { AuthService } from './auth.service';
 import {
+  type DatosCambiarEmpresa,
   type DatosLogin,
   type DatosRefresco,
   type DatosRegistro,
+  esquemaCambiarEmpresa,
   esquemaLogin,
   esquemaRefresco,
   esquemaRegistro,
@@ -120,6 +122,36 @@ export class AuthController {
   @error(403, 'USUARIO_INACTIVO')
   obtenerYo(@UsuarioActual() sesion: SesionActual): Promise<RespuestaYo> {
     return this.auth.obtenerYo(sesion);
+  }
+
+  @Post('switch-tenant')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth(ESQUEMA_JWT)
+  @ApiOperation({
+    summary: 'Cambiar de empresa en la misma sesión (tokens nuevos con su tid)',
+    description:
+      'Exige membresía activa. El refresh anterior deja de servir: no enviar a la vez que un refresh.',
+  })
+  @ApiBody({ schema: esquemaOpenApi(esquemaCambiarEmpresa) })
+  @ApiResponse({
+    status: 200,
+    description: 'Sesión en la empresa',
+    schema: SESION,
+  })
+  @error(400, 'VALIDACION')
+  @error(
+    401,
+    'NO_AUTENTICADO, TOKEN_INVALIDO, TOKEN_EXPIRADO o SESION_REVOCADA',
+  )
+  @error(403, 'USUARIO_INACTIVO o SIN_ACCESO_EMPRESA')
+  cambiarEmpresa(
+    @Body(new ValidacionZodPipe(esquemaCambiarEmpresa))
+    { empresaId }: DatosCambiarEmpresa,
+    @UsuarioActual() sesion: SesionActual,
+    @Contexto() contexto: ContextoPeticion,
+  ): Promise<RespuestaSesion> {
+    return this.auth.cambiarEmpresa(sesion, empresaId, contexto);
   }
 
   @Post('logout')

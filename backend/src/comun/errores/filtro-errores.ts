@@ -46,6 +46,14 @@ export class FiltroErrores implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost): void {
     const respuesta = host.switchToHttp().getResponse<Response>();
     const [estado, cuerpo] = this.traducir(error);
+    // El contrato pide Retry-After en los 429: la app espera eso antes de
+    // reintentar, en lugar de adivinar.
+    if (error instanceof ErrorApi && error.reintentarEnSegundos !== undefined) {
+      respuesta.setHeader(
+        'Retry-After',
+        String(Math.max(1, Math.ceil(error.reintentarEnSegundos))),
+      );
+    }
     respuesta.status(estado).json(cuerpo);
   }
 

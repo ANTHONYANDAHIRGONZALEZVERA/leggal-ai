@@ -24,6 +24,7 @@ import { TokensService } from './tokens.service';
   ],
   controllers: [AuthController],
   providers: [AuthService, TokensService, JwtAuthGuard],
-  exports: [TokensService, JwtAuthGuard],
+  // AuthService: las empresas (B35, B39) abren la sesión en la empresa nueva.
+  exports: [AuthService, TokensService, JwtAuthGuard],
 })
 export class AuthModule {}
