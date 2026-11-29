@@ -82,6 +82,13 @@ function Navegacion() {
         <Stack.Screen name="tour" options={{ gestureEnabled: false }} />
         <Stack.Screen name="espacios" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="mis-empresas" options={{ animation: 'ios_from_right' }} />
+        {/* Administración de la empresa (F35-F37, F39) y "No tienes permiso" (F40). */}
+        <Stack.Screen name="administrar-empresa" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="miembros" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="miembro/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="solicitudes" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="permisos" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="sin-permiso" options={{ animation: 'fade' }} />
       </Stack.Protected>
     </Stack>
   );

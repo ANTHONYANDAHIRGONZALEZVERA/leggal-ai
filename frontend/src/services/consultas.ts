@@ -1,17 +1,29 @@
-import { QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+
+import { reaccionarAlAcceso, valeReintentar } from './acceso';
 
 // Caché de datos del servidor (TanStack Query) para toda la app.
 export function crearClienteConsultas() {
-  return new QueryClient({
+  const cliente: QueryClient = new QueryClient({
+    // Los 403 de permisos se manejan igual en toda la app (F40, services/acceso.ts).
+    // Una acción que ya los resuelve por su cuenta lleva `meta: { accesoPropio: true }`.
+    queryCache: new QueryCache({ onError: (error) => reaccionarAlAcceso(error, cliente, { esAccion: false }) }),
+    mutationCache: new MutationCache({
+      onError: (error, _variables, _contexto, accion) => {
+        if (!accion.meta?.accesoPropio) reaccionarAlAcceso(error, cliente, { esAccion: true });
+      },
+    }),
     defaultOptions: {
       // Los datos se consideran frescos 5 minutos; si una consulta falla se
-      // reintenta 2 veces. Las acciones (login, registro) no se reintentan
-      // solas: la persona decide si vuelve a enviar.
+      // reintenta 2 veces, salvo un 4xx (sin permiso, no existe): repetirla
+      // daría lo mismo y solo gasta datos y batería. Las acciones (login,
+      // registro) no se reintentan solas: la persona decide si vuelve a enviar.
       // Sin red (services/conexion.ts) las consultas esperan y se reanudan al
       // volver la conexión. Las acciones no esperan: fallan enseguida con
       // "No hay conexión" para que la persona sepa qué pasó.
-      queries: { staleTime: 5 * 60 * 1000, retry: 2 },
+      queries: { staleTime: 5 * 60 * 1000, retry: valeReintentar },
       mutations: { retry: false, networkMode: 'always' },
     },
   });
+  return cliente;
 }

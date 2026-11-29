@@ -118,7 +118,12 @@ export default function Mas() {
           <SeccionMenu
             titulo="Empresa"
             opciones={[
-              opcion('Administrar empresa', 'maletin', VIOLETA, espacio.rol === 'Administrador' ? { insignia: 'Admin' } : undefined),
+              // Para cualquier rol: si no le alcanza, el servidor responde SIN_PERMISO
+              // y la pantalla muestra "No tienes permiso" con lo que sí puede hacer (F40).
+              opcion('Administrar empresa', 'maletin', VIOLETA, {
+                onPress: () => router.push('/administrar-empresa'),
+                ...(espacio.rol === 'Administrador' && { insignia: 'Admin' }),
+              }),
               opcion('Validación de la IA', 'escudo', TURQUESA),
               opcion('Bitácora de auditoría', 'reloj', AZUL),
             ]}
