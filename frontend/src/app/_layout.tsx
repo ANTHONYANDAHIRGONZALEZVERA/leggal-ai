@@ -78,6 +78,8 @@ function Navegacion() {
       </Stack.Protected>
       <Stack.Protected guard={acceso === 'app'}>
         <Stack.Screen name="(tabs)" />
+        {/* Tour (F32): una vez, al terminar el onboarding. Sin gesto de volver: no hay a dónde. */}
+        <Stack.Screen name="tour" options={{ gestureEnabled: false }} />
         <Stack.Screen name="espacios" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="mis-empresas" options={{ animation: 'ios_from_right' }} />
       </Stack.Protected>
