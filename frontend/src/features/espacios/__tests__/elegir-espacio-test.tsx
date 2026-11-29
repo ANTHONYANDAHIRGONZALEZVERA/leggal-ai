@@ -1,3 +1,5 @@
+import { useNetInfo } from '@react-native-community/netinfo';
+import { onlineManager } from '@tanstack/react-query';
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
@@ -16,6 +18,7 @@ import type { RespuestaYoApi } from '@/services/api/contrato';
 import { crearClienteConsultas } from '@/services/consultas';
 import { useSesion } from '@/services/sesion';
 
+jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-router', () => ({
@@ -140,5 +143,24 @@ describe('Elige tu espacio', () => {
     await user.press(await screen.findByRole('button', { name: '+ Registrar nueva empresa' }));
 
     expect(await screen.findByText('Registrar otra empresa llega pronto')).toBeOnTheScreen();
+  });
+
+  test('sin red y sin sus espacios cargados muestra "Sin conexión" y deja volver', async () => {
+    const user = userEvent.setup();
+    await entrar(USUARIO_DEMO);
+    jest.mocked(useNetInfo).mockReturnValue({ isConnected: false, isInternetReachable: false } as ReturnType<typeof useNetInfo>);
+    // Como en la app sin red: la consulta espera en vez de fallar.
+    onlineManager.setOnline(false);
+    try {
+      await renderizar(<Espacios />);
+
+      expect(screen.getByText('conexión')).toBeOnTheScreen();
+      expect(screen.queryByText('Cargando tus espacios…')).not.toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: 'Volver' }));
+      expect(router.back).toHaveBeenCalled();
+    } finally {
+      onlineManager.setOnline(true);
+      jest.mocked(useNetInfo).mockReturnValue({ isConnected: true, isInternetReachable: true } as ReturnType<typeof useNetInfo>);
+    }
   });
 });

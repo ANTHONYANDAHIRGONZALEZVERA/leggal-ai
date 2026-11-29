@@ -53,6 +53,12 @@ const variantes = {
     texto: colors.texto,
     tipo: 'botonPequeno',
   },
+  // "Reportar problema" e "Ir al inicio" de los estados: blanco, secundario.
+  blanco: {
+    contenedor: { height: 50, borderRadius: 16, backgroundColor: colors.superficie },
+    texto: colors.texto,
+    tipo: 'botonPequeno',
+  },
   // "Cancelar solicitud": solo texto, en rojo (acción que deshace algo).
   textoPeligro: {
     contenedor: { height: sizes.botonPequeno, borderRadius: radius.boton },
@@ -65,13 +71,15 @@ type Props = {
   titulo: string;
   variante?: keyof typeof variantes;
   icono?: NombreIcono;
+  /** El ícono va antes del texto ("Reintentar"); por defecto, después. */
+  iconoAlInicio?: boolean;
   cargando?: boolean;
   deshabilitado?: boolean;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 };
 
-export function Boton({ titulo, variante = 'oscuro', icono, cargando, deshabilitado, onPress, style }: Props) {
+export function Boton({ titulo, variante = 'oscuro', icono, iconoAlInicio, cargando, deshabilitado, onPress, style }: Props) {
   const v = variantes[variante];
   // El de Google siempre lleva su logo a la izquierda; el resto, ícono opcional a la derecha.
   const iconoIzquierda = variante === 'google' ? 'google' : undefined;
@@ -98,10 +106,11 @@ export function Boton({ titulo, variante = 'oscuro', icono, cargando, deshabilit
       ) : (
         <>
           {iconoIzquierda && <Icono nombre={iconoIzquierda} />}
+          {icono && iconoAlInicio && <Icono nombre={icono} tamano={18} color={v.texto} />}
           <Texto variante={v.tipo} style={{ color: v.texto }}>
             {titulo}
           </Texto>
-          {icono && <Icono nombre={icono} tamano={18} color={v.texto} />}
+          {icono && !iconoAlInicio && <Icono nombre={icono} tamano={18} color={v.texto} />}
         </>
       )}
     </Presionable>

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AvisosAnfitrion } from '@/components/aviso-flotante';
+import { conectarConsultasALaRed } from '@/services/conexion';
 import { crearClienteConsultas } from '@/services/consultas';
 import { marcarAppAbierta } from '@/services/entrada';
 import { useAcceso, useSesionLeida } from '@/services/sesion';
@@ -17,6 +18,8 @@ import { colors, fuentes } from '@/theme';
 // del sistema, ni el Login a quien ya había entrado, ni el Inicio a quien
 // tiene la sesión cerrada desde otro lado.
 SplashScreen.preventAutoHideAsync();
+// Las consultas saben cuándo no hay red (F26).
+conectarConsultasALaRed();
 
 export default function RootLayout() {
   const [fuentesCargadas, errorFuentes] = useFonts(fuentes);

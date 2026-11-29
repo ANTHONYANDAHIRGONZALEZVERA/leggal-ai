@@ -10,6 +10,7 @@ import { renderizar } from '@/pruebas/renderizar';
 import { reiniciarMock, USUARIO_DEMO } from '@/services/api/mock';
 import { useSesion } from '@/services/sesion';
 
+jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-router', () => ({

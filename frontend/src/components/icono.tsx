@@ -47,6 +47,10 @@ const trazos = {
   personas: { d: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4-6', grosor: 2 },
   red: { d: 'M6 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM10 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 7l8 1M7 8l2 8M17 10l-6 7', grosor: 2 },
   microfono: { d: 'M12 3c1.7 0 3 1.3 3 3v5c0 1.7-1.3 3-3 3s-3-1.3-3-3V6c0-1.7 1.3-3 3-3zM5 11c0 3.9 3.1 7 7 7s7-3.1 7-7M12 18v3', grosor: 2 },
+  // Estados (F26): sin conexión, algo salió mal y reintentar.
+  sinRed: { d: 'M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18', grosor: 1.9 },
+  alerta: { d: 'M12 3l9 16H3zM12 10v4M12 17h.01', grosor: 1.9 },
+  reintentar: { d: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5', grosor: 2.2 },
 } as const;
 
 // Logo de Google: cuatro rellenos de color en un viewBox 48×48.

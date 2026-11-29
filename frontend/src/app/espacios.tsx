@@ -12,6 +12,7 @@ import { BotonVolver } from '@/components/boton-volver';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
+import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { consultarYo } from '@/features/auth/api';
 import { espaciosParaElegir } from '@/features/espacios/espacios';
 import { TarjetaEspacio } from '@/features/espacios/tarjeta-espacio';
@@ -38,6 +39,8 @@ export default function Espacios() {
   const cambiar = useCambiarEspacio({ alTerminar: volver });
   const soloPersonal = espacios.length > 0 && espacios.every((e) => e.tipo === 'personal');
   const inicialesPersona = iniciales(usuario?.nombreVisible ?? usuario?.nombre ?? '');
+  // Sin sus espacios no hay nada que elegir: "Sin conexión" o "Algo salió mal".
+  const estado = usePantallaDeEstado(yo, { onVolver: volver });
 
   function entrar() {
     if (!elegido) return;
@@ -45,6 +48,8 @@ export default function Espacios() {
     if (elegido.id === actual?.id) volver();
     else cambiar.mutate(elegido.id);
   }
+
+  if (estado) return estado;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
@@ -87,7 +92,7 @@ export default function Espacios() {
 
           <View style={{ flex: 1, minHeight: spacing.xl }} />
           <View style={{ gap: 12, paddingBottom: spacing.xl }}>
-            <AvisoError mensaje={cambiar.error?.message ?? yo.error?.message} />
+            <AvisoError mensaje={cambiar.error?.message} />
             {elegido && (
               <Boton titulo={`Entrar a ${elegido.nombre}`} icono="flecha" cargando={cambiar.isPending} onPress={entrar} />
             )}

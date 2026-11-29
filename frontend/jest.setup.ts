@@ -22,6 +22,9 @@ jest.mock('@/components/use-tras-transicion', () => ({
   useTrasTransicion: () => true,
 }));
 
+// Red (NetInfo): en Jest no hay módulo nativo; por defecto hay conexión.
+jest.mock('@react-native-community/netinfo', () => require('@react-native-community/netinfo/jest/netinfo-mock.js'));
+
 // Micrófono (expo-audio): en Jest no hay módulo nativo. Por defecto el permiso
 // todavía se puede pedir; cada prueba cambia la respuesta si necesita otra.
 jest.mock('expo-audio', () => ({

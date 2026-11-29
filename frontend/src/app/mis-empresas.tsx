@@ -1,14 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aparecer } from '@/components/aparecer';
-import { AvisoError } from '@/components/aviso-error';
 import { Boton } from '@/components/boton';
 import { BotonVolver } from '@/components/boton-volver';
 import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
+import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { consultarYo } from '@/features/auth/api';
 import { type EstadoEmpresa, estadoEmpresa, misEmpresas } from '@/features/espacios/espacios';
 import { TarjetaEspacio } from '@/features/espacios/tarjeta-espacio';
@@ -34,6 +35,9 @@ export default function MisEmpresas() {
   const empresas = yo.data ? misEmpresas(yo.data.empresas) : [];
   const activa = yo.data ? espacioActivo(yo.data) : null;
   const inicialesPersona = iniciales(usuario?.nombreVisible ?? usuario?.nombre ?? '');
+  // Sin sus empresas no hay nada que mostrar: "Sin conexión" o "Algo salió mal".
+  const estado = usePantallaDeEstado(yo, { onVolver: () => (router.canGoBack() ? router.back() : router.replace('/mas')) });
+  if (estado) return estado;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
@@ -73,7 +77,6 @@ export default function MisEmpresas() {
 
           <View style={{ flex: 1, minHeight: spacing.xl }} />
           <View style={{ gap: 12, paddingBottom: spacing.xl }}>
-            <AvisoError mensaje={yo.error?.message} />
             <Boton titulo="Unirme a otra empresa" variante="vidrio" onPress={() => avisar('Unirte a otra empresa llega pronto')} />
             <Boton titulo="Crear empresa" onPress={() => avisar('Crear otra empresa llega pronto')} />
           </View>
