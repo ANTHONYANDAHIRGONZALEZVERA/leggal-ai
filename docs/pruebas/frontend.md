@@ -46,7 +46,7 @@ workflow deja un comentario con el error.
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (439)
+## Pruebas actuales (470)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -145,12 +145,13 @@ Desde F10 la pantalla no navega: guarda la sesión y la navegación (probada en
 | Onboarding hecho en otro dispositivo | El usuario al día del refresh lleva a Inicio, no al paso 1/5 |
 | Sin red al abrir | Entra igual con la sesión guardada |
 
-### Acceso rápido de desarrollo: `src/features/auth/__tests__/acceso-rapido-dev-test.tsx` (3)
+### Acceso rápido de desarrollo: `src/features/auth/__tests__/acceso-rapido-dev-test.tsx` (4)
 Botones del Login que solo existen en desarrollo con la API simulada.
 | Prueba | Qué asegura |
 |---|---|
 | Visible | Aparece con `__DEV__` y la API simulada |
-| Demo · Inicio | Entra con `demo@leggal.ai` (onboarding hecho) |
+| Demo · Empresa | Entra con `demo@leggal.ai` (onboarding hecho, en empresas) |
+| Personal · Inicio | Entra con `personal@leggal.ai` (modo Personal): onboarding hecho y solo su espacio personal |
 | Cuenta nueva · Onboarding | Entra con `nuevo@leggal.ai` (onboarding pendiente, "Andrea Ruiz") |
 
 ### Cerrar sesión: `src/features/auth/__tests__/cerrar-sesion-test.ts` (3)
@@ -236,7 +237,7 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Plataforma y versión | `X-Dispositivo: android` y `X-Version-App: 1.0.0` por separado |
 | Sin versión | No envía `X-Version-App` |
 
-### API simulada: `src/services/api/__tests__/mock-test.ts` (25)
+### API simulada: `src/services/api/__tests__/mock-test.ts` (29)
 `transporteSimulado` (F11). Debe comportarse como el backend según su contrato
 (B03, `docs/api/auth.md`).
 | Prueba | Qué asegura |
@@ -254,7 +255,7 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Refresh reusado | Se toma como robo: 401 `SESION_REVOCADA` y se cierran todas las sesiones de la persona |
 | Logout | 204 con `Bearer`; cierra solo esa sesión, la otra sigue |
 | Logout repetido / sin token | Idempotente (204); sin token 401 `NO_AUTENTICADO` |
-| Me | Usuario y sus empresas (la demo ya es Administrador de ACCONS) |
+| Me | Usuario y sus espacios (la demo: ACCONS como Administrador, Bufete Andrade como Abogado/a, su espacio personal y una solicitud pendiente) |
 | Me con sesión cerrada | 401 `SESION_REVOCADA` |
 | Ruta desconocida | 404 que dice qué ruta falta |
 | Recargar la app | Un refresh de antes de recargar sirve una vez (el backend real no olvida sesiones); reusarlo da `SESION_REVOCADA` |
@@ -266,6 +267,10 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Sin repetidos (F30) | Nunca repite una sugerencia |
 | Reglas (F30) | Todas las sugerencias cumplen las reglas del @usuario |
 | Sin nombre (F30) | No sugiere nada |
+| Cambiar de espacio (B45) | `POST /auth/switch-tenant` a un espacio donde es miembro activo: tokens nuevos con ese `tid`, en la misma sesión, y `/auth/me` lo da como activo |
+| El espacio se mantiene | Al renovar el token, el `tid` sigue siendo el elegido |
+| Sin acceso | A una empresa con la solicitud pendiente o ajena: 403 `SIN_ACCESO_EMPRESA` y no cambia |
+| Datos inválidos | Sin espacio: 400 `VALIDACION`; sin sesión: 401 |
 
 ### Errores en formularios: `src/services/api/__tests__/errores-formulario-test.ts` (5)
 `aplicarErrorApi` (F09).
@@ -552,7 +557,8 @@ Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión rea
 | Empresa creada | Su empresa y "Personalizado para tu despacho" |
 | Solicitud pendiente | Trabaja en su espacio personal, no en la empresa |
 | Acceso inmediato | La empresa a la que entró con `DIR-8M3` |
-| Próximamente (3) | Selector de espacio, lupa y campana avisan que llegan pronto |
+| Selector de espacio | Abre "Elige tu espacio" (F38) |
+| Próximamente (2) | La lupa y la campana avisan que llegan pronto |
 | El aviso se va solo | A los 2,2 s desaparece |
 | Avatar | Lleva a Más |
 | Pausa (2) | A la vista, esferas, anillo y ondas se animan; en otra pestaña se pausan (las pestañas nativas dejan Inicio montado) |
@@ -589,6 +595,41 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
 | Sin empresas | Su espacio personal |
 | Solicitud en espera | Nunca es el espacio activo |
 | Sin nada | Ninguno |
+
+### Espacios: `src/features/espacios/__tests__/espacios-test.ts` (11)
+Qué espacios se ven y cómo (F38).
+| Prueba | Qué asegura |
+|---|---|
+| Modo Personal | Solo su espacio personal |
+| Modo Empresa | Sus empresas primero y el espacio personal al final |
+| Solicitud pendiente | No se puede elegir, pero sí aparece en Mis empresas |
+| Estado | En uso, Activa o Solicitud pendiente |
+| Descripción | El rol, o "Solo tú · privado" en el personal |
+| Iniciales (6) | Sin sufijos legales ni conectores: "ACCONS S.A.S." → AC, "Bufete Andrade & Asociados" → BA |
+
+### Elige tu espacio: `src/features/espacios/__tests__/elegir-espacio-test.tsx` (6)
+Contra la API simulada con sesión real (F38, B45).
+| Prueba | Qué asegura |
+|---|---|
+| Modo Empresa | Sus empresas y su espacio personal, con la que está en uso elegida; la solicitud pendiente no aparece |
+| Modo Personal | Solo su espacio personal, con la explicación para trabajar con un equipo |
+| Entrar a otra empresa | Token con su `tid`, la caché de la empresa anterior vacía y, **en el instante en que vuelve al Inicio**, `/auth/me` ya trae la empresa nueva |
+| Al espacio personal | También se puede pasar a él |
+| La que ya está en uso | Vuelve sin pedir nada al servidor |
+| Registrar nueva empresa | Avisa que llega pronto |
+
+### Más y Mis empresas: `src/features/mas/__tests__/mas-test.tsx` (9)
+| Prueba | Qué asegura |
+|---|---|
+| En una empresa | Perfil, "Rol · Empresa", empresa activa y sección Empresa con "Admin" si es Administrador |
+| Otro rol | Sin "Admin" |
+| Espacio personal | Sin sección Empresa |
+| Navegación | "Cambiar" abre Elige tu espacio y "Mis empresas" su pantalla |
+| Próximamente | Lo que aún no existe lo avisa |
+| Cerrar sesión | Pide confirmación: con Cancelar sigue dentro, con Cerrar sesión sale |
+| Mis empresas | Todas con su estado y el espacio personal al final |
+| "En uso" | Sigue al espacio elegido |
+| Unirse o crear | Avisan que llegan pronto |
 
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
@@ -675,6 +716,15 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
   brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
   a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
   pasar por React, así que el contador del control anterior ya no existe.
+- 28 nov 2026 (cuenta personal de prueba): darle las empresas de la demo
+  (falló 1). Luego se restauró.
+- 28 nov 2026 (espacios, F38): no borrar los datos de la empresa anterior
+  (falló 1), volver al Inicio sin esperar la empresa nueva (1; al principio
+  no fallaba ninguna, por eso la prueba ahora mira la caché en el instante en
+  que vuelve), dejar elegir una solicitud pendiente (2), que el servidor
+  simulado deje entrar con la solicitud pendiente (1), sección Empresa en el
+  espacio personal (6), cerrar sesión sin confirmar (1) y el espacio personal
+  primero (2). Luego se restauró.
 - 27 nov 2026 (curva de las cajas del código): con la curva como texto
   `"cubic-bezier(...)"`, que en Android rompe la pantalla, `npm run tipos`
   marca el error (1). Antes no lo marcaba porque `expo-env.d.ts` traía los

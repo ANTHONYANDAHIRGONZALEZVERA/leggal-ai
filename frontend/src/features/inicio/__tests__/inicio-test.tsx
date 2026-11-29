@@ -110,8 +110,18 @@ describe('Inicio', () => {
     expect(await screen.findByText('Consultora Jurídica Andina')).toBeOnTheScreen();
   });
 
+  test('el selector de espacio abre "Elige tu espacio"', async () => {
+    await entrar(USUARIO_DEMO);
+    const user = userEvent.setup();
+    await renderizar(<Inicio />);
+    await screen.findByText('ACCONS S.A.S.');
+
+    await user.press(selector());
+
+    expect(router.push).toHaveBeenCalledWith('/espacios');
+  });
+
   test.each([
-    ['el selector de espacio', () => selector(), 'Cambiar de espacio llega pronto'],
     ['la lupa', () => screen.getByRole('button', { name: 'Buscar' }), 'La búsqueda llega pronto'],
     ['la campana', () => screen.getByRole('button', { name: 'Notificaciones' }), 'Las notificaciones llegan pronto'],
   ])('%s avisa que llega pronto', async (_que, boton, mensaje) => {

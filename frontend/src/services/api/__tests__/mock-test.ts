@@ -2,6 +2,7 @@ import { esquemaUsuario } from '@/features/onboarding/usuario';
 
 import { leerCarga, leerVencimiento } from '../jwt';
 import { reiniciarMock, transporteSimulado, USUARIO_DEMO, VIDA_TOKEN_MS } from '../mock';
+import { ESPACIOS_DEMO } from '../mock-empresas';
 
 // API simulada (F11). Debe responder como el backend según su contrato (B03,
 // docs/api/auth.md) para que lo probado con ella siga valiendo con el servidor real.
@@ -174,19 +175,16 @@ describe('API simulada: logout y me', () => {
     expect(await post('/auth/logout')).toMatchObject({ estado: 401, datos: { codigo: 'NO_AUTENTICADO' } });
   });
 
-  test('me devuelve el usuario y sus empresas (la demo ya es Administrador de ACCONS)', async () => {
+  test('me devuelve el usuario y sus espacios (la demo: dos empresas, su espacio personal y una solicitud pendiente)', async () => {
     const { datos } = await entrarDemo();
 
     const r = await pedir('GET', '/auth/me', undefined, datos.tokenAcceso);
 
     expect(r).toMatchObject({
       estado: 200,
-      datos: {
-        usuario: { id: 'usr-demo', correo: 'demo@leggal.ai' },
-        empresaActivaId: null,
-        empresas: [{ id: 'emp-accons', nombre: 'ACCONS S.A.S.', tipo: 'empresa', rol: 'Administrador', estadoMembresia: 'activa' }],
-      },
+      datos: { usuario: { id: 'usr-demo', correo: 'demo@leggal.ai' }, empresaActivaId: null, empresas: ESPACIOS_DEMO },
     });
+    expect(ESPACIOS_DEMO[0]).toEqual({ id: 'emp-accons', nombre: 'ACCONS S.A.S.', tipo: 'empresa', rol: 'Administrador', estadoMembresia: 'activa' });
   });
 
   test('me con una sesión cerrada responde 401 SESION_REVOCADA', async () => {
@@ -282,5 +280,48 @@ describe('API simulada: recargar la app', () => {
 
     const r = await post('/auth/refresh', { tokenRefresco: datos.tokenRefresco });
     expect(r).toMatchObject({ estado: 401, datos: { codigo: 'REFRESCO_INVALIDO' } });
+  });
+});
+
+// Elegir el espacio de trabajo (B45, propuesta del frontend).
+describe('API simulada: cambiar de espacio', () => {
+  const cambiar = (empresaId: unknown, token: string) => post('/auth/switch-tenant', { empresaId }, token);
+
+  test('a un espacio donde es miembro activo: tokens nuevos con su tid, en la misma sesión', async () => {
+    const { datos } = await entrarDemo();
+
+    const r = await cambiar('emp-andrade', datos.tokenAcceso);
+
+    expect(r.estado).toBe(200);
+    expect(leerCarga(r.datos.tokenAcceso)).toMatchObject({ sub: 'usr-demo', tid: 'emp-andrade', sid: leerCarga(datos.tokenAcceso)?.sid });
+    expect(r.datos.tokenRefresco).not.toBe(datos.tokenRefresco);
+    const yo = await pedir('GET', '/auth/me', undefined, r.datos.tokenAcceso);
+    expect(yo.datos.empresaActivaId).toBe('emp-andrade');
+  });
+
+  test('el espacio se mantiene al renovar el token', async () => {
+    const { datos } = await entrarDemo();
+    const cambio = await cambiar('esp-demo', datos.tokenAcceso);
+
+    const r = await post('/auth/refresh', { tokenRefresco: cambio.datos.tokenRefresco });
+
+    expect(leerCarga(r.datos.tokenAcceso)?.tid).toBe('esp-demo');
+  });
+
+  test('a una empresa con la solicitud pendiente o ajena: 403 SIN_ACCESO_EMPRESA y no cambia', async () => {
+    const { datos } = await entrarDemo();
+
+    for (const id of ['emp-notaria', 'emp-que-no-es-suya']) {
+      expect(await cambiar(id, datos.tokenAcceso)).toMatchObject({ estado: 403, datos: { codigo: 'SIN_ACCESO_EMPRESA' } });
+    }
+    const yo = await pedir('GET', '/auth/me', undefined, datos.tokenAcceso);
+    expect(yo.datos.empresaActivaId).toBeNull();
+  });
+
+  test('sin espacio: 400 VALIDACION; sin sesión: 401', async () => {
+    const { datos } = await entrarDemo();
+
+    expect(await cambiar('', datos.tokenAcceso)).toMatchObject({ estado: 400, datos: { codigo: 'VALIDACION', campos: { empresaId: expect.any(String) } } });
+    expect((await post('/auth/switch-tenant', { empresaId: 'emp-andrade' })).estado).toBe(401);
   });
 });

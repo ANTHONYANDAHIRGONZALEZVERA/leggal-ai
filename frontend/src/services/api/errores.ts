@@ -29,6 +29,7 @@ const mensajes: Record<string, string> = {
   CODIGO_INVALIDO: 'Ese código no existe. Revisa que esté bien escrito.',
   CODIGO_VENCIDO: 'Ese código ya no sirve. Pide uno nuevo al administrador de tu empresa.',
   YA_ES_MIEMBRO: 'Ya eres parte de esa empresa.',
+  SIN_ACCESO_EMPRESA: 'Ya no tienes acceso a ese espacio. Elige otro.',
   SOLICITUD_EXISTENTE: 'Ya pediste unirte a esa empresa. Espera la respuesta del administrador.',
   RUC_EN_USO: 'Ya hay una empresa registrada con este RUC.',
   // Onboarding (B34): otra persona tomó el @usuario mientras se llenaban los pasos.
