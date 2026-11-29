@@ -1,4 +1,4 @@
-import { Canvas, Circle, SweepGradient, vec } from '@shopify/react-native-skia';
+import { Canvas, Group, Circle, SweepGradient, vec } from '@shopify/react-native-skia';
 import { Image } from 'expo-image';
 import { View } from 'react-native';
 import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
@@ -66,11 +66,15 @@ export function AvatarEsfera({ nombre, foto, onSubirFoto }: Props) {
         ]}>
         {/* Skia: se dibuja cuando la pantalla terminó de entrar. */}
         <DespuesDeTransicion>
-          <Canvas style={{ width: ARO, height: ARO }}>
-            <Circle cx={ARO / 2} cy={ARO / 2} r={(ARO - GROSOR_ARO) / 2} style="stroke" strokeWidth={GROSOR_ARO}>
-              <SweepGradient c={vec(ARO / 2, ARO / 2)} colors={IRIS} />
-            </Circle>
-          </Canvas>
+          {(aparicion) => (
+            <Canvas style={{ width: ARO, height: ARO }}>
+              <Group opacity={aparicion}>
+                <Circle cx={ARO / 2} cy={ARO / 2} r={(ARO - GROSOR_ARO) / 2} style="stroke" strokeWidth={GROSOR_ARO}>
+                  <SweepGradient c={vec(ARO / 2, ARO / 2)} colors={IRIS} />
+                </Circle>
+              </Group>
+            </Canvas>
+          )}
         </DespuesDeTransicion>
       </Animated.View>
 

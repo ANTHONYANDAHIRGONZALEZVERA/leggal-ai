@@ -1,4 +1,4 @@
-import { Canvas, DashPathEffect, Line, vec } from '@shopify/react-native-skia';
+import { Canvas, DashPathEffect, Group, Line, vec } from '@shopify/react-native-skia';
 import { useEffect, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import { cancelAnimation, useDerivedValue, useReducedMotion, useSharedValue } from 'react-native-reanimated';
@@ -77,13 +77,17 @@ export function IlustracionEquipo() {
       {ancho > 0 && (
         // Skia: las líneas se dibujan cuando la pantalla terminó de entrar.
         <DespuesDeTransicion style={{ position: 'absolute', left: 0, top: 0, width: ancho, height: ALTO }}>
-          <Canvas style={{ width: ancho, height: ALTO }}>
-            {NODOS.map(({ x, y }) => (
-              <Line key={`${x},${y}`} p1={vec(cx, cy)} p2={vec(cx + x, cy + y)} color="#9C8FE8" strokeWidth={1.5} style="stroke">
-                <DashPathEffect intervals={[3, 5]} phase={fase} />
-              </Line>
-            ))}
-          </Canvas>
+          {(aparicion) => (
+            <Canvas style={{ width: ancho, height: ALTO }}>
+              <Group opacity={aparicion}>
+                {NODOS.map(({ x, y }) => (
+                  <Line key={`${x},${y}`} p1={vec(cx, cy)} p2={vec(cx + x, cy + y)} color="#9C8FE8" strokeWidth={1.5} style="stroke">
+                    <DashPathEffect intervals={[3, 5]} phase={fase} />
+                  </Line>
+                ))}
+              </Group>
+            </Canvas>
+          )}
         </DespuesDeTransicion>
       )}
       {ancho > 0 &&

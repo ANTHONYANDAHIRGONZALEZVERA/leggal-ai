@@ -46,7 +46,7 @@ workflow deja un comentario con el error.
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (496)
+## Pruebas actuales (495)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -602,7 +602,7 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
 | Solicitud en espera | Nunca es el espacio activo |
 | Sin nada | Ninguno |
 
-### Después de la transición: `src/components/__tests__/use-tras-transicion-test.tsx` (4) y `despues-de-transicion-test.tsx` (2)
+### Después de la transición: `src/components/__tests__/use-tras-transicion-test.tsx` (4) y `despues-de-transicion-test.tsx` (3)
 Las esferas y ondas (Skia) se dibujan cuando la pantalla terminó de entrar,
 para que la transición no se trabe en celulares de gama baja. En el resto de
 pruebas `jest.setup.ts` hace que se dibujen enseguida.
@@ -613,7 +613,8 @@ pruebas `jest.setup.ts` hace que se dibujen enseguida.
 | Respaldo | Sin aviso (primera pantalla, pestañas), igual se dibuja a los 400 ms |
 | Limpieza | Al terminar deja de escuchar y apaga su reloj |
 | Mientras entra | `DespuesDeTransicion` no dibuja nada |
-| Ya entró | Lo dibuja |
+| Ya entró | Lo dibuja y le pasa la opacidad de aparición, para el fundido dentro del Canvas |
+| Sin vista con opacidad | No envuelve el Canvas en una vista con opacidad: en Android un Canvas creado dentro de una vista invisible a veces no se dibujaba (esferas y ondas en blanco) |
 
 ### Pausa fuera de foco: `src/components/__tests__/use-en-pausa-test.tsx` (3)
 En un Stack las pantallas de atrás siguen montadas (en el 5/5 siguen vivas la
@@ -646,12 +647,6 @@ se anima es la opacidad de capas ya dibujadas.
 |---|---|
 | Sin estar listo | La carga sigue |
 | Ya estuvo lista | Sigue lista aunque la pantalla vuelva a cargar (otro espacio): no la tapa otra vez |
-
-### Contenido de pestaña: `src/components/__tests__/contenido-pestana-test.tsx` (2)
-| Prueba | Qué asegura |
-|---|---|
-| A la vista | Se ve entero |
-| En otra pestaña | Queda transparente para aparecer con un fundido de 180 ms al volver (tapa el cuadro en que las esferas se redibujan) |
 
 ### Splash: `src/features/auth/__tests__/splash-test.tsx` (2)
 | Prueba | Qué asegura |
@@ -779,6 +774,10 @@ Contra la API simulada con sesión real (F38, B45).
   brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
   a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
   pasar por React, así que el contador del control anterior ya no existe.
+- 28 nov 2026 (esferas en blanco y parpadeo al cambiar de pestaña): volver a
+  envolver el Canvas en una vista con opacidad (falló 1) y dibujar sin esperar
+  la transición (1). Luego se restauró. Se quitó el fundido de pestañas
+  (`ContenidoPestana` y sus 2 pruebas): era el parpadeo.
 - 28 nov 2026 (micrófono del Inicio): pedir el permiso al sistema sin
   explicarlo antes (fallaron 4), mostrar la pantalla aunque ya tenga permiso
   (2), no abrir Ajustes si está bloqueado (1), que la carga no quede fija (1)
