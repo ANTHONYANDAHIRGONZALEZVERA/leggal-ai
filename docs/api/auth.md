@@ -119,7 +119,9 @@ Códigos del formato de error. El backend los usa en todas las rutas, no solo en
 | 401 | `REFRESCO_INVALIDO` | El refresh no existe o venció. La app vuelve al login. |
 | 401 | `SESION_REVOCADA` | La sesión fue cerrada, se reutilizó un refresh ya usado o la cuenta se suspendió mientras la sesión estaba abierta. La app vuelve al login. |
 | 403 | `USUARIO_INACTIVO` | La cuenta está suspendida o dada de baja. |
-| 403 | `SIN_PERMISO` | La persona inició sesión, pero su rol no tiene permiso para esa acción. La app muestra "No tienes permiso". |
+| 403 | `EMPRESA_NO_ELEGIDA` | La ruta es de una empresa, pero el token no trae ninguna (`tid: null`). La app lleva a "Elige tu espacio". Detalle en [permisos.md](permisos.md). |
+| 403 | `SIN_ACCESO_EMPRESA` | La persona no es miembro de la empresa del token o su membresía no está activa (en espera, suspendida o rechazada). La app refresca `/auth/me` para actualizar sus empresas. |
+| 403 | `SIN_PERMISO` | Es miembro activo, pero su rol no tiene el nivel pedido en ese módulo. La app muestra "No tienes permiso". |
 | 404 | `NO_ENCONTRADO` | La ruta o el recurso no existe (o pertenece a otra empresa: el backend no distingue los dos casos). |
 | 409 | `CORREO_EN_USO` | Registro con un correo que ya tiene cuenta. |
 | 4xx | `SOLICITUD_INVALIDA` | Cualquier otro error 4xx sin código propio, por ejemplo un **cuerpo que no es JSON válido** (400), 405 o 415. Lleva `campos: null`: `VALIDACION` se usa solo cuando hay campos que marcar. La app muestra el mensaje genérico. |
