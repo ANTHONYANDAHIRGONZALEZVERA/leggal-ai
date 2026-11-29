@@ -123,12 +123,13 @@ Desde F10 la pantalla no navega: guarda la sesión y la navegación (probada en
 | Reintento | El aviso desaparece al volver a intentar con la cuenta correcta |
 | Crear cuenta | El enlace lleva a `/registro` |
 
-### Navegación según la sesión: `src/features/auth/__tests__/navegacion-test.tsx` (17)
+### Navegación según la sesión: `src/features/auth/__tests__/navegacion-test.tsx` (18)
 `app/_layout.tsx` y `app/index.tsx` reales (F10) con el enrutador de Expo Router
 (`renderRouter`); las pantallas son textos con su nombre.
 | Prueba | Qué asegura |
 |---|---|
 | Sin sesión | La app abre en el Splash |
+| Tour (F32) | Al terminar el onboarding en este teléfono, primero el Tour y no el Inicio |
 | Sesión guardada | Abre directo en Inicio, sin pasar por el Login |
 | Onboarding pendiente | Abre en el paso 1/5 |
 | Iniciar sesión | Desde el Login lleva sola a Inicio |
@@ -389,12 +390,13 @@ Pantalla "¿Para qué usarás Leggal AI?" (F31) y `esquemaPreferencias`.
 | Pasos anteriores (2) | Sin el 1/5 vuelve al 1/5; Colaborativo sin empresa ni solicitud vuelve al 4/5 |
 | Usos | Sin repetir y en el orden de la lista; rechaza usos o canales inventados |
 
-### Envío del onboarding: `src/features/onboarding/__tests__/envio-test.ts` (10)
+### Envío del onboarding: `src/features/onboarding/__tests__/envio-test.ts` (11)
 `enviarOnboarding` y `necesitaEspacioPersonal` (F31, B34 y B35), contra la API simulada.
 | Prueba | Qué asegura |
 |---|---|
 | ¿Espacio personal? (4) | Sí en Personal y en Colaborativo esperando aprobación; no si creó empresa o ya lo aprobaron |
-| Personal | Crea el espacio personal, envía todo, deja el onboarding completo y vacía el borrador |
+| Personal | Crea el espacio personal, envía todo, deja el onboarding completo, vacía el borrador y deja el Tour pendiente |
+| Si falla, sin Tour | Un envío que falla no marca el Tour |
 | Colaborativo pendiente | También recibe su espacio personal |
 | Colaborativo con empresa | No recibe espacio personal |
 | @usuario tomado | Falla con su mensaje y no pierde el borrador |
@@ -667,6 +669,38 @@ se anima es la opacidad de capas ya dibujadas.
 | Sin estar listo | La carga sigue |
 | Ya estuvo lista | Sigue lista aunque la pantalla vuelva a cargar (otro espacio): no la tapa otra vez |
 
+### Avisos breves (F25): `src/components/__tests__/avisos-test.tsx` (5)
+`avisar()` desde cualquier lado y el anfitrión de la raíz. Se decidió no usar
+sonner-native ni react-native-toast-message (ver `services/avisos.ts`).
+| Prueba | Qué asegura |
+|---|---|
+| Desde cualquier lado | Se muestra y se va solo a los 2,2 s |
+| Marca | Éxito y error llevan su marca; el informativo no |
+| Error | Se queda 3,5 s |
+| Uno nuevo | Reemplaza al anterior con su tiempo completo (el reloj viejo no lo quita) |
+| Mismo texto | Dos veces seguidas se vuelve a mostrar |
+
+### Estados (F26): `src/components/__tests__/estados-test.tsx` (12)
+| Prueba | Qué asegura |
+|---|---|
+| Conexión (4) | Sin red o wifi sin internet = sin conexión; si aún no se sabe, se intenta |
+| Error de red | Sin red y tiempo agotado cuentan como red; un 500 no |
+| Consultas y red | Sin red las consultas esperan; al volver siguen solas (NetInfo → TanStack Query) |
+| Con datos | Lo ya cargado se sigue viendo aunque se corte la red |
+| Cargando con red | La pantalla muestra su propio "cargando" |
+| Sin red y sin datos | "Sin conexión" y Reintentar vuelve a pedirlos |
+| Tiempo agotado | También es "Sin conexión" |
+| Otro error | "Algo salió mal" con su código; "Ir al inicio" y "Reportar problema" |
+| Confirmación | Resumen de lo hecho y sus dos acciones |
+
+### Tour (F32): `src/features/tour/__tests__/tour-test.tsx` (4)
+| Prueba | Qué asegura |
+|---|---|
+| Siguiente y Empezar | Las tres diapositivas en orden; Empezar lleva al Inicio y no se vuelve a mostrar |
+| Omitir | Lleva al Inicio y no se vuelve a mostrar |
+| Atrás del teléfono | Vuelve a la diapositiva anterior; en la primera, omite |
+| Escenas | Cada diapositiva con la suya; la misma esfera se achica y luego se va arriba a la derecha |
+
 ### Splash: `src/features/auth/__tests__/splash-test.tsx` (2)
 | Prueba | Qué asegura |
 |---|---|
@@ -708,6 +742,7 @@ Contra la API simulada con sesión real (F38, B45).
 | Al espacio personal | También se puede pasar a él |
 | La que ya está en uso | Vuelve sin pedir nada al servidor |
 | Registrar nueva empresa | Avisa que llega pronto |
+| Sin red | Sin sus espacios cargados muestra "Sin conexión" (no "Cargando…" para siempre) y deja volver |
 
 ### Más y Mis empresas: `src/features/mas/__tests__/mas-test.tsx` (9)
 | Prueba | Qué asegura |
@@ -807,6 +842,18 @@ Contra la API simulada con sesión real (F38, B45).
   brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
   a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
   pasar por React, así que el contador del control anterior ya no existe.
+- 28 nov 2026 (Tour, F32): que Omitir no lo marque como visto (fallaron 2),
+  que el atrás en la 2 salga en vez de volver (1), que la esfera no se mueva
+  (1), que el onboarding no lo marque (1) y que la entrada lo ignore (2). Luego
+  se restauró.
+- 28 nov 2026 (estados, F26): tapar lo ya cargado si se corta la red (falló
+  1), tiempo agotado como error común (2), wifi sin internet como conectado
+  (1), no avisar a las consultas (1) y "Elige tu espacio" sin usar los estados
+  (1). Luego se restauró.
+- 28 nov 2026 (avisos, F25): que un error dure lo mismo (falló 1), sin marca
+  de tipo (1) y no cancelar el reloj del aviso anterior (1). Al principio
+  "quitar solo el aviso que terminó" no lo detectaba ninguna prueba: era
+  código de más (el reloj anterior ya se cancela) y se quitó.
 - 28 nov 2026 (esferas en blanco y parpadeo al cambiar de pestaña): volver a
   envolver el Canvas en una vista con opacidad (falló 1) y dibujar sin esperar
   la transición (1). Luego se restauró. Se quitó el fundido de pestañas
