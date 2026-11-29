@@ -254,6 +254,7 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Publicada con HTTPS | Usa el backend real |
 
 ### API simulada: `src/services/api/__tests__/mock-test.ts` (31)
+### API simulada: `src/services/api/__tests__/mock-test.ts` (30)
 `transporteSimulado` (F11). Debe comportarse como el backend según su contrato
 (B03, `docs/api/auth.md`).
 | Prueba | Qué asegura |
@@ -757,6 +758,56 @@ Contra la API simulada con sesión real (F38, B45).
 | "En uso" | Sigue al espacio elegido |
 | Unirse o crear | Avisan que llegan pronto |
 
+### Administración: reglas `src/features/administracion/__tests__/reglas-test.ts` (10)
+| Prueba | Qué asegura |
+|---|---|
+| Roles base | Los 5 roles nacen con los niveles de la tabla del backend (docs/api/permisos.md) |
+| Aprobar respuestas IA | Bloqueado fuera de Administrador y Abogado/a, también en roles propios |
+| Administración y Auditoría | El Administrador no baja de Editar en Administración; Auditoría no tiene Editar |
+| Lo que sí puede | "No tienes permiso" lo dice en palabras ("Ver y editar casos", "Usar el asistente IA") |
+| Buscar (2) | Por nombre sin tildes ni mayúsculas o por @usuario; se combina con el filtro de rol |
+| Textos de solicitudes (2) | "Hace 5 min", "Ayer"; "Código ACC-7K2", "Dominio @accons.ec"; "Todo al día" |
+
+### Manejo global de los 403 (F40): `src/services/__tests__/acceso-test.ts` (6)
+| Prueba | Qué asegura |
+|---|---|
+| Empresa no elegida | Lleva a "Elige tu espacio" |
+| Sin acceso a la empresa | Vuelve a pedir /auth/me, avisa y lleva a elegir otra |
+| Sin permiso | Una acción abre "No tienes permiso"; una consulta lo deja a su pantalla |
+| Cuenta suspendida | Avisa |
+| Varias a la vez | Reacciona una sola vez; otros errores no hacen nada |
+| Reintentos | Un 4xx no se reintenta (daría lo mismo); la red o un 5xx sí, hasta 2 veces |
+
+### API simulada de administración: `src/services/api/__tests__/mock-administracion-test.ts` (10)
+Responde como el guard de Joel (docs/api/permisos.md) y la propuesta
+docs/api/administracion-borrador-frontend.md.
+| Prueba | Qué asegura |
+|---|---|
+| Resumen | Datos, contadores y código de invitación de ACCONS |
+| Rol sin Administración | 403 SIN_PERMISO en las rutas de administración; sus propios permisos sí |
+| Sin empresa | 403 EMPRESA_NO_ELEGIDA |
+| Cambiar rol | Se ve en Miembros y en su /auth/me |
+| Suspender y quitar | Desaparece de su /auth/me y el guard responde SIN_ACCESO_EMPRESA; devolver el acceso lo arregla |
+| Último Administrador | No se puede bajar, suspender ni quitar (409); con otra Administradora sí |
+| Aprobar con otro rol | Entra con ese rol; responderla otra vez da 409 |
+| Rechazar y aprobar todas | Rechazada no entra; todas suman al equipo y al contador |
+| Permisos aplican enseguida | Dar "Ver" en Administración al Abogado/a lo deja ver, pero no cambiar |
+| Reglas fijas | 400 PERMISO_BLOQUEADO y no se guarda nada |
+
+### Pantallas de administración: `src/features/administracion/__tests__/pantallas-test.tsx` (10)
+| Prueba | Qué asegura |
+|---|---|
+| Administrar empresa (F35) | Datos, código con Compartir y la cuadrícula con contadores y a dónde lleva |
+| No tienes permiso (F40) | Con un rol sin Administración: su rol, lo que sí puede y lo que no, y Volver |
+| Miembros (F36) | Buscar por nombre, filtrar por rol y abrir el detalle |
+| Detalle | Cambiar el rol; suspender pregunta antes; devolver el acceso no pregunta |
+| Quitar | Pregunta, avisa y vuelve a la lista |
+| Última Administradora | Explica por qué no y su rol no cambia; a sí misma no se suspende ni quita |
+| Solicitudes (F37) | Aprobar con otro rol y rechazar; cada tarjeta queda con su sello |
+| Aprobar todas | Pregunta y aprueba también la de una persona real (la cuenta nueva) |
+| Permisos bloqueados (F39) | Aprobar IA, Administración del Administrador y Editar en Auditoría no se pueden tocar |
+| Guardar | Los cambios de varios roles se guardan juntos y avisa |
+
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
 | Prueba | Qué asegura |
@@ -930,6 +981,11 @@ Contra la API simulada con sesión real (F38, B45).
 - 14 dic 2026 (recordatorio de Joel en la #37): quitar la protección de fuera
   de desarrollo en `leerConfigApi` (fallaron 3: sin URL, con la simulada y con
   http://). Luego se restauró.
+- 29 nov 2026 (administración, F35-F37, F39 y F40): quitar la regla de
+  Aprobar IA (fallaron 3), dejar sin Administrador a la empresa (2), mostrar
+  "No tienes permiso" también por consultas (1), ignorar el filtro de rol (3),
+  aprobar sin el rol elegido (1), que el login no recupere la última empresa
+  (4) y reintentar los 4xx (1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

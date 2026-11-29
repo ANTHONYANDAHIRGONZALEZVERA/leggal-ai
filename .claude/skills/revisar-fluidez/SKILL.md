@@ -105,6 +105,16 @@ Canvas la usa en `<Group opacity={aparicion}>`.
 - **Datos antes de mostrar**: si al llegar a una pantalla se ve el estado
   anterior un instante (otra empresa, otro usuario), espera los datos nuevos
   antes de navegar.
+- **Buscar sin una petición por letra**: si la lista ya está cargada, filtra
+  en el teléfono con `useDeferredValue`, así el teclado no se frena (Miembros).
+- **Listas con FlatList**, y con `extraData` si las filas dependen de un estado
+  que no está en `data` (los sellos de Solicitudes). Sin eso, la fila no se
+  vuelve a dibujar.
+- **Interruptores y selecciones dentro de un `Presionable`**: el color o el
+  transform se animan en una vista interna, porque el `Presionable` ya usa
+  `transitionProperty` para su escala y pisaría la tuya.
+- **No reintentar los 4xx** (sin permiso, no existe): darían lo mismo, y solo
+  gastan datos y batería en un celular malo.
 
 ## Cómo medir en el teléfono
 - En Expo Go: agitar el celular → **"Toggle performance monitor"**. Muestra
