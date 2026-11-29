@@ -5,7 +5,16 @@ import type { RespuestaTransporte, Transporte } from './cliente';
 import { RUTAS_AUTH, type UsuarioApi } from './contrato';
 import { leerCarga, leerVencimiento } from './jwt';
 import { crearRutasCodigos, emitirVerificacion, reiniciarCodigos } from './mock-codigos';
-import { crearRutasEmpresas, empresasDe, olvidarEmpresasDe, reiniciarEmpresas } from './mock-empresas';
+import { crearRutasAdministracion, olvidarMiembro, reiniciarAdministracion } from './mock-administracion';
+import {
+  crearRutasEmpresas,
+  datosEmpresaCreada,
+  decidirSolicitud,
+  empresasDe,
+  olvidarEmpresasDe,
+  pendientesDeEmpresa,
+  reiniciarEmpresas,
+} from './mock-empresas';
 
 // API simulada (F11): responde dentro de la app como el backend según su
 // contrato (B03, docs/api/auth.md), para avanzar sin servidor. Se activa con
@@ -92,6 +101,7 @@ export function reiniciarMock() {
   usuariosTomados = new Set(USUARIOS_TOMADOS);
   reiniciarEmpresas();
   reiniciarCodigos();
+  reiniciarAdministracion();
 }
 reiniciarMock();
 
@@ -105,7 +115,9 @@ export function reiniciarCuentaNueva() {
   if (anterior?.nombreUsuario && !USUARIOS_TOMADOS.includes(anterior.nombreUsuario)) usuariosTomados.delete(anterior.nombreUsuario);
   usuarios.set(USUARIO_NUEVO.correo, cuentaDePrueba('usr-nuevo', USUARIO_NUEVO, false));
   for (const [sid, sesion] of sesiones) if (sesion.usuarioId === 'usr-nuevo') sesiones.delete(sid);
+  ultimaEmpresa.delete('usr-nuevo');
   olvidarEmpresasDe('usr-nuevo');
+  olvidarMiembro('usr-nuevo');
 }
 
 function responder(estado: number, cuerpo?: unknown): RespuestaTransporte {
@@ -245,6 +257,17 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
     fallar,
     sesionEnEmpresa: (persona, empresaId) => abrirSesion(persona as UsuarioSimulado, empresaId),
   }),
+  // Administrar la empresa, miembros, solicitudes y permisos (B40-B44).
+  ...crearRutasAdministracion({
+    responder,
+    fallar,
+    empresaDeSesion: (sid) => sesiones.get(sid)?.tid,
+    empresasDe,
+    usuarioPorId,
+    pendientesReales: pendientesDeEmpresa,
+    decidirReal: decidirSolicitud,
+    datosCreada: datosEmpresaCreada,
+  }),
   // Elegir el espacio (B45, docs/api/auth.md): la misma sesión pasa a esa empresa y
   // entrega tokens nuevos con su tid. Solo a un espacio donde es miembro activo.
   [`POST ${RUTAS_AUTH.cambiarEspacio}`]: ({ empresaId }, persona, sid) => {
@@ -364,11 +387,18 @@ export const transporteSimulado: Transporte = async (url, { method, headers, bod
   const [ruta, consulta = ''] = url.replace(/^https?:\/\/[^/]+/, '').split('?');
   const cuerpo: Cuerpo = { ...leerConsulta(consulta), ...(body ? (JSON.parse(body) as Cuerpo) : {}) };
   let clave = `${method} ${ruta}`;
-  // Rutas con un id al final (DELETE /join-requests/me/sol-1): el id va al cuerpo.
-  const conId = clave.match(/^(.*\/)([^/]+)$/);
-  if (!rutasPrivadas[clave] && !rutas[clave] && conId && rutasPrivadas[`${conId[1]}:id`]) {
-    clave = `${conId[1]}:id`;
-    cuerpo.id = decodeURIComponent(conId[2]);
+  // Rutas con un id (DELETE /join-requests/me/sol-1, POST /join-requests/sol-1/approve):
+  // se busca la plantilla con ":id" en ese lugar y el id va al cuerpo.
+  if (!rutasPrivadas[clave] && !rutas[clave]) {
+    const partes = clave.split('/');
+    for (let i = partes.length - 1; i > 0; i -= 1) {
+      const plantilla = [...partes.slice(0, i), ':id', ...partes.slice(i + 1)].join('/');
+      if (rutasPrivadas[plantilla]) {
+        clave = plantilla;
+        cuerpo.id = decodeURIComponent(partes[i]);
+        break;
+      }
+    }
   }
 
   const privada = rutasPrivadas[clave];
