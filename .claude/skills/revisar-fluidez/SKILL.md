@@ -55,8 +55,11 @@ nuevo (Canvas de Skia, listas largas, imágenes grandes) debe usarlo o
 justificar por qué no.
 
 ### Animaciones
-- **Pausar lo que no se ve**: en pestañas (que quedan montadas) usar
-  `useIsFocused()` y la prop `pausada`, y reanudar sin salto con `bucleDesde`.
+- **Pausar lo que no se ve**: en un Stack las pantallas de atrás siguen
+  montadas (en el onboarding 5/5 siguen vivas la 1/5 a la 4/5) y las pestañas
+  también. `Esfera`, `Ondas` y `Anillo` ya se pausan solas con `useEnPausa`
+  (`components/use-en-pausa.ts`); toda animación infinita nueva debe usarlo y
+  reanudar sin salto con `bucleDesde`.
 - **En el hilo de UI**: valores compartidos con `.get()/.set()`, nunca
   `setState` por cuadro ni avisar a React en cada cuadro.
 - **Solo `transform` y `opacity`**. El ancho solo en piezas absolutas sin hijos.

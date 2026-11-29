@@ -22,6 +22,13 @@ jest.mock('@/components/use-tras-transicion', () => ({
   useTrasTransicion: () => true,
 }));
 
+// Las decoraciones se pausan cuando su pantalla no está al frente
+// (components/use-en-pausa.ts). En Jest se renderizan sin navegación: se toma
+// como pantalla al frente. El hook se prueba aparte con su versión real.
+jest.mock('@/components/use-en-pausa', () => ({
+  useEnPausa: (pausada = false) => pausada,
+}));
+
 // El almacén cifrado del teléfono no existe en Jest: se reemplaza por uno en
 // memoria con las mismas funciones. Las pruebas lo vacían con __vaciar().
 jest.mock('expo-secure-store', () => {

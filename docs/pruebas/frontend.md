@@ -46,7 +46,7 @@ workflow deja un comentario con el error.
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (478)
+## Pruebas actuales (483)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -609,6 +609,23 @@ pruebas `jest.setup.ts` hace que se dibujen enseguida.
 | Mientras entra | `DespuesDeTransicion` no dibuja nada |
 | Ya entró | Lo dibuja |
 
+### Pausa fuera de foco: `src/components/__tests__/use-en-pausa-test.tsx` (3)
+En un Stack las pantallas de atrás siguen montadas (en el 5/5 siguen vivas la
+1/5 a la 4/5). Esferas, ondas, anillo, aro del avatar, líneas del 3/5 y ondas
+de Solicitud se quedan quietas cuando su pantalla no está al frente. En el
+resto de pruebas `jest.setup.ts` las toma como pantalla al frente.
+| Prueba | Qué asegura |
+|---|---|
+| Al frente | Se anima |
+| Detrás de otra pantalla | Queda quieta |
+| Pausa pedida | Quien la usa (Inicio al cambiar de pestaña) la puede pausar igual |
+
+### Transiciones: `src/components/__tests__/transiciones-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Onboarding | Los pasos 1/5 a 5/5 avanzan y vuelven deslizando de lado (`ios_from_right`) |
+| Acceso | Crear cuenta y ¿Olvidaste tu contraseña? deslizan de lado |
+
 ### Splash: `src/features/auth/__tests__/splash-test.tsx` (2)
 | Prueba | Qué asegura |
 |---|---|
@@ -735,6 +752,12 @@ Contra la API simulada con sesión real (F38, B45).
   brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
   a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
   pasar por React, así que el contador del control anterior ya no existe.
+- 28 nov 2026 (fluidez del onboarding): dejar el onboarding con la
+  transición de Android por defecto (falló 1), que la pausa ignore si la
+  pantalla está al frente (1) y que ignore la pausa pedida (1). Que cada
+  decoración use la pausa no se puede ver en Jest (Reanimated quita las
+  propiedades de animación CSS y Skia no corre): se verifica en el teléfono.
+  Luego se restauró.
 - 28 nov 2026 (transiciones): contar también la transición de salida
   (falló 1), quitar el respaldo de 400 ms (1), no apagar el reloj (1) y que
   `DespuesDeTransicion` dibuje sin esperar (1; al principio no fallaba

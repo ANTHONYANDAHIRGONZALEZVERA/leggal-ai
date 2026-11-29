@@ -15,6 +15,7 @@ import { PantallaConEsfera } from '@/components/pantalla-con-esfera';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
+import { useEnPausa } from '@/components/use-en-pausa';
 import { cancelarSolicitud, claveMisSolicitudes, consultarMisSolicitudes } from '@/features/empresas/api';
 import type { EstadoSolicitud } from '@/features/empresas/contrato';
 import { usePermisoNotificaciones } from '@/features/notificaciones/use-permiso-notificaciones';
@@ -90,6 +91,8 @@ function pasos(estado: EstadoSolicitud, codigo: string): Paso[] {
 // modo personal mientras el administrador responde, o cancelarla.
 export default function Solicitud() {
   const reducido = useReducedMotion();
+  // Ondas y reloj quietos cuando esta pantalla queda detrás del 5/5.
+  const pausada = useEnPausa();
   const { perfil, solicitud, guardarSolicitud } = useBorradorOnboarding();
   const avisos = usePermisoNotificaciones();
 
@@ -171,6 +174,7 @@ export default function Solicitud() {
                       animationDelay: retraso,
                       animationIterationCount: 'infinite',
                       animationTimingFunction: 'ease-out',
+                      animationPlayState: pausada ? 'paused' : 'running',
                     },
               ]}
             />
@@ -183,6 +187,7 @@ export default function Solicitud() {
                 animationDuration: 2800,
                 animationIterationCount: 'infinite',
                 animationTimingFunction: 'ease-in-out',
+                animationPlayState: pausada ? 'paused' : 'running',
               }
             }>
             <Icono nombre="relojArena" tamano={44} color={colors.acento} />

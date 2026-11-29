@@ -1,9 +1,13 @@
 import { Canvas, DashPathEffect, Line, vec } from '@shopify/react-native-skia';
 import { useEffect, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import { cancelAnimation, Easing, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { cancelAnimation, useDerivedValue, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 
+import { bucleDesde } from '@/utils/animacion';
+
+import { DespuesDeTransicion } from './despues-de-transicion';
 import { Esfera } from './esfera';
+import { useEnPausa } from './use-en-pausa';
 
 const ALTO = 96;
 // Esferas pequeñas alrededor de la central, medidas desde el centro del
@@ -51,14 +55,19 @@ export function IlustracionPersonal() {
 // punteadas que avanzan hacia afuera, como un equipo conectado.
 export function IlustracionEquipo() {
   const reducido = useReducedMotion();
+  // Quietas cuando el 3/5 queda detrás de los pasos siguientes; al volver
+  // siguen desde donde iban.
+  const pausada = useEnPausa();
   const [ancho, setAncho] = useState(0);
-  const fase = useSharedValue(0);
+  const avance = useSharedValue(0);
+  // Fase negativa: los puntos avanzan del centro hacia afuera.
+  const fase = useDerivedValue(() => -avance.get());
 
   useEffect(() => {
-    if (reducido) return;
-    fase.set(withRepeat(withTiming(-PATRON, { duration: 1400, easing: Easing.linear }), -1));
-    return () => cancelAnimation(fase);
-  }, [reducido, fase]);
+    if (reducido || pausada) return;
+    avance.set(bucleDesde(avance.get(), PATRON, 1400));
+    return () => cancelAnimation(avance);
+  }, [reducido, pausada, avance]);
 
   const cx = ancho / 2;
   const cy = ALTO / 2;
@@ -66,13 +75,16 @@ export function IlustracionEquipo() {
   return (
     <Recuadro onLayout={(e) => setAncho(e.nativeEvent.layout.width)}>
       {ancho > 0 && (
-        <Canvas style={{ position: 'absolute', left: 0, top: 0, width: ancho, height: ALTO }}>
-          {NODOS.map(({ x, y }) => (
-            <Line key={`${x},${y}`} p1={vec(cx, cy)} p2={vec(cx + x, cy + y)} color="#9C8FE8" strokeWidth={1.5} style="stroke">
-              <DashPathEffect intervals={[3, 5]} phase={fase} />
-            </Line>
-          ))}
-        </Canvas>
+        // Skia: las líneas se dibujan cuando la pantalla terminó de entrar.
+        <DespuesDeTransicion style={{ position: 'absolute', left: 0, top: 0, width: ancho, height: ALTO }}>
+          <Canvas style={{ width: ancho, height: ALTO }}>
+            {NODOS.map(({ x, y }) => (
+              <Line key={`${x},${y}`} p1={vec(cx, cy)} p2={vec(cx + x, cy + y)} color="#9C8FE8" strokeWidth={1.5} style="stroke">
+                <DashPathEffect intervals={[3, 5]} phase={fase} />
+              </Line>
+            ))}
+          </Canvas>
+        </DespuesDeTransicion>
       )}
       {ancho > 0 &&
         NODOS.map(({ x, y, lado, ciclo }) => (
