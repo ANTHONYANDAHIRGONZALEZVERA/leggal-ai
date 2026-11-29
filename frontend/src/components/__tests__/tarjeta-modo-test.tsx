@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+
+import { colors } from '@/theme';
 
 import { SOMBRA_ELEGIDA, TarjetaModo } from '../tarjeta-modo';
 
@@ -17,16 +19,29 @@ function Tarjeta({ seleccionada }: { seleccionada: boolean }) {
   );
 }
 
-// Elegir otra tarjeta no debe prender ni apagar la sombra grande (en Android
-// recalcularla traba el toque en gama baja): siempre está y solo cambia su opacidad.
+const tarjeta = () => screen.getByRole('radio', { name: 'Personal' });
+const borde = () => StyleSheet.flatten(tarjeta().props.style).borderColor;
+
+// Elegir otra tarjeta debe verse fluido en gama baja: nada cambia de golpe y
+// lo único que se anima es la opacidad de capas que ya están dibujadas.
 describe('TarjetaModo', () => {
-  test('la sombra de la elegida siempre está dibujada; al elegir solo aparece', async () => {
+  test('la tarjeta no cambia de estilo al elegirla (borde y fondo no saltan)', async () => {
     const { rerender } = await render(<Tarjeta seleccionada={false} />);
-    expect(screen.getByTestId('halo-elegida')).toHaveStyle({ opacity: 0, boxShadow: SOMBRA_ELEGIDA });
+    const antes = borde();
 
     await rerender(<Tarjeta seleccionada />);
 
-    expect(screen.getByTestId('halo-elegida')).toHaveStyle({ opacity: 1, boxShadow: SOMBRA_ELEGIDA });
+    expect(borde()).toBe(antes);
+    expect(borde()).toBe(colors.superficie);
+  });
+
+  test('borde morado, halo y sombra están siempre dibujados; al elegir solo aparecen', async () => {
+    const { rerender } = await render(<Tarjeta seleccionada={false} />);
+    expect(screen.getByTestId('capa-elegida')).toHaveStyle({ opacity: 0, boxShadow: SOMBRA_ELEGIDA, borderColor: colors.acento });
+
+    await rerender(<Tarjeta seleccionada />);
+
+    expect(screen.getByTestId('capa-elegida')).toHaveStyle({ opacity: 1, boxShadow: SOMBRA_ELEGIDA, borderColor: colors.acento });
   });
 
   test('el check ya está montado y al elegir solo aparece', async () => {
@@ -36,6 +51,6 @@ describe('TarjetaModo', () => {
     await rerender(<Tarjeta seleccionada />);
 
     expect(screen.getByTestId('check-elegida')).toHaveStyle({ opacity: 1 });
-    expect(screen.getByRole('radio', { name: 'Personal' })).toBeChecked();
+    expect(tarjeta()).toBeChecked();
   });
 });

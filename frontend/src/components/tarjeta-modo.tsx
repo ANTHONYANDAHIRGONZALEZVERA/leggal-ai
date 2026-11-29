@@ -11,6 +11,8 @@ import { Texto } from './texto';
 /** Cambio de elección: entre 150 y 200 ms, como un toggle. */
 const DURACION = 180;
 export const SOMBRA_ELEGIDA = '0 0 0 5px rgba(91,61,245,0.14), 0 20px 40px -24px rgba(60,40,140,0.7)';
+const RADIO = 26;
+const LADO_CIRCULO = 26;
 
 type Props = {
   titulo: string;
@@ -26,16 +28,17 @@ type Props = {
 // con un círculo de selección a la derecha. Elegida: borde morado, halo y
 // sombra, y el círculo lleno con check. Se elige una sola: radio.
 //
-// Al cambiar de elección todo pasa con una transición corta en el hilo de UI.
-// La sombra grande vive en su propia capa, siempre dibujada, y solo cambia su
-// opacidad: prender y apagar un boxShadow de 40 px obliga a Android a volver
-// a calcularlo y en un celular de gama baja el toque se ve trabado.
+// Para que elegir se vea fluido en gama baja, la tarjeta nunca cambia de
+// estilo: el aspecto de "elegida" (borde, fondo, halo y sombra) es una capa
+// fija encima de la base y solo cambia su opacidad, lo más barato de animar.
+// Prender y apagar un boxShadow de 40 px obligaba a Android a recalcularlo y
+// el cambio de color de borde y fondo saltaba de golpe.
 export function TarjetaModo({ titulo, descripcion, ilustracion, etiquetas, seleccionada, onPress }: Props) {
   const reducido = useReducedMotion();
-  const transicion = (...propiedades: ('opacity' | 'transform' | 'borderColor' | 'backgroundColor')[]) =>
-    reducido
-      ? {}
-      : { transitionProperty: propiedades, transitionDuration: DURACION, transitionTimingFunction: motion.curvaSalida };
+  const aparecer = (visible: boolean) => ({
+    opacity: visible ? 1 : 0,
+    ...(!reducido && { transitionProperty: 'opacity', transitionDuration: DURACION, transitionTimingFunction: motion.curvaSalida }),
+  });
 
   return (
     <Presionable
@@ -47,25 +50,26 @@ export function TarjetaModo({ titulo, descripcion, ilustracion, etiquetas, selec
       style={{
         gap: 12,
         padding: 18,
-        borderRadius: 26,
+        borderRadius: RADIO,
         borderCurve: 'continuous',
         borderWidth: 2,
-        borderColor: seleccionada ? colors.acento : colors.superficie,
-        backgroundColor: seleccionada ? colors.superficie : colors.superficieVidrio,
-        ...transicion('borderColor', 'backgroundColor'),
+        borderColor: colors.superficie,
+        backgroundColor: colors.superficieVidrio,
       }}>
-      {/* Halo y sombra de la elegida: capa fija detrás, solo cambia su opacidad. */}
+      {/* Aspecto de elegida: capa fija detrás del contenido, solo cambia su opacidad. */}
       <Animated.View
-        testID="halo-elegida"
+        testID="capa-elegida"
         pointerEvents="none"
         style={{
           position: 'absolute',
           inset: -2,
-          borderRadius: 26,
+          borderRadius: RADIO,
           borderCurve: 'continuous',
+          borderWidth: 2,
+          borderColor: colors.acento,
+          backgroundColor: colors.superficie,
           boxShadow: SOMBRA_ELEGIDA,
-          opacity: seleccionada ? 1 : 0,
-          ...transicion('opacity'),
+          ...aparecer(seleccionada),
         }}
       />
       {ilustracion}
@@ -79,29 +83,30 @@ export function TarjetaModo({ titulo, descripcion, ilustracion, etiquetas, selec
             {descripcion}
           </Texto>
         </View>
-        <Animated.View
+        {/* Círculo vacío de base y, encima, el lleno con check que aparece. */}
+        <View
           style={{
-            width: 26,
-            height: 26,
-            borderRadius: 13,
+            width: LADO_CIRCULO,
+            height: LADO_CIRCULO,
+            borderRadius: LADO_CIRCULO / 2,
             borderWidth: 2,
-            borderColor: seleccionada ? colors.acento : '#C9C0EE',
-            backgroundColor: seleccionada ? colors.acento : colors.superficie,
-            alignItems: 'center',
-            justifyContent: 'center',
-            ...transicion('borderColor', 'backgroundColor'),
+            borderColor: '#C9C0EE',
+            backgroundColor: colors.superficie,
           }}>
-          {/* El check siempre está montado: aparece con fundido y escala, sin montar nada al tocar. */}
           <Animated.View
             testID="check-elegida"
             style={{
-              opacity: seleccionada ? 1 : 0,
-              transform: [{ scale: seleccionada ? 1 : 0.6 }],
-              ...transicion('opacity', 'transform'),
+              position: 'absolute',
+              inset: -2,
+              borderRadius: LADO_CIRCULO / 2,
+              backgroundColor: colors.acento,
+              alignItems: 'center',
+              justifyContent: 'center',
+              ...aparecer(seleccionada),
             }}>
             <Icono nombre="check" tamano={14} color={colors.sobreOscuro} />
           </Animated.View>
-        </Animated.View>
+        </View>
       </View>
 
       {etiquetas && (
