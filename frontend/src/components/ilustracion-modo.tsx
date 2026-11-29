@@ -13,10 +13,10 @@ const ALTO = 96;
 // Esferas pequeñas alrededor de la central, medidas desde el centro del
 // recuadro (en el diseño mide 320 × 96 y el centro está en 160, 48).
 const NODOS = [
-  { x: -70, y: -18, lado: 28, ciclo: 7000 },
-  { x: 73, y: -21, lado: 30, ciclo: 8000 },
-  { x: 50, y: 26, lado: 24, ciclo: 6500 },
-  { x: -56, y: 26, lado: 24, ciclo: 7500 },
+  { x: -70, y: -18, lado: 28 },
+  { x: 73, y: -21, lado: 30 },
+  { x: 50, y: 26, lado: 24 },
+  { x: -56, y: 26, lado: 24 },
 ];
 // Trazo punteado "3 5" del diseño: el patrón mide 8 y avanza sin salto.
 const PATRON = 8;
@@ -87,12 +87,14 @@ export function IlustracionEquipo() {
         </DespuesDeTransicion>
       )}
       {ancho > 0 &&
-        NODOS.map(({ x, y, lado, ciclo }) => (
+        NODOS.map(({ x, y, lado }) => (
           <Esfera
             key={`${x},${y}`}
             ancho={lado}
             alto={lado}
-            ciclo={ciclo}
+            // Tan chicas que su movimiento casi no se ve y cuesta lo mismo que
+            // el de una grande: quedan quietas y solo se anima la del centro.
+            pausada
             style={{ position: 'absolute', left: cx + x - lado / 2, top: cy + y - lado / 2 }}
           />
         ))}

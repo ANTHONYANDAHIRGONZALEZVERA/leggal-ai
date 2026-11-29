@@ -46,7 +46,7 @@ workflow deja un comentario con el error.
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (483)
+## Pruebas actuales (485)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -626,6 +626,13 @@ resto de pruebas `jest.setup.ts` las toma como pantalla al frente.
 | Onboarding | Los pasos 1/5 a 5/5 avanzan y vuelven deslizando de lado (`ios_from_right`) |
 | Acceso | Crear cuenta y ¿Olvidaste tu contraseña? deslizan de lado |
 
+### Tarjeta de modo (3/5): `src/components/__tests__/tarjeta-modo-test.tsx` (2)
+Elegir Personal o Colaborativo debe verse fluido en gama baja.
+| Prueba | Qué asegura |
+|---|---|
+| Sombra fija | La sombra grande siempre está dibujada; al elegir solo cambia su opacidad (prenderla y apagarla obliga a Android a recalcularla) |
+| Check montado | El check ya existe y solo aparece; tocar no monta nada nuevo |
+
 ### Splash: `src/features/auth/__tests__/splash-test.tsx` (2)
 | Prueba | Qué asegura |
 |---|---|
@@ -752,6 +759,8 @@ Contra la API simulada con sesión real (F38, B45).
   brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
   a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
   pasar por React, así que el contador del control anterior ya no existe.
+- 28 nov 2026 (selección del 3/5): volver a prender y apagar la sombra al
+  elegir (falló 1) y montar el check al tocar (1). Luego se restauró.
 - 28 nov 2026 (fluidez del onboarding): dejar el onboarding con la
   transición de Android por defecto (falló 1), que la pausa ignore si la
   pantalla está al frente (1) y que ignore la pausa pedida (1). Que cada
