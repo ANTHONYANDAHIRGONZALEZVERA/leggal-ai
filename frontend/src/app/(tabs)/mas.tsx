@@ -1,16 +1,15 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AvisoFlotante } from '@/components/aviso-flotante';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { cerrarSesion } from '@/features/auth/api';
 import { inicialesEmpresa } from '@/features/espacios/espacios';
 import { useEspacioActivo } from '@/features/inicio/espacio';
 import { type OpcionMenu, SeccionMenu } from '@/features/mas/fila-menu';
+import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, fontFamily, gradients, MARGEN_PANTALLA, spacing } from '@/theme';
 import { iniciales } from '@/utils/texto';
@@ -25,8 +24,6 @@ export default function Mas() {
   const { top } = useSafeAreaInsets();
   const usuario = useSesion((s) => s.usuario);
   const { espacio, cargando } = useEspacioActivo();
-  const [aviso, setAviso] = useState<string | null>(null);
-  const quitarAviso = useCallback(() => setAviso(null), []);
 
   const nombre = usuario?.nombreVisible ?? usuario?.nombre ?? '';
   const enEmpresa = espacio?.tipo === 'empresa';
@@ -40,7 +37,7 @@ export default function Mas() {
     icono,
     color: tono.color,
     fondo: tono.fondo,
-    onPress: () => setAviso(`${titulo}: llega pronto`),
+    onPress: () => avisar(`${titulo}: llega pronto`),
     ...extra,
   });
 
@@ -154,7 +151,6 @@ export default function Mas() {
           </Texto>
         </Presionable>
       </ScrollView>
-      <AvisoFlotante mensaje={aviso} onTerminar={quitarAviso} />
     </View>
   );
 }

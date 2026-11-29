@@ -1,12 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aparecer } from '@/components/aparecer';
 import { AvisoError } from '@/components/aviso-error';
-import { AvisoFlotante } from '@/components/aviso-flotante';
 import { Boton } from '@/components/boton';
 import { BotonVolver } from '@/components/boton-volver';
 import { Texto } from '@/components/texto';
@@ -15,6 +13,7 @@ import { consultarYo } from '@/features/auth/api';
 import { type EstadoEmpresa, estadoEmpresa, misEmpresas } from '@/features/espacios/espacios';
 import { TarjetaEspacio } from '@/features/espacios/tarjeta-espacio';
 import { claveYo, espacioActivo } from '@/features/inicio/espacio';
+import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, fontFamily, gradients, MARGEN_PANTALLA, spacing } from '@/theme';
 import { iniciales } from '@/utils/texto';
@@ -34,9 +33,6 @@ export default function MisEmpresas() {
   const yo = useQuery({ queryKey: claveYo, queryFn: consultarYo, staleTime: 60_000 });
   const empresas = yo.data ? misEmpresas(yo.data.empresas) : [];
   const activa = yo.data ? espacioActivo(yo.data) : null;
-  const [aviso, setAviso] = useState<string | null>(null);
-  // React Compiler la memoriza: el aviso no se reinicia en cada render.
-  const quitarAviso = () => setAviso(null);
   const inicialesPersona = iniciales(usuario?.nombreVisible ?? usuario?.nombre ?? '');
 
   return (
@@ -78,12 +74,11 @@ export default function MisEmpresas() {
           <View style={{ flex: 1, minHeight: spacing.xl }} />
           <View style={{ gap: 12, paddingBottom: spacing.xl }}>
             <AvisoError mensaje={yo.error?.message} />
-            <Boton titulo="Unirme a otra empresa" variante="vidrio" onPress={() => setAviso('Unirte a otra empresa llega pronto')} />
-            <Boton titulo="Crear empresa" onPress={() => setAviso('Crear otra empresa llega pronto')} />
+            <Boton titulo="Unirme a otra empresa" variante="vidrio" onPress={() => avisar('Unirte a otra empresa llega pronto')} />
+            <Boton titulo="Crear empresa" onPress={() => avisar('Crear otra empresa llega pronto')} />
           </View>
         </View>
       </ScrollView>
-      <AvisoFlotante mensaje={aviso} onTerminar={quitarAviso} />
     </View>
   );
 }

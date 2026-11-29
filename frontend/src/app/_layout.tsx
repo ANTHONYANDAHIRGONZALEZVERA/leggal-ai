@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { AvisosAnfitrion } from '@/components/aviso-flotante';
 import { crearClienteConsultas } from '@/services/consultas';
 import { marcarAppAbierta } from '@/services/entrada';
 import { useAcceso, useSesionLeida } from '@/services/sesion';
@@ -38,6 +39,8 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={clienteConsultas}>
         <Navegacion />
+        {/* Avisos breves de toda la app (services/avisos.ts), encima de todo. */}
+        <AvisosAnfitrion />
       </QueryClientProvider>
     </GestureHandlerRootView>
   );

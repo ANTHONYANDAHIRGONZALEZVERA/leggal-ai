@@ -1,12 +1,10 @@
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
 import { Modal, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Anillo } from '@/components/anillo';
 import { Aparecer } from '@/components/aparecer';
-import { AvisoFlotante } from '@/components/aviso-flotante';
 import { CargaEntrada, SALIDA_CARGA_MS, useListaUnaVez } from '@/components/carga-entrada';
 import { Esfera } from '@/components/esfera';
 import { Icono } from '@/components/icono';
@@ -19,6 +17,7 @@ import { EncabezadoInicio } from '@/features/inicio/encabezado-inicio';
 import { useEspacioActivo } from '@/features/inicio/espacio';
 import { SugerenciasAsistente } from '@/features/inicio/sugerencias-asistente';
 import { useMicrofono } from '@/features/microfono/use-microfono';
+import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, destacado, fontFamily, gradients, motion } from '@/theme';
 import { iniciales, primerNombre } from '@/utils/texto';
@@ -44,11 +43,9 @@ export default function Inicio() {
   const x = width / 390;
   const usuario = useSesion((s) => s.usuario);
   const { espacio, cargando } = useEspacioActivo();
-  const [aviso, setAviso] = useState<string | null>(null);
-  const quitarAviso = useCallback(() => setAviso(null), []);
   // Micrófono: la primera vez explica y pide el permiso; con permiso, como la
   // voz todavía no existe, avisa que llega pronto.
-  const microfono = useMicrofono({ alTenerPermiso: () => setAviso(AVISO_VOZ) });
+  const microfono = useMicrofono({ alTenerPermiso: () => avisar(AVISO_VOZ) });
   const reducido = useReducedMotion();
   // Al entrar a la app (login o fin del onboarding) se ve una carga hasta que
   // lo de atrás esté listo: la transición terminó (las esferas ya se dibujan)
@@ -83,7 +80,7 @@ export default function Inicio() {
           }),
         }}>
         <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: top + 10, paddingBottom: 16 }}>
-          <EncabezadoInicio espacio={espacio} cargando={cargando} iniciales={iniciales(nombre)} onProximamente={setAviso} />
+          <EncabezadoInicio espacio={espacio} cargando={cargando} iniciales={iniciales(nombre)} onProximamente={avisar} />
 
           {/* Escena decorativa: esfera grande, anillo, esfera chica y ondas. */}
           <View
@@ -142,11 +139,10 @@ export default function Inicio() {
           </Aparecer>
 
           <View style={{ flex: 1, minHeight: 16 }} />
-          <CajaPregunta onPreguntar={() => setAviso(AVISO_ASISTENTE)} onMicrofono={() => void microfono.tocar()} />
+          <CajaPregunta onPreguntar={() => avisar(AVISO_ASISTENTE)} onMicrofono={() => void microfono.tocar()} />
         </ScrollView>
       </Animated.View>
 
-      <AvisoFlotante mensaje={aviso} onTerminar={quitarAviso} />
 
       <Modal visible={microfono.aviso !== null} animationType="slide" statusBarTranslucent onRequestClose={microfono.ahoraNo}>
         <PantallaPermiso

@@ -9,6 +9,9 @@ import { api } from '@/services/api';
 import { reiniciarEntrada } from '@/services/entrada';
 import { useSesion } from '@/services/sesion';
 
+// La raíz monta los avisos breves, que usan íconos de Skia (no corre en Jest).
+jest.mock('@/components/icono', () => ({ Icono: () => null }));
+
 // Navegación según la sesión (F10), con el enrutador real de Expo Router y el
 // _layout e index reales de la app. Las pantallas se reemplazan por un texto
 // con su nombre: aquí importa a cuál se llega, no cómo se ve.

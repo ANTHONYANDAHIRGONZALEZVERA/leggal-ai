@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aparecer } from '@/components/aparecer';
 import { AvisoError } from '@/components/aviso-error';
-import { AvisoFlotante } from '@/components/aviso-flotante';
 import { Boton } from '@/components/boton';
 import { BotonVolver } from '@/components/boton-volver';
 import { Presionable } from '@/components/presionable';
@@ -18,6 +17,7 @@ import { espaciosParaElegir } from '@/features/espacios/espacios';
 import { TarjetaEspacio } from '@/features/espacios/tarjeta-espacio';
 import { useCambiarEspacio } from '@/features/espacios/use-cambiar-espacio';
 import { claveYo, espacioActivo } from '@/features/inicio/espacio';
+import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, gradients, MARGEN_PANTALLA, spacing } from '@/theme';
 import { iniciales } from '@/utils/texto';
@@ -34,9 +34,6 @@ export default function Espacios() {
   const actual = yo.data ? espacioActivo(yo.data) : null;
   const [elegidoId, setElegidoId] = useState<string | null>(null);
   const elegido = espacios.find((e) => e.id === (elegidoId ?? actual?.id)) ?? null;
-  const [aviso, setAviso] = useState<string | null>(null);
-  // React Compiler la memoriza: el aviso no se reinicia en cada render.
-  const quitarAviso = () => setAviso(null);
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/inicio'));
   const cambiar = useCambiarEspacio({ alTerminar: volver });
   const soloPersonal = espacios.length > 0 && espacios.every((e) => e.tipo === 'personal');
@@ -84,7 +81,7 @@ export default function Espacios() {
           )}
           <Presionable
             style={{ alignSelf: 'flex-start', paddingVertical: 12 }}
-            onPress={() => setAviso('Registrar otra empresa llega pronto')}>
+            onPress={() => avisar('Registrar otra empresa llega pronto')}>
             <Texto variante="enlace">+ Registrar nueva empresa</Texto>
           </Presionable>
 
@@ -97,7 +94,6 @@ export default function Espacios() {
           </View>
         </View>
       </ScrollView>
-      <AvisoFlotante mensaje={aviso} onTerminar={quitarAviso} />
     </View>
   );
 }
