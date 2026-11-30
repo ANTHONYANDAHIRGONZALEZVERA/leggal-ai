@@ -59,7 +59,6 @@ export const RUTAS_AUTH = {
   cambiarCorreo: '/auth/email',
   olvideContrasena: '/auth/password/forgot',
   restablecerContrasena: '/auth/password/reset',
-  // Elegir el espacio de trabajo (B45). Nombre del plan; el cuerpo y la
-  // respuesta son propuesta del frontend (docs/api/espacios-borrador-frontend.md).
+  // Elegir el espacio de trabajo (B45), según el contrato (docs/api/auth.md).
   cambiarEspacio: '/auth/switch-tenant',
 } as const;

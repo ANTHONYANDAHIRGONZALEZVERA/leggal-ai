@@ -3,6 +3,7 @@ import { api } from '@/services/api';
 import {
   RUTAS_EMPRESAS,
   type NuevaEmpresa,
+  type RespuestaCanje,
   type RespuestaEmpresaCreada,
   type SolicitudAcceso,
   type VistaPreviaCodigo,
@@ -16,11 +17,15 @@ export function consultarCodigo(codigo: string) {
   });
 }
 
-/** Canjea el código: crea la solicitud de acceso (o entra directo si no requiere aprobación). */
+/**
+ * Canjea el código: crea la solicitud de acceso. Si la empresa no pide
+ * aprobación, entra directo: el cliente guarda la sesión nueva (con su tid).
+ */
 export async function solicitarAcceso(codigo: string) {
-  const { solicitud } = await api.peticion<{ solicitud: SolicitudAcceso }>(RUTAS_EMPRESAS.canjear, {
+  const { solicitud } = await api.peticion<RespuestaCanje>(RUTAS_EMPRESAS.canjear, {
     metodo: 'POST',
     cuerpo: { codigo },
+    cambiaSesion: (datos) => (datos as RespuestaCanje).sesion,
   });
   return solicitud;
 }
@@ -39,9 +44,22 @@ export function cancelarSolicitud(id: string) {
 export function crearEmpresa(datos: Omit<NuevaEmpresa, 'tipo'>) {
   return api.peticion<RespuestaEmpresaCreada>(RUTAS_EMPRESAS.crearEmpresa, {
     metodo: 'POST',
+    cambiaSesion: (sesion) => sesion as RespuestaEmpresaCreada,
     cuerpo: { tipo: 'empresa', ...datos } satisfies NuevaEmpresa,
   });
 }
 
 export const claveVistaPrevia = (codigo: string) => ['invitaciones', 'vista-previa', codigo] as const;
 export const claveMisSolicitudes = ['solicitudes', 'mias'] as const;
+
+/**
+ * Crea el espacio personal o, si ya existe, devuelve el mismo (idempotente,
+ * contrato B35). El cliente guarda la sesión nueva, ya dentro del espacio.
+ */
+export function crearEspacioPersonal() {
+  return api.peticion<RespuestaEmpresaCreada>(RUTAS_EMPRESAS.crearEmpresa, {
+    metodo: 'POST',
+    cuerpo: { tipo: 'personal' },
+    cambiaSesion: (sesion) => sesion as RespuestaEmpresaCreada,
+  });
+}

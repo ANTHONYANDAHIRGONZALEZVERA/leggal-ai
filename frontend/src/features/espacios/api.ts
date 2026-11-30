@@ -6,5 +6,9 @@ import { RUTAS_AUTH, type RespuestaSesionApi } from '@/services/api/contrato';
  * con tokens nuevos cuyo `tid` es ese espacio. La misma sesión, otra empresa.
  */
 export function cambiarEspacio(empresaId: string) {
-  return api.peticion<RespuestaSesionApi>(RUTAS_AUTH.cambiarEspacio, { metodo: 'POST', cuerpo: { empresaId } });
+  return api.peticion<RespuestaSesionApi>(RUTAS_AUTH.cambiarEspacio, {
+    metodo: 'POST',
+    cuerpo: { empresaId },
+    cambiaSesion: (sesion) => sesion as RespuestaSesionApi,
+  });
 }

@@ -1,16 +1,15 @@
 import { api } from '@/services/api';
-import type { RespuestaSesionApi, UsuarioApi } from '@/services/api/contrato';
+import { crearEspacioPersonal } from '@/features/empresas/api';
+import type { UsuarioApi } from '@/services/api/contrato';
 import { useSesion } from '@/services/sesion';
 
 import { useBorradorOnboarding } from './borrador';
 import type { AreaValidada, Modo, PreferenciasValidadas } from './esquemas';
 
 // Envío final del onboarding (F31): todo lo de los 5 pasos en una sola
-// petición (B34). Rutas del plan; los campos son una propuesta del frontend
-// (docs/api/onboarding-borrador-frontend.md) hasta el contrato del backend.
+// petición (B34), según el contrato del backend (docs/api/empresas.md).
 
 export const RUTA_ONBOARDING = '/users/me/onboarding';
-export const RUTA_ESPACIO_PERSONAL = '/tenants';
 
 /** Cuerpo de PATCH /users/me/onboarding. */
 export type DatosOnboarding = {
@@ -49,8 +48,7 @@ export async function enviarOnboarding(preferencias: PreferenciasValidadas) {
 
   if (necesitaEspacioPersonal({ modo, empresaCreada: Boolean(empresa), solicitudAprobada: solicitud?.estado === 'aprobada' })) {
     // Idempotente en el servidor: si ya existe, devuelve el mismo espacio.
-    const sesion = await api.peticion<RespuestaSesionApi>(RUTA_ESPACIO_PERSONAL, { metodo: 'POST', cuerpo: { tipo: 'personal' } });
-    useSesion.getState().iniciar(sesion);
+    await crearEspacioPersonal();
   }
 
   const datos: DatosOnboarding = {

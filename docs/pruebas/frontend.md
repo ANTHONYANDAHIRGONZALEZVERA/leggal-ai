@@ -198,7 +198,7 @@ Botones del Login que solo existen en desarrollo con la API simulada.
 | Más de 1 min | No vence pronto |
 | No se puede saber | Se usa tal cual |
 
-### Cliente de la API: `src/services/api/__tests__/cliente-test.ts` (31)
+### Cliente de la API: `src/services/api/__tests__/cliente-test.ts` (34)
 `crearClienteApi` (F09), con un transporte falso que registra cada petición.
 Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 `{ tokenRefresco }` y respuesta de sesión completa.
@@ -240,7 +240,7 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Plataforma y versión | `X-Dispositivo: android` y `X-Version-App: 1.0.0` por separado |
 | Sin versión | No envía `X-Version-App` |
 
-### API simulada: `src/services/api/__tests__/mock-test.ts` (29)
+### API simulada: `src/services/api/__tests__/mock-test.ts` (31)
 `transporteSimulado` (F11). Debe comportarse como el backend según su contrato
 (B03, `docs/api/auth.md`).
 | Prueba | Qué asegura |
@@ -615,6 +615,19 @@ Qué espacios se ven y cómo (F38).
 | Descripción | El rol, o "Solo tú · privado" en el personal |
 | Iniciales (6) | Sin sufijos legales ni conectores: "ACCONS S.A.S." → AC, "Bufete Andrade & Asociados" → BA |
 
+### Cola de la sesión y empresa en el token (revisión de Joel en la #36)
+Contrato B03 (`docs/api/auth.md`, notas del refresh) y revisión de Joel en la #34/#36.
+| Prueba | Qué asegura |
+|---|---|
+| Cambio espera al refresh (`cliente-test`) | `switch-tenant`, `POST /tenants` y el canje esperan al refresh en curso, salen con el token nuevo y el cliente guarda la sesión que traen |
+| Refresh espera al cambio (`cliente-test`) | Un refresh que llega durante un cambio lo espera y usa el refresh nuevo, no el revocado (si no, `401 SESION_REVOCADA` cerraría la sesión) |
+| Sin sesión en la respuesta (`cliente-test`) | Un canje que espera aprobación no cambia nada |
+| Cambiar de espacio revoca el refresh (`mock-test`) | El refresh anterior responde `401 SESION_REVOCADA` sin cerrar las demás sesiones; el nuevo y los de otras sesiones siguen sirviendo |
+| Login con la última empresa (`mock-test`) | El login vuelve a la última empresa donde trabajó si sigue activa; la cuenta nueva entra sin empresa |
+| Una sola empresa activa (`empresa-en-el-token-test`, 3) | Token sin empresa: entra sola a la única activa con `switch-tenant` |
+| Ninguna activa | Crea (o recupera) su espacio personal y entra |
+| Con empresa en el token | No hace nada |
+
 ### Elige tu espacio: `src/features/espacios/__tests__/elegir-espacio-test.tsx` (6)
 Contra la API simulada con sesión real (F38, B45).
 | Prueba | Qué asegura |
@@ -753,6 +766,11 @@ Contra la API simulada con sesión real (F38, B45).
   también con el backend real sin B27 (falló 1), no escuchar el "atrás" del
   teléfono en el paso del código (1), no mostrar el error de "Reenviar código"
   en el paso 2 (1) y no borrar los dígitos al reenviar (1). Luego se restauró.
+- 9 dic 2026 (revisión de Joel en la #36): cambiar de espacio sin esperar al
+  refresh (falló 1), `switch-tenant` fuera de la cola de la sesión (3), no
+  entrar sola a la única empresa activa cuando el token no trae empresa (1) y
+  un login que no recupera la última empresa (4) y no revocar el refresh
+  anterior al cambiar de espacio (1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

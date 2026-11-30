@@ -1,7 +1,7 @@
 import { esquemaUsuario } from '@/features/onboarding/usuario';
 
 import { leerCarga, leerVencimiento } from '../jwt';
-import { reiniciarMock, transporteSimulado, USUARIO_DEMO, VIDA_TOKEN_MS } from '../mock';
+import { reiniciarMock, transporteSimulado, USUARIO_DEMO, USUARIO_NUEVO, VIDA_TOKEN_MS } from '../mock';
 import { ESPACIOS_DEMO } from '../mock-empresas';
 
 // API simulada (F11). Debe responder como el backend según su contrato (B03,
@@ -55,7 +55,8 @@ describe('API simulada: inicio de sesión', () => {
     const antes = Date.now();
     const { datos } = await entrarDemo();
 
-    expect(leerCarga(datos.tokenAcceso)).toMatchObject({ sub: 'usr-demo', tid: null, sid: expect.any(String) });
+    // tid: la última empresa donde trabajó la demo (contrato B03).
+    expect(leerCarga(datos.tokenAcceso)).toMatchObject({ sub: 'usr-demo', tid: 'emp-accons', sid: expect.any(String) });
     const vence = leerVencimiento(datos.tokenAcceso);
     // "exp" va en segundos: se tolera el redondeo de hasta 1 s.
     expect(vence).toBeGreaterThan(antes + VIDA_TOKEN_MS - 1000);
@@ -182,7 +183,7 @@ describe('API simulada: logout y me', () => {
 
     expect(r).toMatchObject({
       estado: 200,
-      datos: { usuario: { id: 'usr-demo', correo: 'demo@leggal.ai' }, empresaActivaId: null, empresas: ESPACIOS_DEMO },
+      datos: { usuario: { id: 'usr-demo', correo: 'demo@leggal.ai' }, empresaActivaId: 'emp-accons', empresas: ESPACIOS_DEMO },
     });
     expect(ESPACIOS_DEMO[0]).toEqual({ id: 'emp-accons', nombre: 'ACCONS S.A.S.', tipo: 'empresa', rol: 'Administrador', estadoMembresia: 'activa' });
   });
@@ -315,7 +316,32 @@ describe('API simulada: cambiar de espacio', () => {
       expect(await cambiar(id, datos.tokenAcceso)).toMatchObject({ estado: 403, datos: { codigo: 'SIN_ACCESO_EMPRESA' } });
     }
     const yo = await pedir('GET', '/auth/me', undefined, datos.tokenAcceso);
-    expect(yo.datos.empresaActivaId).toBeNull();
+    expect(yo.datos.empresaActivaId).toBe('emp-accons');
+  });
+
+  test('cambiar de espacio revoca el refresh anterior: 401 SESION_REVOCADA sin cerrar las demás sesiones (B45)', async () => {
+    const otra = await entrarDemo();
+    const { datos } = await entrarDemo();
+    const nuevo = await cambiar('emp-andrade', datos.tokenAcceso);
+
+    expect(await post('/auth/refresh', { tokenRefresco: datos.tokenRefresco })).toMatchObject({
+      estado: 401,
+      datos: { codigo: 'SESION_REVOCADA' },
+    });
+    // No es robo: el refresh nuevo de esta sesión y la otra sesión siguen sirviendo.
+    expect((await post('/auth/refresh', { tokenRefresco: nuevo.datos.tokenRefresco })).estado).toBe(200);
+    expect((await post('/auth/refresh', { tokenRefresco: otra.datos.tokenRefresco })).estado).toBe(200);
+  });
+
+  test('el login recupera la última empresa donde trabajó (contrato B03); la cuenta nueva entra sin empresa', async () => {
+    const { datos } = await entrarDemo();
+    await cambiar('emp-andrade', datos.tokenAcceso);
+
+    const otraVez = await entrarDemo();
+    expect(leerCarga(otraVez.datos.tokenAcceso)?.tid).toBe('emp-andrade');
+
+    const nueva = await post('/auth/login', { correo: USUARIO_NUEVO.correo, contrasena: USUARIO_NUEVO.contrasena });
+    expect(leerCarga(nueva.datos.tokenAcceso)?.tid).toBeNull();
   });
 
   test('sin espacio: 400 VALIDACION; sin sesión: 401', async () => {
