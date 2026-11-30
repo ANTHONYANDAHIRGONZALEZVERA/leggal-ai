@@ -459,7 +459,7 @@ Pantalla "Conéctate a tu empresa" (F33), contra la API simulada con sesión rea
 | Cédula (7) | Acepta cédulas reales del módulo 10; rechaza verificador cambiado, 9 dígitos o letras; a las sociedades no se les aplica |
 | Empresa (6) | Acepta datos completos; rechaza sin razón social, solo símbolos, RUC inválido o tamaño faltante o inventado |
 
-### API simulada de empresas: `src/services/api/__tests__/mock-empresas-test.ts` (26)
+### API simulada de empresas: `src/services/api/__tests__/mock-empresas-test.ts` (28)
 Según la propuesta de `docs/api/empresas-borrador-frontend.md` (B35 y B39).
 | Prueba | Qué asegura |
 |---|---|
@@ -615,14 +615,14 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
 | Soltar despacio | A 300 pt/s sigue deslizándose y frena suave, sin cortarse de golpe |
 | Al soltar | Frena y vuelve a moverse sola desde donde quedó (sin saltar) |
 
-### Espacio activo: `src/features/inicio/__tests__/espacio-test.ts` (5)
+### Espacio activo: `src/features/inicio/__tests__/espacio-test.ts` (8)
 | Prueba | Qué asegura |
 |---|---|
 | De la sesión | Usa `empresaActivaId` (el `tid` del token) |
-| Token sin empresa | La primera empresa donde ya es miembro activo |
-| Sin empresas | Su espacio personal |
+| Token sin empresa | Ninguno: el servidor respondería EMPRESA_NO_ELEGIDA (revisión de la #34) |
 | Solicitud en espera | Nunca es el espacio activo |
 | Sin nada | Ninguno |
+| Qué hacer (4) | Con empresa, nada; una activa, entrar; varias, elegir; ninguna, crear el personal; suspendida en la del token, como sin empresa |
 
 ### Después de la transición: `src/components/__tests__/use-tras-transicion-test.tsx` (4) y `despues-de-transicion-test.tsx` (3)
 Las esferas y ondas (Skia) se dibujan cuando la pantalla terminó de entrar,
@@ -745,7 +745,7 @@ Contra la API simulada con sesión real (F38, B45).
 | Registrar nueva empresa | Avisa que llega pronto |
 | Sin red | Sin sus espacios cargados muestra "Sin conexión" (no "Cargando…" para siempre) y deja volver |
 
-### Más y Mis empresas: `src/features/mas/__tests__/mas-test.tsx` (9)
+### Más y Mis empresas: `src/features/mas/__tests__/mas-test.tsx` (10)
 | Prueba | Qué asegura |
 |---|---|
 | En una empresa | Perfil, "Rol · Empresa", empresa activa y sección Empresa con "Admin" si es Administrador |
@@ -807,6 +807,25 @@ docs/api/administracion-borrador-frontend.md.
 | Aprobar todas | Pregunta y aprueba también la de una persona real (la cuenta nueva) |
 | Permisos bloqueados (F39) | Aprobar IA, Administración del Administrador y Editar en Auditoría no se pueden tocar |
 | Guardar | Los cambios de varios roles se guardan juntos y avisa |
+
+### Empresa en el token: `src/features/espacios/__tests__/empresa-en-el-token-test.tsx` (3)
+Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
+| Prueba | Qué asegura |
+|---|---|
+| Una sola activa | Sin empresa en el token, entra sola a esa (`switch-tenant`) |
+| Ninguna activa | Crea su espacio personal y entra |
+| Con empresa | No hace nada |
+
+### Seguridad y Editar perfil: `src/features/perfil/__tests__/perfil-test.tsx` (7)
+| Prueba | Qué asegura |
+|---|---|
+| Cerrar otras sesiones (F41) | Pregunta, el otro teléfono queda fuera (401) y este sigue dentro |
+| Pronto | Dos pasos y cambiar contraseña avisan que llegan pronto |
+| Editar perfil | Arranca con lo guardado y guarda nombre, @usuario (revisando que esté libre), teléfono y materias |
+| @usuario tomado | No se guarda; la matrícula solo aparece si el cargo es Abogado/a |
+| Teléfono | Opcional, de 7 a 15 dígitos |
+| Reglas | Materias en orden, matrícula en mayúsculas y solo para Abogado/a |
+| Servidor | La API simulada aplica las mismas reglas (400 con el campo) |
 
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
@@ -986,6 +1005,12 @@ docs/api/administracion-borrador-frontend.md.
   "No tienes permiso" también por consultas (1), ignorar el filtro de rol (3),
   aprobar sin el rol elegido (1), que el login no recupere la última empresa
   (4) y reintentar los 4xx (1). Luego se restauró.
+- 30 nov 2026 (contrato de la #38, revisión de la #34, F41 y Editar perfil):
+  un cambio de sesión que no espera al refresh (falló 1) o un refresh que no
+  espera al cambio (1), mandar a elegir con una sola empresa (3), volver a
+  mostrar una empresa que el token no trae (5), no guardar la sesión de un
+  canje directo (1), cerrar también esta sesión (1), no revisar el @usuario al
+  editar (2) y no avisar YA_ES_MIEMBRO en la vista previa (1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la
