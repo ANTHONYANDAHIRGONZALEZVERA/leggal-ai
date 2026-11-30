@@ -18,9 +18,10 @@ Fecha: 2026-11-29 · Rama: `feat/B35-B45-empresas-onboarding` · Responsable: Jo
 
 Las e2e usan correos `@pruebas-b35.leggal.test`. Al terminar borran las
 empresas donde participó alguien de estas pruebas (en cascada: roles,
-permisos, membresías e invitaciones), su bitácora y las personas. Como todavía
-no existe la ruta para generar códigos (B38), la prueba los crea directo en la
-base con la misma huella (HMAC) que usa el servidor.
+permisos, membresías e invitaciones), su bitácora y las personas. Estas
+pruebas crean los códigos directo en la base con la misma huella (HMAC) que
+usa el servidor, para poder armar casos vencidos o revocados sin esperar; la
+ruta para generarlos (B38) se prueba en [administracion.md](administracion.md).
 
 ## Unitarias
 

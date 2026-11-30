@@ -1,7 +1,8 @@
-# Contrato de la API: empresas, códigos y onboarding (B33, B34, B35, B39)
+# Contrato de la API: empresas, códigos y onboarding (B33, B34, B35, B38, B39, B40)
 
 > Responsable backend: Joel · Lo usa el frontend en F30 y F31 (onboarding), F33
-> ("Conéctate a tu empresa") y F38 ("Elige tu espacio").
+> ("Conéctate a tu empresa"), F35 y F37 ("Administrar empresa" y "Solicitudes
+> de acceso") y F38 ("Elige tu espacio").
 >
 > Reemplaza a los borradores del frontend para estas rutas
 > ([`empresas-borrador-frontend.md`](empresas-borrador-frontend.md) y
@@ -9,8 +10,9 @@
 > las diferencias marcadas como **Cambio** abajo. El cambio de empresa
 > (`POST /auth/switch-tenant`, B45) está en [`auth.md`](auth.md#post-authswitch-tenant).
 
-Todas son rutas **protegidas** (`Authorization: Bearer <tokenAcceso>`) que
-**no exigen `tid`**: son de la persona y funcionan antes de tener empresa. Los
+Todas son rutas **protegidas** (`Authorization: Bearer <tokenAcceso>`). Las de
+la persona **no exigen `tid`** y funcionan antes de tener empresa; las de
+[administración](#administración-de-la-empresa-b38-y-b40) (B38 y B40) sí. Los
 errores siguen el [formato estándar](auth.md#formato-de-error-estándar); con
 el token, además, los `401` y el `403 USUARIO_INACTIVO` de siempre. Un campo de
 más en el cuerpo (por ejemplo `tenantId`) responde `400 VALIDACION`.
@@ -41,8 +43,8 @@ Una persona tiene **una sola membresía por empresa**. Su estado:
 | Estado | Qué significa | Cómo se llega |
 |---|---|---|
 | `en_espera` | Pidió entrar y espera aprobación | Canje de un código que pide aprobación |
-| `activa` | Es miembro | Creó la empresa, código con acceso inmediato o aprobación (B40) |
-| `rechazada` | El administrador la rechazó | B40 |
+| `activa` | Es miembro | Creó la empresa, código con acceso inmediato o [aprobación (B40)](#post-join-requestsidapprove) |
+| `rechazada` | El administrador la rechazó | [B40](#post-join-requestsidreject) |
 | `suspendida` | El administrador la suspendió | B41 |
 | `cancelada` | La persona retiró su solicitud | `DELETE /join-requests/me/:id` |
 
@@ -114,9 +116,9 @@ que creó la persona, nunca el de otra. Se llama
 
 El código tiene 6 letras o números y se muestra con guion (`ACC-7K2`). Se
 acepta con o sin guion, en mayúsculas o minúsculas. Los genera el
-administrador (B38, pendiente). El **espacio personal** es de una sola
-persona: sus códigos no sirven (`404 CODIGO_INVALIDO`) y B38 no dejará
-generarlos.
+administrador ([B38](#códigos-de-la-empresa-b38)). El **espacio personal** es
+de una sola persona: no puede generarlos (`403 ESPACIO_PERSONAL`) y, si
+existiera alguno, no sirve (`404 CODIGO_INVALIDO`).
 
 **Límite:** 5 intentos por hora por persona, **sumando** vista previa y canje,
 aunque fallen. El sexto responde **429 DEMASIADOS_INTENTOS** con la cabecera
@@ -199,6 +201,182 @@ membresía ya aprobada **nunca** se toca por aquí. Después se puede volver a
 pedir con un código.
 
 **404 NO_ENCONTRADO**: no existe, es de otra persona o el id no es válido.
+
+---
+
+## Administración de la empresa (B38 y B40)
+
+Rutas de la **empresa activa**: la empresa sale siempre del `tid` del token,
+nunca del cuerpo ni de la URL. Piden el permiso **Administración** de
+"Permisos por rol" ([`permisos.md`](permisos.md)): nivel `ver` para las
+listas y `editar` para todo lo demás. De los roles base solo lo tiene el
+**Administrador**.
+
+Antes de cada ruta se revisa, en este orden (se detiene en el primer fallo):
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 401 | `NO_AUTENTICADO`, `TOKEN_INVALIDO`, `TOKEN_EXPIRADO`, `SESION_REVOCADA` | Lo de siempre |
+| 403 | `USUARIO_INACTIVO` | Cuenta suspendida |
+| 403 | `EMPRESA_NO_ELEGIDA` | El token no trae `tid`: llevar a "Elige tu espacio" |
+| 403 | `SIN_ACCESO_EMPRESA` | Su membresía en la empresa del token no está activa |
+| 403 | `SIN_PERMISO` | Su rol no tiene Administración |
+| 403 | `ESPACIO_PERSONAL` | **Nuevo.** El `tid` es el espacio personal: no tiene códigos ni solicitudes, aunque la persona sea su Administrador |
+
+Un `:id` mal formado, inexistente o de **otra empresa** responde el mismo
+`404 NO_ENCONTRADO`: no se distingue para no revelar ids ajenos.
+
+Cada acción queda en la **bitácora** (`auditoria`) con quién la hizo, la
+empresa, el dispositivo y la IP: `invitacion.crear`, `invitacion.revocar`,
+`membresia.aprobar` (con `enLote` y el rol final) y `membresia.rechazar`.
+Nunca se guarda el código en claro ni su huella.
+
+### Tipos
+
+```ts
+RolEmpresa       = { id: uuid, codigo: string | null, nombre: string }   // RolAsignado + id
+CodigoInvitacion = { id: uuid, rol: RolEmpresa, requiereAprobacion: boolean,
+                     usosMaximos: number | null,   // null = sin límite
+                     usos: number,
+                     venceEn: ISO 8601 | null,     // null = no vence
+                     estado: "vigente" | "revocado" | "vencido" | "agotado",
+                     revocadoEn: ISO 8601 | null,
+                     creadoPor: { id: uuid, nombre: string } | null,
+                     creadoEn: ISO 8601 }
+SolicitudEmpresa = { id: uuid,                     // id de la membresía
+                     estado: "en_espera" | "aprobada" | "rechazada",
+                     solicitante: { id: uuid, nombre: string,
+                                    nombreUsuario: string | null, correo: string },
+                     rol: RolEmpresa,              // el que pidió (o el que recibió al aprobar)
+                     origen: "codigo" | "dominio" | "creador",   // por ahora siempre "codigo"
+                     creadaEn: ISO 8601 }
+```
+
+`estado` de un código: `revocado` manda sobre los demás; luego `vencido`
+(`venceEn` ya pasó) y `agotado` (`usos` llegó a `usosMaximos`). Solo un
+código `vigente` se puede canjear.
+
+### Códigos de la empresa (B38)
+
+#### POST /invitations
+
+Genera un código. Permiso: Administración `editar`.
+
+```json
+{ "rolId": "5b0c...", "requiereAprobacion": true, "usosMaximos": 10, "venceEn": "2026-12-31T23:59:59-05:00" }
+```
+
+| Campo | Reglas |
+|---|---|
+| `rolId` | **Obligatorio.** Un rol de la **misma empresa**: es el rol con el que entra quien use el código (el administrador puede cambiarlo al aprobar). Uno de otra empresa o inexistente responde `400 VALIDACION` en `campos.rolId`. |
+| `requiereAprobacion` | Opcional, por defecto `true`. Con `false` quien lo canjea entra en el momento (acceso inmediato). |
+| `usosMaximos` | Opcional. Entero de 1 a 1000, o `null`/ausente = sin límite. |
+| `venceEn` | Opcional. Fecha y hora ISO 8601 **con zona horaria** y en el futuro, o `null`/ausente = no vence. |
+
+**201 Created** → `{ "invitacion": CodigoInvitacion & { codigo: "ACC-7K2" } }`
+
+```json
+{
+  "invitacion": {
+    "id": "a7e2...", "codigo": "ACC-7K2",
+    "rol": { "id": "5b0c...", "codigo": "abogado", "nombre": "Abogado/a" },
+    "requiereAprobacion": true, "usosMaximos": 10, "usos": 0,
+    "venceEn": "2027-01-01T04:59:59.000Z", "estado": "vigente", "revocadoEn": null,
+    "creadoPor": { "id": "8f1c...", "nombre": "Andrea Ruiz Mora" },
+    "creadoEn": "2026-11-29T15:04:05.000Z"
+  }
+}
+```
+
+- **`codigo` solo viene en esta respuesta.** El servidor guarda su huella
+  (HMAC) y no lo puede volver a mostrar: la app lo enseña y ofrece copiarlo o
+  compartirlo en ese momento. Si se pierde, se genera otro (y se revoca el
+  anterior si hace falta).
+- El código usa letras y números sin los que se confunden al copiarlos a mano
+  (sin `0`, `O`, `1`, `I` ni `L`).
+
+**400 VALIDACION** con `campos` (`rolId`, `usosMaximos`, `venceEn`, o un campo
+de más como `tenantId`).
+
+#### GET /invitations
+
+Los códigos de la empresa, **el más nuevo primero**. Permiso:
+Administración `ver`.
+
+**200 OK** → `{ "invitaciones": CodigoInvitacion[] }` (sin `codigo`).
+
+#### POST /invitations/:id/revoke
+
+Revoca un código: deja de servir para canjes nuevos (`410 CODIGO_VENCIDO`).
+Permiso: Administración `editar`. Sin cuerpo.
+
+**200 OK** → `{ "invitacion": CodigoInvitacion }` con `estado: "revocado"`.
+
+- **Idempotente:** si ya estaba revocado responde igual, con la misma
+  `revocadoEn`, y no deja otra fila en la bitácora.
+- Las solicitudes que ya llegaron con ese código **siguen pendientes**: revocar
+  no decide sobre ellas.
+
+**404 NO_ENCONTRADO**: no existe o es de otra empresa.
+
+### Solicitudes de acceso (B40)
+
+Una solicitud es una membresía `en_espera`. Al decidirla, la persona ve el
+nuevo estado en [`GET /join-requests/me`](#get-join-requestsme) (la app lo
+consulta cada 30 s). Si se aprueba, **entra con
+[`POST /auth/switch-tenant`](auth.md#post-authswitch-tenant)** (o en su
+próximo login).
+
+#### GET /join-requests
+
+Las solicitudes **pendientes** de la empresa, **la más antigua primero**
+(orden de llegada; quien vuelve a pedir va al final). Permiso: Administración
+`ver`.
+
+**200 OK** → `{ "solicitudes": SolicitudEmpresa[] }` (todas con
+`estado: "en_espera"`).
+
+#### POST /join-requests/:id/approve
+
+Aprueba una solicitud. Permiso: Administración `editar`.
+
+```json
+{ "rolId": "5b0c..." }
+```
+
+- **Sin cuerpo** (o `{}`) entra con el rol del código que usó.
+- Con `rolId` entra con ese rol, que tiene que ser de la misma empresa
+  (si no, `400 VALIDACION` en `campos.rolId`).
+
+**200 OK** → `{ "solicitud": SolicitudEmpresa }` con `estado: "aprobada"` y el
+rol final. La membresía queda `activa`, con quién y cuándo la aprobó.
+
+#### POST /join-requests/:id/reject
+
+Rechaza una solicitud. Permiso: Administración `editar`. Sin cuerpo.
+
+**200 OK** → `{ "solicitud": SolicitudEmpresa }` con `estado: "rechazada"`.
+La membresía no se borra: la persona puede **volver a pedir** con un código
+vigente y se reutiliza la misma (vuelve al final de la cola). Quién la rechazó
+queda en la bitácora.
+
+Errores de `approve` y `reject`:
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 404 | `NO_ENCONTRADO` | No existe, es de otra empresa o es la membresía de quien creó la empresa. |
+| 409 | `SOLICITUD_NO_PENDIENTE` | **Nuevo.** Ya no está en espera: otro administrador la decidió o la persona la canceló. La app refresca la lista. |
+
+#### POST /join-requests/approve-all
+
+"Aprobar todas". Permiso: Administración `editar`. Sin cuerpo.
+
+**200 OK** → `{ "solicitudes": SolicitudEmpresa[] }` con las que se aprobaron
+(cada una con el rol de su código), la más antigua primero.
+
+- Todo en **una transacción**: o se aprueban todas, o ninguna.
+- Solo cuenta las que siguen en espera en ese instante. Sin pendientes
+  responde `{ "solicitudes": [] }` (no es un error).
 
 ---
 
@@ -298,9 +476,8 @@ caracteres.
 
 ## Pendiente
 
-- **B38:** generar códigos (solo Administración; nunca para un espacio personal).
-- **B40:** aprobar (pudiendo cambiar el rol) o rechazar solicitudes. Al
-  aprobar, la persona entra con `switch-tenant` (o en su próximo login).
+- **Avisos push** al aprobar o rechazar una solicitud
+  ([`notificaciones-propuesta.md`](notificaciones-propuesta.md)).
 - **Verificación del correo (B27):** acordar si se exige `correoVerificado`
   para crear o unirse a una empresa (revisión de la #35).
 - **Verificar el RUC contra el SRI** desde el backend y marcar `verificada`.

@@ -12,7 +12,7 @@ import {
   type Rol,
 } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { hashCodigo } from './codigo-invitacion';
+import { estadoCodigo, hashCodigo } from './codigo-invitacion';
 import type {
   RespuestaCanje,
   RolAsignado,
@@ -31,8 +31,11 @@ export const ACCION_INTENTO = 'invitacion.intento';
 /** Estados desde los que se puede volver a pedir con un código. */
 const PUEDE_PEDIR_DE_NUEVO: EstadoMembresia[] = ['rechazada', 'cancelada'];
 
-/** Estado de la membresía → estado de la solicitud que ve la app. */
-const ESTADO_SOLICITUD: Record<EstadoMembresia, Solicitud['estado']> = {
+/**
+ * Estado de la membresía → estado de la solicitud que ve la app. Lo comparten
+ * "Mis solicitudes" (B39) y "Solicitudes de acceso" del administrador (B40).
+ */
+export const ESTADO_SOLICITUD: Record<EstadoMembresia, Solicitud['estado']> = {
   en_espera: 'en_espera',
   activa: 'aprobada',
   // La solicitud sí se aprobó; la suspensión es otra cosa (403 al entrar).
@@ -266,14 +269,7 @@ export class InvitacionesService {
         'No encontramos ese código. Revísalo con quien te lo dio.',
       );
     }
-    const agotado =
-      invitacion.usosMaximos !== null &&
-      invitacion.usos >= invitacion.usosMaximos;
-    const vencido =
-      invitacion.venceEn !== null && invitacion.venceEn <= new Date();
-    if (invitacion.revocadoEn || vencido || agotado) {
-      throw codigoVencido();
-    }
+    if (estadoCodigo(invitacion) !== 'vigente') throw codigoVencido();
     return invitacion;
   }
 
@@ -339,13 +335,13 @@ const codigoVencido = () =>
     'Este código ya no sirve. Pide uno nuevo a tu empresa.',
   );
 
-const aEmpresaResumen = (empresa: Empresa) => ({
+export const aEmpresaResumen = (empresa: Empresa) => ({
   id: empresa.id,
   nombre: empresa.nombre,
   verificada: empresa.verificada,
 });
 
-const aRolAsignado = (rol: Rol): RolAsignado => ({
+export const aRolAsignado = (rol: Rol): RolAsignado => ({
   codigo: rol.clave,
   nombre: rol.nombre,
 });
