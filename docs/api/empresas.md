@@ -1,8 +1,8 @@
-# Contrato de la API: empresas, códigos y onboarding (B33, B34, B35, B38, B39, B40)
+# Contrato de la API: empresas, códigos y onboarding (B33, B34, B35, B38 a B42)
 
 > Responsable backend: Joel · Lo usa el frontend en F30 y F31 (onboarding), F33
-> ("Conéctate a tu empresa"), F35 y F37 ("Administrar empresa" y "Solicitudes
-> de acceso") y F38 ("Elige tu espacio").
+> ("Conéctate a tu empresa"), F35, F36 y F37 ("Administrar empresa", "Miembros
+> y roles" y "Solicitudes de acceso") y F38 ("Elige tu espacio").
 >
 > Reemplaza a los borradores del frontend para estas rutas
 > ([`empresas-borrador-frontend.md`](empresas-borrador-frontend.md) y
@@ -12,7 +12,7 @@
 
 Todas son rutas **protegidas** (`Authorization: Bearer <tokenAcceso>`). Las de
 la persona **no exigen `tid`** y funcionan antes de tener empresa; las de
-[administración](#administración-de-la-empresa-b38-y-b40) (B38 y B40) sí. Los
+[administración](#administración-de-la-empresa-b38-a-b42) (B38 a B42) sí. Los
 errores siguen el [formato estándar](auth.md#formato-de-error-estándar); con
 el token, además, los `401` y el `403 USUARIO_INACTIVO` de siempre. Un campo de
 más en el cuerpo (por ejemplo `tenantId`) responde `400 VALIDACION`.
@@ -45,7 +45,7 @@ Una persona tiene **una sola membresía por empresa**. Su estado:
 | `en_espera` | Pidió entrar y espera aprobación | Canje de un código que pide aprobación |
 | `activa` | Es miembro | Creó la empresa, código con acceso inmediato o [aprobación (B40)](#post-join-requestsidapprove) |
 | `rechazada` | El administrador la rechazó | [B40](#post-join-requestsidreject) |
-| `suspendida` | El administrador la suspendió | B41 |
+| `suspendida` | El administrador la suspendió | [B41](#post-membersidsuspend) (y la reactiva) |
 | `cancelada` | La persona retiró su solicitud | `DELETE /join-requests/me/:id` |
 
 - Desde `rechazada` o `cancelada` **se puede volver a pedir** con un código: se
@@ -204,7 +204,7 @@ pedir con un código.
 
 ---
 
-## Administración de la empresa (B38 y B40)
+## Administración de la empresa (B38 a B42)
 
 Rutas de la **empresa activa**: la empresa sale siempre del `tid` del token,
 nunca del cuerpo ni de la URL. Piden el permiso **Administración** de
@@ -221,15 +221,19 @@ Antes de cada ruta se revisa, en este orden (se detiene en el primer fallo):
 | 403 | `EMPRESA_NO_ELEGIDA` | El token no trae `tid`: llevar a "Elige tu espacio" |
 | 403 | `SIN_ACCESO_EMPRESA` | Su membresía en la empresa del token no está activa |
 | 403 | `SIN_PERMISO` | Su rol no tiene Administración |
-| 403 | `ESPACIO_PERSONAL` | **Nuevo.** El `tid` es el espacio personal: no tiene códigos ni solicitudes, aunque la persona sea su Administrador |
+| 403 | `ESPACIO_PERSONAL` | **Nuevo.** El `tid` es el espacio personal: no tiene códigos, solicitudes, miembros ni datos que administrar, aunque la persona sea su Administrador |
 
 Un `:id` mal formado, inexistente o de **otra empresa** responde el mismo
 `404 NO_ENCONTRADO`: no se distingue para no revelar ids ajenos.
 
 Cada acción queda en la **bitácora** (`auditoria`) con quién la hizo, la
-empresa, el dispositivo y la IP: `invitacion.crear`, `invitacion.revocar`,
-`membresia.aprobar` (con `enLote` y el rol final) y `membresia.rechazar`.
-Nunca se guarda el código en claro ni su huella.
+empresa, la IP y el [dispositivo](auth.md#objeto-dispositivo) (en
+`detalle.dispositivo`): `invitacion.crear`, `invitacion.revocar`,
+`membresia.aprobar` (con `enLote` y el rol final), `membresia.rechazar`,
+`membresia.cambiar_rol`, `membresia.suspender`, `membresia.reactivar`,
+`membresia.quitar` y `empresa.actualizar` (con `antes` y `despues`). Una
+acción que no cambia nada no deja fila. Nunca se guarda el código en claro ni
+su huella.
 
 ### Tipos
 
@@ -378,6 +382,181 @@ Errores de `approve` y `reject`:
 - Solo cuenta las que siguen en espera en ese instante. Sin pendientes
   responde `{ "solicitudes": [] }` (no es un error).
 
+### Miembros (B41)
+
+Un miembro es una membresía `activa` o `suspendida`. Las demás (`en_espera`,
+`rechazada`, `cancelada`) son solicitudes y se ven en
+[Solicitudes de acceso](#solicitudes-de-acceso-b40): por las rutas de miembros
+responden `404`.
+
+```ts
+Miembro        = { id: uuid,                       // id de la membresía
+                   usuario: { id: uuid, nombre: string, nombreVisible: string | null,
+                              nombreUsuario: string | null, correo: string },
+                   rol: RolEmpresa,
+                   estado: "activa" | "suspendida",
+                   origen: "creador" | "codigo" | "dominio",
+                   esYo: boolean,                  // es quien hace la petición
+                   miembroDesde: ISO 8601 }        // aprobación, acceso inmediato o creación
+DetalleMiembro = Miembro & { aprobadoPor: { id: uuid, nombre: string } | null,
+                             actualizadoEn: ISO 8601 }
+```
+
+#### Regla del último Administrador
+
+La empresa **siempre conserva al menos un Administrador activo** (rol base
+`administrador`, membresía `activa`). Quitarle ese rol, suspender o quitar al
+**último** responde:
+
+**409 ULTIMO_ADMINISTRADOR**: "Es el único Administrador activo de la
+empresa. Nombra a otro antes de hacer este cambio."
+
+- Vale también sobre uno mismo: un Administrador puede degradarse,
+  suspenderse o salir solo si queda otro.
+- Un Administrador **suspendido** no cuenta como "otro".
+- Los cambios de miembros de una empresa se hacen **de a uno** (candado por
+  empresa): si dos Administradores se quitan el rol a la vez, uno lo consigue
+  y el otro recibe el `409`.
+
+#### GET /members
+
+Miembros de la empresa, **por nombre**. Permiso: Administración `ver`.
+
+| Parámetro | Reglas |
+|---|---|
+| `q` | Opcional, hasta 80 caracteres. Busca, sin distinguir mayúsculas, en nombre, nombre visible, @usuario y correo. Se acepta con `@` (`@andrea`). Vacío no filtra. |
+| `rolId` | Opcional. Solo los de ese rol. Un rol de otra empresa simplemente no devuelve nada. |
+| `estado` | Opcional: `activa` o `suspendida`. Sin él, los dos. |
+
+Se pueden combinar. Un parámetro desconocido o mal formado responde
+`400 VALIDACION`.
+
+**200 OK** → `{ "miembros": Miembro[] }`
+
+#### GET /members/:id
+
+**200 OK** → `{ "miembro": DetalleMiembro }`. Permiso: Administración `ver`.
+
+#### PATCH /members/:id
+
+Cambia el rol. Permiso: Administración `editar`.
+
+```json
+{ "rolId": "5b0c..." }
+```
+
+**200 OK** → `{ "miembro": DetalleMiembro }` con el rol nuevo. El cambio vale
+desde la siguiente petición de esa persona (el permiso se revisa cada vez).
+
+- Si ya tenía ese rol, no cambia nada ni deja fila en la bitácora.
+- `rolId` de otra empresa o inexistente: `400 VALIDACION` en `campos.rolId`.
+
+#### POST /members/:id/suspend
+
+Suspende el acceso. Permiso: Administración `editar`. Sin cuerpo.
+
+**200 OK** → `{ "miembro": DetalleMiembro }` con `estado: "suspendida"`.
+**Idempotente** (la segunda vez no deja otra fila en la bitácora).
+
+- La persona **deja de entrar en su siguiente petición**: con su mismo token
+  recibe `403 SIN_ACCESO_EMPRESA`.
+- Sus sesiones abiertas en esta empresa quedan **sin empresa activa**: el
+  próximo `refresh` le da un token con `tid: null`. **No se cierran**: sigue
+  en sus otras empresas.
+- Un código de invitación no sirve para volver (B39).
+
+#### POST /members/:id/reactivate
+
+Devuelve el acceso. Permiso: Administración `editar`. Sin cuerpo.
+
+**200 OK** → `{ "miembro": DetalleMiembro }` con `estado: "activa"`.
+**Idempotente.** La persona vuelve a entrar con
+[`switch-tenant`](auth.md#post-authswitch-tenant) (o en su próximo login).
+
+#### DELETE /members/:id
+
+Quita a la persona de la empresa. Permiso: Administración `editar`.
+
+**204 No Content.** La membresía **se borra**: la persona deja de entrar en su
+siguiente petición, sus sesiones en esta empresa quedan sin empresa activa,
+el próximo login no vuelve a ella y, si quiere regresar, **pide de nuevo con
+un código** como cualquiera. Lo que pasó queda en la bitácora. Repetirlo
+responde `404`.
+
+Errores de las rutas con `:id`:
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 404 | `NO_ENCONTRADO` | No existe, es de otra empresa, es una solicitud o el id no es válido. |
+| 409 | `ULTIMO_ADMINISTRADOR` | **Nuevo.** PATCH (a un rol que no es Administrador), suspend o DELETE sobre el último Administrador activo. |
+
+### Datos de la empresa (B42)
+
+El `:id` de la URL tiene que ser **la empresa del token**. Otra empresa
+responde **403 `SIN_ACCESO_EMPRESA`**, aunque la persona también la
+administre: para administrarla, primero cambia a ella con `switch-tenant`.
+
+```ts
+DatosEmpresa = { id: uuid,
+                 nombre: string,                   // la razón social
+                 verificada: boolean,
+                 tipo: "empresa",
+                 ruc: string | null,
+                 tamanoEquipo: "1-5" | "6-20" | "21-50" | "50+" | null,
+                 plan: string,                     // "beta"
+                 creadaEn: ISO 8601 }
+```
+
+#### GET /tenants/:id
+
+**200 OK** → `{ "empresa": DatosEmpresa }`. Permiso: Administración `ver`.
+
+#### PATCH /tenants/:id
+
+Edita la razón social y el RUC. Permiso: Administración `editar`.
+
+```json
+{ "razonSocial": "Estudio Ruiz & Asociados", "ruc": "1790012345001" }
+```
+
+- Al menos uno de los dos, con **las mismas reglas que
+  [`POST /tenants`](#post-tenants-b35)**. Otro campo (por ejemplo
+  `tamanoEquipo` o `tenantId`) responde `400 VALIDACION`.
+- Un **RUC distinto** vuelve a `verificada: false`: la verificación era del
+  RUC anterior.
+- Si nada cambia, responde igual y no deja fila en la bitácora.
+
+**200 OK** → `{ "empresa": DatosEmpresa }`. El nombre nuevo aparece también
+en `GET /auth/me`.
+
+**400 VALIDACION** con `campos` (`razonSocial`, `ruc`, o `_cuerpo` si viene
+vacío).
+
+**409 RUC_EN_USO** con `campos.ruc`: otra empresa tiene ese RUC. No cambia
+nada.
+
+#### GET /tenants/:id/admin-summary
+
+Los contadores de "Administrar empresa", al momento. Permiso:
+Administración `ver`.
+
+**200 OK**
+
+```json
+{
+  "resumen": {
+    "miembrosActivos": 8,
+    "miembrosSuspendidos": 1,
+    "solicitudesPendientes": 3,
+    "codigosVigentes": 2
+  }
+}
+```
+
+`codigosVigentes` cuenta los que hoy se pueden canjear (ni revocados, ni
+vencidos, ni sin usos): la misma regla que `estado: "vigente"` en
+[`GET /invitations`](#get-invitations).
+
 ---
 
 ## PATCH /users/me/onboarding (B34)
@@ -481,3 +660,7 @@ caracteres.
 - **Verificación del correo (B27):** acordar si se exige `correoVerificado`
   para crear o unirse a una empresa (revisión de la #35).
 - **Verificar el RUC contra el SRI** desde el backend y marcar `verificada`.
+- **Logo de la empresa** (B42, después): subida a R2 desde "Administrar
+  empresa".
+- **Paginación de `GET /members`**: hoy devuelve todos (los equipos de la beta
+  son pequeños); con empresas grandes se agrega un cursor.

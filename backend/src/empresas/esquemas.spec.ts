@@ -1,6 +1,9 @@
 import {
   esquemaAprobarSolicitud,
+  esquemaCambioMiembro,
   esquemaCodigo,
+  esquemaEditarEmpresa,
+  esquemaFiltroMiembros,
   esquemaNuevaEmpresa,
   esquemaNuevoCodigo,
 } from './esquemas';
@@ -134,5 +137,76 @@ describe('POST /join-requests/:id/approve (B40): esquema', () => {
     ['campo de más', { estado: 'activa' }],
   ])('rechaza: %s', (_caso, datos) => {
     expect(esquemaAprobarSolicitud.safeParse(datos).success).toBe(false);
+  });
+});
+
+describe('GET /members (B41): filtros', () => {
+  const rolId = '3c1d0e5f-1a2b-4c3d-8e4f-5a6b7c8d9e0f';
+
+  it('sin filtros', () => {
+    expect(esquemaFiltroMiembros.parse({})).toEqual({});
+  });
+
+  it('recorta la búsqueda y quita la arroba del @usuario', () => {
+    expect(esquemaFiltroMiembros.parse({ q: '  @andrea.r ' })).toEqual({
+      q: 'andrea.r',
+    });
+  });
+
+  it.each(['', '   ', '@'])('búsqueda vacía ("%s") no filtra', (q) => {
+    expect(esquemaFiltroMiembros.parse({ q }).q).toBeUndefined();
+  });
+
+  it('rol y estado', () => {
+    expect(
+      esquemaFiltroMiembros.parse({ rolId, estado: 'suspendida' }),
+    ).toEqual({ rolId, estado: 'suspendida' });
+  });
+
+  it.each([
+    ['rol que no es uuid', { rolId: 'abogado' }],
+    ['estado de solicitud', { estado: 'en_espera' }],
+    ['búsqueda de más de 80', { q: 'a'.repeat(81) }],
+    ['parámetro desconocido', { tenantId: rolId }],
+  ])('rechaza: %s', (_caso, filtro) => {
+    expect(esquemaFiltroMiembros.safeParse(filtro).success).toBe(false);
+  });
+});
+
+describe('PATCH /members/:id (B41): esquema', () => {
+  it('pide un rolId uuid y nada más', () => {
+    const rolId = '3c1d0e5f-1a2b-4c3d-8e4f-5a6b7c8d9e0f';
+    expect(esquemaCambioMiembro.parse({ rolId })).toEqual({ rolId });
+    expect(esquemaCambioMiembro.safeParse({}).success).toBe(false);
+    expect(
+      esquemaCambioMiembro.safeParse({ rolId, estado: 'activa' }).success,
+    ).toBe(false);
+  });
+});
+
+describe('PATCH /tenants/:id (B42): esquema', () => {
+  it('razón social sola (recortada), RUC solo o los dos', () => {
+    expect(
+      esquemaEditarEmpresa.parse({ razonSocial: '  Estudio Lex ' }),
+    ).toEqual({ razonSocial: 'Estudio Lex' });
+    expect(esquemaEditarEmpresa.parse({ ruc: '1790012345001' })).toEqual({
+      ruc: '1790012345001',
+    });
+    expect(
+      esquemaEditarEmpresa.parse({
+        razonSocial: 'Estudio Lex',
+        ruc: '1790012345001',
+      }),
+    ).toEqual({ razonSocial: 'Estudio Lex', ruc: '1790012345001' });
+  });
+
+  it.each([
+    ['vacío', {}],
+    ['razón social sin letras', { razonSocial: '---' }],
+    ['RUC con cédula inválida', { ruc: '1710034064001' }],
+    ['tamaño de equipo (no se edita aquí)', { tamanoEquipo: '1-5' }],
+    ['tenantId', { razonSocial: 'Estudio Lex', tenantId: 'x' }],
+  ])('rechaza: %s', (_caso, datos) => {
+    expect(esquemaEditarEmpresa.safeParse(datos).success).toBe(false);
   });
 });
