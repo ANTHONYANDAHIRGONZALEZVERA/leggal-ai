@@ -6,8 +6,12 @@ import { reaccionarAlAcceso, valeReintentar } from './acceso';
 export function crearClienteConsultas() {
   const cliente: QueryClient = new QueryClient({
     // Los 403 de permisos se manejan igual en toda la app (F40, services/acceso.ts).
-    // Una acción que ya los resuelve por su cuenta lleva `meta: { accesoPropio: true }`.
-    queryCache: new QueryCache({ onError: (error) => reaccionarAlAcceso(error, cliente, { esAccion: false }) }),
+    // Una consulta o acción que ya los muestra por su cuenta lleva `meta: { accesoPropio: true }`.
+    queryCache: new QueryCache({
+      onError: (error, consulta) => {
+        if (!consulta.meta?.accesoPropio) reaccionarAlAcceso(error, cliente, { esAccion: false });
+      },
+    }),
     mutationCache: new MutationCache({
       onError: (error, _variables, _contexto, accion) => {
         if (!accion.meta?.accesoPropio) reaccionarAlAcceso(error, cliente, { esAccion: true });

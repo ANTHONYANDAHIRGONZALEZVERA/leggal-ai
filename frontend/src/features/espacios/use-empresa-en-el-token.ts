@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { crearEspacioPersonal } from '@/features/empresas/api';
 import { claveYo, queHacerSinEmpresa } from '@/features/inicio/espacio';
 import { consultarYo } from '@/features/auth/api';
+import { avisar } from '@/services/avisos';
 
 import { useCambiarEspacio } from './use-cambiar-espacio';
 
@@ -35,10 +36,10 @@ export function useEmpresaEnElToken() {
     if (atendida.current === clave) return;
     atendida.current = clave;
 
-    // Se vuelve a intentar con el próximo /auth/me (por ejemplo, al volver la red).
-    // El aviso visible del error llega con los avisos breves (F25).
-    const fallo = () => {
+    const fallo = (error: Error) => {
+      // Se vuelve a intentar con el próximo /auth/me (por ejemplo, al volver la red).
       atendida.current = null;
+      avisar(error.message, 'error');
     };
     if (que.accion === 'entrar') cambiar.mutate(que.empresaId, { onError: fallo });
     else if (que.accion === 'elegir') router.push('/espacios');

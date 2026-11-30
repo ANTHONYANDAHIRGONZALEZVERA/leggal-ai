@@ -24,7 +24,7 @@ type Cuerpo = Record<string, unknown>;
 type Persona = { id: string; nombre: string; nombreVisible: string | null; nombreUsuario: string | null; correo: string };
 
 /** Solicitud de una persona real de la API simulada (la guarda mock-empresas). */
-export type SolicitudReal = { id: string; usuarioId: string; rol: { codigo: string }; codigo: string; creadaEn: string };
+export type SolicitudReal = { id: string; usuarioId: string; rol: { codigo: string | null }; codigo: string; creadaEn: string };
 
 export type HerramientasAdministracion = {
   responder: (estado: number, cuerpo?: unknown) => RespuestaTransporte;
@@ -180,7 +180,7 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
         id: s.id,
         persona: { nombre: quien?.nombreVisible ?? quien?.nombre ?? 'Persona', correo: quien?.correo ?? '' },
         origen: { tipo: 'codigo', codigo: s.codigo },
-        rolClave: s.rol.codigo,
+        rolClave: s.rol.codigo ?? 'solo_lectura',
         creadaEn: s.creadaEn,
       };
     });

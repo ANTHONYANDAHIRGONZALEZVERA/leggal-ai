@@ -222,6 +222,10 @@ export function crearRutasEmpresas({ responder, fallar, sesionEnEmpresa }: Herra
       return fallar(409, 'YA_ES_MIEMBRO', 'Ya eres miembro de esa empresa.');
     }
     if (pendienteEn(persona, id)) return fallar(409, 'SOLICITUD_EXISTENTE', 'Ya hay una solicitud pendiente para esa empresa.');
+    const guardada = membresiaGuardada(persona.id, id);
+    if (guardada !== undefined && guardada !== 'quitada' && guardada.estado === 'suspendida') {
+      return fallar(403, 'SIN_ACCESO_EMPRESA', 'No tienes acceso a esta empresa.');
+    }
     return invitacion;
   }
   const esError = (r: Invitacion | RespuestaTransporte): r is RespuestaTransporte => 'status' in r;
