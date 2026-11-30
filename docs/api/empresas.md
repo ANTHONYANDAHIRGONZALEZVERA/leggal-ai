@@ -1,6 +1,6 @@
-# Contrato de la API: empresas, códigos y onboarding (B34, B35, B39)
+# Contrato de la API: empresas, códigos y onboarding (B33, B34, B35, B39)
 
-> Responsable backend: Joel · Lo usa el frontend en F31 (onboarding), F33
+> Responsable backend: Joel · Lo usa el frontend en F30 y F31 (onboarding), F33
 > ("Conéctate a tu empresa") y F38 ("Elige tu espacio").
 >
 > Reemplaza a los borradores del frontend para estas rutas
@@ -251,10 +251,53 @@ conserva la fecha en que terminó la primera vez.
 
 ---
 
+## Consultas de @usuario (B33)
+
+Las usa el paso 1/5 del onboarding mientras la persona escribe. **Mismas
+rutas que ya usa la app** (`/usuarios/...`, no `/users/username-...` como
+decía el plan), para no cambiar el frontend.
+
+**Límite:** 60 consultas por minuto por persona, **sumando** las dos rutas.
+La app espera 400 ms después de cada tecla, así que escribir con normalidad
+queda muy por debajo; el límite corta a quien recorre nombres en masa para
+saber cuáles existen. La siguiente responde **429 DEMASIADOS_INTENTOS** con
+`Retry-After` (segundos).
+
+### GET /usuarios/disponible?usuario=<texto>
+
+Se normaliza igual que al guardarlo (sin `@`, tildes ni espacios, en
+minúsculas) y se revisa con las **mismas reglas de formato** que
+`nombreUsuario` en el onboarding.
+
+**200 OK** → `{ "usuario": "andrea.ruiz", "disponible": false }` (`usuario`
+viene normalizado).
+
+- Un nombre **reservado** (`admin`, `soporte`, `leggal`...) responde
+  `disponible: false`, no un error: la app no conoce la lista.
+- El @usuario **propio** responde `disponible: true`: la persona puede repetir
+  el onboarding con el que ya tiene.
+
+**400 VALIDACION** con `campos.usuario` si falta o no tiene formato válido.
+
+### GET /usuarios/sugerencias?nombre=<nombre visible>
+
+**200 OK** → `{ "sugerencias": ["andrea.ruiz", "andrearuiz", "aruiz"] }`
+
+- Hasta **3**, **libres**, **sin repetidos**, con formato válido y sin
+  reservados: cualquiera se puede elegir sin que falle.
+- Se arman con el nombre y el primer apellido (con tres palabras o más, el
+  primer apellido es la penúltima: "Andrea Ruiz Mora" → `andrea.ruiz`). Si las
+  primeras están tomadas, siguen variantes con número (`andrea.ruiz1`...).
+- El @usuario propio sí puede aparecer.
+- Sin letras en el nombre (por ejemplo `"123"`) → `{ "sugerencias": [] }`.
+
+**400 VALIDACION** con `campos.nombre`: falta, menos de 2 o más de 80
+caracteres.
+
+---
+
 ## Pendiente
 
-- **B33:** `GET /users/username-available` y `GET /users/username-suggestions`
-  (la app usa hoy los nombres de la API simulada).
 - **B38:** generar códigos (solo Administración; nunca para un espacio personal).
 - **B40:** aprobar (pudiendo cambiar el rol) o rechazar solicitudes. Al
   aprobar, la persona entra con `switch-tenant` (o en su próximo login).
