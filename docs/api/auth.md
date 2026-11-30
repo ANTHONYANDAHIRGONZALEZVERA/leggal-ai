@@ -158,9 +158,9 @@ Códigos del formato de error. El backend los usa en todas las rutas, no solo en
 | 401 | `SESION_REVOCADA` | La sesión fue cerrada, se reutilizó un refresh ya usado o la cuenta se suspendió mientras la sesión estaba abierta. La app vuelve al login. |
 | 403 | `USUARIO_INACTIVO` | La cuenta está suspendida o dada de baja. |
 | 403 | `EMPRESA_NO_ELEGIDA` | La ruta es de una empresa, pero el token no trae ninguna (`tid: null`). La app lleva a "Elige tu espacio". Detalle en [permisos.md](permisos.md). |
-| 403 | `SIN_ACCESO_EMPRESA` | La persona no es miembro de la empresa (la del token, o la que pide en `switch-tenant`) o su membresía no está activa (en espera, suspendida, rechazada o cancelada). También al canjear un código de una empresa donde está suspendida. La app refresca `/auth/me` para actualizar sus empresas. |
+| 403 | `SIN_ACCESO_EMPRESA` | La persona no es miembro de la empresa (la del token, la que pide en `switch-tenant`, o una ruta `/tenants/:id` con otra empresa que la del token) o su membresía no está activa (en espera, suspendida, rechazada o cancelada). También al canjear un código de una empresa donde está suspendida. La app refresca `/auth/me` para actualizar sus empresas. |
 | 403 | `SIN_PERMISO` | Es miembro activo, pero su rol no tiene el nivel pedido en ese módulo. La app muestra "No tienes permiso". |
-| 403 | `ESPACIO_PERSONAL` | Ruta de administración de una empresa (códigos o solicitudes) llamada desde el espacio personal. La app ofrece cambiar a una empresa ([empresas.md](empresas.md#administración-de-la-empresa-b38-y-b40)). |
+| 403 | `ESPACIO_PERSONAL` | Ruta de administración de una empresa (códigos, solicitudes, miembros o datos) llamada desde el espacio personal. La app ofrece cambiar a una empresa ([empresas.md](empresas.md#administración-de-la-empresa-b38-a-b42)). |
 | 404 | `NO_ENCONTRADO` | La ruta o el recurso no existe (o pertenece a otra empresa: el backend no distingue los dos casos). |
 | 404 | `CODIGO_INVALIDO` | El código de invitación no existe ([empresas.md](empresas.md)). |
 | 409 | `CORREO_EN_USO` | Registro con un correo que ya tiene cuenta. |
@@ -168,6 +168,7 @@ Códigos del formato de error. El backend los usa en todas las rutas, no solo en
 | 409 | `USUARIO_EN_USO` | Otra persona ya tiene ese @usuario (onboarding). Trae `campos.nombreUsuario`. |
 | 409 | `YA_ES_MIEMBRO` | El código es de una empresa donde la persona ya es miembro activo. |
 | 409 | `SOLICITUD_EXISTENTE` | Ya hay una solicitud en espera para esa empresa. |
+| 409 | `ULTIMO_ADMINISTRADOR` | Se intentó quitar el rol, suspender o quitar al último Administrador activo de la empresa ([empresas.md](empresas.md#regla-del-último-administrador)). |
 | 409 | `SOLICITUD_NO_PENDIENTE` | El administrador intentó aprobar o rechazar una solicitud que ya se decidió o que la persona canceló. La app refresca la lista. |
 | 410 | `CODIGO_VENCIDO` | El código venció, se revocó o ya no tiene usos. |
 | 4xx | `SOLICITUD_INVALIDA` | Cualquier otro error 4xx sin código propio, por ejemplo un **cuerpo que no es JSON válido** (400), 405 o 415. Lleva `campos: null`: `VALIDACION` se usa solo cuando hay campos que marcar. La app muestra el mensaje genérico. |

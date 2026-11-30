@@ -1,7 +1,7 @@
 # Pruebas: códigos de invitación y solicitudes de acceso (B38 y B40)
 
 > Contrato que se prueba:
-> [`docs/api/empresas.md`](../../api/empresas.md#administración-de-la-empresa-b38-y-b40).
+> [`docs/api/empresas.md`](../../api/empresas.md#administración-de-la-empresa-b38-a-b42).
 > Cómo correr las pruebas: [`docs/pruebas/backend.md`](../backend.md).
 
 Fecha: 2026-11-29 · Rama: `feat/B38-B40-codigos-solicitudes` · Responsable: Joel

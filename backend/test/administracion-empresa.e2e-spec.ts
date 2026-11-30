@@ -1,149 +1,48 @@
-import { randomInt, randomUUID } from 'node:crypto';
-import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import request from 'supertest';
-import { App } from 'supertest/types';
-import { AppModule } from './../src/app.module';
+import { randomUUID } from 'node:crypto';
 import { type Entorno, ENTORNO } from './../src/config/entorno';
 import { hashCodigo } from './../src/empresas/codigo-invitacion';
 import type { ClaveRolBase } from './../src/permisos/catalogo';
-import { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaService } from './../src/prisma/prisma.service';
+import {
+  AyudasEmpresa,
+  type CodigoCreado,
+  type Empresa,
+} from './ayudas-empresa';
 
 // B38 (códigos de invitación) y B40 (solicitudes de acceso) contra PostgreSQL
 // real (docker compose up -d). Todo cuelga de correos
 // @pruebas-b38.leggal.test y se borra al terminar.
 const DOMINIO = '@pruebas-b38.leggal.test';
 
-interface Sesion {
-  tokenAcceso: string;
-  usuario: { id: string };
-}
-
-interface Empresa {
-  id: string;
-  admin: Sesion;
-}
-
-interface CodigoCreado {
-  id: string;
-  codigo: string;
-  estado: string;
-  usos: number;
-  rol: { id: string; codigo: string | null; nombre: string };
-}
-
 describe('Administración de la empresa: códigos y solicitudes (e2e)', () => {
-  let app: INestApplication<App>;
+  let ayudas: AyudasEmpresa;
   let prisma: PrismaService;
   let secreto: string;
 
-  const http = () => request(app.getHttpServer());
-  const con = (peticion: request.Test, token: string) =>
-    peticion.set('Authorization', `Bearer ${token}`);
-
-  async function registrar(): Promise<Sesion> {
-    const { body } = await http()
-      .post('/auth/register')
-      .send({
-        nombre: 'Andrea Ruiz Mora',
-        correo: `persona.${randomUUID()}${DOMINIO}`,
-        contrasena: 'Lunes.Claro.2026',
-        aceptaTerminos: true,
-      })
-      .expect(201);
-    return body as Sesion;
-  }
-
-  /** Empresa nueva; su creador queda como Administrador con el tid en el token. */
-  async function empresaNueva(): Promise<Empresa> {
-    const persona = await registrar();
-    const { body } = await con(http().post('/tenants'), persona.tokenAcceso)
-      .send({
-        tipo: 'empresa',
-        razonSocial: 'Estudio B38',
-        ruc: `179${String(randomInt(0, 10_000_000)).padStart(7, '0')}001`,
-        tamanoEquipo: '6-20',
-      })
-      .expect(201);
-    return { id: body.empresa.id, admin: body as Sesion };
-  }
-
-  const rolId = async (tenantId: string, clave: ClaveRolBase) =>
-    (
-      await prisma.rol.findUniqueOrThrow({
-        where: { tenantId_clave: { tenantId, clave } },
-      })
-    ).id;
-
-  async function generar(
+  const http = () => ayudas.http();
+  const con = (...a: Parameters<AyudasEmpresa['con']>) => ayudas.con(...a);
+  const registrar = () => ayudas.registrar();
+  const empresaNueva = () => ayudas.empresaNueva('Estudio B38');
+  const rolId = (tenantId: string, clave: ClaveRolBase) =>
+    ayudas.rolId(tenantId, clave);
+  const generar = (
     empresa: Empresa,
-    datos: Record<string, unknown> = {},
-    clave: ClaveRolBase = 'abogado',
-  ): Promise<CodigoCreado> {
-    const { body } = await con(
-      http().post('/invitations'),
-      empresa.admin.tokenAcceso,
-    )
-      .send({ rolId: await rolId(empresa.id, clave), ...datos })
-      .expect(201);
-    return body.invitacion as CodigoCreado;
-  }
-
-  /** Una persona nueva canjea el código; devuelve su sesión y la respuesta. */
-  async function canjear(codigo: string) {
-    const persona = await registrar();
-    const { body } = await con(
-      http().post('/invitations/redeem'),
-      persona.tokenAcceso,
-    )
-      .send({ codigo })
-      .expect(201);
-    return {
-      persona,
-      solicitudId: body.solicitud.id as string,
-      sesion: body.sesion as Sesion | null,
-    };
-  }
-
-  /** Alguien de la empresa con un rol sin Administración, ya dentro (tid). */
-  async function miembroCon(empresa: Empresa, clave: ClaveRolBase) {
-    const { codigo } = await generar(
-      empresa,
-      { requiereAprobacion: false },
-      clave,
-    );
-    const { sesion } = await canjear(codigo);
-    return sesion!;
-  }
-
+    datos?: Record<string, unknown>,
+    clave?: ClaveRolBase,
+  ) => ayudas.generar(empresa, datos, clave);
+  const canjear = (codigo: string) => ayudas.canjear(codigo);
+  const miembroCon = (empresa: Empresa, clave: ClaveRolBase) =>
+    ayudas.miembroCon(empresa, clave);
   const auditoria = (accion: string, entidadId: string) =>
-    prisma.auditoria.findMany({ where: { accion, entidadId } });
+    ayudas.auditoria(accion, entidadId);
 
   beforeAll(async () => {
-    const modulo = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-    app = modulo.createNestApplication();
-    await app.init();
-    prisma = app.get(PrismaService);
-    secreto = app.get<Entorno>(ENTORNO).JWT_SECRETO;
+    ayudas = await AyudasEmpresa.iniciar(DOMINIO);
+    prisma = ayudas.prisma;
+    secreto = ayudas.app.get<Entorno>(ENTORNO).JWT_SECRETO;
   });
 
-  afterAll(async () => {
-    const deEstasPruebas = { correo: { endsWith: DOMINIO } };
-    const empresas = await prisma.empresa.findMany({
-      where: { membresias: { some: { usuario: deEstasPruebas } } },
-      select: { id: true },
-    });
-    const ids = empresas.map((e) => e.id);
-    // La bitácora primero: su llave a empresas es Restrict.
-    await prisma.auditoria.deleteMany({
-      where: { OR: [{ tenantId: { in: ids } }, { actor: deEstasPruebas }] },
-    });
-    await prisma.empresa.deleteMany({ where: { id: { in: ids } } });
-    await prisma.usuario.deleteMany({ where: deEstasPruebas });
-    await app.close();
-  });
+  afterAll(() => ayudas.limpiarYCerrar());
 
   // -------------------------------------------------------------------------
   describe('Permisos y espacio personal (B38 y B40)', () => {
