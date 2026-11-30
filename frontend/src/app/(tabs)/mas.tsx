@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Alert, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { cerrarSesion } from '@/features/auth/api';
@@ -70,6 +71,14 @@ export default function Mas() {
               {enEmpresa ? `${espacio.rol} · ${espacio.nombre}` : 'Espacio personal'}
             </Texto>
           )}
+          <Presionable
+            onPress={() => router.push('/editar-perfil')}
+            style={{ marginTop: 6, height: 34, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 17, backgroundColor: colors.superficie }}>
+            <Icono nombre="lapiz" tamano={14} color={colors.acento} />
+            <Texto variante="nota" style={{ color: colors.acento, fontFamily: fontFamily.bold }}>
+              Editar perfil
+            </Texto>
+          </Presionable>
         </View>
 
         {/* Espacio activo */}
@@ -133,7 +142,7 @@ export default function Mas() {
           titulo="Cuenta"
           opciones={[
             opcion('Ajustes', 'puntos', VIOLETA),
-            opcion('Seguridad', 'candado', TURQUESA),
+            opcion('Seguridad', 'candado', TURQUESA, { onPress: () => router.push('/seguridad') }),
             opcion('Privacidad', 'escudo', ROSA),
             opcion('Mis empresas', 'carpeta', AMBAR, { onPress: () => router.push('/mis-empresas') }),
             opcion('Ayuda', 'chispa', AZUL),

@@ -75,9 +75,19 @@ describe('Más', () => {
     const user = userEvent.setup();
     await renderizar(<Mas />);
 
-    await user.press(screen.getByRole('button', { name: 'Seguridad' }));
+    await user.press(screen.getByRole('button', { name: 'Privacidad' }));
 
-    expect(await screen.findByText('Seguridad: llega pronto')).toBeOnTheScreen();
+    expect(await screen.findByText('Privacidad: llega pronto')).toBeOnTheScreen();
+  });
+
+  test('Seguridad y Editar perfil abren sus pantallas', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Mas />);
+
+    await user.press(screen.getByRole('button', { name: 'Seguridad' }));
+    expect(router.push).toHaveBeenCalledWith('/seguridad');
+    await user.press(screen.getByRole('button', { name: 'Editar perfil' }));
+    expect(router.push).toHaveBeenCalledWith('/editar-perfil');
   });
 
   test('Cerrar sesión pide confirmación: con Cancelar sigue dentro, con Cerrar sesión sale', async () => {

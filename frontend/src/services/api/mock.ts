@@ -1,4 +1,6 @@
 import { esquemaUsuario } from '@/features/onboarding/usuario';
+import type { PerfilApi } from '@/features/perfil/contrato';
+import { esquemaEditarPerfil } from '@/features/perfil/esquemas';
 import { quitarAcentos } from '@/utils/texto';
 
 import type { RespuestaTransporte, Transporte } from './cliente';
@@ -61,6 +63,8 @@ export const USUARIO_PERSONAL = { nombre: 'Luis Paredes', correo: 'personal@legg
 
 const USUARIOS_TOMADOS = ['admin', 'soporte', 'leggal', 'accons', 'usuario.demo', 'andrea.ruiz'];
 let usuariosTomados = new Set<string>();
+/** Teléfono y perfil profesional de cada persona (onboarding 2/5 y "Editar perfil"). */
+let perfiles = new Map<string, PerfilApi>();
 
 function cuentaDePrueba(
   id: string,
@@ -99,6 +103,8 @@ export function reiniciarMock() {
   reinicios += 1;
   arranque = `${Date.now().toString(36)}${reinicios}`;
   usuariosTomados = new Set(USUARIOS_TOMADOS);
+  // Lo que la demo eligió en su onboarding.
+  perfiles = new Map([['usr-demo', { telefono: null, perfilProfesional: { rol: 'abogado', materias: ['laboral', 'civil'], matricula: null } }]]);
   reiniciarEmpresas();
   reiniciarCodigos();
   reiniciarAdministracion();
@@ -306,9 +312,54 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
     }
     usuariosTomados.add(nombreUsuario);
     Object.assign(persona, { nombreVisible, nombreUsuario, onboardingCompleto: true });
+    const { rol, materias, matricula } = cuerpo.perfilProfesional as PerfilApi['perfilProfesional'];
+    perfiles.set(persona.id, { telefono: perfiles.get(persona.id)?.telefono ?? null, perfilProfesional: { rol, materias: materias ?? [], matricula: matricula ?? null } });
     return responder(200, { usuario: publico(persona) });
   },
+
+  // "Editar perfil" (propuesta: docs/api/perfil-seguridad-borrador-frontend.md).
+  'GET /users/me/perfil': (_cuerpo, persona) => responder(200, { usuario: publico(persona), perfil: perfilDe(persona.id) }),
+  'PATCH /users/me/perfil': (cuerpo, persona) => {
+    const p = cuerpo.perfilProfesional as Partial<PerfilApi['perfilProfesional']> | undefined;
+    // Las mismas reglas que la app (no se confía solo en ella).
+    const revisado = esquemaEditarPerfil.safeParse({
+      nombre: texto(cuerpo.nombreVisible),
+      usuario: texto(cuerpo.nombreUsuario),
+      telefono: texto(cuerpo.telefono),
+      rol: p?.rol,
+      materias: p?.materias ?? [],
+      matricula: texto(p?.matricula),
+    });
+    if (!revisado.success) {
+      const nombres: Record<string, string> = { nombre: 'nombreVisible', usuario: 'nombreUsuario' };
+      const campos = Object.fromEntries(revisado.error.issues.map((i) => [nombres[String(i.path[0])] ?? String(i.path[0]), i.message]));
+      return fallar(400, 'VALIDACION', 'Revisa los datos.', campos);
+    }
+    const { nombreVisible, nombreUsuario, ...perfil } = revisado.data;
+    if (usuariosTomados.has(nombreUsuario) && persona.nombreUsuario !== nombreUsuario) {
+      return fallar(409, 'USUARIO_EN_USO', 'Ese nombre de usuario ya está en uso.', { nombreUsuario: 'Ya está en uso' });
+    }
+    // El @usuario anterior queda libre para otra persona.
+    if (persona.nombreUsuario && persona.nombreUsuario !== nombreUsuario && !USUARIOS_TOMADOS.includes(persona.nombreUsuario)) {
+      usuariosTomados.delete(persona.nombreUsuario);
+    }
+    usuariosTomados.add(nombreUsuario);
+    Object.assign(persona, { nombreVisible, nombreUsuario });
+    perfiles.set(persona.id, perfil);
+    return responder(200, { usuario: publico(persona), perfil });
+  },
+
+  // "Seguridad" (F41): cierra todas las demás sesiones de la persona; esta sigue.
+  'POST /auth/logout-others': (_cuerpo, persona, sid) => {
+    for (const [otro, sesion] of sesiones) if (sesion.usuarioId === persona.id && otro !== sid) sesion.revocada = true;
+    return responder(204);
+  },
 };
+
+/** Perfil guardado, o uno vacío si aún no terminó el onboarding. */
+function perfilDe(usuarioId: string): PerfilApi {
+  return perfiles.get(usuarioId) ?? { telefono: null, perfilProfesional: { rol: 'otro', materias: [], matricula: null } };
+}
 
 const rutas: Record<string, Manejador> = {
   ...codigos.publicas,
@@ -368,6 +419,9 @@ const rutas: Record<string, Manejador> = {
     }
     if (sesion.revocada) return sesionRevocada();
     refresco.usado = true;
+    // La empresa se conserva solo si sigue siendo miembro activo (contrato B03):
+    // si la suspendieron o la sacaron, el token nuevo sale sin empresa.
+    if (sesion.tid && !empresasDe(usuario.id).some((e) => e.id === sesion.tid && e.estadoMembresia === 'activa')) sesion.tid = undefined;
     return responder(200, respuestaSesion(usuario, refresco.sid));
   },
 

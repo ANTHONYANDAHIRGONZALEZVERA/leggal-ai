@@ -89,6 +89,9 @@ function Navegacion() {
         <Stack.Screen name="solicitudes" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="permisos" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="sin-permiso" options={{ animation: 'fade' }} />
+        {/* Cuenta: Seguridad (F41) y Editar perfil. */}
+        <Stack.Screen name="seguridad" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="editar-perfil" options={{ animation: 'ios_from_right' }} />
       </Stack.Protected>
     </Stack>
   );
