@@ -97,6 +97,41 @@ describe('Autenticación (e2e)', () => {
       expect(Number(contenido.exp) - Number(contenido.iat)).toBe(900);
     });
 
+    it('la sesión guarda el dispositivo como objeto (jsonb) desde User-Agent y Client Hints', async () => {
+      const correo = correoNuevo();
+      const userAgent =
+        'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+      await http()
+        .post('/auth/register')
+        .set('User-Agent', userAgent)
+        .set(
+          'Sec-CH-UA',
+          '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+        )
+        .set('Sec-CH-UA-Platform', '"Android"')
+        .set('Sec-CH-UA-Mobile', '?1')
+        // Respaldo: no pisa lo que dicen las cabeceras nativas.
+        .set('X-Dispositivo', 'ios')
+        .send({
+          nombre: 'Andrea Ruiz Mora',
+          correo,
+          contrasena: CONTRASENA,
+          aceptaTerminos: true,
+        })
+        .expect(201);
+      const sesion = await prisma.sesion.findFirstOrThrow({
+        where: { usuario: { correo } },
+      });
+      expect(sesion.dispositivo).toEqual({
+        plataforma: 'android',
+        cliente: 'navegador',
+        movil: true,
+        navegador: 'Chrome 131',
+        fuente: 'client-hints',
+        userAgent,
+      });
+    });
+
     it('guarda la contraseña con argon2, las 2 aceptaciones y la sesión', async () => {
       const correo = correoNuevo();
       const { body } = await registrar(correo).expect(201);
@@ -122,7 +157,11 @@ describe('Autenticación (e2e)', () => {
 
       const [sesion] = usuario.sesiones;
       expect(usuario.sesiones).toHaveLength(1);
-      expect(sesion.dispositivo).toBe('android');
+      // Sin User-Agent de la app, la plataforma sale de X-Dispositivo (respaldo).
+      expect(sesion.dispositivo).toMatchObject({
+        plataforma: 'android',
+        cliente: 'app',
+      });
       // Solo el hash: el token en claro nunca toca la base.
       expect(sesion.hashRefresco).toBe(hashRefresco(body.tokenRefresco));
       const sid = jwt.verify<{ sid: string }>(body.tokenAcceso).sid;

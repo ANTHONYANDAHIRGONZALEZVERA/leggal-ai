@@ -21,9 +21,39 @@ recuperación de contraseña y Google se documentan aquí cuando lleguen.
 | Fechas | Texto ISO 8601 en UTC: `2026-11-17T14:05:00.000Z`. |
 | Identificadores | UUID v4 en texto. |
 | Autenticación | Cabecera `Authorization: Bearer <tokenAcceso>` en las rutas protegidas. |
-| Dispositivo | Cabecera `X-Dispositivo: android`, `ios` o `web` en **todas** las peticiones. Se guarda en `sesiones` y en `auditoria`. Si falta o trae otro valor, se guarda como `desconocido`; no se rechaza la petición. |
+| Dispositivo | El backend lo **detecta solo** con las cabeceras que ya envía cada cliente: Client Hints (`Sec-CH-UA`, `Sec-CH-UA-Platform`, `Sec-CH-UA-Mobile`) y `User-Agent`. `X-Dispositivo: android`, `ios` o `web` sigue aceptándose, pero **solo como respaldo** cuando las anteriores no dicen nada (la app puede seguir enviándola). Se guarda como objeto en `sesiones.dispositivo` y en `auditoria.detalle.dispositivo` ([ver abajo](#objeto-dispositivo)). Nada de esto rechaza la petición. |
 | Versión de la app | Cabecera **opcional** `X-Version-App` con la versión de la app (`1.0.0`). Sirve para saber desde qué versión se hizo una acción cuando hay que dar soporte o revisar la auditoría. Se guarda en los logs y en el `detalle` de `auditoria`. Si falta o no tiene la forma `número.número.número`, se ignora; no se rechaza la petición. |
 | Correo | El backend lo guarda recortado y en minúsculas, igual que el formulario de la app. |
+
+### Objeto dispositivo
+
+Lo arma el backend (`src/comun/peticion/dispositivo.ts`, sin librerías
+externas). No es una prueba de identidad: cualquiera puede escribir estas
+cabeceras. Sirve de contexto para leer la bitácora y las sesiones.
+
+```json
+{
+  "plataforma": "android",
+  "cliente": "navegador",
+  "movil": true,
+  "navegador": "Chrome 131",
+  "fuente": "client-hints",
+  "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+}
+```
+
+| Campo | Valores |
+|---|---|
+| `plataforma` | `android`, `ios`, `windows`, `macos`, `linux`, `chromeos` o `desconocida` |
+| `cliente` | `app` (la app nativa: `okhttp` en Android, `CFNetwork` en iOS, Expo), `navegador` o `desconocido` |
+| `movil` | `true`, `false` o `null` si ninguna cabecera lo dice |
+| `navegador` | `"Chrome 131"`, `"Safari 18"`, `"Edge 131"`...; `null` en la app nativa |
+| `fuente` | De dónde salió la plataforma: `client-hints`, `user-agent`, `x-dispositivo` o `ninguna` |
+| `userAgent` | El `User-Agent` recortado a 256 caracteres, o `null` |
+
+Orden: las Client Hints mandan (Chrome congela su `User-Agent`: en Android
+siempre dice "Android 10; K"); el `User-Agent` completa lo que falte; y
+`X-Dispositivo` solo se usa si ninguna de las dos dijo la plataforma.
 
 ## Tokens
 
@@ -89,8 +119,8 @@ Reglas:
    cierre todas las sesiones, hay una **ventana de gracia de 30 segundos**:
    si un refresh ya usado llega dentro de los 30 s siguientes a su rotación,
    el servidor no revoca nada; emite un par nuevo para la misma familia
-   (mismo `sid`) y deja sin efecto el par que se perdió. No exige que
-   `X-Dispositivo` coincida. El par nuevo queda en la empresa **más
+   (mismo `sid`) y deja sin efecto el par que se perdió. No exige que el
+   dispositivo coincida. El par nuevo queda en la empresa **más
    reciente** de la sesión: si entre medio hubo un `switch-tenant`, conserva
    la empresa nueva. Pasados los 30 s, se aplica el punto 2.
 
