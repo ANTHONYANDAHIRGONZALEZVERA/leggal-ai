@@ -14,7 +14,7 @@ Fecha: 2026-11-29 · Rama: `feat/B35-B45-empresas-onboarding` · Responsable: Jo
 | Unitarias | `src/empresas/codigo-invitacion.spec.ts` | 3 | ✅ |
 | Unitarias | `src/empresas/esquemas.spec.ts` | 15 | ✅ |
 | Unitarias | `src/usuarios/esquemas.spec.ts` | 10 | ✅ |
-| E2E (PostgreSQL real) | `test/empresas.e2e-spec.ts` | 40 | ✅ |
+| E2E (PostgreSQL real) | `test/empresas.e2e-spec.ts` | 42 | ✅ |
 
 Las e2e usan correos `@pruebas-b35.leggal.test`. Al terminar borran las
 empresas donde participó alguien de estas pruebas (en cascada: roles,
@@ -46,6 +46,7 @@ base con la misma huella (HMAC) que usa el servidor.
 | Cédula inválida, tamaño desconocido, `tenantId` | `400 VALIDACION` con el campo marcado | ✅ |
 | Espacio personal dos veces | `201` y después `200` con **el mismo** espacio; una sola membresía personal | ✅ |
 | Espacio personal: dos pedidos a la vez | Uno `201`, otro `200`, un solo espacio | ✅ |
+| **Aislamiento**: el espacio personal de otra persona | Su código da `404 CODIGO_INVALIDO` en vista previa y canje; aun con una membresía en el espacio de otra, `POST /tenants` personal crea el propio (`201`, otro id) | ✅ |
 | **Aislamiento** | El espacio personal de cada persona es suyo; `/auth/me` de una no muestra el de otra | ✅ |
 | Sin token | `401` | ✅ |
 
@@ -54,6 +55,7 @@ base con la misma huella (HMAC) que usa el servidor.
 | Caso | Esperado | Resultado |
 |---|---|---|
 | Cambiar a otra empresa propia | `200`, `tid` nuevo con el mismo `sid`; `/auth/me` la marca como activa; el refresh anterior da `401 SESION_REVOCADA`; el nuevo conserva el `tid` | ✅ |
+| Gracia del refresh después de un switch: R1 → R2, switch con R2 y se reenvía R1 | `200` con el `tid` de la empresa **nueva** | ✅ |
 | **Aislamiento**: empresa de otra persona | `403 SIN_ACCESO_EMPRESA`, y la sesión no cambia | ✅ |
 | Membresía en espera, suspendida, rechazada o cancelada | `403 SIN_ACCESO_EMPRESA` | ✅ |
 | Sin `empresaId` o mal formado | `400 VALIDACION` en `empresaId` | ✅ |
@@ -101,3 +103,6 @@ Se rompió el código a propósito para comprobar que las e2e fallan:
 | El espacio personal deja de ser idempotente | 2 |
 | La vista previa no cuenta el intento | 1 |
 | Cancelar también saca a quien ya fue aprobado | 1 |
+| El espacio personal se busca por cualquier membresía, no solo la del creador | 1 |
+| Los códigos de un espacio personal sí sirven | 1 |
+| La gracia del refresh toma la empresa de la fila reutilizada y no de la más nueva | 1 |

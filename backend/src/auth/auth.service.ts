@@ -221,6 +221,13 @@ export class AuthService {
     // app. Se deja sin efecto (marcado como usado) y se emite uno nuevo en la
     // misma familia, sin exigir el mismo X-Dispositivo.
     return this.prisma.$transaction(async (tx) => {
+      // La empresa sale de la fila más nueva de la familia, no de la
+      // reutilizada: si entre medio hubo un switch-tenant, la reutilizada
+      // todavía apunta a la empresa anterior y la sesión volvería a ella.
+      const masNueva = await tx.sesion.findFirstOrThrow({
+        where: { familiaId: sesion.familiaId },
+        orderBy: { creadoEn: 'desc' },
+      });
       await tx.sesion.updateMany({
         where: {
           familiaId: sesion.familiaId,
@@ -229,7 +236,7 @@ export class AuthService {
         },
         data: { usadoEn: ahora },
       });
-      return this.abrirSesion(tx, sesion.usuario, contexto, sesion);
+      return this.abrirSesion(tx, sesion.usuario, contexto, masNueva);
     });
   }
 

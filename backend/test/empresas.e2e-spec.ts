@@ -291,6 +291,62 @@ describe('Empresas, códigos, onboarding y switch-tenant (e2e)', () => {
       ).toBe(1);
     });
 
+    it('espacio personal: el de otra persona no se hereda ni acepta códigos', async () => {
+      const ana = await registrar();
+      const luis = await registrar();
+      const { body: deAna } = await con(
+        http().post('/tenants'),
+        ana.tokenAcceso,
+      )
+        .send({ tipo: 'personal' })
+        .expect(201);
+
+      // Un código del espacio personal de Ana no sirve: se responde como si
+      // no existiera.
+      const codigo = await crearCodigo(deAna.empresa.id, {
+        requiereAprobacion: false,
+      });
+      const vista = await con(
+        http().post('/invitations/preview'),
+        luis.tokenAcceso,
+      )
+        .send({ codigo })
+        .expect(404);
+      expect(vista.body.codigo).toBe('CODIGO_INVALIDO');
+      const canje = await con(
+        http().post('/invitations/redeem'),
+        luis.tokenAcceso,
+      )
+        .send({ codigo })
+        .expect(404);
+      expect(canje.body.codigo).toBe('CODIGO_INVALIDO');
+
+      // Aunque Luis tuviera una membresía en el espacio de Ana (por ejemplo,
+      // de antes de esta regla), su espacio personal es otro y es suyo.
+      const rol = await prisma.rol.findUniqueOrThrow({
+        where: {
+          tenantId_clave: { tenantId: deAna.empresa.id, clave: 'abogado' },
+        },
+      });
+      await prisma.membresia.create({
+        data: {
+          tenantId: deAna.empresa.id,
+          usuarioId: luis.usuario.id,
+          rolId: rol.id,
+          estado: 'activa',
+          origen: 'codigo',
+        },
+      });
+      const { body: deLuis } = await con(
+        http().post('/tenants'),
+        luis.tokenAcceso,
+      )
+        .send({ tipo: 'personal' })
+        .expect(201);
+      expect(deLuis.empresa.id).not.toBe(deAna.empresa.id);
+      expect(contenido(deLuis.tokenAcceso).tid).toBe(deLuis.empresa.id);
+    });
+
     it('espacio personal: dos pedidos al mismo tiempo crean uno solo', async () => {
       const ana = await registrar();
       const respuestas = await Promise.all(
@@ -300,7 +356,9 @@ describe('Empresas, códigos, onboarding y switch-tenant (e2e)', () => {
           }),
         ),
       );
-      expect(respuestas.map((r) => r.status).sort((a, b) => a - b)).toEqual([200, 201]);
+      expect(respuestas.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        200, 201,
+      ]);
       expect(
         await prisma.membresia.count({
           where: { usuarioId: ana.usuario.id, empresa: { tipo: 'personal' } },
@@ -367,6 +425,27 @@ describe('Empresas, códigos, onboarding y switch-tenant (e2e)', () => {
         .send({ tokenRefresco: body.tokenRefresco })
         .expect(200);
       expect(contenido(renovado.tokenAcceso).tid).toBe(a.empresa.id);
+    });
+
+    it('gracia del refresh después de un switch: conserva la empresa nueva', async () => {
+      const ana = await registrar();
+      const a = await crearEmpresa(ana, 'Empresa A');
+      const b = await crearEmpresa(a, 'Empresa B'); // la sesión queda en B
+
+      // R1 → R2 y, con la sesión de R2, cambio a A (R3). Si la respuesta del
+      // primer refresh se perdió, la app reenvía R1 dentro de la gracia.
+      const { body: r2 } = await http()
+        .post('/auth/refresh')
+        .send({ tokenRefresco: b.tokenRefresco })
+        .expect(200);
+      await con(http().post('/auth/switch-tenant'), r2.tokenAcceso)
+        .send({ empresaId: a.empresa.id })
+        .expect(200);
+      const { body: reenviado } = await http()
+        .post('/auth/refresh')
+        .send({ tokenRefresco: b.tokenRefresco })
+        .expect(200);
+      expect(contenido(reenviado.tokenAcceso).tid).toBe(a.empresa.id);
     });
 
     it('aislamiento: 403 SIN_ACCESO_EMPRESA con la empresa de otra persona', async () => {
@@ -694,7 +773,9 @@ describe('Empresas, códigos, onboarding y switch-tenant (e2e)', () => {
           }),
         ),
       );
-      expect(respuestas.map((r) => r.status).sort((a, b) => a - b)).toEqual([201, 410]);
+      expect(respuestas.map((r) => r.status).sort((a, b) => a - b)).toEqual([
+        201, 410,
+      ]);
     });
 
     it('GET /join-requests/me: lista las de la persona (aislamiento: nunca las de otra)', async () => {

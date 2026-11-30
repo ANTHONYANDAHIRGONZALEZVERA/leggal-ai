@@ -90,7 +90,9 @@ Reglas:
    si un refresh ya usado llega dentro de los 30 s siguientes a su rotación,
    el servidor no revoca nada; emite un par nuevo para la misma familia
    (mismo `sid`) y deja sin efecto el par que se perdió. No exige que
-   `X-Dispositivo` coincida. Pasados los 30 s, se aplica el punto 2.
+   `X-Dispositivo` coincida. El par nuevo queda en la empresa **más
+   reciente** de la sesión: si entre medio hubo un `switch-tenant`, conserva
+   la empresa nueva. Pasados los 30 s, se aplica el punto 2.
 
 ## Formato de error estándar
 

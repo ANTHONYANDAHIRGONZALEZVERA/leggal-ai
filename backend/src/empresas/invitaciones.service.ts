@@ -257,7 +257,9 @@ export class InvitacionesService {
       where: { hashCodigo: hashCodigo(codigo, this.entorno.JWT_SECRETO) },
       include: { empresa: true, rol: true },
     });
-    if (!invitacion) {
+    // El espacio personal es de una sola persona: sus códigos no sirven. Se
+    // responde como si no existiera para no revelar que el código es real.
+    if (!invitacion || invitacion.empresa.tipo === 'personal') {
       throw new ErrorApi(
         HttpStatus.NOT_FOUND,
         'CODIGO_INVALIDO',

@@ -85,7 +85,13 @@ export class EmpresasService {
     await tx.$executeRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${clave}::text))`;
 
     const existente = await tx.membresia.findFirst({
-      where: { usuarioId: sesion.usuarioId, empresa: { tipo: 'personal' } },
+      // Solo el espacio que creó la persona: si entró al de otra con un
+      // código, ese no es el suyo y no debe devolverse como propio.
+      where: {
+        usuarioId: sesion.usuarioId,
+        origen: 'creador',
+        empresa: { tipo: 'personal' },
+      },
       include: { empresa: true },
     });
     if (existente) {

@@ -85,7 +85,8 @@ Quien la crea queda como **Administrador** (membresía `activa`, origen
 ```
 
 **Idempotente:** cada persona tiene uno solo. Si ya existe, responde **200**
-con el mismo espacio (también si llegan dos pedidos a la vez). Se llama
+con el mismo espacio (también si llegan dos pedidos a la vez). Solo cuenta el
+que creó la persona, nunca el de otra. Se llama
 "Espacio personal" y la persona es su Administrador.
 
 ### Respuestas
@@ -113,7 +114,9 @@ con el mismo espacio (también si llegan dos pedidos a la vez). Se llama
 
 El código tiene 6 letras o números y se muestra con guion (`ACC-7K2`). Se
 acepta con o sin guion, en mayúsculas o minúsculas. Los genera el
-administrador (B38, pendiente).
+administrador (B38, pendiente). El **espacio personal** es de una sola
+persona: sus códigos no sirven (`404 CODIGO_INVALIDO`) y B38 no dejará
+generarlos.
 
 **Límite:** 5 intentos por hora por persona, **sumando** vista previa y canje,
 aunque fallen. El sexto responde **429 DEMASIADOS_INTENTOS** con la cabecera
@@ -252,7 +255,7 @@ conserva la fecha en que terminó la primera vez.
 
 - **B33:** `GET /users/username-available` y `GET /users/username-suggestions`
   (la app usa hoy los nombres de la API simulada).
-- **B38:** generar códigos (solo Administración).
+- **B38:** generar códigos (solo Administración; nunca para un espacio personal).
 - **B40:** aprobar (pudiendo cambiar el rol) o rechazar solicitudes. Al
   aprobar, la persona entra con `switch-tenant` (o en su próximo login).
 - **Verificación del correo (B27):** acordar si se exige `correoVerificado`
