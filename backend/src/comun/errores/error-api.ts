@@ -17,6 +17,12 @@ export type CodigoError =
   | 'SIN_PERMISO'
   | 'NO_ENCONTRADO'
   | 'CORREO_EN_USO'
+  | 'USUARIO_EN_USO'
+  | 'RUC_EN_USO'
+  | 'CODIGO_INVALIDO'
+  | 'CODIGO_VENCIDO'
+  | 'YA_ES_MIEMBRO'
+  | 'SOLICITUD_EXISTENTE'
   | 'DEMASIADOS_INTENTOS'
   | 'SOLICITUD_INVALIDA'
   | 'ERROR_INTERNO';
@@ -41,6 +47,8 @@ export class ErrorApi extends HttpException {
     readonly codigo: CodigoError,
     mensaje: string,
     readonly campos: CamposConError | null = null,
+    /** Segundos para la cabecera Retry-After (429 DEMASIADOS_INTENTOS). */
+    readonly reintentarEnSegundos?: number,
   ) {
     super(mensaje, estado);
   }

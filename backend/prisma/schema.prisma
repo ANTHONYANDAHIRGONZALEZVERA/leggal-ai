@@ -112,8 +112,24 @@ enum EstadoMembresia {
   activa
   rechazada
   suspendida
+  // La persona retiró su solicitud. Se guarda (no se borra la fila) para que
+  // cancelar sea idempotente; volver a pedir con un código reutiliza la fila,
+  // igual que después de un rechazo (única por empresa y persona).
+  cancelada
 
   @@map("estado_membresia")
+}
+
+// Tamaño del equipo que se elige en "Crear empresa" (F33). En la API viaja
+// como "1-5", "6-20", "21-50" o "50+"; Prisma no acepta esos nombres, por eso
+// cada valor se mapea.
+enum TamanoEquipo {
+  de_1_a_5   @map("1-5")
+  de_6_a_20  @map("6-20")
+  de_21_a_50 @map("21-50")
+  mas_de_50  @map("50+")
+
+  @@map("tamano_equipo")
 }
 
 enum OrigenMembresia {
@@ -129,15 +145,20 @@ enum OrigenMembresia {
 // ---------------------------------------------------------------------------
 
 model Empresa {
-  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nombre        String      @db.VarChar(160) // nombre comercial o razón social
-  ruc           String?     @unique @db.VarChar(13) // nulo en el espacio personal
-  tipo          TipoEmpresa @default(empresa)
-  plan          String      @default("beta") @db.VarChar(40)
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre        String        @db.VarChar(160) // nombre comercial o razón social
+  ruc           String?       @unique @db.VarChar(13) // nulo en el espacio personal
+  tipo          TipoEmpresa   @default(empresa)
+  plan          String        @default("beta") @db.VarChar(40)
+  // Nulo en el espacio personal, que no tiene equipo.
+  tamanoEquipo  TamanoEquipo? @map("tamano_equipo")
+  // RUC confirmado contra el SRI desde el backend (fase posterior). Mientras
+  // tanto siempre es false: la app solo revisa el formato.
+  verificada    Boolean       @default(false)
   // El chatbot empieza apagado; solo un administrador lo activa.
-  iaHabilitada  Boolean     @default(false) @map("ia_habilitada")
-  creadoEn      DateTime    @default(now()) @map("creado_en") @db.Timestamptz(3)
-  actualizadoEn DateTime    @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+  iaHabilitada  Boolean       @default(false) @map("ia_habilitada")
+  creadoEn      DateTime      @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime      @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
   roles                     Rol[]
   rolPermisos               RolPermiso[]

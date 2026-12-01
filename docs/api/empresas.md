@@ -1,0 +1,263 @@
+# Contrato de la API: empresas, códigos y onboarding (B34, B35, B39)
+
+> Responsable backend: Joel · Lo usa el frontend en F31 (onboarding), F33
+> ("Conéctate a tu empresa") y F38 ("Elige tu espacio").
+>
+> Reemplaza a los borradores del frontend para estas rutas
+> ([`empresas-borrador-frontend.md`](empresas-borrador-frontend.md) y
+> [`onboarding-borrador-frontend.md`](onboarding-borrador-frontend.md)), con
+> las diferencias marcadas como **Cambio** abajo. El cambio de empresa
+> (`POST /auth/switch-tenant`, B45) está en [`auth.md`](auth.md#post-authswitch-tenant).
+
+Todas son rutas **protegidas** (`Authorization: Bearer <tokenAcceso>`) que
+**no exigen `tid`**: son de la persona y funcionan antes de tener empresa. Los
+errores siguen el [formato estándar](auth.md#formato-de-error-estándar); con
+el token, además, los `401` y el `403 USUARIO_INACTIVO` de siempre. Un campo de
+más en el cuerpo (por ejemplo `tenantId`) responde `400 VALIDACION`.
+
+## Tipos
+
+```ts
+EmpresaResumen  = { id: uuid, nombre: string, verificada: boolean }
+RolAsignado     = { codigo: string | null, nombre: string }   // codigo: "abogado", ...; null si es un rol creado por la empresa
+SolicitudAcceso = { id: uuid,
+                    estado: "en_espera" | "aprobada" | "rechazada" | "cancelada",
+                    empresa: EmpresaResumen, rol: RolAsignado,
+                    creadaEn: ISO 8601 }
+```
+
+- `verificada`: RUC confirmado contra el SRI desde el backend. **Por ahora
+  siempre `false`**: esa verificación llega después.
+- **Cambio:** `SolicitudAcceso` **no trae `codigo`**. El código se guarda solo
+  como huella (HMAC), así que el servidor no lo puede devolver. La app no lo
+  muestra.
+- **Cambio:** `RolAsignado.codigo` puede ser `null` (roles que cree la empresa
+  más adelante).
+
+## Membresías: estados
+
+Una persona tiene **una sola membresía por empresa**. Su estado:
+
+| Estado | Qué significa | Cómo se llega |
+|---|---|---|
+| `en_espera` | Pidió entrar y espera aprobación | Canje de un código que pide aprobación |
+| `activa` | Es miembro | Creó la empresa, código con acceso inmediato o aprobación (B40) |
+| `rechazada` | El administrador la rechazó | B40 |
+| `suspendida` | El administrador la suspendió | B41 |
+| `cancelada` | La persona retiró su solicitud | `DELETE /join-requests/me/:id` |
+
+- Desde `rechazada` o `cancelada` **se puede volver a pedir** con un código: se
+  reutiliza la misma membresía, que vuelve a `en_espera` (y al final de la cola
+  de solicitudes).
+- Desde `suspendida`, un código **no** sirve para volver a entrar:
+  `403 SIN_ACCESO_EMPRESA`.
+- `GET /auth/me` solo muestra `activa` y `en_espera`.
+
+---
+
+## POST /tenants (B35)
+
+Crea una empresa o el espacio personal y devuelve la **sesión ya dentro** de
+ella: el token nuevo trae su `tid`, en la misma sesión (mismo `sid`). El
+`tokenRefresco` anterior se revoca, como en
+[`switch-tenant`](auth.md#post-authswitch-tenant).
+
+### Empresa
+
+```json
+{ "tipo": "empresa", "razonSocial": "Estudio Ruiz", "ruc": "1790012345001", "tamanoEquipo": "1-5" }
+```
+
+| Campo | Reglas |
+|---|---|
+| `razonSocial` | 3 a 120 caracteres, con al menos una letra o número. Se recorta. |
+| `ruc` | Las **mismas reglas que la app** (no se confía solo en ella): 13 dígitos; provincia 01–24 o 30; tercer dígito 0–6 o 9; persona natural (0–5) con cédula válida (módulo 10); sociedades y públicas sin dígito verificador; establecimiento distinto de 000. |
+| `tamanoEquipo` | `1-5`, `6-20`, `21-50` o `50+`. |
+
+Quien la crea queda como **Administrador** (membresía `activa`, origen
+`creador`). La empresa recibe los cinco roles base con su matriz
+([`permisos.md`](permisos.md)).
+
+### Espacio personal
+
+```json
+{ "tipo": "personal" }
+```
+
+**Idempotente:** cada persona tiene uno solo. Si ya existe, responde **200**
+con el mismo espacio (también si llegan dos pedidos a la vez). Solo cuenta el
+que creó la persona, nunca el de otra. Se llama
+"Espacio personal" y la persona es su Administrador.
+
+### Respuestas
+
+**201 Created** (o **200** si el espacio personal ya existía): la
+[respuesta de sesión](auth.md#respuesta-de-sesión) **más** la empresa:
+
+```json
+{
+  "tokenAcceso": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "tokenRefresco": "Yk3mQ9...",
+  "venceEn": 900,
+  "usuario": { "id": "8f1c2d7a-...", "nombre": "Andrea Ruiz Mora", "...": "..." },
+  "empresa": { "id": "3c1d0e5f-...", "nombre": "Estudio Ruiz", "verificada": false, "tipo": "empresa" }
+}
+```
+
+**400 VALIDACION** con `campos` (`razonSocial`, `ruc`, `tamanoEquipo`).
+
+**409 RUC_EN_USO** con `campos.ruc`: ya hay una empresa con ese RUC.
+
+---
+
+## Códigos de invitación (B39)
+
+El código tiene 6 letras o números y se muestra con guion (`ACC-7K2`). Se
+acepta con o sin guion, en mayúsculas o minúsculas. Los genera el
+administrador (B38, pendiente). El **espacio personal** es de una sola
+persona: sus códigos no sirven (`404 CODIGO_INVALIDO`) y B38 no dejará
+generarlos.
+
+**Límite:** 5 intentos por hora por persona, **sumando** vista previa y canje,
+aunque fallen. El sexto responde **429 DEMASIADOS_INTENTOS** con la cabecera
+`Retry-After` (segundos hasta que se libera un intento). La app no reintenta
+sola estas rutas.
+
+### POST /invitations/preview
+
+Muestra qué hay detrás del código **sin canjearlo**.
+
+```json
+{ "codigo": "ACC-7K2" }
+```
+
+**200 OK**
+
+```json
+{
+  "empresa": { "id": "3c1d0e5f-...", "nombre": "ACCONS S.A.S.", "verificada": false },
+  "rol": { "codigo": "abogado", "nombre": "Abogado/a" },
+  "requiereAprobacion": true
+}
+```
+
+Errores (en este orden):
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `VALIDACION` | El código no tiene 6 letras o números. |
+| 429 | `DEMASIADOS_INTENTOS` | Sexto intento de la hora. |
+| 404 | `CODIGO_INVALIDO` | No existe. |
+| 410 | `CODIGO_VENCIDO` | Venció, se revocó o ya no tiene usos. |
+| 409 | `YA_ES_MIEMBRO` | Ya es miembro activo de esa empresa. |
+| 409 | `SOLICITUD_EXISTENTE` | **Cambio:** ya tiene una solicitud en espera (se avisa desde la vista previa). |
+| 403 | `SIN_ACCESO_EMPRESA` | Su membresía en esa empresa está suspendida. |
+
+### POST /invitations/redeem
+
+Canjea el código. Mismo cuerpo y mismos errores que la vista previa.
+
+**201 Created**
+
+```json
+{
+  "solicitud": {
+    "id": "b2a4c6e8-...",
+    "estado": "en_espera",
+    "empresa": { "id": "3c1d0e5f-...", "nombre": "ACCONS S.A.S.", "verificada": false },
+    "rol": { "codigo": "abogado", "nombre": "Abogado/a" },
+    "creadaEn": "2026-11-29T15:04:05.000Z"
+  },
+  "sesion": null
+}
+```
+
+- **Si la empresa pide aprobación:** `estado: "en_espera"` y `sesion: null`.
+  La app muestra "Solicitud enviada".
+- **Si no la pide (acceso inmediato):** `estado: "aprobada"` y **`sesion`** es
+  una [respuesta de sesión](auth.md#respuesta-de-sesión) nueva con el `tid` de
+  la empresa (**Cambio:** responde el punto 4 del borrador). La app la guarda
+  como la de `POST /tenants`.
+- Cada canje gasta un uso del código. Si dos personas canjean el último uso a
+  la vez, solo una lo consigue; la otra recibe `410 CODIGO_VENCIDO`.
+
+### GET /join-requests/me
+
+Las solicitudes de la persona (membresías que nacieron de un código), la más
+nueva primero. "Solicitud enviada" la consulta cada 30 s.
+
+**200 OK** → `{ "solicitudes": SolicitudAcceso[] }`
+
+Un miembro suspendido aparece como `aprobada`: la solicitud sí se aprobó.
+
+### DELETE /join-requests/me/:id
+
+Cancela una solicitud **en espera**.
+
+**204 No Content**, también si ya no estaba en espera (idempotente). Una
+membresía ya aprobada **nunca** se toca por aquí. Después se puede volver a
+pedir con un código.
+
+**404 NO_ENCONTRADO**: no existe, es de otra persona o el id no es válido.
+
+---
+
+## PATCH /users/me/onboarding (B34)
+
+Guarda todo lo de los 5 pasos de una vez y marca el onboarding como terminado.
+Es el cuerpo que ya envía la app:
+
+```json
+{
+  "nombreVisible": "Andrea Ruiz",
+  "nombreUsuario": "andrea.r",
+  "perfilProfesional": { "rol": "abogado", "materias": ["laboral"], "matricula": "17-2015-123" },
+  "modo": "personal",
+  "preferencias": {
+    "usos": ["resumir_documentos"],
+    "canal": "ambos",
+    "notificaciones": { "plazos": true, "resumenDiario": false }
+  }
+}
+```
+
+| Campo | Reglas (las mismas de la app) |
+|---|---|
+| `nombreVisible` | 3 a 80 caracteres. |
+| `nombreUsuario` | Se guarda sin tildes, en minúsculas, sin `@` ni espacios. 3 a 30 caracteres; empieza con letra; solo letras, números, `.` y `_`; sin dos símbolos seguidos ni al final; no puede ser un nombre reservado (`admin`, `soporte`, `leggal`...). |
+| `perfilProfesional.rol` | `abogado`, `asistente_legal`, `contador`, `gerente`, `estudiante` u `otro`. |
+| `perfilProfesional.materias` | Lista (puede ir vacía) de `laboral`, `civil`, `penal`, `tributario`, `societario`, `familia`, `administrativo`, `constitucional`, `propiedad_intelectual`. Se guarda sin repetidas y en ese orden. |
+| `perfilProfesional.matricula` | Texto o `null`. **Solo se revisa y se guarda si el rol es `abogado`**: 3 a 30 caracteres, letras, números, espacios, `.`, `-` o `/`, al menos un número; se guarda en mayúsculas. |
+| `modo` | `personal` o `colaborativo`. |
+| `preferencias.usos` | Al menos uno de `resumir_documentos`, `controlar_plazos`, `organizar_casos`, `consultar_normativa`, `redactar_escritos`, `informes_clientes`. Sin repetidos y en ese orden. |
+| `preferencias.canal` | `texto`, `voz` o `ambos`. |
+| `preferencias.notificaciones` | `{ plazos: boolean, resumenDiario: boolean }`. |
+
+Se puede repetir (la app reintenta si falla la red): actualiza los datos y
+conserva la fecha en que terminó la primera vez.
+
+**200 OK** → `{ "usuario": UsuarioApi }` con `onboardingCompleto: true`.
+
+**400 VALIDACION** con `campos` (por ejemplo `nombreUsuario` o
+`perfilProfesional.matricula`).
+
+**409 USUARIO_EN_USO** con `campos.nombreUsuario`: otra persona tomó ese
+@usuario mientras se llenaban los pasos. No se guarda nada.
+
+### Orden al tocar "Empezar"
+
+1. Si hace falta, `POST /tenants` con `{ "tipo": "personal" }` (idempotente).
+2. `PATCH /users/me/onboarding`.
+
+---
+
+## Pendiente
+
+- **B33:** `GET /users/username-available` y `GET /users/username-suggestions`
+  (la app usa hoy los nombres de la API simulada).
+- **B38:** generar códigos (solo Administración; nunca para un espacio personal).
+- **B40:** aprobar (pudiendo cambiar el rol) o rechazar solicitudes. Al
+  aprobar, la persona entra con `switch-tenant` (o en su próximo login).
+- **Verificación del correo (B27):** acordar si se exige `correoVerificado`
+  para crear o unirse a una empresa (revisión de la #35).
+- **Verificar el RUC contra el SRI** desde el backend y marcar `verificada`.

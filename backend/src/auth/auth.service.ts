@@ -130,9 +130,11 @@ export class AuthService {
         'Tu cuenta está suspendida. Escríbenos si crees que es un error.',
       );
     }
-    // Semana 1: sin empresa (tid nulo). Recuperar la última empresa activa
-    // llega con las empresas (B35/B45).
-    return this.abrirSesion(this.prisma, usuario, contexto);
+    // Recupera la última empresa en la que trabajó, si su membresía sigue
+    // activa (contrato del login). Si no, entra sin empresa (tid nulo).
+    return this.abrirSesion(this.prisma, usuario, contexto, {
+      empresaActivaId: usuario.ultimaEmpresaId,
+    });
   }
 
   /**
@@ -219,6 +221,13 @@ export class AuthService {
     // app. Se deja sin efecto (marcado como usado) y se emite uno nuevo en la
     // misma familia, sin exigir el mismo X-Dispositivo.
     return this.prisma.$transaction(async (tx) => {
+      // La empresa sale de la fila más nueva de la familia, no de la
+      // reutilizada: si entre medio hubo un switch-tenant, la reutilizada
+      // todavía apunta a la empresa anterior y la sesión volvería a ella.
+      const masNueva = await tx.sesion.findFirstOrThrow({
+        where: { familiaId: sesion.familiaId },
+        orderBy: { creadoEn: 'desc' },
+      });
       await tx.sesion.updateMany({
         where: {
           familiaId: sesion.familiaId,
@@ -227,28 +236,97 @@ export class AuthService {
         },
         data: { usadoEn: ahora },
       });
-      return this.abrirSesion(tx, sesion.usuario, contexto, sesion);
+      return this.abrirSesion(tx, sesion.usuario, contexto, masNueva);
     });
   }
 
   /**
+   * B45, POST /auth/switch-tenant (y la entrada a una empresa recién creada o
+   * con acceso directo): la misma sesión (sid) pasa a otra empresa.
+   *
+   * El refresh vigente de la sesión se **revoca** en lugar de marcarse como
+   * usado: así, si la app lo vuelve a enviar, recibe 401 SESION_REVOCADA y
+   * nada más. Marcado como usado, dentro de la ventana de gracia devolvería
+   * un par con la empresa anterior, y fuera de ella se tomaría como robo y
+   * cerraría todas las sesiones. Por eso la app no debe mandar un refresh y un
+   * switch-tenant a la vez (contrato).
+   *
+   * Exige membresía activa en esa empresa (403 SIN_ACCESO_EMPRESA).
+   */
+  async entrarAEmpresa(
+    bd: ClienteBd,
+    sesion: SesionActual,
+    empresaId: string,
+    contexto: ContextoPeticion,
+  ): Promise<RespuestaSesion> {
+    if (!(await membresiaActiva(bd, sesion.usuarioId, empresaId))) {
+      throw new ErrorApi(
+        HttpStatus.FORBIDDEN,
+        'SIN_ACCESO_EMPRESA',
+        'No tienes acceso a esta empresa.',
+      );
+    }
+    await bd.sesion.updateMany({
+      where: {
+        familiaId: sesion.sesionId,
+        usuarioId: sesion.usuarioId,
+        usadoEn: null,
+        revocadoEn: null,
+      },
+      data: { revocadoEn: new Date() },
+    });
+    // La próxima vez que inicie sesión entra directo aquí.
+    const usuario = await bd.usuario.update({
+      where: { id: sesion.usuarioId },
+      data: { ultimaEmpresaId: empresaId },
+    });
+    return this.abrirSesion(bd, usuario, contexto, {
+      familiaId: sesion.sesionId,
+      empresaActivaId: empresaId,
+    });
+  }
+
+  /** B45: cambia de empresa en una transacción (revocar + crear van juntos). */
+  cambiarEmpresa(
+    sesion: SesionActual,
+    empresaId: string,
+    contexto: ContextoPeticion,
+  ): Promise<RespuestaSesion> {
+    return this.prisma.$transaction((tx) =>
+      this.entrarAEmpresa(tx, sesion, empresaId, contexto),
+    );
+  }
+
+  /**
    * Crea una fila en `sesiones` y arma la respuesta del contrato. Sin
-   * `familia`, empieza un inicio de sesión nuevo; con ella, es una rotación y
-   * conserva el sid y la empresa activa.
+   * `familiaId`, empieza un inicio de sesión nuevo; con él, es una rotación y
+   * conserva el sid.
+   *
+   * La empresa pedida solo se conserva si la membresía sigue **activa**: si a
+   * la persona la suspendieron o la quitaron de esa empresa, el token nuevo
+   * sale sin empresa (tid nulo) y /auth/me no la muestra como activa.
    */
   private async abrirSesion(
     bd: ClienteBd,
     usuario: Usuario,
     contexto: ContextoPeticion,
-    familia?: Pick<Sesion, 'familiaId' | 'empresaActivaId'>,
+    {
+      familiaId,
+      empresaActivaId,
+    }: Partial<Pick<Sesion, 'familiaId' | 'empresaActivaId'>> = {},
   ): Promise<RespuestaSesion> {
+    const empresaVigente =
+      empresaActivaId &&
+      (await membresiaActiva(bd, usuario.id, empresaActivaId))
+        ? empresaActivaId
+        : null;
     const refresco = this.tokens.nuevoRefresco();
     const fila = await bd.sesion.create({
       data: {
-        familiaId: familia?.familiaId ?? randomUUID(),
+        familiaId: familiaId ?? randomUUID(),
         usuarioId: usuario.id,
         hashRefresco: refresco.hash,
-        empresaActivaId: familia?.empresaActivaId ?? null,
+        empresaActivaId: empresaVigente,
         dispositivo: contexto.dispositivo,
         ip: contexto.ip,
         venceEn: this.tokens.vencimientoRefresco(new Date()),
@@ -327,4 +405,17 @@ export class AuthService {
     this.hashFalso ??= argon2.hash(randomUUID(), { type: argon2.argon2id });
     return this.hashFalso;
   }
+}
+
+/** ¿La persona es miembro activo de esa empresa? */
+async function membresiaActiva(
+  bd: ClienteBd,
+  usuarioId: string,
+  empresaId: string,
+): Promise<boolean> {
+  const membresia = await bd.membresia.findUnique({
+    where: { tenantId_usuarioId: { tenantId: empresaId, usuarioId } },
+    select: { estado: true },
+  });
+  return membresia?.estado === 'activa';
 }

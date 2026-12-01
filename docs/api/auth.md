@@ -6,9 +6,10 @@
 > Si algo de este contrato cambia, se cambia primero aquí, en una PR que
 > revisen los dos, y después en el código.
 
-Cubre las rutas de la semana 1: `register`, `login`, `refresh`, `logout` y `me`.
-La verificación de correo, la recuperación de contraseña, Google y el cambio de
-empresa se documentan en este mismo archivo cuando lleguen (semana 2).
+Cubre `register`, `login`, `refresh`, `logout`, `me` y `switch-tenant`
+(cambio de empresa, B45). Crear empresas, unirse con un código y el onboarding
+están en [`empresas.md`](empresas.md). La verificación de correo, la
+recuperación de contraseña y Google se documentan aquí cuando lleguen.
 
 ## Convenciones generales
 
@@ -78,13 +79,20 @@ Reglas:
    punto 4 y deja sin efecto el primero). Si después la app usa el par que
    quedó sin efecto, pasados los 30 s se detecta como reutilización (punto 2)
    y se **revocan todas las sesiones** de la persona.
+
+   Lo mismo con `POST /auth/switch-tenant` (y con las rutas que devuelven
+   una sesión nueva, como `POST /tenants`): **pasan por la misma cola** que
+   el refresh. Cambiar de empresa revoca el refresh vigente, así que un
+   refresh enviado a la vez recibiría `401 SESION_REVOCADA`.
 4. En red móvil la respuesta del refresh se puede perder después de que el
    servidor ya rotó el token, y la app reenviaría el anterior. Para que eso no
    cierre todas las sesiones, hay una **ventana de gracia de 30 segundos**:
    si un refresh ya usado llega dentro de los 30 s siguientes a su rotación,
    el servidor no revoca nada; emite un par nuevo para la misma familia
    (mismo `sid`) y deja sin efecto el par que se perdió. No exige que
-   `X-Dispositivo` coincida. Pasados los 30 s, se aplica el punto 2.
+   `X-Dispositivo` coincida. El par nuevo queda en la empresa **más
+   reciente** de la sesión: si entre medio hubo un `switch-tenant`, conserva
+   la empresa nueva. Pasados los 30 s, se aplica el punto 2.
 
 ## Formato de error estándar
 
@@ -120,10 +128,16 @@ Códigos del formato de error. El backend los usa en todas las rutas, no solo en
 | 401 | `SESION_REVOCADA` | La sesión fue cerrada, se reutilizó un refresh ya usado o la cuenta se suspendió mientras la sesión estaba abierta. La app vuelve al login. |
 | 403 | `USUARIO_INACTIVO` | La cuenta está suspendida o dada de baja. |
 | 403 | `EMPRESA_NO_ELEGIDA` | La ruta es de una empresa, pero el token no trae ninguna (`tid: null`). La app lleva a "Elige tu espacio". Detalle en [permisos.md](permisos.md). |
-| 403 | `SIN_ACCESO_EMPRESA` | La persona no es miembro de la empresa del token o su membresía no está activa (en espera, suspendida o rechazada). La app refresca `/auth/me` para actualizar sus empresas. |
+| 403 | `SIN_ACCESO_EMPRESA` | La persona no es miembro de la empresa (la del token, o la que pide en `switch-tenant`) o su membresía no está activa (en espera, suspendida, rechazada o cancelada). También al canjear un código de una empresa donde está suspendida. La app refresca `/auth/me` para actualizar sus empresas. |
 | 403 | `SIN_PERMISO` | Es miembro activo, pero su rol no tiene el nivel pedido en ese módulo. La app muestra "No tienes permiso". |
 | 404 | `NO_ENCONTRADO` | La ruta o el recurso no existe (o pertenece a otra empresa: el backend no distingue los dos casos). |
+| 404 | `CODIGO_INVALIDO` | El código de invitación no existe ([empresas.md](empresas.md)). |
 | 409 | `CORREO_EN_USO` | Registro con un correo que ya tiene cuenta. |
+| 409 | `RUC_EN_USO` | Ya hay una empresa con ese RUC. Trae `campos.ruc`. |
+| 409 | `USUARIO_EN_USO` | Otra persona ya tiene ese @usuario (onboarding). Trae `campos.nombreUsuario`. |
+| 409 | `YA_ES_MIEMBRO` | El código es de una empresa donde la persona ya es miembro activo. |
+| 409 | `SOLICITUD_EXISTENTE` | Ya hay una solicitud en espera para esa empresa. |
+| 410 | `CODIGO_VENCIDO` | El código venció, se revocó o ya no tiene usos. |
 | 4xx | `SOLICITUD_INVALIDA` | Cualquier otro error 4xx sin código propio, por ejemplo un **cuerpo que no es JSON válido** (400), 405 o 415. Lleva `campos: null`: `VALIDACION` se usa solo cuando hay campos que marcar. La app muestra el mensaje genérico. |
 | 429 | `DEMASIADOS_INTENTOS` | Se superó el límite de peticiones. La respuesta trae la cabecera `Retry-After` en segundos. |
 | 500 | `ERROR_INTERNO` | Error no esperado. El mensaje es genérico y no trae detalles del servidor. |
@@ -276,9 +290,11 @@ X-Version-App: 1.0.0
 
 ### Respuestas
 
-**200 OK**: la [respuesta de sesión](#respuesta-de-sesión). En la semana 1 el
-`tid` del token es `null`. Cuando existan empresas (semana 2), el login
-recupera la última empresa activa de la persona, si su membresía sigue activa.
+**200 OK**: la [respuesta de sesión](#respuesta-de-sesión). El login recupera
+la **última empresa** en la que trabajó la persona (la última que creó, eligió
+con `switch-tenant` o a la que entró con un código), solo si su membresía
+sigue **activa**. Si no hay ninguna, el `tid` del token es `null` y la app
+lleva a "Elige tu espacio".
 
 **401 CREDENCIALES_INVALIDAS**
 
@@ -333,7 +349,10 @@ X-Version-App: 1.0.0
 
 **200 OK**: la [respuesta de sesión](#respuesta-de-sesión), con un
 `tokenRefresco` **nuevo**. La app debe reemplazar el guardado en
-`expo-secure-store` antes de usarlo. El `tid` del token nuevo es el de la sesión.
+`expo-secure-store` antes de usarlo. El `tid` del token nuevo es el de la
+sesión, **solo si la membresía en esa empresa sigue activa**. Si a la persona la
+suspendieron o la sacaron, el token nuevo sale con `tid: null` y `/auth/me`
+devuelve `empresaActivaId: null`.
 
 **401 REFRESCO_INVALIDO**: el token no existe o venció.
 
@@ -355,6 +374,54 @@ viejo. En ese caso también se cerraron las demás sesiones de la persona.
   "campos": null
 }
 ```
+
+---
+
+## POST /auth/switch-tenant
+
+Cambia la empresa activa de la sesión (B45, "Elige tu espacio"). Entrega un
+par nuevo cuyo token trae el `tid` de esa empresa, en la **misma sesión**
+(mismo `sid`).
+
+**Protegida:** sí. No exige `tid`: sirve también para elegir la primera.
+
+### Petición
+
+```http
+POST /auth/switch-tenant
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+Content-Type: application/json
+```
+
+```json
+{ "empresaId": "3c1d0e5f-7a8b-4c9d-8e1f-2a3b4c5d6e7f" }
+```
+
+### Respuestas
+
+**200 OK**: la [respuesta de sesión](#respuesta-de-sesión), con el `tid` de
+la empresa elegida.
+- El `tokenRefresco` anterior **se revoca**: si se vuelve a enviar, responde
+  `401 SESION_REVOCADA` (y nada más; no cierra las demás sesiones). Por eso la
+  app no debe enviarlo a la vez que un refresh (punto 3 de
+  [Rotación y robo](#rotación-y-robo-del-refresh-token)).
+- El token de acceso anterior sigue siendo válido hasta que vence (15 min),
+  con la empresa anterior. La app lo reemplaza enseguida y vacía su caché.
+- Queda guardada como la última empresa: el próximo login entra directo aquí.
+
+**400 VALIDACION**: falta `empresaId` o no es un id válido.
+
+**403 SIN_ACCESO_EMPRESA**: la persona no tiene una membresía **activa** en
+esa empresa (es ajena, la solicitud sigue en espera, la suspendieron, la
+rechazaron o la canceló). La sesión no cambia.
+
+**401** como el resto de rutas protegidas.
+
+### Lista de empresas
+
+No hay `GET /me/tenants`: `GET /auth/me` ya devuelve `empresas` (activas y
+en espera, con su rol) y `empresaActivaId`, que es lo que necesitan "Elige tu
+espacio" y "Mis empresas".
 
 ---
 
