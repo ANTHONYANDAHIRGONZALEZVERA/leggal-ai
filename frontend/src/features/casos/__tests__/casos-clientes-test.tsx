@@ -1,0 +1,356 @@
+import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Linking } from 'react-native';
+
+import Casos from '@/app/(tabs)/casos';
+import DetalleCaso from '@/app/caso/[id]';
+import EditarCaso from '@/app/caso/editar/[id]';
+import NuevoCaso from '@/app/caso/nuevo';
+import FichaCliente from '@/app/cliente/[id]';
+import NuevoCliente from '@/app/cliente/nuevo';
+import Clientes from '@/app/clientes';
+import { guardarPermisos } from '@/features/administracion/api';
+import { PERMISOS_BASE } from '@/features/administracion/catalogo';
+import { iniciarSesion } from '@/features/auth/api';
+import { consultarClientes } from '@/features/clientes/api';
+import { agruparPorLetra, esquemaCliente, numeroWhatsApp, problemaIdentificacion } from '@/features/clientes/esquemas';
+import { renderizar } from '@/pruebas/renderizar';
+import { reiniciarAcceso } from '@/services/acceso';
+import { api } from '@/services/api';
+import { reiniciarMock, USUARIO_DEMO, USUARIO_PERSONAL } from '@/services/api/mock';
+import { useSesion } from '@/services/sesion';
+
+import { consultarCaso, consultarCasos } from '../api';
+import { filtrarCasos, textoPlazo } from '../esquemas';
+
+jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
+jest.mock('@/components/icono', () => ({ Icono: () => null }));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), replace: jest.fn(), push: jest.fn(), navigate: jest.fn(), canGoBack: jest.fn(() => true) },
+  useLocalSearchParams: jest.fn(() => ({})),
+}));
+
+const entrar = async (cuenta: { correo: string; contrasena: string }) =>
+  useSesion.getState().iniciar(await iniciarSesion(cuenta));
+const conParametros = (p: Record<string, string>) => jest.mocked(useLocalSearchParams).mockReturnValue(p);
+
+afterEach(() => jest.restoreAllMocks());
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  conParametros({});
+  reiniciarMock();
+  reiniciarAcceso();
+  // La demo entra a ACCONS S.A.S. (Administradora): tiene los casos del diseño.
+  await entrar(USUARIO_DEMO);
+});
+
+describe('Tus casos', () => {
+  test('lista los casos de la empresa; busca por número y filtra por estado', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Casos />);
+
+    expect(await screen.findByText('Despido intempestivo')).toBeOnTheScreen();
+    expect(screen.getByText('4 casos · Más recientes')).toBeOnTheScreen();
+    expect(screen.getByText('Contestar la demanda · En 2 días')).toBeOnTheScreen();
+
+    await user.type(screen.getByLabelText('Buscar caso'), 'N.º 0138');
+    await waitFor(() => expect(screen.queryByText('Despido intempestivo')).not.toBeOnTheScreen());
+    expect(screen.getByText('Terminación de arrendamiento')).toBeOnTheScreen();
+
+    await user.clear(screen.getByLabelText('Buscar caso'));
+    await user.press(screen.getByRole('button', { name: 'Cerrados' }));
+    expect(await screen.findByText('Reforma de estatutos')).toBeOnTheScreen();
+    expect(screen.getByText('1 caso · Más recientes')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: /Caso 0119/ }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/caso/[id]', params: { id: 'cas-0119' } });
+  });
+
+  test('ordenar por plazo pone primero el que vence antes', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Casos />);
+    await screen.findByText('Despido intempestivo');
+
+    await user.press(screen.getByRole('button', { name: 'Ordenar: Más recientes' }));
+    await user.press(within(screen.getByTestId('hoja')).getByRole('button', { name: 'Plazo más cercano' }));
+    const tarjetas = screen.getAllByRole('button', { name: /^Caso \d+/ });
+    expect(tarjetas[0]).toHaveProp('accessibilityLabel', expect.stringContaining('Caso 0142'));
+    expect(tarjetas[1]).toHaveProp('accessibilityLabel', expect.stringContaining('Caso 0131'));
+  });
+
+  test('"Nuevo caso" abre el formulario; quien solo puede ver no lo tiene y el servidor tampoco lo deja', async () => {
+    const user = userEvent.setup();
+    const { unmount } = await renderizar(<Casos />);
+    await user.press(await screen.findByRole('button', { name: 'Nuevo caso' }));
+    expect(router.push).toHaveBeenCalledWith('/caso/nuevo');
+    unmount();
+
+    // El Administrador baja su propio rol a "Ver" casos.
+    await guardarPermisos('administrador', { ...PERMISOS_BASE.administrador, casos: 'ver' });
+    await renderizar(<Casos />);
+    expect(await screen.findByText('Despido intempestivo')).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Nuevo caso' })).not.toBeOnTheScreen());
+    const r = await api.peticion('/cases', { metodo: 'POST', cuerpo: {} }).catch((e) => e);
+    expect(r).toMatchObject({ codigo: 'SIN_PERMISO', estado: 403 });
+  });
+
+  test('cada empresa ve solo sus casos: el espacio personal arranca vacío', async () => {
+    useSesion.getState().cerrar();
+    await entrar(USUARIO_PERSONAL);
+    await renderizar(<Casos />);
+    expect(await screen.findByText('Aún no hay casos')).toBeOnTheScreen();
+    expect(await consultarCasos()).toEqual([]);
+  });
+});
+
+describe('Detalle del caso', () => {
+  test('cabecera, resumen y trazabilidad; lo que falta avisa "pronto"', async () => {
+    const user = userEvent.setup();
+    conParametros({ id: 'cas-0142' });
+    await renderizar(<DetalleCaso />);
+
+    expect(await screen.findByText('Proceso laboral · N.º 0142')).toBeOnTheScreen();
+    expect(screen.getByText('Pedro Salinas')).toBeOnTheScreen();
+    expect(screen.getByText('17371-2026-00412')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('tab', { name: 'Trazabilidad' }));
+    expect(screen.getByText('Audiencia preliminar fijada')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Preguntar a la IA' }));
+    expect(await screen.findByText('Preguntar a la IA: llega pronto')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Editar caso' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/caso/editar/[id]', params: { id: 'cas-0142' } });
+    await user.press(screen.getByRole('link', { name: 'Pedro Salinas' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/cliente/[id]', params: { id: 'cli-1' } });
+  });
+
+  test('un caso que no existe muestra "Algo salió mal" con su código', async () => {
+    conParametros({ id: 'cas-nada' });
+    await renderizar(<DetalleCaso />);
+    expect(await screen.findByText('Código: NO_ENCONTRADO')).toBeOnTheScreen();
+  });
+});
+
+describe('Nuevo y editar caso', () => {
+  test('revisa lo obligatorio y crea el caso con el siguiente número', async () => {
+    const user = userEvent.setup();
+    await renderizar(<NuevoCaso />);
+
+    await user.press(screen.getByRole('button', { name: 'Guardar caso' }));
+    expect(await screen.findByText('Ingresa el título del caso')).toBeOnTheScreen();
+    expect(screen.getByText('Elige la materia')).toBeOnTheScreen();
+
+    await user.type(screen.getByLabelText('Título'), 'Pensión alimenticia');
+    await user.press(screen.getByRole('checkbox', { name: 'Familia' }));
+    await user.press(screen.getByRole('button', { name: 'Seleccionar cliente' }));
+    await user.press(within(screen.getByTestId('hoja')).getByRole('button', { name: 'Lucía Cevallos' }));
+    // La demo queda como responsable por defecto; se elige a otra persona.
+    await user.press(await screen.findByRole('radio', { name: 'Carlos Andrade' }));
+    await user.press(screen.getByRole('button', { name: 'Guardar caso' }));
+
+    expect(await screen.findByText('Caso N.º 0143 creado')).toBeOnTheScreen();
+    const id = jest.mocked(router.replace).mock.calls[0]?.[0] as { params: { id: string } };
+    const caso = await consultarCaso(id.params.id);
+    expect(caso).toMatchObject({
+      numero: '0143',
+      titulo: 'Pensión alimenticia',
+      materia: 'familia',
+      estado: 'en_tramite',
+      cliente: { nombre: 'Lucía Cevallos' },
+      responsable: { nombre: 'Carlos Andrade' },
+    });
+    expect((await consultarClientes()).find((c) => c.nombre === 'Lucía Cevallos')?.totalCasos).toBe(1);
+  });
+
+  test('desde la ficha del cliente llega con el cliente elegido', async () => {
+    conParametros({ clienteId: 'cli-2' });
+    await renderizar(<NuevoCaso />);
+    expect(await screen.findByRole('button', { name: 'Cliente: Inmobiliaria Los Andes Cía. Ltda.. Cambiar' })).toBeOnTheScreen();
+  });
+
+  test('editar el estado lo guarda y queda en la trazabilidad', async () => {
+    const user = userEvent.setup();
+    conParametros({ id: 'cas-0138' });
+    await renderizar(<EditarCaso />);
+
+    expect(await screen.findByDisplayValue('Terminación de arrendamiento')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled();
+    await user.press(screen.getByRole('radio', { name: 'Cerrado' }));
+    await user.press(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(await screen.findByText('Caso guardado')).toBeOnTheScreen();
+    expect(router.back).toHaveBeenCalled();
+    const caso = await consultarCaso('cas-0138');
+    expect(caso.estado).toBe('cerrado');
+    expect(caso.eventos[0].titulo).toBe('Estado: Pendiente → Cerrado');
+  });
+
+  test('el servidor simulado aplica las mismas reglas (400 VALIDACION con los campos)', async () => {
+    const r = await api
+      .peticion('/cases', {
+        metodo: 'POST',
+        cuerpo: { titulo: 'X', materia: 'astral', estado: 'en_tramite', clienteId: 'cli-999', responsableId: 'usr-demo' },
+      })
+      .catch((e) => e);
+    expect(r).toMatchObject({ codigo: 'VALIDACION', campos: { titulo: expect.any(String), materia: expect.any(String) } });
+    const r2 = await api
+      .peticion('/cases', {
+        metodo: 'POST',
+        cuerpo: {
+          titulo: 'Caso válido',
+          materia: 'civil',
+          estado: 'en_tramite',
+          clienteId: 'cli-999',
+          responsableId: 'usr-nadie',
+        },
+      })
+      .catch((e) => e);
+    expect(r2).toMatchObject({ campos: { clienteId: 'Ese cliente no existe', responsableId: 'Elige a alguien del equipo' } });
+  });
+});
+
+describe('Tus clientes', () => {
+  test('personas y empresas por separado, agrupadas por letra; busca por RUC', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Clientes />);
+
+    expect(await screen.findByText('Pedro Salinas')).toBeOnTheScreen();
+    expect(screen.getByText('Cédula 1712345675')).toBeOnTheScreen();
+    expect(screen.queryByText('Comercial Andina S.A.')).not.toBeOnTheScreen();
+
+    await user.press(screen.getByRole('tab', { name: 'Empresas' }));
+    expect(screen.getByText('Comercial Andina S.A.')).toBeOnTheScreen();
+    await user.type(screen.getByLabelText('Buscar cliente'), '0991234567001');
+    await waitFor(() => expect(screen.queryByText('Comercial Andina S.A.')).not.toBeOnTheScreen());
+    expect(screen.getByText('Textiles del Pacífico S.A.')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Nuevo cliente' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/cliente/nuevo', params: { tipo: 'empresa' } });
+  });
+
+  test('ficha: datos, acciones rápidas con las apps del teléfono y sus casos', async () => {
+    const user = userEvent.setup();
+    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    conParametros({ id: 'cli-1' });
+    await renderizar(<FichaCliente />);
+
+    expect(await screen.findByText('Persona natural · Cliente desde 2025')).toBeOnTheScreen();
+    expect(screen.getByText('Despido intempestivo')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'WhatsApp' }));
+    expect(abrir).toHaveBeenLastCalledWith('https://wa.me/593994567812');
+    await user.press(screen.getByRole('button', { name: 'Llamar' }));
+    expect(abrir).toHaveBeenLastCalledWith('tel:+593994567812');
+
+    await user.press(screen.getByRole('tab', { name: 'Contactos' }));
+    expect(screen.getByText('Av. Amazonas N24-12, Quito')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('tab', { name: 'Casos' }));
+    await user.press(screen.getByRole('button', { name: 'Nuevo caso para este cliente' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/caso/nuevo', params: { clienteId: 'cli-1' } });
+  });
+
+  test('sin el dato, la acción rápida avisa qué falta', async () => {
+    const user = userEvent.setup();
+    conParametros({ id: 'cli-6' });
+    await renderizar(<FichaCliente />);
+    await user.press(await screen.findByRole('button', { name: 'Correo: falta correo' }));
+    expect(await screen.findByText('Este cliente no tiene correo')).toBeOnTheScreen();
+  });
+
+  test('nuevo cliente: revisa la cédula, avisa si ya existe y lo crea', async () => {
+    const user = userEvent.setup();
+    await renderizar(<NuevoCliente />);
+
+    await user.type(screen.getByLabelText('Nombres y apellidos'), 'Rosa Benítez');
+    await user.type(screen.getByLabelText('Cédula (10 dígitos)'), '1712345670');
+    await user.press(screen.getByRole('button', { name: 'Guardar cliente' }));
+    expect(await screen.findByText('Revisa la cédula: el último dígito no coincide')).toBeOnTheScreen();
+
+    // La de Pedro Salinas: ya es cliente.
+    await user.clear(screen.getByLabelText('Cédula (10 dígitos)'));
+    await user.type(screen.getByLabelText('Cédula (10 dígitos)'), '1712345675');
+    await user.press(screen.getByRole('button', { name: 'Guardar cliente' }));
+    expect(await screen.findByText('Ya existe: Pedro Salinas')).toBeOnTheScreen();
+
+    await user.clear(screen.getByLabelText('Cédula (10 dígitos)'));
+    await user.type(screen.getByLabelText('Cédula (10 dígitos)'), '1709988776');
+    await user.press(screen.getByRole('button', { name: 'Guardar cliente' }));
+    expect(await screen.findByText('Rosa Benítez se agregó a tus clientes')).toBeOnTheScreen();
+    expect((await consultarClientes()).some((c) => c.nombre === 'Rosa Benítez' && c.identificacion === '1709988776')).toBe(true);
+  });
+
+  test('empresa: pide RUC de 13 dígitos y muestra "Contacto principal"', async () => {
+    const user = userEvent.setup();
+    await renderizar(<NuevoCliente />);
+    expect(screen.queryByLabelText('Contacto principal (opcional)')).not.toBeOnTheScreen();
+
+    await user.press(screen.getByRole('tab', { name: 'Empresa' }));
+    expect(screen.getByLabelText('Contacto principal (opcional)')).toBeOnTheScreen();
+    await user.type(screen.getByLabelText('Razón social'), 'Ferretería Kennedy');
+    await user.type(screen.getByLabelText('RUC (13 dígitos)'), '179123');
+    await user.press(screen.getByRole('button', { name: 'Guardar cliente' }));
+    expect(await screen.findByText('El RUC tiene 13 dígitos')).toBeOnTheScreen();
+  });
+});
+
+describe('Reglas de Casos y Clientes', () => {
+  test('plazos en palabras', () => {
+    const hoy = new Date(2026, 11, 1, 10);
+    expect(textoPlazo(new Date(2026, 11, 1, 23).toISOString(), hoy)).toBe('Hoy');
+    expect(textoPlazo(new Date(2026, 11, 2, 1).toISOString(), hoy)).toBe('Mañana');
+    expect(textoPlazo(new Date(2026, 11, 4).toISOString(), hoy)).toBe('En 3 días');
+    expect(textoPlazo(new Date(2026, 10, 30).toISOString(), hoy)).toBe('Venció ayer');
+    expect(textoPlazo(new Date(2026, 10, 27).toISOString(), hoy)).toBe('Venció hace 4 días');
+  });
+
+  test('buscar casos sin importar tildes ni "N.º"', () => {
+    const base = {
+      materia: 'civil',
+      estado: 'en_tramite',
+      responsable: { id: 'r', nombre: 'R' },
+      proximoPlazo: null,
+      actualizadoEn: '',
+    } as const;
+    const casos = [
+      { ...base, id: 'a', numero: '0007', titulo: 'Desalojo', cliente: { id: 'c', nombre: 'José Peña' } },
+      { ...base, id: 'b', numero: '0010', titulo: 'Cobro', cliente: null },
+    ];
+    expect(filtrarCasos(casos, 'jose pena', null).map((c) => c.id)).toEqual(['a']);
+    expect(filtrarCasos(casos, 'N.º 0010', null).map((c) => c.id)).toEqual(['b']);
+    expect(filtrarCasos(casos, '', null, 'numero').map((c) => c.id)).toEqual(['b', 'a']);
+  });
+
+  test('cédula y RUC según el tipo; correo y teléfono opcionales; contacto solo en empresa', () => {
+    expect(problemaIdentificacion('persona', '171234567')).toBe('La cédula tiene 10 dígitos');
+    expect(problemaIdentificacion('persona', '1712345675')).toBeNull();
+    expect(problemaIdentificacion('empresa', '1791234567001')).toBeNull();
+    const base = {
+      tipo: 'persona' as const,
+      nombre: 'Ana Ruiz',
+      identificacion: '1712345675',
+      contactoPrincipal: 'Nadie',
+      correo: '',
+      telefono: '',
+      direccion: '',
+      notas: '',
+    };
+    expect(esquemaCliente.parse(base)).toMatchObject({ contactoPrincipal: null, correo: null, telefono: null });
+    expect(esquemaCliente.safeParse({ ...base, correo: 'no-es-correo' }).success).toBe(false);
+  });
+
+  test('WhatsApp con el código de Ecuador y letras agrupadas sin tilde', () => {
+    expect(numeroWhatsApp('099 123 4567')).toBe('593991234567');
+    expect(numeroWhatsApp('+593 99 123 4567')).toBe('593991234567');
+    const c = (id: string, nombre: string) => ({ id, nombre, tipo: 'persona' as const, identificacion: '', totalCasos: 0 });
+    expect(
+      agruparPorLetra([c('1', 'Óscar'), c('2', 'Ana'), c('3', 'Olga')]).map((g) => [g.title, g.data.map((x) => x.nombre)]),
+    ).toEqual([
+      ['A', ['Ana']],
+      ['O', ['Olga', 'Óscar']],
+    ]);
+  });
+});

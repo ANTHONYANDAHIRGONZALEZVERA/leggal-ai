@@ -53,11 +53,23 @@ export default function Mas() {
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
       <StatusBar style="dark" />
       <ScrollView
-        contentContainerStyle={{ paddingTop: top + spacing.md, paddingHorizontal: MARGEN_PANTALLA, paddingBottom: spacing.xl, gap: 22 }}>
+        contentContainerStyle={{
+          paddingTop: top + spacing.md,
+          paddingHorizontal: MARGEN_PANTALLA,
+          paddingBottom: spacing.xl,
+          gap: 22,
+        }}>
         {/* Perfil */}
         <View style={{ alignItems: 'center', gap: 6 }}>
           <View
-            style={{ width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center', backgroundImage: gradients.botonMorado }}>
+            style={{
+              width: 76,
+              height: 76,
+              borderRadius: 38,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundImage: gradients.botonMorado,
+            }}>
             <Texto variante="titulo" style={{ color: colors.sobreOscuro, fontSize: 26 }}>
               {iniciales(nombre)}
             </Texto>
@@ -73,7 +85,16 @@ export default function Mas() {
           )}
           <Presionable
             onPress={() => router.push('/editar-perfil')}
-            style={{ marginTop: 6, height: 34, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 17, backgroundColor: colors.superficie }}>
+            style={{
+              marginTop: 6,
+              height: 34,
+              paddingHorizontal: 14,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              borderRadius: 17,
+              backgroundColor: colors.superficie,
+            }}>
             <Icono nombre="lapiz" tamano={14} color={colors.acento} />
             <Texto variante="nota" style={{ color: colors.acento, fontFamily: fontFamily.bold }}>
               Editar perfil
@@ -94,7 +115,14 @@ export default function Mas() {
             boxShadow: '0 10px 26px -20px rgba(60,40,140,0.6)',
           }}>
           <View
-            style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundImage: gradients.botonMorado }}>
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 14,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundImage: gradients.botonMorado,
+            }}>
             <Texto variante="cuerpo" style={{ color: colors.sobreOscuro, fontFamily: fontFamily.extrabold }}>
               {espacio ? (enEmpresa ? inicialesEmpresa(espacio.nombre) : iniciales(nombre)) : ''}
             </Texto>
@@ -108,7 +136,13 @@ export default function Mas() {
           <Presionable
             accessibilityLabel="Cambiar de espacio"
             onPress={() => router.push('/espacios')}
-            style={{ height: 36, paddingHorizontal: 16, borderRadius: 18, justifyContent: 'center', backgroundColor: colors.texto }}>
+            style={{
+              height: 36,
+              paddingHorizontal: 16,
+              borderRadius: 18,
+              justifyContent: 'center',
+              backgroundColor: colors.texto,
+            }}>
             <Texto variante="nota" style={{ color: colors.sobreOscuro, fontFamily: fontFamily.bold }}>
               Cambiar
             </Texto>
@@ -118,7 +152,7 @@ export default function Mas() {
         <SeccionMenu
           titulo="Trabajo"
           opciones={[
-            opcion('Clientes', 'personas', TURQUESA),
+            opcion('Clientes', 'personas', TURQUESA, { onPress: () => router.push('/clientes') }),
             opcion('Historial de chats', 'chispa', VIOLETA),
             opcion('Notificaciones', 'campana', ROSA),
           ]}
@@ -141,12 +175,12 @@ export default function Mas() {
         <SeccionMenu
           titulo="Cuenta"
           opciones={[
-            opcion('Ajustes', 'puntos', VIOLETA),
+            opcion('Ajustes', 'puntos', VIOLETA, { onPress: () => router.push('/ajustes') }),
             opcion('Seguridad', 'candado', TURQUESA, { onPress: () => router.push('/seguridad') }),
-            opcion('Privacidad', 'escudo', ROSA),
+            opcion('Privacidad', 'escudo', ROSA, { onPress: () => router.push('/privacidad') }),
             opcion('Mis empresas', 'carpeta', AMBAR, { onPress: () => router.push('/mis-empresas') }),
-            opcion('Ayuda', 'chispa', AZUL),
-            opcion('Términos', 'documento', VIOLETA),
+            opcion('Ayuda', 'chispa', AZUL, { onPress: () => router.push('/ayuda') }),
+            opcion('Términos', 'documento', VIOLETA, { onPress: () => router.push('/terminos') }),
           ]}
         />
 

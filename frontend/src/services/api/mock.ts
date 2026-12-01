@@ -7,7 +7,9 @@ import type { RespuestaTransporte, Transporte } from './cliente';
 import { RUTAS_AUTH, type UsuarioApi } from './contrato';
 import { leerCarga, leerVencimiento } from './jwt';
 import { crearRutasCodigos, emitirVerificacion, reiniciarCodigos } from './mock-codigos';
-import { crearRutasAdministracion, olvidarMiembro, reiniciarAdministracion } from './mock-administracion';
+import { crearRutasAdministracion, olvidarMiembro, otrosAdministradores, reiniciarAdministracion } from './mock-administracion';
+import { crearRutasCuenta, olvidarCuenta, recordarAvisosOnboarding, reiniciarCuenta } from './mock-cuenta';
+import { crearRutasTrabajo, reiniciarTrabajo } from './mock-trabajo';
 import {
   crearRutasEmpresas,
   datosEmpresaCreada,
@@ -104,10 +106,14 @@ export function reiniciarMock() {
   arranque = `${Date.now().toString(36)}${reinicios}`;
   usuariosTomados = new Set(USUARIOS_TOMADOS);
   // Lo que la demo eligió en su onboarding.
-  perfiles = new Map([['usr-demo', { telefono: null, perfilProfesional: { rol: 'abogado', materias: ['laboral', 'civil'], matricula: null } }]]);
+  perfiles = new Map([
+    ['usr-demo', { telefono: null, perfilProfesional: { rol: 'abogado', materias: ['laboral', 'civil'], matricula: null } }],
+  ]);
   reiniciarEmpresas();
   reiniciarCodigos();
   reiniciarAdministracion();
+  reiniciarCuenta();
+  reiniciarTrabajo();
 }
 reiniciarMock();
 
@@ -118,12 +124,14 @@ reiniciarMock();
  */
 export function reiniciarCuentaNueva() {
   const anterior = usuarios.get(USUARIO_NUEVO.correo);
-  if (anterior?.nombreUsuario && !USUARIOS_TOMADOS.includes(anterior.nombreUsuario)) usuariosTomados.delete(anterior.nombreUsuario);
+  if (anterior?.nombreUsuario && !USUARIOS_TOMADOS.includes(anterior.nombreUsuario))
+    usuariosTomados.delete(anterior.nombreUsuario);
   usuarios.set(USUARIO_NUEVO.correo, cuentaDePrueba('usr-nuevo', USUARIO_NUEVO, false));
   for (const [sid, sesion] of sesiones) if (sesion.usuarioId === 'usr-nuevo') sesiones.delete(sid);
   ultimaEmpresa.delete('usr-nuevo');
   olvidarEmpresasDe('usr-nuevo');
   olvidarMiembro('usr-nuevo');
+  olvidarCuenta('usr-nuevo');
 }
 
 function responder(estado: number, cuerpo?: unknown): RespuestaTransporte {
@@ -140,8 +148,7 @@ function fallar(estado: number, codigo: string, mensaje: string, campos: Record<
 }
 
 const noAutenticado = () => fallar(401, 'NO_AUTENTICADO', 'Inicia sesión para continuar.');
-const sesionRevocada = () =>
-  fallar(401, 'SESION_REVOCADA', 'Tu sesión se cerró por seguridad. Vuelve a iniciar sesión.');
+const sesionRevocada = () => fallar(401, 'SESION_REVOCADA', 'Tu sesión se cerró por seguridad. Vuelve a iniciar sesión.');
 const refrescoInvalido = () => fallar(401, 'REFRESCO_INVALIDO', 'Tu sesión expiró. Vuelve a iniciar sesión.');
 
 const texto = (valor: unknown) => (typeof valor === 'string' ? valor : '');
@@ -149,8 +156,7 @@ const texto = (valor: unknown) => (typeof valor === 'string' ? valor : '');
 // Token con forma de JWT (cabecera.carga.firma) y la carga del contrato: sub,
 // tid, sid, iat y exp. La firma es de mentira.
 function tokenDeAcceso(usuarioId: string, sid: string, tid: string | null) {
-  const base64url = (datos: object) =>
-    btoa(JSON.stringify(datos)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const base64url = (datos: object) => btoa(JSON.stringify(datos)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
   const iat = Math.floor(Date.now() / 1000);
   const carga = { sub: usuarioId, tid, sid, iat, exp: iat + VIDA_TOKEN_MS / 1000, n: contador };
   return `${base64url({ alg: 'none', typ: 'JWT' })}.${base64url(carga)}.simulada`;
@@ -231,9 +237,7 @@ function sugerenciasPara(nombre: string) {
     ? [`${n}.${a}`, `${n[0]}${a}.legal`, `${n}${a}`, `${a}.${n}`, `${n}.${a[0]}`, `${n}_${a}`, `${n}.${a}.legal`]
     : [n, `${n}.legal`, `${n}.abogado`, `${n}_legal`, `${n}.juridico`];
   // Set: sin repetidos. Tomados: fuera. Así ninguna sugerencia falla al elegirla.
-  return [...new Set(candidatos.map((c) => c.slice(0, 30)))]
-    .filter((c) => c.length >= 3 && !usuariosTomados.has(c))
-    .slice(0, 3);
+  return [...new Set(candidatos.map((c) => c.slice(0, 30)))].filter((c) => c.length >= 3 && !usuariosTomados.has(c)).slice(0, 3);
 }
 
 type Manejador = (cuerpo: Cuerpo, cabeceras: Record<string, string>) => RespuestaTransporte;
@@ -274,6 +278,10 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
     decidirReal: decidirSolicitud,
     datosCreada: datosEmpresaCreada,
   }),
+  // Ajustes y Privacidad y datos (propuesta: docs/api/ajustes-privacidad-borrador-frontend.md).
+  ...crearRutasCuenta({ responder, fallar, empresasDe, otrosAdministradores, borrarPersona }),
+  // Casos y Clientes (propuesta: docs/api/casos-clientes-borrador-frontend.md).
+  ...crearRutasTrabajo({ responder, fallar, empresaDeSesion: (sid) => sesiones.get(sid)?.tid, empresasDe }),
   // Elegir el espacio (B45, docs/api/auth.md): la misma sesión pasa a esa empresa y
   // entrega tokens nuevos con su tid. Solo a un espacio donde es miembro activo.
   [`POST ${RUTAS_AUTH.cambiarEspacio}`]: ({ empresaId }, persona, sid) => {
@@ -290,16 +298,20 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
   },
   // empresaActivaId es el tid de esta sesión (contrato B03).
   [`GET ${RUTAS_AUTH.yo}`]: (_cuerpo, persona, sid) =>
-    responder(200, { usuario: publico(persona), empresaActivaId: sesiones.get(sid)?.tid ?? null, empresas: empresasDe(persona.id) }),
-  'GET /usuarios/disponible': ({ usuario }) =>
-    responder(200, { usuario, disponible: !usuariosTomados.has(texto(usuario)) }),
+    responder(200, {
+      usuario: publico(persona),
+      empresaActivaId: sesiones.get(sid)?.tid ?? null,
+      empresas: empresasDe(persona.id),
+    }),
+  'GET /usuarios/disponible': ({ usuario }) => responder(200, { usuario, disponible: !usuariosTomados.has(texto(usuario)) }),
   'GET /usuarios/sugerencias': ({ nombre }) => responder(200, { sugerencias: sugerenciasPara(texto(nombre)) }),
   // Envío final del onboarding (B34): datos de los 5 pasos; queda completo.
   'PATCH /users/me/onboarding': (cuerpo, persona) => {
     const nombreVisible = texto(cuerpo.nombreVisible).trim();
     const nombreUsuario = texto(cuerpo.nombreUsuario);
     const perfil = cuerpo.perfilProfesional as { rol?: unknown } | undefined;
-    const preferencias = cuerpo.preferencias as { usos?: unknown[] } | undefined;
+    const preferencias = cuerpo.preferencias as
+      { usos?: unknown[]; notificaciones?: { plazos?: unknown; resumenDiario?: unknown } } | undefined;
     const campos: Record<string, string> = {};
     if (nombreVisible.length < 3) campos.nombreVisible = 'Ingresa tu nombre';
     if (!esquemaUsuario.safeParse(nombreUsuario).success) campos.nombreUsuario = 'Nombre de usuario inválido';
@@ -313,7 +325,11 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
     usuariosTomados.add(nombreUsuario);
     Object.assign(persona, { nombreVisible, nombreUsuario, onboardingCompleto: true });
     const { rol, materias, matricula } = cuerpo.perfilProfesional as PerfilApi['perfilProfesional'];
-    perfiles.set(persona.id, { telefono: perfiles.get(persona.id)?.telefono ?? null, perfilProfesional: { rol, materias: materias ?? [], matricula: matricula ?? null } });
+    perfiles.set(persona.id, {
+      telefono: perfiles.get(persona.id)?.telefono ?? null,
+      perfilProfesional: { rol, materias: materias ?? [], matricula: matricula ?? null },
+    });
+    recordarAvisosOnboarding(persona.id, preferencias?.notificaciones);
     return responder(200, { usuario: publico(persona) });
   },
 
@@ -332,7 +348,9 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
     });
     if (!revisado.success) {
       const nombres: Record<string, string> = { nombre: 'nombreVisible', usuario: 'nombreUsuario' };
-      const campos = Object.fromEntries(revisado.error.issues.map((i) => [nombres[String(i.path[0])] ?? String(i.path[0]), i.message]));
+      const campos = Object.fromEntries(
+        revisado.error.issues.map((i) => [nombres[String(i.path[0])] ?? String(i.path[0]), i.message]),
+      );
       return fallar(400, 'VALIDACION', 'Revisa los datos.', campos);
     }
     const { nombreVisible, nombreUsuario, ...perfil } = revisado.data;
@@ -355,6 +373,20 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
     return responder(204);
   },
 };
+
+/** Elimina la cuenta: sus sesiones dejan de servir y su @usuario queda libre. */
+function borrarPersona(usuarioId: string) {
+  const persona = usuarioPorId(usuarioId);
+  if (!persona) return;
+  usuarios.delete(persona.correo);
+  for (const sesion of sesiones.values()) if (sesion.usuarioId === usuarioId) sesion.revocada = true;
+  if (persona.nombreUsuario && !USUARIOS_TOMADOS.includes(persona.nombreUsuario)) usuariosTomados.delete(persona.nombreUsuario);
+  perfiles.delete(usuarioId);
+  ultimaEmpresa.delete(usuarioId);
+  olvidarEmpresasDe(usuarioId);
+  olvidarMiembro(usuarioId);
+  olvidarCuenta(usuarioId);
+}
 
 /** Perfil guardado, o uno vacío si aún no terminó el onboarding. */
 function perfilDe(usuarioId: string): PerfilApi {
@@ -421,7 +453,8 @@ const rutas: Record<string, Manejador> = {
     refresco.usado = true;
     // La empresa se conserva solo si sigue siendo miembro activo (contrato B03):
     // si la suspendieron o la sacaron, el token nuevo sale sin empresa.
-    if (sesion.tid && !empresasDe(usuario.id).some((e) => e.id === sesion.tid && e.estadoMembresia === 'activa')) sesion.tid = undefined;
+    if (sesion.tid && !empresasDe(usuario.id).some((e) => e.id === sesion.tid && e.estadoMembresia === 'activa'))
+      sesion.tid = undefined;
     return responder(200, respuestaSesion(usuario, refresco.sid));
   },
 

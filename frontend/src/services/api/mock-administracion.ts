@@ -9,7 +9,14 @@ import {
   type Nivel,
   type Permisos,
 } from '@/features/administracion/catalogo';
-import type { EstadoMiembro, Miembro, OrigenSolicitud, ResumenEmpresa, RolConPermisos, SolicitudRecibida } from '@/features/administracion/contrato';
+import type {
+  EstadoMiembro,
+  Miembro,
+  OrigenSolicitud,
+  ResumenEmpresa,
+  RolConPermisos,
+  SolicitudRecibida,
+} from '@/features/administracion/contrato';
 import { quitarAcentos } from '@/utils/texto';
 
 import type { RespuestaTransporte } from './cliente';
@@ -69,7 +76,15 @@ function equipoAccons(): MiembroSimulado[] {
     estado,
   });
   return [
-    { id: 'mie-demo', usuarioId: ID_DEMO, nombre: 'Usuario Demo', nombreUsuario: 'usuario.demo', correo: 'demo@leggal.ai', rolClave: 'administrador', estado: 'activa' },
+    {
+      id: 'mie-demo',
+      usuarioId: ID_DEMO,
+      nombre: 'Usuario Demo',
+      nombreUsuario: 'usuario.demo',
+      correo: 'demo@leggal.ai',
+      rolClave: 'administrador',
+      estado: 'activa',
+    },
     persona('mie-2', 'María Fernanda López', 'mflopez', 'abogado'),
     persona('mie-3', 'Carlos Andrade', 'candrade', 'abogado'),
     persona('mie-4', 'Daniela Torres', 'dtorres', 'asistente_legal'),
@@ -113,7 +128,10 @@ reiniciarAdministracion();
  * está suspendida o si la quitaron. undefined si nadie la tocó. Lo usa
  * mock-empresas para que /auth/me diga lo mismo que "Miembros".
  */
-export function membresiaGuardada(usuarioId: string, empresaId: string): { rol: string; estado: EstadoMiembro } | 'quitada' | undefined {
+export function membresiaGuardada(
+  usuarioId: string,
+  empresaId: string,
+): { rol: string; estado: EstadoMiembro } | 'quitada' | undefined {
   if (quitados.get(empresaId)?.has(usuarioId)) return 'quitada';
   const miembro = miembros.get(empresaId)?.find((m) => m.usuarioId === usuarioId);
   return miembro && { rol: nombreRol(miembro.rolClave), estado: miembro.estado };
@@ -137,6 +155,42 @@ function permisosDe(empresaId: string) {
   return mapa;
 }
 
+type HerramientasGuard = Pick<HerramientasAdministracion, 'fallar' | 'empresaDeSesion' | 'empresasDe'>;
+
+/**
+ * El guard (pasos 3 y 4 de docs/api/permisos.md): empresa en el token,
+ * membresía activa y nivel suficiente. Devuelve la empresa y el rol, o el 403.
+ * Lo usan también Casos y Clientes (mock-trabajo.ts).
+ */
+export function exigirPermiso(
+  h: HerramientasGuard,
+  persona: { id: string },
+  sid: string,
+  modulo: ClaveModulo,
+  nivel: Exclude<Nivel, 'ninguno'>,
+) {
+  const empresaId = h.empresaDeSesion(sid);
+  if (!empresaId) return h.fallar(403, 'EMPRESA_NO_ELEGIDA', 'Elige una empresa para continuar.');
+  const membresia = h.empresasDe(persona.id).find((e) => e.id === empresaId && e.estadoMembresia === 'activa');
+  const rolClave = membresia && claveRol(membresia.rol);
+  if (!rolClave) return h.fallar(403, 'SIN_ACCESO_EMPRESA', 'No tienes acceso a esta empresa.');
+  const tiene = permisosDe(empresaId).get(rolClave)?.[modulo] ?? 'ninguno';
+  const bloqueado = modulo === 'aprobar_ia' && !puedeAprobarIa(rolClave);
+  if (bloqueado || !alcanzaNivel(tiene, nivel)) return h.fallar(403, 'SIN_PERMISO', 'No tienes permiso para hacer esto.');
+  return { empresaId, rolClave };
+}
+export const negado = (r: ReturnType<typeof exigirPermiso>): r is RespuestaTransporte => 'status' in r;
+
+/**
+ * Quienes pueden llevar un caso: el equipo activo de la empresa. Si nadie la
+ * administró aún (empresa recién creada o espacio personal), solo esta persona.
+ */
+export function equipoActivo(empresaId: string, persona: { id: string; nombre: string; nombreVisible: string | null }) {
+  const lista = miembros.get(empresaId);
+  if (!lista) return [{ id: persona.id, nombre: persona.nombreVisible ?? persona.nombre }];
+  return lista.filter((m) => m.estado === 'activa').map((m) => ({ id: m.usuarioId, nombre: m.nombre }));
+}
+
 export function crearRutasAdministracion(h: HerramientasAdministracion) {
   const { responder, fallar } = h;
 
@@ -144,28 +198,24 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
   function equipo(empresaId: string, quien: Persona, rolClave: string) {
     let lista = miembros.get(empresaId);
     if (!lista) {
-      lista = [{ id: `mie-${++contador}`, usuarioId: quien.id, nombre: quien.nombreVisible ?? quien.nombre, nombreUsuario: quien.nombreUsuario, correo: quien.correo, rolClave, estado: 'activa' }];
+      lista = [
+        {
+          id: `mie-${++contador}`,
+          usuarioId: quien.id,
+          nombre: quien.nombreVisible ?? quien.nombre,
+          nombreUsuario: quien.nombreUsuario,
+          correo: quien.correo,
+          rolClave,
+          estado: 'activa',
+        },
+      ];
       miembros.set(empresaId, lista);
     }
     return lista;
   }
 
-  /**
-   * El guard (pasos 3 y 4 de docs/api/permisos.md): empresa en el token,
-   * membresía activa y nivel suficiente. Devuelve la empresa y el rol, o el 403.
-   */
-  function exigir(persona: Persona, sid: string, modulo: ClaveModulo, nivel: Exclude<Nivel, 'ninguno'>) {
-    const empresaId = h.empresaDeSesion(sid);
-    if (!empresaId) return fallar(403, 'EMPRESA_NO_ELEGIDA', 'Elige una empresa para continuar.');
-    const membresia = h.empresasDe(persona.id).find((e) => e.id === empresaId && e.estadoMembresia === 'activa');
-    const rolClave = membresia && claveRol(membresia.rol);
-    if (!rolClave) return fallar(403, 'SIN_ACCESO_EMPRESA', 'No tienes acceso a esta empresa.');
-    const tiene = permisosDe(empresaId).get(rolClave)?.[modulo] ?? 'ninguno';
-    const bloqueado = modulo === 'aprobar_ia' && !puedeAprobarIa(rolClave);
-    if (bloqueado || !alcanzaNivel(tiene, nivel)) return fallar(403, 'SIN_PERMISO', 'No tienes permiso para hacer esto.');
-    return { empresaId, rolClave };
-  }
-  const negado = (r: ReturnType<typeof exigir>): r is RespuestaTransporte => 'status' in r;
+  const exigir = (persona: Persona, sid: string, modulo: ClaveModulo, nivel: Exclude<Nivel, 'ninguno'>) =>
+    exigirPermiso(h, persona, sid, modulo, nivel);
 
   const publico = (m: MiembroSimulado, persona: Persona): Miembro => {
     const { usuarioId, rolClave, ...resto } = m;
@@ -188,7 +238,14 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
   }
 
   /** Aprueba o rechaza: la solicitud deja de estar pendiente y, si se aprueba, entra al equipo. */
-  function decidir(empresaId: string, s: SolicitudSimulada, estado: 'aprobada' | 'rechazada', rolClave: string, admin: Persona, rolAdmin: string) {
+  function decidir(
+    empresaId: string,
+    s: SolicitudSimulada,
+    estado: 'aprobada' | 'rechazada',
+    rolClave: string,
+    admin: Persona,
+    rolAdmin: string,
+  ) {
     const propias = recibidas.get(empresaId);
     if (propias?.includes(s)) propias.splice(propias.indexOf(s), 1);
     const real = h.pendientesReales(empresaId).find((r) => r.id === s.id);
@@ -209,7 +266,8 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
     });
   }
 
-  const adminsActivos = (lista: MiembroSimulado[]) => lista.filter((m) => m.rolClave === 'administrador' && m.estado === 'activa');
+  const adminsActivos = (lista: MiembroSimulado[]) =>
+    lista.filter((m) => m.rolClave === 'administrador' && m.estado === 'activa');
 
   return {
     'GET /tenants/current/admin-summary': (_c: Cuerpo, persona: Persona, sid: string) => {
@@ -227,8 +285,14 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
           verificada: empresaId === ACCONS,
           plan: 'Prueba',
         },
-        contadores: { miembros: lista.filter((m) => m.estado === 'activa').length, solicitudesPendientes: pendientes(empresaId).length },
-        invitacion: empresaId === ACCONS ? { codigo: 'ACC-7K2', rol: { clave: 'abogado', nombre: 'Abogado/a' }, requiereAprobacion: true } : null,
+        contadores: {
+          miembros: lista.filter((m) => m.estado === 'activa').length,
+          solicitudesPendientes: pendientes(empresaId).length,
+        },
+        invitacion:
+          empresaId === ACCONS
+            ? { codigo: 'ACC-7K2', rol: { clave: 'abogado', nombre: 'Abogado/a' }, requiereAprobacion: true }
+            : null,
       };
       return responder(200, resumen);
     },
@@ -238,7 +302,12 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
       if (negado(acceso)) return acceso;
       const q = quitarAcentos(String(cuerpo.q ?? '')).toLowerCase();
       const lista = equipo(acceso.empresaId, persona, acceso.rolClave).filter(
-        (m) => (!cuerpo.rol || m.rolClave === cuerpo.rol) && (!q || quitarAcentos(`${m.nombre} ${m.nombreUsuario ?? ''}`).toLowerCase().includes(q)),
+        (m) =>
+          (!cuerpo.rol || m.rolClave === cuerpo.rol) &&
+          (!q ||
+            quitarAcentos(`${m.nombre} ${m.nombreUsuario ?? ''}`)
+              .toLowerCase()
+              .includes(q)),
       );
       return responder(200, { miembros: lista.map((m) => publico(m, persona)) });
     },
@@ -256,7 +325,8 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
       }
       // Siempre queda al menos un Administrador activo.
       const despues = adminsActivos(lista.map((m) => (m === miembro ? { ...m, rolClave, estado } : m)));
-      if (despues.length === 0) return fallar(409, 'ULTIMO_ADMINISTRADOR', 'La empresa necesita al menos un Administrador activo.');
+      if (despues.length === 0)
+        return fallar(409, 'ULTIMO_ADMINISTRADOR', 'La empresa necesita al menos un Administrador activo.');
       Object.assign(miembro, { rolClave, estado });
       return responder(200, { miembro: publico(miembro, persona) });
     },
@@ -301,7 +371,8 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
       const solicitud = pendientes(acceso.empresaId).find((s) => s.id === cuerpo.id);
       if (!solicitud) return fallar(409, 'SOLICITUD_DECIDIDA', 'Esa solicitud ya fue respondida.');
       const rolClave = cuerpo.rolClave === undefined ? solicitud.rolClave : String(cuerpo.rolClave);
-      if (!ROLES.some((r) => r.clave === rolClave)) return fallar(400, 'VALIDACION', 'Revisa los datos.', { rolClave: 'Rol inválido' });
+      if (!ROLES.some((r) => r.clave === rolClave))
+        return fallar(400, 'VALIDACION', 'Revisa los datos.', { rolClave: 'Rol inválido' });
       decidir(acceso.empresaId, solicitud, 'aprobada', rolClave, persona, acceso.rolClave);
       return responder(204);
     },
@@ -337,7 +408,9 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
       }
       if (Object.keys(campos).length > 0) return fallar(400, 'PERMISO_BLOQUEADO', 'Hay permisos que no se pueden dar.', campos);
       mapa.set(clave, { ...(nuevos as Permisos) });
-      return responder(200, { rol: { clave, nombre: nombreRol(clave), permisos: { ...(nuevos as Permisos) } } satisfies RolConPermisos });
+      return responder(200, {
+        rol: { clave, nombre: nombreRol(clave), permisos: { ...(nuevos as Permisos) } } satisfies RolConPermisos,
+      });
     },
 
     // Cualquier miembro activo: lo usa "No tienes permiso" para decir qué sí puede hacer.
@@ -347,7 +420,17 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
       const membresia = h.empresasDe(persona.id).find((e) => e.id === empresaId && e.estadoMembresia === 'activa');
       const rolClave = membresia && claveRol(membresia.rol);
       if (!rolClave) return fallar(403, 'SIN_ACCESO_EMPRESA', 'No tienes acceso a esta empresa.');
-      return responder(200, { rol: { clave: rolClave, nombre: nombreRol(rolClave) }, permisos: { ...permisosDe(empresaId).get(rolClave)! } });
+      return responder(200, {
+        rol: { clave: rolClave, nombre: nombreRol(rolClave) },
+        permisos: { ...permisosDe(empresaId).get(rolClave)! },
+      });
     },
   };
+}
+
+/** Otros Administradores activos de la empresa (eliminar cuenta no deja una empresa sin Administrador). */
+export function otrosAdministradores(empresaId: string, usuarioId: string) {
+  return (miembros.get(empresaId) ?? []).filter(
+    (m) => m.usuarioId !== usuarioId && m.rolClave === 'administrador' && m.estado === 'activa',
+  ).length;
 }

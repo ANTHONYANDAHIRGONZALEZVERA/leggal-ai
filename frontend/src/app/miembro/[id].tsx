@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Alert, ScrollView, View } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aparecer } from '@/components/aparecer';
@@ -17,6 +17,7 @@ import type { Miembro } from '@/features/administracion/contrato';
 import { AvatarMiembro, GrupoFilas, Seccion, SEPARADOR_FILA } from '@/features/administracion/piezas';
 import { useCambiarMiembro, useQuitarMiembro } from '@/features/administracion/use-acciones';
 import { colors, fontFamily, gradients, motion, spacing } from '@/theme';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/miembros'));
 
@@ -36,7 +37,14 @@ export default function DetalleMiembro() {
   const miembro = miembros.data?.find((m) => m.id === id);
   if (!miembro) {
     return (
-      <View style={{ flex: 1, paddingTop: top + spacing.xs, paddingHorizontal: spacing.md, gap: spacing.lg, backgroundColor: colors.fondo }}>
+      <View
+        style={{
+          flex: 1,
+          paddingTop: top + spacing.xs,
+          paddingHorizontal: spacing.md,
+          gap: spacing.lg,
+          backgroundColor: colors.fondo,
+        }}>
         <BotonVolver respaldo="/miembros" />
         <Texto variante="subtitulo">{miembros.data ? 'Esta persona ya no es parte de la empresa.' : 'Cargando…'}</Texto>
       </View>
@@ -53,27 +61,39 @@ export default function DetalleMiembro() {
     if (clave === rolElegido || cambiar.isPending) return;
     const guardar = () => cambiar.mutate({ id: miembro!.id, cambio: { rolClave: clave } });
     if (esYo && rol.clave === 'administrador') {
-      Alert.alert('¿Dejar de ser Administrador?', 'Ya no podrás entrar a Administrar empresa. Otro Administrador tendrá que devolverte el rol.', [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Cambiar mi rol', style: 'destructive', onPress: guardar },
-      ]);
+      Alert.alert(
+        '¿Dejar de ser Administrador?',
+        'Ya no podrás entrar a Administrar empresa. Otro Administrador tendrá que devolverte el rol.',
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Cambiar mi rol', style: 'destructive', onPress: guardar },
+        ],
+      );
     } else guardar();
   }
 
   function suspender(si: boolean) {
     const guardar = () => cambiar.mutate({ id: miembro!.id, cambio: { estado: si ? 'suspendida' : 'activa' } });
     if (!si) return guardar();
-    Alert.alert(`¿Suspender a ${nombre}?`, 'No podrá entrar a la empresa hasta que le devuelvas el acceso. Su historial se conserva.', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Suspender', style: 'destructive', onPress: guardar },
-    ]);
+    Alert.alert(
+      `¿Suspender a ${nombre}?`,
+      'No podrá entrar a la empresa hasta que le devuelvas el acceso. Su historial se conserva.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Suspender', style: 'destructive', onPress: guardar },
+      ],
+    );
   }
 
   function confirmarQuitar() {
-    Alert.alert(`¿Quitar a ${nombre} de la empresa?`, 'Pierde el acceso a todo lo de la empresa. Para volver necesitará un código nuevo.', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Quitar', style: 'destructive', onPress: () => quitar.mutate(miembro as Miembro) },
-    ]);
+    Alert.alert(
+      `¿Quitar a ${nombre} de la empresa?`,
+      'Pierde el acceso a todo lo de la empresa. Para volver necesitará un código nuevo.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Quitar', style: 'destructive', onPress: () => quitar.mutate(miembro as Miembro) },
+      ],
+    );
   }
 
   return (
@@ -117,7 +137,13 @@ export default function DetalleMiembro() {
           <GrupoFilas>
             <View accessibilityRole="radiogroup" accessibilityLabel="Rol en la empresa">
               {ROLES.map((r, i) => (
-                <OpcionRol key={r.clave} nombre={r.nombre} elegido={rolElegido === r.clave} primera={i === 0} onPress={() => elegirRol(r.clave)} />
+                <OpcionRol
+                  key={r.clave}
+                  nombre={r.nombre}
+                  elegido={rolElegido === r.clave}
+                  primera={i === 0}
+                  onPress={() => elegirRol(r.clave)}
+                />
               ))}
             </View>
           </GrupoFilas>
@@ -126,19 +152,39 @@ export default function DetalleMiembro() {
         <View style={{ flex: 1, minHeight: spacing.xl }} />
         {!esYo && (
           <Aparecer retraso={160} style={{ gap: 10, paddingHorizontal: spacing.md }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 16, backgroundColor: colors.superficie }}>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 12,
+                padding: 14,
+                borderRadius: 16,
+                backgroundColor: colors.superficie,
+              }}>
               <View style={{ flex: 1 }}>
                 <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
                   Suspender acceso
                 </Texto>
                 <Texto variante="nota">Conserva su historial en la bitácora</Texto>
               </View>
-              <Interruptor activo={suspendido} onCambiar={suspender} accessibilityLabel="Suspender acceso" deshabilitado={cambiar.isPending} />
+              <Interruptor
+                activo={suspendido}
+                onCambiar={suspender}
+                accessibilityLabel="Suspender acceso"
+                deshabilitado={cambiar.isPending}
+              />
             </View>
             <Presionable
               onPress={confirmarQuitar}
               disabled={quitar.isPending}
-              style={{ height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#E7B6D3' }}>
+              style={{
+                height: 52,
+                borderRadius: 16,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: 1.5,
+                borderColor: '#E7B6D3',
+              }}>
               <Texto variante="boton" style={{ color: '#9A1F69', fontSize: 14 }}>
                 {quitar.isPending ? 'Quitando…' : 'Quitar de la empresa'}
               </Texto>
@@ -151,15 +197,28 @@ export default function DetalleMiembro() {
 }
 
 /** Una fila del rol con su círculo de selección. El círculo cambia solo de color (barato). */
-function OpcionRol({ nombre, elegido, primera, onPress }: { nombre: string; elegido: boolean; primera: boolean; onPress: () => void }) {
-  const reducido = useReducedMotion();
+function OpcionRol({
+  nombre,
+  elegido,
+  primera,
+  onPress,
+}: {
+  nombre: string;
+  elegido: boolean;
+  primera: boolean;
+  onPress: () => void;
+}) {
+  const reducido = useMovimientoReducido();
   return (
     <Presionable
       accessibilityRole="radio"
       accessibilityState={{ checked: elegido }}
       accessibilityLabel={nombre}
       onPress={onPress}
-      style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14 }, !primera && SEPARADOR_FILA]}>
+      style={[
+        { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14 },
+        !primera && SEPARADOR_FILA,
+      ]}>
       <Animated.View
         style={{
           width: 20,

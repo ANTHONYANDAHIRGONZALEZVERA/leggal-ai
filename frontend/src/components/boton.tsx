@@ -65,6 +65,18 @@ const variantes = {
     texto: '#B4232A',
     tipo: 'botonPequeno',
   },
+  // "Eliminar mi cuenta" (Privacidad, zona de riesgo): blanco con borde rosa.
+  bordePeligro: {
+    contenedor: { height: 50, borderRadius: 16, backgroundColor: colors.superficie, borderWidth: 1.5, borderColor: '#F2C6DA' },
+    texto: '#A3225F',
+    tipo: 'botonPequeno',
+  },
+  // "Eliminar definitivamente": rosa oscuro, la acción que no se puede deshacer.
+  peligro: {
+    contenedor: { height: sizes.boton, borderRadius: radius.boton, backgroundColor: '#A3225F' },
+    texto: colors.sobreOscuro,
+    tipo: 'boton',
+  },
 } as const satisfies Record<string, { contenedor: ViewStyle; texto: string; tipo: keyof typeof type }>;
 
 type Props = {

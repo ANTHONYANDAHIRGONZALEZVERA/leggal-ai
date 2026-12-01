@@ -1,8 +1,9 @@
 import { useEffect, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { Easing, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { Easing, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { useTrasTransicion } from './use-tras-transicion';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 /** Lo que tarda lo de Skia en aparecer cuando ya se puede dibujar. */
 export const APARICION_MS = 300;
@@ -30,7 +31,7 @@ export function DespuesDeTransicion({ children, style }: Props) {
 }
 
 function Aparecida({ children, style }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   const aparicion = useSharedValue(reducido ? 1 : 0);
 
   useEffect(() => {

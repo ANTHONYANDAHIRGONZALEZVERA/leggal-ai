@@ -5,13 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aparecer } from '@/components/aparecer';
 import { Boton } from '@/components/boton';
-import { Icono, type NombreIcono } from '@/components/icono';
-import { Presionable } from '@/components/presionable';
+import { FilaPronto } from '@/components/filas';
+import { Icono } from '@/components/icono';
 import { Texto } from '@/components/texto';
-import { EncabezadoAdmin, GrupoFilas, SEPARADOR_FILA } from '@/features/administracion/piezas';
+import { EncabezadoAdmin, GrupoFilas } from '@/features/administracion/piezas';
 import { avisarFallo } from '@/features/administracion/use-acciones';
 import { cerrarOtrasSesiones } from '@/features/perfil/api';
-import { avisar } from '@/services/avisos';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
 
 // "Seguridad" (F41, diseño Seguridad): cerrar la sesión en todos los demás
@@ -23,10 +22,14 @@ export default function Seguridad() {
   const cerrar = useMutation({ mutationFn: cerrarOtrasSesiones, onError: avisarFallo });
 
   function confirmar() {
-    Alert.alert('¿Cerrar sesión en tus otros dispositivos?', 'Tendrán que volver a ingresar su correo y contraseña. Este teléfono sigue con la sesión abierta.', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Cerrar sesiones', style: 'destructive', onPress: () => cerrar.mutate() },
-    ]);
+    Alert.alert(
+      '¿Cerrar sesión en tus otros dispositivos?',
+      'Tendrán que volver a ingresar su correo y contraseña. Este teléfono sigue con la sesión abierta.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Cerrar sesiones', style: 'destructive', onPress: () => cerrar.mutate() },
+      ],
+    );
   }
 
   return (
@@ -69,7 +72,14 @@ export default function Seguridad() {
             <Aparecer>
               <View
                 accessibilityLiveRegion="polite"
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 14, backgroundColor: '#DDF4F6' }}>
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: 12,
+                  borderRadius: 14,
+                  backgroundColor: '#DDF4F6',
+                }}>
                 <Icono nombre="check" tamano={14} color={colors.exito} />
                 <Texto variante="nota" style={{ flex: 1, color: colors.exito, fontFamily: fontFamily.bold }}>
                   Se cerró la sesión en tus otros dispositivos
@@ -81,28 +91,5 @@ export default function Seguridad() {
         </View>
       </ScrollView>
     </View>
-  );
-}
-
-/** Opción que aún no existe: se ve, pero avisa que llega pronto. */
-function FilaPronto({ icono, titulo, detalle, separada }: { icono: NombreIcono; titulo: string; detalle?: string; separada?: boolean }) {
-  return (
-    <Presionable
-      accessibilityLabel={`${titulo}, llega pronto`}
-      onPress={() => avisar(`${titulo}: llega pronto`)}
-      style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 14, paddingVertical: 10 }, separada && SEPARADOR_FILA]}>
-      <View style={{ width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ECE7FF' }}>
-        <Icono nombre={icono} tamano={17} color={colors.acento} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
-          {titulo}
-        </Texto>
-        {detalle && <Texto variante="nota">{detalle}</Texto>}
-      </View>
-      <Texto variante="nota" style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, overflow: 'hidden', backgroundColor: '#EEEAF6', fontFamily: fontFamily.bold }}>
-        Pronto
-      </Texto>
-    </Presionable>
   );
 }

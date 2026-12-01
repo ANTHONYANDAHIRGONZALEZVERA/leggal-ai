@@ -95,7 +95,11 @@ Canvas la usa en `<Group opacity={aparicion}>`.
   antes de usarse (el plugin las vuelve constantes).
 - **Inercia (`withDecay`)** en puntos por segundo, con `velocityFactor` si el
   valor va en otra unidad, y el frenado por defecto (0.998).
-- **"Reducir movimiento"**: la animación se apaga o se suaviza (`useReducedMotion`).
+- **"Reducir movimiento"**: la animación se apaga o se suaviza con
+  `useMovimientoReducido()` (`components/use-movimiento-reducido.ts`), nunca
+  `useReducedMotion` de Reanimated directo: así también respeta "Animaciones
+  reducidas" de Ajustes.
+- **`Icono` es un Canvas de Skia**: en listas largas, a lo sumo uno por fila.
 
 ### Esperas y procesos
 - **Ninguna espera artificial**: si una barra o un retraso no espera algo

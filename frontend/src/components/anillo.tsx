@@ -1,7 +1,8 @@
 import type { StyleProp, ViewStyle } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { useEnPausa } from './use-en-pausa';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 // Bandas del anillo cromado, copiadas del radial-gradient(closest-side, …) del diseño.
 const tonos = {
@@ -28,7 +29,7 @@ type Props = {
 // Anillo cromado inclinado que acompaña a la esfera en Splash y Login. Es un
 // degradado radial nativo: no necesita Skia.
 export function Anillo({ ancho, alto, tono = 'claro', pausada: pausaPedida, style }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   // Quieto si se pide o si su pantalla no está al frente (use-en-pausa).
   const pausada = useEnPausa(pausaPedida);
 

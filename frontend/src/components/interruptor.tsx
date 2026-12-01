@@ -1,8 +1,9 @@
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { colors, motion, sizes } from '@/theme';
 
 import { Presionable } from './presionable';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 type Props = {
   activo: boolean;
@@ -20,9 +21,15 @@ const PERILLA = 24;
 // la perilla, con transiciones CSS en el hilo de UI. Van en vistas internas:
 // el Presionable ya usa su propia transición para la escala al tocar.
 export function Interruptor({ activo, onCambiar, accessibilityLabel, deshabilitado }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   const transicion = (propiedad: 'backgroundColor' | 'transform') =>
-    reducido ? {} : ({ transitionProperty: propiedad, transitionDuration: motion.entrada, transitionTimingFunction: motion.curvaSalida } as const);
+    reducido
+      ? {}
+      : ({
+          transitionProperty: propiedad,
+          transitionDuration: motion.entrada,
+          transitionTimingFunction: motion.curvaSalida,
+        } as const);
 
   return (
     <Presionable
@@ -33,7 +40,13 @@ export function Interruptor({ activo, onCambiar, accessibilityLabel, deshabilita
       onPress={() => onCambiar(!activo)}
       hitSlop={(sizes.tactilMinimo - ALTO) / 2}>
       <Animated.View
-        style={{ width: ANCHO, height: ALTO, borderRadius: ALTO / 2, backgroundColor: activo ? colors.acento : '#D6D0EA', ...transicion('backgroundColor') }}>
+        style={{
+          width: ANCHO,
+          height: ALTO,
+          borderRadius: ALTO / 2,
+          backgroundColor: activo ? colors.acento : '#D6D0EA',
+          ...transicion('backgroundColor'),
+        }}>
         <Animated.View
           testID="perilla"
           style={{

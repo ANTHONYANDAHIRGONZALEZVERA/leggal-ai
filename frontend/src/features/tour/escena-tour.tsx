@@ -7,7 +7,6 @@ import Animated, {
   type CSSAnimationKeyframes,
   type SharedValue,
   useDerivedValue,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -17,6 +16,7 @@ import { Esfera } from '@/components/esfera';
 import { Texto } from '@/components/texto';
 import { colors, fontFamily, motion } from '@/theme';
 import { bucleDesde } from '@/utils/animacion';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
 // Escena del Tour (F32, diseño "Tour"). Medidas del diseño: recuadro de
 // 350 × 380; todo se escala al tamaño real. Una sola esfera queda montada y se
@@ -80,7 +80,7 @@ const EVENTOS = [
 type Props = { diapositiva: number };
 
 export function EscenaTour({ diapositiva }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   const [medida, setMedida] = useState({ ancho: 0, alto: 0 });
   const { ancho, alto } = medida;
   const ex = ancho / ANCHO_DISENO;
@@ -119,7 +119,11 @@ export function EscenaTour({ diapositiva }: Props) {
               left: -ESFERA.ancho / 2,
               top: -ESFERA.alto / 2,
               transform: [{ translateX: pose.x * ex }, { translateY: pose.y * ey }, { scale: escala }],
-              ...conMovimiento({ transitionProperty: 'transform', transitionDuration: 600, transitionTimingFunction: motion.curvaEntrada }),
+              ...conMovimiento({
+                transitionProperty: 'transform',
+                transitionDuration: 600,
+                transitionTimingFunction: motion.curvaEntrada,
+              }),
             }}>
             <Esfera ancho={ESFERA.ancho} alto={ESFERA.alto} ciclo={8000} />
           </Animated.View>
@@ -131,7 +135,12 @@ export function EscenaTour({ diapositiva }: Props) {
             style={{
               position: 'absolute',
               inset: 0,
-              ...conMovimiento({ animationName: entrar, animationDuration: 600, animationFillMode: 'both', animationTimingFunction: motion.curvaEntrada }),
+              ...conMovimiento({
+                animationName: entrar,
+                animationDuration: 600,
+                animationFillMode: 'both',
+                animationTimingFunction: motion.curvaEntrada,
+              }),
             }}>
             {diapositiva === 0 && <Conversacion ex={ex} ey={ey} conMovimiento={conMovimiento} />}
             {diapositiva === 1 && <Nodos ex={ex} ey={ey} conMovimiento={conMovimiento} />}
@@ -155,7 +164,13 @@ const burbuja = {
 
 function Conversacion({ ex, ey, conMovimiento }: Escalas) {
   const flotando = (retraso: number) =>
-    conMovimiento({ animationName: flotar, animationDuration: 4000, animationDelay: retraso, animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out' });
+    conMovimiento({
+      animationName: flotar,
+      animationDuration: 4000,
+      animationDelay: retraso,
+      animationIterationCount: 'infinite',
+      animationTimingFunction: 'ease-in-out',
+    });
   return (
     <>
       <Animated.View style={[burbuja, { left: 22 * ex, top: 48 * ey, backgroundColor: colors.superficie }, flotando(0)]}>
@@ -169,13 +184,30 @@ function Conversacion({ ex, ey, conMovimiento }: Escalas) {
         </Texto>
       </Animated.View>
       {/* Ecualizador de voz. */}
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 46 * ey, height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 46 * ey,
+          height: 44,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 4,
+        }}>
         {BARRAS.map((altoBarra, i) => (
           <Animated.View
             key={i}
             style={[
               { width: 5, height: altoBarra, borderRadius: 3, backgroundImage: 'linear-gradient(180deg, #7C5CFF, #0E8FA3)' },
-              conMovimiento({ animationName: ecualizar, animationDuration: 1100, animationDelay: i * 100, animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out' }),
+              conMovimiento({
+                animationName: ecualizar,
+                animationDuration: 1100,
+                animationDelay: i * 100,
+                animationIterationCount: 'infinite',
+                animationTimingFunction: 'ease-in-out',
+              }),
             ]}
           />
         ))}
@@ -205,7 +237,13 @@ function Nodos({ ex, ey, conMovimiento }: Escalas) {
               backgroundColor: colors.superficie,
               boxShadow: '0 10px 24px -14px rgba(60,40,140,0.6)',
             },
-            conMovimiento({ animationName: flotar, animationDuration: 5000, animationDelay: -1000 * i, animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out' }),
+            conMovimiento({
+              animationName: flotar,
+              animationDuration: 5000,
+              animationDelay: -1000 * i,
+              animationIterationCount: 'infinite',
+              animationTimingFunction: 'ease-in-out',
+            }),
           ]}>
           <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: color }} />
           <Texto variante="nota" style={{ fontSize: 12, color: colors.texto, fontFamily: fontFamily.bold }}>
@@ -224,8 +262,22 @@ function Eventos({ ey, conMovimiento }: Omit<Escalas, 'ex'>) {
         <Animated.View
           key={texto}
           style={[
-            { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 16, backgroundColor: colors.superficie },
-            conMovimiento({ animationName: subir, animationDuration: 600, animationDelay: 150 * i, animationFillMode: 'both', animationTimingFunction: motion.curvaEntrada }),
+            {
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              paddingVertical: 10,
+              paddingHorizontal: 12,
+              borderRadius: 16,
+              backgroundColor: colors.superficie,
+            },
+            conMovimiento({
+              animationName: subir,
+              animationDuration: 600,
+              animationDelay: 150 * i,
+              animationFillMode: 'both',
+              animationTimingFunction: motion.curvaEntrada,
+            }),
           ]}>
           <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: color }} />
           <Texto variante="nota" style={{ fontSize: 13, color: colors.texto, fontFamily: fontFamily.bold }}>

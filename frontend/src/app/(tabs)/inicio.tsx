@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
 import { Modal, ScrollView, useWindowDimensions, View } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Anillo } from '@/components/anillo';
@@ -21,6 +21,7 @@ import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, destacado, fontFamily, gradients, motion } from '@/theme';
 import { iniciales, primerNombre } from '@/utils/texto';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
 const ALTO_ESCENA = 262;
 
@@ -46,7 +47,7 @@ export default function Inicio() {
   // Micrófono: la primera vez explica y pide el permiso; con permiso, como la
   // voz todavía no existe, avisa que llega pronto.
   const microfono = useMicrofono({ alTenerPermiso: () => avisar(AVISO_VOZ) });
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   // Al entrar a la app (login o fin del onboarding) se ve una carga hasta que
   // lo de atrás esté listo: la transición terminó (las esferas ya se dibujan)
   // y llegó el espacio activo. Una sola vez: cambiar de espacio después no la
@@ -92,7 +93,9 @@ export default function Inicio() {
             <Esfera ancho={318 * x} alto={204 * x} ciclo={14000} flotar style={{ position: 'absolute', left: 36 * x, top: 18 }} />
             <Esfera ancho={150 * x} alto={96 * x} ciclo={11000} style={{ position: 'absolute', right: -46 * x, top: 150 }} />
             <Ondas juego="inicio" style={{ position: 'absolute', left: 0, right: 0, bottom: 6 }} />
-            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 110, backgroundImage: gradients.desvanecer }} />
+            <View
+              style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 110, backgroundImage: gradients.desvanecer }}
+            />
           </View>
 
           <View style={{ alignItems: 'center', gap: 10, marginTop: -26, paddingHorizontal: 20 }}>
@@ -120,7 +123,13 @@ export default function Inicio() {
                 accessible
                 accessibilityRole="header"
                 accessibilityLabel={`Hola, ${primerNombre(nombre)}`}
-                style={{ flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', justifyContent: 'center', columnGap: 8 }}>
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'baseline',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  columnGap: 8,
+                }}>
                 <Texto variante="titulo" style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.1 }}>
                   Hola,
                 </Texto>
@@ -142,7 +151,6 @@ export default function Inicio() {
           <CajaPregunta onPreguntar={() => avisar(AVISO_ASISTENTE)} onMicrofono={() => void microfono.tocar()} />
         </ScrollView>
       </Animated.View>
-
 
       <Modal visible={microfono.aviso !== null} animationType="slide" statusBarTranslucent onRequestClose={microfono.ahoraNo}>
         <PantallaPermiso

@@ -67,6 +67,8 @@ function Navegacion() {
     // espacio, Mis empresas) entran deslizando de lado.
     <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.fondo } }}>
       <Stack.Screen name="index" />
+      {/* Términos y privacidad: se leen con o sin sesión (Registro, Más, Privacidad). */}
+      <Stack.Screen name="terminos" options={{ animation: 'ios_from_right' }} />
       <Stack.Protected guard={acceso === 'invitado'}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
@@ -89,9 +91,20 @@ function Navegacion() {
         <Stack.Screen name="solicitudes" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="permisos" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="sin-permiso" options={{ animation: 'fade' }} />
-        {/* Cuenta: Seguridad (F41) y Editar perfil. */}
+        {/* Cuenta: Seguridad (F41), Editar perfil, Ajustes, Privacidad y Ayuda. */}
         <Stack.Screen name="seguridad" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="editar-perfil" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="ajustes" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="privacidad" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="ayuda" options={{ animation: 'ios_from_right' }} />
+        {/* Trabajo: Clientes y el detalle y formulario de Casos (la lista es una pestaña). */}
+        <Stack.Screen name="clientes" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="cliente/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="cliente/nuevo" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="cliente/editar/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="caso/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="caso/nuevo" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="caso/editar/[id]" options={{ animation: 'ios_from_right' }} />
       </Stack.Protected>
     </Stack>
   );

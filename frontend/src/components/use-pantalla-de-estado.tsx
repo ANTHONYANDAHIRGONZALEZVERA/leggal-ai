@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 
 import { SinPermiso } from '@/features/administracion/sin-permiso';
+import { reportarProblema } from '@/features/ayuda/soporte';
 import { ErrorApi } from '@/services/api/errores';
-import { avisar } from '@/services/avisos';
 import { esErrorDeRed, useSinConexion } from '@/services/conexion';
 
 import { PantallaError, PantallaSinConexion } from './pantallas-estado';
@@ -42,7 +42,7 @@ export function usePantallaDeEstado(consulta: Consulta, { onVolver }: { onVolver
         codigo={consulta.error instanceof ErrorApi ? consulta.error.codigo : undefined}
         onReintentar={reintentar}
         reintentando={consulta.isFetching}
-        onReportar={() => avisar('Reportar un problema llega pronto')}
+        onReportar={() => void reportarProblema(consulta.error instanceof ErrorApi ? consulta.error.codigo : undefined)}
         onIrAlInicio={() => router.navigate('/inicio')}
         onVolver={onVolver}
       />

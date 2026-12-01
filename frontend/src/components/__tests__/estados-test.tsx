@@ -2,7 +2,7 @@ import NetInfo, { useNetInfo } from '@react-native-community/netinfo';
 import { onlineManager } from '@tanstack/react-query';
 import { screen, userEvent } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 
 import { renderizar } from '@/pruebas/renderizar';
 import { ErrorApi } from '@/services/api/errores';
@@ -114,8 +114,12 @@ describe('Pantalla sin sus datos', () => {
     await user.press(screen.getByRole('button', { name: 'Ir al inicio' }));
     expect(router.navigate).toHaveBeenCalledWith('/inicio');
 
+    // Abre el correo a soporte con el código del error (y sin datos personales).
+    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await user.press(screen.getByRole('button', { name: 'Reportar problema' }));
-    expect(screen.getByText('Reportar un problema llega pronto')).toBeOnTheScreen();
+    expect(abrir).toHaveBeenCalledWith(
+      expect.stringMatching(/^mailto:soporte@leggal\.ai\?subject=Reportar.*C%C3%B3digo%3A%20ERROR_SERVIDOR$/),
+    );
   });
 });
 

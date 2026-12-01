@@ -1,11 +1,12 @@
 import { View } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { useEnPausa } from '@/components/use-en-pausa';
 import { colors, gradients, sizes } from '@/theme';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
 // @keyframes "pulse" del diseño: un halo que crece y se apaga alrededor del
 // micrófono. Como anillo con scale y opacidad (no box-shadow animado).
@@ -28,7 +29,7 @@ type Props = {
 export function CajaPregunta({ onPreguntar, onMicrofono, pausada: pausaPedida }: Props) {
   // Quieta si se pide o si el Inicio no está al frente.
   const pausada = useEnPausa(pausaPedida);
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
 
   return (
     <View

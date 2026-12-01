@@ -5,7 +5,6 @@ import Animated, {
   cancelAnimation,
   type SharedValue,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withDecay,
 } from 'react-native-reanimated';
@@ -15,6 +14,7 @@ import { Texto } from '@/components/texto';
 import { useEnPausa } from '@/components/use-en-pausa';
 import { colors, fontFamily } from '@/theme';
 import { bucleDesde } from '@/utils/animacion';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
 type Sugerencia = { accion: string; resto: string; icono: NombreIcono; fondo: string; color: string };
 
@@ -87,7 +87,15 @@ function Chip({ accion, resto, icono, fondo, color }: Sugerencia) {
         borderColor: 'rgba(255,255,255,0.95)',
         boxShadow: '0 6px 18px -10px rgba(60,40,140,0.35)',
       }}>
-      <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: fondo }}>
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 16,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: fondo,
+        }}>
         <Icono nombre={icono} tamano={16} color={color} />
       </View>
       <Texto variante="cuerpo" style={{ fontSize: 14, fontFamily: fontFamily.bold }}>
@@ -173,7 +181,13 @@ export const UMBRAL_ARRASTRE = 10;
  * Reanimated, como la esfera: corre en el hilo de UI y React no vuelve a
  * dibujar nada en cada cuadro.
  */
-function FilaEnMovimiento({ sugerencias, duracion, haciaDerecha, pausada, indice }: Fila & { pausada?: boolean; indice: number }) {
+function FilaEnMovimiento({
+  sugerencias,
+  duracion,
+  haciaDerecha,
+  pausada,
+  indice,
+}: Fila & { pausada?: boolean; indice: number }) {
   const anchoCopia = useSharedValue(0);
   const avance = useSharedValue(0);
   const inicioArrastre = useSharedValue(0);
@@ -257,7 +271,7 @@ function FilaEnMovimiento({ sugerencias, duracion, haciaDerecha, pausada, indice
 // arrastrar con el dedo; con "reducir movimiento" no se mueven solas y se
 // deslizan como una lista normal.
 export function SugerenciasAsistente({ pausada: pausaPedida }: { pausada?: boolean }) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   // Quietas si se pide o si el Inicio no está al frente (otra pestaña o pantalla encima).
   const pausada = useEnPausa(pausaPedida);
 
@@ -281,11 +295,25 @@ export function SugerenciasAsistente({ pausada: pausaPedida }: { pausada?: boole
       {/* Bordes que se desvanecen, como la máscara del diseño. */}
       <View
         pointerEvents="none"
-        style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 36, backgroundImage: `linear-gradient(90deg, ${colors.fondo}, rgba(244,241,250,0))` }}
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: 36,
+          backgroundImage: `linear-gradient(90deg, ${colors.fondo}, rgba(244,241,250,0))`,
+        }}
       />
       <View
         pointerEvents="none"
-        style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 36, backgroundImage: `linear-gradient(270deg, ${colors.fondo}, rgba(244,241,250,0))` }}
+        style={{
+          position: 'absolute',
+          right: 0,
+          top: 0,
+          bottom: 0,
+          width: 36,
+          backgroundImage: `linear-gradient(270deg, ${colors.fondo}, rgba(244,241,250,0))`,
+        }}
       />
     </View>
   );

@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useDeferredValue, useState } from 'react';
-import { FlatList, ScrollView, TextInput, View } from 'react-native';
+import { FlatList, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icono } from '@/components/icono';
+import { CampoBusqueda } from '@/components/campo-busqueda';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
@@ -13,7 +13,7 @@ import { CLAVES, consultarMiembros } from '@/features/administracion/api';
 import type { Miembro } from '@/features/administracion/contrato';
 import { contarMiembros, filtrarMiembros, FILTROS_ROL } from '@/features/administracion/miembros';
 import { AvatarMiembro, ChipFiltro, EncabezadoAdmin, EtiquetaRol, Seccion } from '@/features/administracion/piezas';
-import { colors, fontFamily, gradients, spacing, type } from '@/theme';
+import { colors, fontFamily, gradients, spacing } from '@/theme';
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/administrar-empresa'));
 
@@ -36,32 +36,12 @@ export default function Miembros() {
       <StatusBar style="dark" />
       <EncabezadoAdmin texto="Miembros" destacado="y roles" respaldo="/administrar-empresa" />
 
-      <View
-        style={{
-          marginHorizontal: spacing.md,
-          height: 48,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          paddingHorizontal: 14,
-          borderRadius: 16,
-          borderWidth: 1.5,
-          borderColor: colors.borde,
-          backgroundColor: colors.superficie,
-        }}>
-        <Icono nombre="lupa" tamano={18} color={colors.textoSecundario} />
-        <TextInput
-          accessibilityLabel="Buscar miembro"
-          placeholder="Buscar por nombre o @usuario"
-          placeholderTextColor={colors.textoSecundario}
-          value={busqueda}
-          onChangeText={setBusqueda}
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-          style={[type.cuerpo, { flex: 1, height: '100%', padding: 0 }]}
-        />
-      </View>
+      <CampoBusqueda
+        valor={busqueda}
+        onCambiar={setBusqueda}
+        placeholder="Buscar por nombre o @usuario"
+        accessibilityLabel="Buscar miembro"
+      />
 
       <ScrollView
         horizontal

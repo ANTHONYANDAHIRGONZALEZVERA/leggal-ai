@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { colors, fontFamily, motion } from '@/theme';
 
 import { Icono } from './icono';
 import { Presionable } from './presionable';
 import { Texto } from './texto';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 /** Cambio de elección: entre 150 y 200 ms, como un toggle. */
 const DURACION = 180;
@@ -34,10 +35,14 @@ type Props = {
 // Prender y apagar un boxShadow de 40 px obligaba a Android a recalcularlo y
 // el cambio de color de borde y fondo saltaba de golpe.
 export function TarjetaModo({ titulo, descripcion, ilustracion, etiquetas, seleccionada, onPress }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   const aparecer = (visible: boolean) => ({
     opacity: visible ? 1 : 0,
-    ...(!reducido && { transitionProperty: 'opacity', transitionDuration: DURACION, transitionTimingFunction: motion.curvaSalida }),
+    ...(!reducido && {
+      transitionProperty: 'opacity',
+      transitionDuration: DURACION,
+      transitionTimingFunction: motion.curvaSalida,
+    }),
   });
 
   return (
@@ -114,7 +119,13 @@ export function TarjetaModo({ titulo, descripcion, ilustracion, etiquetas, selec
           {etiquetas.map((etiqueta) => (
             <View
               key={etiqueta}
-              style={{ height: 26, paddingHorizontal: 10, justifyContent: 'center', borderRadius: 999, backgroundColor: colors.fondo }}>
+              style={{
+                height: 26,
+                paddingHorizontal: 10,
+                justifyContent: 'center',
+                borderRadius: 999,
+                backgroundColor: colors.fondo,
+              }}>
               <Texto variante="nota" style={{ fontFamily: fontFamily.bold, color: colors.etiqueta }}>
                 {etiqueta}
               </Texto>

@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { BackHandler, View } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '@/components/boton';
@@ -12,6 +12,7 @@ import { TituloDestacado } from '@/components/titulo-destacado';
 import { DIAPOSITIVAS, EscenaTour } from '@/features/tour/escena-tour';
 import { terminarTour } from '@/services/entrada';
 import { colors, fontFamily, motion, spacing } from '@/theme';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
 const TEXTOS = [
   {
@@ -40,7 +41,7 @@ const subir: CSSAnimationKeyframes = {
 // sola vez. "Omitir" y "Empezar" llevan al Inicio y no se vuelve a mostrar.
 export default function Tour() {
   const { top, bottom } = useSafeAreaInsets();
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   const [i, setI] = useState(0);
   const ultima = i === DIAPOSITIVAS - 1;
   const texto = TEXTOS[i];
@@ -63,12 +64,25 @@ export default function Tour() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, paddingTop: top, paddingBottom: bottom }}>
       <StatusBar style="dark" />
-      <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingTop: spacing.xs, paddingHorizontal: spacing.md, paddingBottom: 12 }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'flex-end',
+          paddingTop: spacing.xs,
+          paddingHorizontal: spacing.md,
+          paddingBottom: 12,
+        }}>
         <Presionable
           accessibilityRole="button"
           accessibilityLabel="Omitir el tour"
           onPress={salir}
-          style={{ height: 44, paddingHorizontal: 16, justifyContent: 'center', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.85)' }}>
+          style={{
+            height: 44,
+            paddingHorizontal: 16,
+            justifyContent: 'center',
+            borderRadius: 999,
+            backgroundColor: 'rgba(255,255,255,0.85)',
+          }}>
           <Texto variante="nota" style={{ fontSize: 14, color: colors.etiqueta, fontFamily: fontFamily.bold }}>
             Omitir
           </Texto>
@@ -81,7 +95,13 @@ export default function Tour() {
         key={i}
         style={[
           { paddingTop: 28, paddingHorizontal: 28, gap: 8 },
-          !reducido && { animationName: subir, animationDuration: 600, animationDelay: 100, animationFillMode: 'both', animationTimingFunction: motion.curvaEntrada },
+          !reducido && {
+            animationName: subir,
+            animationDuration: 600,
+            animationDelay: 100,
+            animationFillMode: 'both',
+            animationTimingFunction: motion.curvaEntrada,
+          },
         ]}>
         <TituloDestacado texto={texto.titulo} destacado={texto.destacado} />
         <Texto variante="subtitulo" style={{ fontSize: 15, lineHeight: 22 }}>
@@ -91,7 +111,15 @@ export default function Tour() {
 
       <View style={{ flex: 1, minHeight: spacing.lg }} />
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 28, paddingRight: 24, paddingBottom: spacing.xl }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingLeft: 28,
+          paddingRight: 24,
+          paddingBottom: spacing.xl,
+        }}>
         <View
           accessible
           accessibilityRole="progressbar"

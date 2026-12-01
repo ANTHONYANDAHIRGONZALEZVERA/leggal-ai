@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { colors, fontFamily, gradients, motion, spacing } from '@/theme';
 
@@ -13,6 +13,7 @@ import { PantallaConEsfera } from './pantalla-con-esfera';
 import { Texto } from './texto';
 import { TituloDestacado } from './titulo-destacado';
 import { useEnPausa } from './use-en-pausa';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 // Estados reutilizables (F26), del diseño SinConexion, Error y Exito: escena
 // con la esfera y un ícono, título, descripción y acciones abajo. Todo lo que
@@ -65,9 +66,9 @@ type BaseProps = {
 };
 
 function PantallaEstado({ escena, titulo, destacado, descripcion, extra, acciones, onVolver }: BaseProps) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   const pausada = useEnPausa();
-  const anim = (props: object) => (reducido ? {} : { ...props, animationPlayState: pausada ? 'paused' : 'running' } as const);
+  const anim = (props: object) => (reducido ? {} : ({ ...props, animationPlayState: pausada ? 'paused' : 'running' } as const));
 
   return (
     <PantallaConEsfera>
@@ -79,7 +80,13 @@ function PantallaEstado({ escena, titulo, destacado, descripcion, extra, accione
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={{ height: ALTO_ESCENA, marginTop: onVolver ? 0 : 54, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+        style={{
+          height: ALTO_ESCENA,
+          marginTop: onVolver ? 0 : 54,
+          overflow: 'hidden',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
         {escena === 'sinRed' &&
           [
             { top: 40, width: 90, duracion: 14000, retraso: 0 },
@@ -88,15 +95,34 @@ function PantallaEstado({ escena, titulo, destacado, descripcion, extra, accione
             <Animated.View
               key={nube.top}
               style={[
-                { position: 'absolute', left: 0, top: nube.top, width: nube.width, height: 26, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.75)' },
-                anim({ animationName: cruzar, animationDuration: nube.duracion, animationDelay: nube.retraso, animationIterationCount: 'infinite', animationTimingFunction: 'linear' }),
+                {
+                  position: 'absolute',
+                  left: 0,
+                  top: nube.top,
+                  width: nube.width,
+                  height: 26,
+                  borderRadius: 999,
+                  backgroundColor: 'rgba(255,255,255,0.75)',
+                },
+                anim({
+                  animationName: cruzar,
+                  animationDuration: nube.duracion,
+                  animationDelay: nube.retraso,
+                  animationIterationCount: 'infinite',
+                  animationTimingFunction: 'linear',
+                }),
               ]}
             />
           ))}
         <Animated.View
           style={anim(
             escena === 'error'
-              ? { animationName: temblar, animationDuration: 6000, animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out' }
+              ? {
+                  animationName: temblar,
+                  animationDuration: 6000,
+                  animationIterationCount: 'infinite',
+                  animationTimingFunction: 'ease-in-out',
+                }
               : {},
           )}>
           <Esfera ancho={200} alto={180} ciclo={9000} flotar={escena !== 'error'} />
@@ -116,7 +142,12 @@ function PantallaEstado({ escena, titulo, destacado, descripcion, extra, accione
                 backgroundColor: colors.texto,
                 boxShadow: '0 16px 34px -12px rgba(23,20,46,0.7)',
               },
-              anim({ animationName: sacudir, animationDuration: 3500, animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out' }),
+              anim({
+                animationName: sacudir,
+                animationDuration: 3500,
+                animationIterationCount: 'infinite',
+                animationTimingFunction: 'ease-in-out',
+              }),
             ]}>
             <Icono nombre="candado" tamano={34} color={colors.sobreOscuro} />
           </Animated.View>
@@ -134,7 +165,13 @@ function PantallaEstado({ escena, titulo, destacado, descripcion, extra, accione
                 backgroundImage: gradients.botonMorado,
                 boxShadow: '0 16px 32px -12px rgba(75,47,224,0.6)',
               },
-              !reducido && { animationName: aparecerCheck, animationDuration: 500, animationDelay: 200, animationFillMode: 'both', animationTimingFunction: motion.curvaSalida },
+              !reducido && {
+                animationName: aparecerCheck,
+                animationDuration: 500,
+                animationDelay: 200,
+                animationFillMode: 'both',
+                animationTimingFunction: motion.curvaSalida,
+              },
             ]}>
             <Icono nombre="check" tamano={40} color={colors.sobreOscuro} />
           </Animated.View>
@@ -144,7 +181,12 @@ function PantallaEstado({ escena, titulo, destacado, descripcion, extra, accione
             style={[
               { position: 'absolute' },
               escena === 'sinRed' &&
-                anim({ animationName: latir, animationDuration: 2400, animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out' }),
+                anim({
+                  animationName: latir,
+                  animationDuration: 2400,
+                  animationIterationCount: 'infinite',
+                  animationTimingFunction: 'ease-in-out',
+                }),
             ]}>
             <Icono nombre={escena === 'sinRed' ? 'sinRed' : 'alerta'} tamano={52} color={colors.etiqueta} />
           </Animated.View>
@@ -258,7 +300,14 @@ export function PantallaConfirmacion({ titulo, destacado, descripcion, detalles,
       descripcion={descripcion}
       extra={
         detalles?.length ? (
-          <View style={{ alignSelf: 'stretch', paddingHorizontal: 18, paddingVertical: 6, borderRadius: 22, backgroundColor: colors.superficie }}>
+          <View
+            style={{
+              alignSelf: 'stretch',
+              paddingHorizontal: 18,
+              paddingVertical: 6,
+              borderRadius: 22,
+              backgroundColor: colors.superficie,
+            }}>
             {detalles.map(({ etiqueta, valor }, i) => (
               <View
                 key={etiqueta}
@@ -273,7 +322,9 @@ export function PantallaConfirmacion({ titulo, destacado, descripcion, detalles,
                   borderBottomColor: colors.borde,
                 }}>
                 <Texto variante="nota">{etiqueta}</Texto>
-                <Texto variante="nota" style={{ flexShrink: 1, color: colors.texto, fontFamily: fontFamily.bold, textAlign: 'right' }}>
+                <Texto
+                  variante="nota"
+                  style={{ flexShrink: 1, color: colors.texto, fontFamily: fontFamily.bold, textAlign: 'right' }}>
                   {valor}
                 </Texto>
               </View>
@@ -308,18 +359,36 @@ export function PantallaSinPermiso({ empresa, rol, permisos = [], onSolicitar, o
       escena="sinPermiso"
       titulo="No tienes"
       destacado="permiso"
-      descripcion={empresa ? `Este contenido está restringido para tu rol en ${empresa}.` : 'Este contenido está restringido para tu rol.'}
+      descripcion={
+        empresa ? `Este contenido está restringido para tu rol en ${empresa}.` : 'Este contenido está restringido para tu rol.'
+      }
       onVolver={onVolver}
       extra={
         rol ? (
-          <View style={{ alignSelf: 'stretch', gap: 10, padding: 16, borderRadius: 22, borderCurve: 'continuous', backgroundColor: colors.superficie }}>
+          <View
+            style={{
+              alignSelf: 'stretch',
+              gap: 10,
+              padding: 16,
+              borderRadius: 22,
+              borderCurve: 'continuous',
+              backgroundColor: colors.superficie,
+            }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Texto variante="nota" style={{ fontFamily: fontFamily.extrabold, letterSpacing: 0.7, textTransform: 'uppercase' }}>
                 Tu rol
               </Texto>
               <Texto
                 variante="nota"
-                style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999, overflow: 'hidden', backgroundColor: '#DDF4F6', color: colors.exito, fontFamily: fontFamily.bold }}>
+                style={{
+                  paddingVertical: 4,
+                  paddingHorizontal: 10,
+                  borderRadius: 999,
+                  overflow: 'hidden',
+                  backgroundColor: '#DDF4F6',
+                  color: colors.exito,
+                  fontFamily: fontFamily.bold,
+                }}>
                 {rol}
               </Texto>
             </View>
@@ -329,8 +398,18 @@ export function PantallaSinPermiso({ empresa, rol, permisos = [], onSolicitar, o
                 accessible
                 accessibilityLabel={puede ? texto : `Sin acceso: ${texto}`}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <Icono nombre={puede ? 'check' : 'cerrar'} tamano={14} color={puede ? colors.verdeAzulado : colors.textoSecundario} />
-                <Texto variante="cuerpo" style={{ fontSize: 14, color: puede ? colors.texto : colors.textoSecundario, textDecorationLine: puede ? 'none' : 'line-through' }}>
+                <Icono
+                  nombre={puede ? 'check' : 'cerrar'}
+                  tamano={14}
+                  color={puede ? colors.verdeAzulado : colors.textoSecundario}
+                />
+                <Texto
+                  variante="cuerpo"
+                  style={{
+                    fontSize: 14,
+                    color: puede ? colors.texto : colors.textoSecundario,
+                    textDecorationLine: puede ? 'none' : 'line-through',
+                  }}>
                   {texto}
                 </Texto>
               </View>
