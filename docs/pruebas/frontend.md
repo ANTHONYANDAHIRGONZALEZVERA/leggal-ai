@@ -691,7 +691,7 @@ sonner-native ni react-native-toast-message (ver `services/avisos.ts`).
 | Cargando con red | La pantalla muestra su propio "cargando" |
 | Sin red y sin datos | "Sin conexión" y Reintentar vuelve a pedirlos |
 | Tiempo agotado | También es "Sin conexión" |
-| Otro error | "Algo salió mal" con su código; "Ir al inicio" y "Reportar problema" |
+| Otro error | "Algo salió mal" con su código; "Ir al inicio"; "Reportar problema" abre el correo a soporte con el código |
 | Confirmación | Resumen de lo hecho y sus dos acciones |
 
 ### Tour (F32): `src/features/tour/__tests__/tour-test.tsx` (4)
@@ -752,7 +752,8 @@ Contra la API simulada con sesión real (F38, B45).
 | Otro rol | Sin "Admin" |
 | Espacio personal | Sin sección Empresa |
 | Navegación | "Cambiar" abre Elige tu espacio y "Mis empresas" su pantalla |
-| Próximamente | Lo que aún no existe lo avisa |
+| Próximamente | Lo que aún no existe (Notificaciones) lo avisa |
+| Abren su pantalla | Editar perfil, Clientes, Ajustes, Seguridad, Privacidad, Ayuda y Términos |
 | Cerrar sesión | Pide confirmación: con Cancelar sigue dentro, con Cerrar sesión sale |
 | Mis empresas | Todas con su estado y el espacio personal al final |
 | "En uso" | Sigue al espacio elegido |
@@ -826,6 +827,51 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Teléfono | Opcional, de 7 a 15 dígitos |
 | Reglas | Materias en orden, matrícula en mayúsculas y solo para Abogado/a |
 | Servidor | La API simulada aplica las mismas reglas (400 con el campo) |
+
+### Ajustes, Privacidad, Términos y Ayuda: `src/features/cuenta/__tests__/cuenta-test.tsx` (18)
+| Prueba | Qué asegura |
+|---|---|
+| Ajustes guardan | Voz, velocidad, citar y los 3 avisos se guardan en la cuenta al tocarlos |
+| Falla al guardar | El interruptor vuelve a como estaba y avisa el error |
+| Animaciones reducidas | Es de este teléfono (no viaja al servidor) y `useMovimientoReducido` pasa a quieto en toda la app |
+| Sistema | Si el teléfono pide menos movimiento, también cuenta |
+| Tema oscuro | Avisa "llega pronto" y sigue en Claro |
+| Servidor (ajustes) | La API simulada rechaza una velocidad fuera de 0 a 4 (400) |
+| Consentimientos | Se guardan al tocarlos |
+| Descargar mis datos | Avisa que el enlace llega al correo |
+| Ver política | Abre Términos en la pestaña Privacidad |
+| Eliminar (único admin) | Pide escribir ELIMINAR; la única Administradora de una empresa no puede |
+| Eliminar (sin empresas) | La cuenta se borra, sale y ya no puede entrar |
+| Servidor (eliminar) | Exige la palabra aunque la app la salte (400) |
+| Términos | Las dos pestañas cambian el texto; Aceptar vuelve |
+| ?pestana=privacidad | Abre directo en Privacidad |
+| Ayuda: buscar | Sin importar tildes, por tema, una respuesta abierta a la vez |
+| Ayuda: sin resultados | Invita a escribir a soporte |
+| Escribir a soporte | Abre el correo; si no hay app, dice a dónde escribir |
+| Buscar en la respuesta | La búsqueda mira pregunta y respuesta |
+
+### Casos y Clientes: `src/features/casos/__tests__/casos-clientes-test.tsx` (19)
+| Prueba | Qué asegura |
+|---|---|
+| Tus casos | Lista los de la empresa; busca por "N.º 0138"; filtra Cerrados; abre el detalle |
+| Ordenar | "Plazo más cercano" pone primero el que vence antes |
+| Nuevo caso y permisos | El botón abre el formulario; con solo "Ver" casos no aparece y el servidor responde 403 |
+| Aislamiento | El espacio personal no ve los casos de ACCONS |
+| Detalle | Cabecera, resumen, trazabilidad, "pronto", Editar y el enlace al cliente |
+| No existe | "Algo salió mal" con `NO_ENCONTRADO` |
+| Nuevo caso | Revisa lo obligatorio y crea el N.º 0143 con cliente y responsable; el cliente suma 1 caso |
+| Desde el cliente | Llega con el cliente ya elegido |
+| Editar estado | Se guarda y queda en la trazabilidad ("Pendiente → Cerrado") |
+| Servidor (casos) | Mismas reglas, cliente y responsable deben existir (400 con los campos) |
+| Tus clientes | Personas y empresas por separado; busca por RUC; "Nuevo cliente" en la pestaña elegida |
+| Ficha | Datos, WhatsApp y Llamar con las apps del teléfono, contactos y "Nuevo caso para este cliente" |
+| Sin el dato | La acción rápida dice qué falta |
+| Nuevo cliente | Revisa la cédula, avisa si ya existe (409) y lo crea |
+| Empresa | Pide RUC de 13 dígitos y muestra "Contacto principal" |
+| Plazos | Hoy, Mañana, En N días, Venció ayer, Venció hace N días |
+| Buscar casos | Sin tildes ni "N.º"; orden por número |
+| Reglas de cliente | Cédula o RUC según el tipo; correo y teléfono opcionales; contacto solo en empresa |
+| WhatsApp y letras | Número con 593; grupos por letra sin tilde |
 
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
@@ -1011,6 +1057,14 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
   mostrar una empresa que el token no trae (5), no guardar la sesión de un
   canje directo (1), cerrar también esta sesión (1), no revisar el @usuario al
   editar (2) y no avisar YA_ES_MIEMBRO en la vista previa (1). Luego se restauró.
+
+- 1 dic 2026 (Ajustes, Privacidad, Términos, Ayuda, Casos y Clientes): que
+  "Animaciones reducidas" no cuente (falló 1), eliminar la cuenta sin revisar
+  si es la única Administradora (1), no deshacer el ajuste al fallar (1),
+  mostrar "Nuevo caso" a todos (1), aceptar una cédula sin dígito verificador
+  (1), ignorar `?pestana=` en Términos (1), que el servidor deje crear casos con
+  solo "Ver" (1), mezclar los casos de otra empresa (1) y no registrar el
+  cambio de estado en la trazabilidad (1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

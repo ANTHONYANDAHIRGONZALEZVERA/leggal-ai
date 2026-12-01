@@ -20,6 +20,11 @@ pensando en celulares de gama baja. El método está en la skill
   pantallas de atrás siguen montadas. Esfera, Ondas y Anillo se quedan quietos
   solos cuando su pantalla no está al frente y siguen donde iban al volver.
 
+- **"Animaciones reducidas" de Ajustes** (1 dic 2026): todas las animaciones
+  preguntan a `useMovimientoReducido()` (lo que pide el sistema **o** el ajuste
+  de este teléfono), no a `useReducedMotion` de Reanimated. Con el ajuste
+  prendido, en un celular muy lento se puede apagar todo el movimiento.
+
 ## Pantallas
 | Pantalla | Fecha | Estado | Qué se hizo | Pendiente |
 |---|---|---|---|---|
@@ -45,3 +50,5 @@ pensando en celulares de gama baja. El método está en la skill
 | Administración: empresa, miembros, solicitudes, permisos y "No tienes permiso" (F35-F40) | 29 nov 2026 | Revisada | Sin Skia nuevo (solo la esfera de "No tienes permiso", que ya se pausa). Entradas CSS cortas; listas con FlatList; la búsqueda filtra en el teléfono con `useDeferredValue` (sin una petición por letra); el interruptor solo anima color y transform, en vistas internas (el Presionable ya usa su transición); los 4xx no se reintentan | Sentirlo en el teléfono |
 | Seguridad y Editar perfil | 30 nov 2026 | Revisada | Sin Skia ni animaciones en bucle; entradas CSS cortas; el @usuario se revisa con espera de 400 ms (no una petición por letra) | Sentirlo en el teléfono |
 | Entrar sin empresa en el token | 30 nov 2026 | Revisada | El Inicio espera detrás de su pantalla de carga mientras se elige la empresa sola; nunca muestra una empresa en la que el servidor no la deja trabajar | Sentirlo en el teléfono |
+| Ajustes, Privacidad, Términos y Ayuda | 1 dic 2026 | Revisada | Sin Skia ni bucles. Los interruptores guardan al tocar y cambian al instante (sin esperar al servidor). La barra de lectura de Términos sigue el scroll en el hilo de UI (valor compartido → `scaleX`, sin re-render). El "+" de Ayuda solo gira (transform) y la respuesta aparece sin animar su altura | Sentirlo en el teléfono |
+| Casos y Clientes (listas, detalle, ficha y formularios) | 1 dic 2026 | Revisada | `FlatList` y `SectionList` virtualizadas; tarjetas sin sombras ni animaciones por fila; búsqueda en el teléfono con `useDeferredValue`; a lo sumo un ícono (Skia) por fila. El aro del responsable elegido cambiaba de golpe: ahora es una capa fija que solo cambia su opacidad | Medir FPS al deslizar una lista larga |
