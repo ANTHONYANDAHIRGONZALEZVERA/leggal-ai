@@ -96,7 +96,7 @@ export default function Casos() {
         renderItem={({ item }) => <TarjetaCaso caso={item} />}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ gap: 10, padding: spacing.md, paddingBottom: 100 }}
+        contentContainerStyle={{ flexGrow: 1, gap: 10, padding: spacing.md, paddingBottom: 100 }}
         ListHeaderComponent={
           <Texto variante="nota" style={{ paddingBottom: 2 }}>
             {casos.data ? `${lista.length === 1 ? '1 caso' : `${lista.length} casos`} · ${tituloOrden}` : 'Cargando…'}
@@ -107,12 +107,7 @@ export default function Casos() {
             <EstadoVacio
               texto="Aún no tienes"
               destacado="casos"
-              descripcion={
-                puedeEditar
-                  ? 'Crea tu primer proceso y la IA te ayuda a organizarlo.'
-                  : 'Cuando tu equipo cree uno, aparecerá aquí.'
-              }
-              accion={puedeEditar ? { titulo: 'Crear primer caso', onPress: () => router.push('/caso/nuevo') } : undefined}
+              descripcion={puedeEditar ? 'Toca + para crear tu primer caso.' : 'Cuando tu equipo cree uno, aparecerá aquí.'}
             />
           ) : (
             <EstadoVacio

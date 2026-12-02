@@ -112,7 +112,10 @@ describe('Tus casos', () => {
     expect(await screen.findByRole('header', { name: 'Aún no tienes casos' })).toBeOnTheScreen();
     expect(await consultarCasos()).toEqual([]);
 
-    await user.press(screen.getByRole('button', { name: 'Crear primer caso' }));
+    // Para crear está el botón +: el estado vacío solo lo indica.
+    expect(screen.getByText('Toca + para crear tu primer caso.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Crear primer caso' })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Nuevo caso' }));
     expect(router.push).toHaveBeenCalledWith('/caso/nuevo');
   });
 

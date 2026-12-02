@@ -1,5 +1,7 @@
 import { Canvas, DashPathEffect, Group, Path } from '@shopify/react-native-skia';
 
+import { colors } from '@/theme';
+
 import { DespuesDeTransicion } from './despues-de-transicion';
 
 // Ilustración de "no hay nada aquí": una carpeta abierta y vacía y un trazo que
@@ -9,8 +11,9 @@ import { DespuesDeTransicion } from './despues-de-transicion';
 
 const ANCHO = 220;
 const ALTO = 170;
-const TINTA = '#17142E';
-const ACENTO = '#B0287A';
+// Colores de Leggal: tinta, morado de la marca, morado claro y verde azulado.
+const TINTA = colors.texto;
+const ACENTO = colors.acento;
 const PAPEL = '#FFFFFF';
 
 const sombra = 'M44 138 L170 138 Q166 146 150 147 Q100 152 52 146 Q44 144 44 138 Z';
@@ -47,14 +50,14 @@ export function IlustracionVacia({ ancho = 240 }: { ancho?: number }) {
             <Path path={vuelta} {...linea} strokeWidth={1.2} />
             <Path path={hoja} color={PAPEL} />
             <Path path={hoja} {...linea} strokeWidth={1.4} />
-            <Path path={renglones} {...linea} strokeWidth={1} />
+            <Path path={renglones} {...linea} color={colors.verdeAzulado} strokeWidth={1.4} />
             <Path path={adelante} color={PAPEL} />
             <Path path={adelante} {...linea} strokeWidth={1.4} />
             <Path path={costuraAdelante} {...linea} strokeWidth={1}>
               <DashPathEffect intervals={[3, 3]} />
             </Path>
             <Path path={mango} {...linea} strokeWidth={2.4} />
-            <Path path={lente} color={ACENTO} opacity={0.18} />
+            <Path path={lente} color={colors.acentoClaro} opacity={0.22} />
             <Path path={brilloLente} {...linea} color={ACENTO} strokeWidth={2.2} />
             <Path path={lente} {...linea} strokeWidth={1.4} />
             <Path path={reflejo} {...linea} strokeWidth={1} />

@@ -20,7 +20,8 @@ type Props = {
  */
 export function EstadoVacio({ texto, destacado, descripcion, accion }: Props) {
   return (
-    <View style={{ alignItems: 'center', gap: 8, paddingTop: 8, paddingHorizontal: 16 }}>
+    // Ocupa el alto que deja la lista y se centra en él.
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 }}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
         <IlustracionVacia />
       </View>
