@@ -44,6 +44,8 @@ workflow deja un comentario con el error.
 | `Alert.alert` | El diálogo nativo no existe en Jest: las pruebas lo espían y "tocan" el botón que corresponde (por ejemplo, "Sí, cancelar"). |
 | `expo-notifications` y el permiso del 5/5 | El aviso del sistema no existe en Jest. `permiso-test` reemplaza el módulo; la pantalla reemplaza `features/notificaciones/permiso` (ya probado aparte). El `Switch` se mueve con `fireEvent(…, 'valueChange')`: con un toque simulado no cambia y la prueba pasaría sin probar nada. |
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
+| `expo-document-picker` | El selector de archivos es del sistema: `jest.setup.ts` lo reemplaza por uno que cancela; cada prueba dice qué archivo "eligió". |
+| `@expo/ui/community/datetime-picker` | En Android abre un diálogo nativo. `jest.setup.ts` lo cambia por un botón "Confirmar fecha/hora" que devuelve la fecha que la prueba deja en `globalThis.__fechaElegida`. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
 ## Pruebas actuales (523)
@@ -581,11 +583,11 @@ Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión rea
 | Solicitud pendiente | Trabaja en su espacio personal, no en la empresa |
 | Acceso inmediato | La empresa a la que entró con `DIR-8M3` |
 | Selector de espacio | Abre "Elige tu espacio" (F38) |
-| Próximamente (2) | La lupa y la campana avisan que llegan pronto |
+| Lupa y campana (2) | La lupa abre la búsqueda; la campana avisa que llega pronto |
 | El aviso se va solo | A los 2,2 s desaparece |
 | Avatar | Lleva a Más |
 | Asistente | Se ven las sugerencias, la caja y el micrófono; las sugerencias todavía no se tocan; sin "Continuar chat" (no hay chats reales) |
-| Caja de pregunta | Tocarla avisa "El asistente llega pronto" |
+| Caja de pregunta | Tocarla abre el chat del asistente |
 | Micrófono, primera vez | Explica para qué es (diseño PermisoSistema) antes del aviso del sistema; al permitir pide el permiso y avisa "Las consultas por voz llegan pronto" |
 | Micrófono con permiso | No vuelve a preguntar: avisa directo |
 | Ahora no | Cierra sin pedir el permiso |
@@ -854,10 +856,10 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Prueba | Qué asegura |
 |---|---|
 | Tus casos | Lista los de la empresa; busca por "N.º 0138"; filtra Cerrados; abre el detalle |
-| Ordenar | "Plazo más cercano" pone primero el que vence antes |
+| Ordenar | "Plazo más cercano" pone primero el que vence antes (el plazo sale de la agenda) |
 | Nuevo caso y permisos | El botón abre el formulario; con solo "Ver" casos no aparece y el servidor responde 403 |
 | Aislamiento | El espacio personal no ve los casos de ACCONS |
-| Detalle | Cabecera, resumen, trazabilidad, "pronto", Editar y el enlace al cliente |
+| Detalle | Cabecera, resumen, trazabilidad, Ver grafo "pronto", Preguntar a la IA abre el chat del caso, Editar y el enlace al cliente |
 | No existe | "Algo salió mal" con `NO_ENCONTRADO` |
 | Nuevo caso | Revisa lo obligatorio y crea el N.º 0143 con cliente y responsable; el cliente suma 1 caso |
 | Desde el cliente | Llega con el cliente ya elegido |
@@ -872,6 +874,47 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Buscar casos | Sin tildes ni "N.º"; orden por número |
 | Reglas de cliente | Cédula o RUC según el tipo; correo y teléfono opcionales; contacto solo en empresa |
 | WhatsApp y letras | Número con 593; grupos por letra sin tilde |
+
+### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (15)
+| Prueba | Qué asegura |
+|---|---|
+| Tus documentos | Lista, filtra Pendientes, busca "contrato", cambia a Cuadrícula y abre el detalle |
+| Subir | Elige el archivo, pregunta a qué caso va y queda en el caso (con su evento en la trazabilidad) |
+| Archivo no válido | No sube un .exe ni uno de más de 20 MB, y dice por qué |
+| Servidor (subida) | No da URL para otros tipos y no registra un archivo con una clave que no emitió |
+| Analizar | Uno sin analizar pasa a "Pendiente de revisión" con sus datos |
+| Corregir y aprobar | Guarda lo corregido, lo deja analizado y vinculado al caso |
+| Sin Aprobar IA | No aparece "Aprobar y vincular" y el servidor responde 403 |
+| Preguntar | Abre el chat con el documento |
+| Tu agenda | Lo de hoy, el aviso de vencidos y "Ver" |
+| Otro día | Muestra lo de ese día por hora, también en la semana siguiente |
+| Completar | Marca un paso, la completa y el caso pasa a su siguiente plazo |
+| Nueva actividad | Revisa el título y guarda con caso, fecha y recordatorios |
+| Servidor (actividades) | Mismas reglas (400 VALIDACION) |
+| Reglas de documentos | Tipo por MIME o extensión, tamaño legible, filtro |
+| Reglas de agenda | Semana de lunes a domingo, mes de la semana y vencidos |
+
+### Búsqueda y Chat IA: `src/features/asistente/__tests__/busqueda-chat-test.tsx` (20)
+| Prueba | Qué asegura |
+|---|---|
+| Buscar | Casos, clientes, documentos y actividades a la vez; resalta lo hallado; abre el resultado y lo guarda en Recientes |
+| Chips | Dejan un solo grupo |
+| Recientes | Sin texto se ven; tocar una la busca |
+| Recientes (reglas) | Sin repetir, lo último primero, máximo 5 y se borran al cerrar sesión |
+| Preguntar a la IA | Lleva la búsqueda al chat |
+| Sin resultados | Lo dice |
+| 1 letra | No pide nada al servidor |
+| Espera al escribir | Una sola petición por palabra (300 ms) |
+| Servidor (búsqueda) | Menos de 2 letras es 400; solo busca en lo que su rol puede ver |
+| Chat sin contexto | Ofrece ideas; la respuesta trae su aviso de revisión y queda en el historial |
+| Chat con documento | Lo muestra arriba, envía la pregunta una sola vez y cita sus páginas |
+| Acciones | "Ver riesgos" pregunta; "Crear actividad" abre el formulario con el caso |
+| Escribir | Enviar limpia la caja; el micrófono avisa que la voz llega pronto |
+| Error al enviar | Lo escrito vuelve a la caja |
+| Servidor (asistente) | Solo sus conversaciones; las vacías no salen; 400, 404 y 403 |
+| Historial | Hoy / Esta semana / Antes, filtro Por voz, búsqueda sin tildes, retomar y Nuevo chat |
+| Sin coincidencias | "Ninguna conversación coincide." |
+| Reglas | `resaltar`, `cuando`/`grupoDe` y `agruparHistorial` |
 
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
@@ -1065,6 +1108,13 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
   (1), ignorar `?pestana=` en Términos (1), que el servidor deje crear casos con
   solo "Ver" (1), mezclar los casos de otra empresa (1) y no registrar el
   cambio de estado en la trazabilidad (1). Luego se restauró.
+
+- 2 dic 2026 (Docs, Agenda, Búsqueda y Chat IA): buscar sin esperar (falló 1),
+  que el servidor busque documentos sin permiso (1) o acepte 1 letra (1), no
+  borrar las recientes al cerrar sesión (1), perder lo escrito si el envío
+  falla (1), enviar la pregunta inicial sin guardia (se reenviaba sin parar y
+  Jest se quedó sin memoria), aprobar datos sin "Aprobar IA" (1) y contar
+  actividades completadas como próximo plazo (1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

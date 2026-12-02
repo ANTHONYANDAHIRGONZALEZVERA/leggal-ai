@@ -22,7 +22,7 @@ CasoResumen = {
   id, numero: "0142",            // interno de la empresa, correlativo y con ceros
   titulo, materia,               // materias del onboarding (laboral, civil, …)
   estado, cliente: PersonaRef | null, responsable: PersonaRef,
-  proximoPlazo: { titulo, fecha } | null,   // el próximo sin cumplir
+  proximoPlazo: { titulo, fecha } | null,   // sale de la agenda: ver docs-agenda-asistente-borrador-frontend.md
   actualizadoEn
 }
 Caso = CasoResumen & { numeroJudicial: string | null, descripcion: string | null, creadoEn, eventos: EventoCaso[] }

@@ -117,6 +117,15 @@ Canvas la usa en `<Group opacity={aparicion}>`.
 - **Interruptores y selecciones dentro de un `Presionable`**: el color o el
   transform se animan en una vista interna, porque el `Presionable` ya usa
   `transitionProperty` para su escala y pisaría la tuya.
+- **Buscar en el servidor**: si la lista no está en el teléfono (búsqueda
+  global), espera a que deje de escribir (`useConRetraso`, 300 ms) y usa
+  `placeholderData: keepPreviousData` para no vaciar la pantalla entre
+  palabras. Una prueba cuenta las peticiones.
+- **Una ruta nunca importa de otra ruta** (`app/…`): arrastra la pantalla
+  entera (Skia, hooks) al bundle de la otra. Las constantes compartidas van en
+  `features/`.
+- **Chat y listas que crecen**: lo enviado aparece al instante (optimista) y
+  sin animación por fila.
 - **No reintentar los 4xx** (sin permiso, no existe): darían lo mismo, y solo
   gastan datos y batería en un celular malo.
 
