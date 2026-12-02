@@ -98,6 +98,20 @@ CambioActividad = { tipo, titulo, fecha, lugar, casoId, responsableId, recordato
 | `POST /activities` | editar | **201** `Actividad` (cuerpo `CambioActividad`) |
 | `PATCH /activities/:id` | editar | `Actividad` |
 
+### Pedir solo un rango (propuesto para el backend real)
+Hoy la API simulada devuelve **todas** las actividades y la app las agrupa por
+día una sola vez. Con años de uso eso crece sin límite (más datos que bajar en
+cada apertura). Propuesta:
+
+- `GET /activities?desde=2026-11-30T00:00:00-05:00&hasta=2026-12-07T00:00:00-05:00`:
+  solo las del rango (la app pide la semana visible y la cachea por semana).
+  Máximo 62 días por pedido; si falta `desde` o `hasta`, `400 VALIDACION`.
+- `GET /activities/overdue`: plazos y audiencias vencidos sin completar, para
+  el aviso "N plazos vencidos" (no dependen de la semana).
+- Índice sugerido: `(empresaId, fecha)`.
+
+Cuando esté, la app cambia `consultarActividades` sin tocar la pantalla.
+
 `PATCH` acepta dos formas:
 - **El formulario completo** (`CambioActividad`, se reconoce porque trae
   `titulo`).

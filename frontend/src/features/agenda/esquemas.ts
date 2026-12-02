@@ -114,6 +114,29 @@ export function fechaLarga(fecha: string | Date) {
 export const delDia = (actividades: ActividadResumen[], dia: Date) =>
   actividades.filter((a) => mismoDia(new Date(a.fecha), dia)).sort((a, b) => a.fecha.localeCompare(b.fecha));
 
+/** "2026-11-3": el día (hora local) como clave, para agrupar. */
+export const claveDia = (fecha: string | Date) => {
+  const d = new Date(fecha);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+};
+
+/**
+ * Agrupa por día en una sola pasada (y cada día por hora). Con años de
+ * actividades, tocar un día o pintar los puntos de la semana es una búsqueda
+ * en el mapa, no recorrer toda la lista otra vez.
+ */
+export function porDia(actividades: ActividadResumen[]) {
+  const mapa = new Map<string, ActividadResumen[]>();
+  for (const a of actividades) {
+    const clave = claveDia(a.fecha);
+    const dia = mapa.get(clave);
+    if (dia) dia.push(a);
+    else mapa.set(clave, [a]);
+  }
+  for (const dia of mapa.values()) dia.sort((a, b) => a.fecha.localeCompare(b.fecha));
+  return mapa;
+}
+
 /** Plazos y audiencias que ya pasaron sin marcarse como completados. */
 export const vencidas = (actividades: ActividadResumen[], ahora = new Date()) =>
   actividades.filter((a) => !a.completada && (a.tipo === 'plazo' || a.tipo === 'audiencia') && new Date(a.fecha) < ahora);

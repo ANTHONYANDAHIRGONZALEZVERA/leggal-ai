@@ -10,7 +10,7 @@ import DetalleDocumento from '@/app/documento/[id]';
 import { guardarPermisos } from '@/features/administracion/api';
 import { PERMISOS_BASE } from '@/features/administracion/catalogo';
 import { consultarActividad, consultarActividades } from '@/features/agenda/api';
-import { delDia, fechaLarga, lunesDe, mesDeLaSemana, vencidas } from '@/features/agenda/esquemas';
+import { claveDia, delDia, fechaLarga, lunesDe, mesDeLaSemana, porDia, vencidas } from '@/features/agenda/esquemas';
 import { iniciarSesion } from '@/features/auth/api';
 import { consultarCaso, consultarCasos } from '@/features/casos/api';
 import { renderizar } from '@/pruebas/renderizar';
@@ -24,6 +24,7 @@ import { filtrarDocumentos, problemaArchivo, textoTamano, tipoDeArchivo } from '
 
 jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
+jest.mock('@/components/ilustracion-vacia', () => ({ IlustracionVacia: () => null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), replace: jest.fn(), push: jest.fn(), navigate: jest.fn(), canGoBack: jest.fn(() => true) },
@@ -178,6 +179,20 @@ describe('Tu agenda', () => {
     expect(screen.queryByText('Revisar contrato')).not.toBeOnTheScreen();
   });
 
+  test('un día sin nada muestra "Día libre" y cómo agendar', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Agenda />);
+    await screen.findByText('Revisar contrato');
+
+    // Dos semanas más adelante no hay nada agendado.
+    await user.press(screen.getByRole('button', { name: 'Semana siguiente' }));
+    await user.press(screen.getByRole('button', { name: 'Semana siguiente' }));
+
+    expect(screen.getByRole('header', { name: 'Día libre' })).toBeOnTheScreen();
+    const lunes = lunesDe(new Date(Date.now() + 14 * DIA));
+    expect(screen.getByText(`Nada agendado el ${fechaLarga(lunes)}. Toca + para agendar.`)).toBeOnTheScreen();
+  });
+
   test('elegir otro día muestra lo de ese día por hora (aunque esté en la semana siguiente)', async () => {
     const user = userEvent.setup();
     await renderizar(<Agenda />);
@@ -304,5 +319,13 @@ describe('Reglas de Documentos y Agenda', () => {
     ];
     expect(delDia(lista, ahora).map((x) => x.id)).toEqual(['temprano', 'tarde']);
     expect(vencidas(lista, ahora).map((x) => x.id)).toEqual(['vencido']);
+
+    // Agrupar una sola vez: cada día con lo suyo y por hora.
+    const dias = porDia(lista);
+    expect(dias.get(claveDia(ahora))?.map((x) => x.id)).toEqual(['temprano', 'tarde']);
+    expect(dias.get(claveDia(new Date(2026, 11, 1)))?.map((x) => x.id)).toEqual(['vencido', 'hecho']);
+    expect(dias.has(claveDia(new Date(2026, 11, 2)))).toBe(false);
+    // La clave es del día local: las 23:59 y las 00:00 del mismo día coinciden.
+    expect(claveDia(new Date(2026, 11, 3, 0, 0))).toBe(claveDia(new Date(2026, 11, 3, 23, 59)));
   });
 });

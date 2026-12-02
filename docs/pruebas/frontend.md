@@ -876,7 +876,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Reglas de cliente | Cédula o RUC según el tipo; correo y teléfono opcionales; contacto solo en empresa |
 | WhatsApp y letras | Número con 593; grupos por letra sin tilde |
 
-### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (15)
+### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (16)
 | Prueba | Qué asegura |
 |---|---|
 | Tus documentos | Lista, filtra Pendientes, busca "contrato", cambia a Cuadrícula y abre el detalle |
@@ -889,11 +889,12 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Preguntar | Abre el chat con el documento |
 | Tu agenda | Lo de hoy, el aviso de vencidos y "Ver" |
 | Otro día | Muestra lo de ese día por hora, también en la semana siguiente |
+| Día libre | Un día sin nada muestra la ilustración del calendario, "Día libre" y cómo agendar |
 | Completar | Marca un paso, la completa y el caso pasa a su siguiente plazo |
 | Nueva actividad | Revisa el título y guarda con caso, fecha y recordatorios |
 | Servidor (actividades) | Mismas reglas (400 VALIDACION) |
 | Reglas de documentos | Tipo por MIME o extensión, tamaño legible, filtro |
-| Reglas de agenda | Semana de lunes a domingo, mes de la semana y vencidos |
+| Reglas de agenda | Semana de lunes a domingo, mes de la semana, vencidos y `porDia` (agrupa una vez, por hora y por día local) |
 
 ### Búsqueda y Chat IA: `src/features/asistente/__tests__/busqueda-chat-test.tsx` (20)
 | Prueba | Qué asegura |
@@ -1110,7 +1111,11 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
   solo "Ver" (1), mezclar los casos de otra empresa (1) y no registrar el
   cambio de estado en la trazabilidad (1). Luego se restauró.
 - 2 dic 2026 (estado vacío de Casos): "Quitar filtros" sin limpiar la búsqueda
-  (falló 1) y no mostrar el estado vacío (2). Luego se restauró.
+  (falló 1), no mostrar el estado vacío (2) y volver a mostrar "Crear primer
+  caso" (1; el primer intento cayó en el título de la pantalla y no probaba
+  nada, se repitió en el lugar correcto). Agenda: no ordenar por hora al
+  agrupar (1), clave del día en UTC en vez de hora local (1) y no mostrar
+  "Día libre" (1). Luego se restauró.
 
 - 2 dic 2026 (Docs, Agenda, Búsqueda y Chat IA): buscar sin esperar (falló 1),
   que el servidor busque documentos sin permiso (1) o acepte 1 letra (1), no

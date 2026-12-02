@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { EstadoVacio } from '@/components/estado-vacio';
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
@@ -15,13 +16,14 @@ import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { usePuedeEditar } from '@/features/administracion/use-puede';
 import { CLAVES_AGENDA, consultarActividades } from '@/features/agenda/api';
 import {
-  delDia,
+  claveDia,
   diasDeLaSemana,
   DIAS_SEMANA,
   fechaLarga,
   lunesDe,
   mesDeLaSemana,
   mismoDia,
+  porDia,
   vencidas,
 } from '@/features/agenda/esquemas';
 import { FilaActividad } from '@/features/agenda/piezas';
@@ -42,13 +44,16 @@ export default function Agenda() {
   const lunes = lunesDe(dia);
   const puedeCrear = usePuedeEditar('actividades');
   const actividades = useQuery({ queryKey: CLAVES_AGENDA.lista, queryFn: consultarActividades });
+  // Se agrupa una vez por cada respuesta del servidor, no en cada toque.
+  const { dias, atrasadas } = useMemo(() => {
+    const todas = actividades.data ?? [];
+    return { dias: porDia(todas), atrasadas: vencidas(todas) };
+  }, [actividades.data]);
   const pantalla = usePantallaDeEstado(actividades);
   if (pantalla) return pantalla;
 
-  const todas = actividades.data ?? [];
-  const atrasadas = vencidas(todas);
   const hoy = new Date();
-  const lista = verVencidas ? atrasadas : delDia(todas, dia);
+  const lista = verVencidas ? atrasadas : (dias.get(claveDia(dia)) ?? []);
   const titulo = verVencidas ? 'Vencidas sin completar' : mismoDia(dia, hoy) ? `Hoy · ${fechaLarga(dia)}` : fechaLarga(dia);
   const moverSemana = (sentido: 1 | -1) => {
     setVerVencidas(false);
@@ -79,7 +84,7 @@ export default function Agenda() {
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, paddingHorizontal: spacing.md }}>
         {diasDeLaSemana(lunes).map((d, i) => {
           const elegido = !verVencidas && mismoDia(d, dia);
-          const tiene = todas.some((a) => mismoDia(new Date(a.fecha), d));
+          const tiene = dias.has(claveDia(d));
           return (
             <Presionable
               key={d.toISOString()}
@@ -171,7 +176,7 @@ export default function Agenda() {
         data={actividades.data ? lista : []}
         keyExtractor={(a) => a.id}
         renderItem={({ item }) => <FilaActividad actividad={item} conFecha={verVencidas ? fechaLarga(item.fecha) : undefined} />}
-        contentContainerStyle={{ gap: 10, padding: spacing.md, paddingBottom: 100 }}
+        contentContainerStyle={{ flexGrow: 1, gap: 10, padding: spacing.md, paddingBottom: 100 }}
         ListHeaderComponent={
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Texto variante="seccion" accessibilityRole="header" style={{ flex: 1, textTransform: 'none' }}>
@@ -185,12 +190,24 @@ export default function Agenda() {
           </View>
         }
         ListEmptyComponent={
-          actividades.data ? (
-            <Texto variante="nota" style={{ textAlign: 'center', paddingTop: spacing.lg }}>
-              Nada agendado este día.
-            </Texto>
-          ) : (
+          !actividades.data ? (
             <Texto variante="nota">Cargando…</Texto>
+          ) : verVencidas ? (
+            <EstadoVacio
+              tema="agenda"
+              anchoIlustracion={190}
+              texto="Todo"
+              destacado="al día"
+              descripcion="No quedan plazos ni audiencias vencidos."
+            />
+          ) : (
+            <EstadoVacio
+              tema="agenda"
+              anchoIlustracion={190}
+              texto="Día"
+              destacado="libre"
+              descripcion={`Nada agendado el ${fechaLarga(dia)}.${puedeCrear ? ' Toca + para agendar.' : ''}`}
+            />
           )
         }
       />
