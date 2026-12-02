@@ -852,13 +852,14 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Escribir a soporte | Abre el correo; si no hay app, dice a dónde escribir |
 | Buscar en la respuesta | La búsqueda mira pregunta y respuesta |
 
-### Casos y Clientes: `src/features/casos/__tests__/casos-clientes-test.tsx` (19)
+### Casos y Clientes: `src/features/casos/__tests__/casos-clientes-test.tsx` (20)
 | Prueba | Qué asegura |
 |---|---|
 | Tus casos | Lista los de la empresa; busca por "N.º 0138"; filtra Cerrados; abre el detalle |
 | Ordenar | "Plazo más cercano" pone primero el que vence antes (el plazo sale de la agenda) |
 | Nuevo caso y permisos | El botón abre el formulario; con solo "Ver" casos no aparece y el servidor responde 403 |
-| Aislamiento | El espacio personal no ve los casos de ACCONS |
+| Aislamiento | El espacio personal no ve los casos de ACCONS; su lista vacía muestra "Aún no tienes casos" y "Crear primer caso" |
+| Filtros sin casos | Ilustración, "Ningún caso coincide", dice qué filtro lo dejó vacío y "Quitar filtros" limpia búsqueda y estado |
 | Detalle | Cabecera, resumen, trazabilidad, Ver grafo "pronto", Preguntar a la IA abre el chat del caso, Editar y el enlace al cliente |
 | No existe | "Algo salió mal" con `NO_ENCONTRADO` |
 | Nuevo caso | Revisa lo obligatorio y crea el N.º 0143 con cliente y responsable; el cliente suma 1 caso |
@@ -1108,6 +1109,8 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
   (1), ignorar `?pestana=` en Términos (1), que el servidor deje crear casos con
   solo "Ver" (1), mezclar los casos de otra empresa (1) y no registrar el
   cambio de estado en la trazabilidad (1). Luego se restauró.
+- 2 dic 2026 (estado vacío de Casos): "Quitar filtros" sin limpiar la búsqueda
+  (falló 1) y no mostrar el estado vacío (2). Luego se restauró.
 
 - 2 dic 2026 (Docs, Agenda, Búsqueda y Chat IA): buscar sin esperar (falló 1),
   que el servidor busque documentos sin permiso (1) o acepte 1 letra (1), no

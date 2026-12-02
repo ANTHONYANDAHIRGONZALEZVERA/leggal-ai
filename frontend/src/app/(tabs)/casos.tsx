@@ -6,6 +6,7 @@ import { FlatList, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CampoBusqueda } from '@/components/campo-busqueda';
+import { EstadoVacio } from '@/components/estado-vacio';
 import { HojaOpciones } from '@/components/hoja-opciones';
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
@@ -19,7 +20,7 @@ import type { EstadoCaso } from '@/features/casos/contrato';
 import { filtrarCasos, FILTROS_ESTADO, ORDENES, type Orden } from '@/features/casos/esquemas';
 import { BotonFlotante, TarjetaCaso } from '@/features/casos/piezas';
 import { useEspacioActivo } from '@/features/inicio/espacio';
-import { colors, fontFamily, gradients, spacing } from '@/theme';
+import { colors, gradients, spacing } from '@/theme';
 
 // "Tus casos" (diseño CasosLista): buscar por número, cliente o título,
 // filtrar por estado y ordenar. La lista es virtualizada (FlatList) y las
@@ -41,6 +42,10 @@ export default function Casos() {
   const todos = casos.data ?? [];
   const lista = filtrarCasos(todos, diferida, estado, orden);
   const tituloOrden = ORDENES.find((o) => o.valor === orden)?.titulo;
+  const quitarFiltros = () => {
+    setBusqueda('');
+    setEstado(null);
+  };
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.sm, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
@@ -98,20 +103,25 @@ export default function Casos() {
           </Texto>
         }
         ListEmptyComponent={
-          casos.data ? (
-            <View style={{ alignItems: 'center', gap: 6, paddingTop: spacing.xl }}>
-              <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold }}>
-                {todos.length === 0 ? 'Aún no hay casos' : 'Ningún caso coincide'}
-              </Texto>
-              <Texto variante="nota" style={{ textAlign: 'center' }}>
-                {todos.length === 0
-                  ? puedeEditar
-                    ? 'Crea el primero con el botón +.'
-                    : 'Cuando tu equipo cree uno, aparecerá aquí.'
-                  : 'Prueba con otra búsqueda o filtro.'}
-              </Texto>
-            </View>
-          ) : undefined
+          !casos.data ? undefined : todos.length === 0 ? (
+            <EstadoVacio
+              texto="Aún no tienes"
+              destacado="casos"
+              descripcion={
+                puedeEditar
+                  ? 'Crea tu primer proceso y la IA te ayuda a organizarlo.'
+                  : 'Cuando tu equipo cree uno, aparecerá aquí.'
+              }
+              accion={puedeEditar ? { titulo: 'Crear primer caso', onPress: () => router.push('/caso/nuevo') } : undefined}
+            />
+          ) : (
+            <EstadoVacio
+              texto="Ningún caso"
+              destacado="coincide"
+              descripcion={describirFiltro(diferida, estado)}
+              accion={{ titulo: 'Quitar filtros', onPress: quitarFiltros }}
+            />
+          )
         }
       />
 
@@ -129,4 +139,13 @@ export default function Casos() {
       />
     </View>
   );
+}
+
+/** Qué filtro dejó la lista vacía, para que se entienda por qué no hay nada. */
+function describirFiltro(busqueda: string, estado: EstadoCaso | null) {
+  const filtro = estado ? FILTROS_ESTADO.find((f) => f.estado === estado)?.titulo.toLowerCase() : undefined;
+  const texto = busqueda.trim();
+  if (texto && filtro) return `No hay casos ${filtro} con “${texto}”.`;
+  if (texto) return `No hay casos con “${texto}”.`;
+  return filtro ? `No hay casos ${filtro} por ahora.` : 'Prueba con otra búsqueda o filtro.';
 }

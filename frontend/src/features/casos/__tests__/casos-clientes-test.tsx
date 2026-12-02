@@ -25,10 +25,12 @@ import { filtrarCasos, textoPlazo } from '../esquemas';
 
 jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
+jest.mock('@/components/ilustracion-vacia', () => ({ IlustracionVacia: () => null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-router', () => ({
   router: { back: jest.fn(), replace: jest.fn(), push: jest.fn(), navigate: jest.fn(), canGoBack: jest.fn(() => true) },
   useLocalSearchParams: jest.fn(() => ({})),
+  useIsFocused: () => true,
 }));
 
 const entrar = async (cuenta: { correo: string; contrasena: string }) =>
@@ -105,9 +107,29 @@ describe('Tus casos', () => {
   test('cada empresa ve solo sus casos: el espacio personal arranca vacío', async () => {
     useSesion.getState().cerrar();
     await entrar(USUARIO_PERSONAL);
+    const user = userEvent.setup();
     await renderizar(<Casos />);
-    expect(await screen.findByText('Aún no hay casos')).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Aún no tienes casos' })).toBeOnTheScreen();
     expect(await consultarCasos()).toEqual([]);
+
+    await user.press(screen.getByRole('button', { name: 'Crear primer caso' }));
+    expect(router.push).toHaveBeenCalledWith('/caso/nuevo');
+  });
+
+  test('si los filtros dejan la lista vacía dice por qué y "Quitar filtros" la vuelve a mostrar', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Casos />);
+    await screen.findByText('Despido intempestivo');
+
+    await user.press(screen.getByRole('button', { name: 'Cerrados' }));
+    await user.type(screen.getByLabelText('Buscar caso'), 'zzz');
+
+    expect(await screen.findByRole('header', { name: 'Ningún caso coincide' })).toBeOnTheScreen();
+    expect(screen.getByText('No hay casos cerrados con “zzz”.')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Quitar filtros' }));
+    expect(await screen.findByText('Despido intempestivo')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Buscar caso')).toHaveDisplayValue('');
   });
 });
 
