@@ -1,11 +1,13 @@
 import { Canvas, DashPathEffect, Group, Path } from '@shopify/react-native-skia';
+import type { ComponentType } from 'react';
 
 import { colors } from '@/theme';
 
 import { DespuesDeTransicion } from './despues-de-transicion';
 
 // Ilustraciones de "no hay nada aquí" (estado vacío): una carpeta abierta y
-// vacía con una lupa (listas) y un calendario con un reloj (Agenda). Dibujo de línea (sin imagen ni Lottie): unos
+// vacía con una lupa (listas), un calendario con un reloj (Agenda) y hojas con
+// "subir" (Docs). Dibujo de línea (sin imagen ni Lottie): unos
 // pocos trazos vectoriales con el Skia que la app ya trae, así no pesa nada.
 // Es estática: no gasta cuadros en un celular de gama baja.
 
@@ -46,6 +48,46 @@ const cal = {
   brilloReloj: 'M170 19 A9 9 0 0 0 184 8',
   agujas: 'M177 9 L177 14 L181 16',
 };
+
+// Documentos (Docs): dos hojas, la de adelante con la esquina doblada, sus
+// renglones y un trazo que sube hasta "subir" (flecha hacia arriba).
+const doc = {
+  sombra: 'M58 146 L160 146 Q156 154 140 155 Q100 159 64 154 Q58 152 58 146 Z',
+  atras: 'M74 140 L66 70 L118 64 L126 132 Z',
+  hoja: 'M84 146 L82 58 L134 56 L148 70 L150 146 Z',
+  esquina: 'M134 56 L134 70 L148 70',
+  costura: 'M90 140 L88 64 L130 62',
+  renglones: 'M96 84 L138 83 M96 94 L138 93 M96 104 L126 103',
+  firma: 'M96 118 L120 118',
+  vuelta: 'M142 62 C150 42 140 30 150 24 C160 18 170 30 160 34 C152 37 154 24 164 20 L170 18',
+  boton: 'M170 14 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0',
+  brillo: 'M172 19 A10 10 0 0 0 188 8',
+  flecha: 'M180 19 L180 9 M176 13 L180 9 L184 13',
+};
+
+function Documentos() {
+  return (
+    <>
+      <Path path={doc.sombra} color={ACENTO} opacity={0.9} />
+      <Path path={doc.atras} color={PAPEL} />
+      <Path path={doc.atras} {...linea} strokeWidth={1.4} />
+      <Path path={doc.hoja} color={PAPEL} />
+      <Path path={doc.hoja} {...linea} strokeWidth={1.4} />
+      <Path path={doc.esquina} color={colors.acentoClaro} opacity={0.22} />
+      <Path path={doc.esquina} {...linea} strokeWidth={1.4} />
+      <Path path={doc.costura} {...linea} strokeWidth={1}>
+        <DashPathEffect intervals={[3, 3]} />
+      </Path>
+      <Path path={doc.renglones} {...linea} color={colors.verdeAzulado} strokeWidth={1.4} />
+      <Path path={doc.firma} {...linea} strokeWidth={1} />
+      <Path path={doc.vuelta} {...linea} strokeWidth={1.2} />
+      <Path path={doc.boton} color={colors.acentoClaro} opacity={0.22} />
+      <Path path={doc.brillo} {...linea} color={ACENTO} strokeWidth={2.2} />
+      <Path path={doc.boton} {...linea} strokeWidth={1.4} />
+      <Path path={doc.flecha} {...linea} strokeWidth={1.6} />
+    </>
+  );
+}
 
 function Carpeta() {
   return (
@@ -96,19 +138,22 @@ function Calendario() {
   );
 }
 
-export type TemaIlustracion = 'carpeta' | 'agenda';
+export type TemaIlustracion = 'carpeta' | 'agenda' | 'documentos';
+
+const DIBUJOS: Record<TemaIlustracion, ComponentType> = { carpeta: Carpeta, agenda: Calendario, documentos: Documentos };
 
 /** Con `ancho` se escala entera (el alto sale de la proporción). */
 export function IlustracionVacia({ ancho = 240, tema = 'carpeta' }: { ancho?: number; tema?: TemaIlustracion }) {
   const escala = ancho / ANCHO;
   const alto = ALTO * escala;
+  const Dibujo = DIBUJOS[tema];
   return (
     <DespuesDeTransicion style={{ width: ancho, height: alto }}>
       {(aparicion) => (
         <Canvas style={{ width: ancho, height: alto }}>
           {/* El fundido va dentro del dibujo (en Android, un Canvas con opacidad 0 puede quedar en blanco). */}
           <Group opacity={aparicion} transform={[{ scale: escala }]}>
-            {tema === 'agenda' ? <Calendario /> : <Carpeta />}
+            <Dibujo />
           </Group>
         </Canvas>
       )}

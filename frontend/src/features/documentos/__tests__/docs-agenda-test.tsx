@@ -16,7 +16,7 @@ import { consultarCaso, consultarCasos } from '@/features/casos/api';
 import { renderizar } from '@/pruebas/renderizar';
 import { reiniciarAcceso } from '@/services/acceso';
 import { api } from '@/services/api';
-import { reiniciarMock, USUARIO_DEMO } from '@/services/api/mock';
+import { reiniciarMock, USUARIO_DEMO, USUARIO_PERSONAL } from '@/services/api/mock';
 import { useSesion } from '@/services/sesion';
 
 import { consultarDocumento, consultarDocumentos } from '../api';
@@ -71,6 +71,30 @@ describe('Tus documentos', () => {
     expect(screen.getByRole('radio', { name: 'Cuadrícula' })).toBeChecked();
     await user.press(screen.getByRole('button', { name: /^Contrato de trabajo\.pdf/ }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/documento/[id]', params: { id: 'doc-2' } });
+  });
+
+  test('sin documentos: la ilustración, "Aún no hay documentos" y cómo subir', async () => {
+    useSesion.getState().cerrar();
+    useSesion.getState().iniciar(await iniciarSesion(USUARIO_PERSONAL));
+    await renderizar(<Docs />);
+
+    expect(await screen.findByRole('header', { name: 'Aún no hay documentos' })).toBeOnTheScreen();
+    expect(screen.getByText('Toca + para subir el primero.')).toBeOnTheScreen();
+  });
+
+  test('si la búsqueda no encuentra nada lo dice y "Quitar filtros" vuelve a mostrar todo', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Docs />);
+    await screen.findByText('Demanda.pdf');
+
+    await user.press(screen.getByRole('button', { name: 'Pendientes' }));
+    await user.type(screen.getByLabelText('Buscar documento'), 'zzz');
+    expect(await screen.findByRole('header', { name: 'Ningún documento coincide' })).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Quitar filtros' }));
+    expect(await screen.findByText('Demanda.pdf')).toBeOnTheScreen();
+    expect(screen.getByText('Contrato de trabajo.pdf')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Buscar documento')).toHaveDisplayValue('');
   });
 
   test('subir: elige el archivo, pregunta a qué caso va y queda en el caso', async () => {

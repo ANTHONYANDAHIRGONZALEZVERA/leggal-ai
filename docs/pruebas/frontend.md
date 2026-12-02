@@ -876,10 +876,12 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Reglas de cliente | Cédula o RUC según el tipo; correo y teléfono opcionales; contacto solo en empresa |
 | WhatsApp y letras | Número con 593; grupos por letra sin tilde |
 
-### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (16)
+### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (18)
 | Prueba | Qué asegura |
 |---|---|
 | Tus documentos | Lista, filtra Pendientes, busca "contrato", cambia a Cuadrícula y abre el detalle |
+| Sin documentos | Ilustración, "Aún no hay documentos" y "Toca + para subir el primero." |
+| Búsqueda sin resultados | "Ningún documento coincide" y "Quitar filtros" limpia búsqueda y estado |
 | Subir | Elige el archivo, pregunta a qué caso va y queda en el caso (con su evento en la trazabilidad) |
 | Archivo no válido | No sube un .exe ni uno de más de 20 MB, y dice por qué |
 | Servidor (subida) | No da URL para otros tipos y no registra un archivo con una clave que no emitió |
@@ -1115,7 +1117,8 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
   caso" (1; el primer intento cayó en el título de la pantalla y no probaba
   nada, se repitió en el lugar correcto). Agenda: no ordenar por hora al
   agrupar (1), clave del día en UTC en vez de hora local (1) y no mostrar
-  "Día libre" (1). Luego se restauró.
+  "Día libre" (1). Docs: "Quitar filtros" sin limpiar el estado (1) y no
+  mostrar el estado vacío (1). Luego se restauró.
 
 - 2 dic 2026 (Docs, Agenda, Búsqueda y Chat IA): buscar sin esperar (falló 1),
   que el servidor busque documentos sin permiso (1) o acepte 1 letra (1), no

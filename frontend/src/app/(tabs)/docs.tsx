@@ -2,14 +2,17 @@ import { useQuery } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
 import { useDeferredValue, useState } from 'react';
 import { FlatList, ScrollView, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CampoBusqueda } from '@/components/campo-busqueda';
+import { EstadoVacio } from '@/components/estado-vacio';
 import { HojaOpciones } from '@/components/hoja-opciones';
 import { Icono, type NombreIcono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { ChipFiltro } from '@/features/administracion/piezas';
 import { usePuedeEditar } from '@/features/administracion/use-puede';
@@ -20,7 +23,7 @@ import type { EstadoDocumento } from '@/features/documentos/contrato';
 import { filtrarDocumentos, FILTROS_DOCUMENTO } from '@/features/documentos/esquemas';
 import { FilaDocumento, TarjetaDocumento } from '@/features/documentos/piezas';
 import { useSubirDocumento } from '@/features/documentos/use-subir-documento';
-import { colors, fontFamily, gradients, spacing } from '@/theme';
+import { colors, gradients, motion, spacing } from '@/theme';
 
 type Vista = 'lista' | 'cuadricula';
 
@@ -49,6 +52,10 @@ export default function Docs() {
   const todos = documentos.data ?? [];
   const lista = filtrarDocumentos(todos, diferida, estado);
   const cuadricula = vista === 'cuadricula';
+  const quitarFiltros = () => {
+    setBusqueda('');
+    setEstado(null);
+  };
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.sm, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
@@ -56,31 +63,33 @@ export default function Docs() {
       <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
         <TituloDestacado texto="Tus" destacado="documentos" variante="tituloBarra" />
       </View>
-      <CampoBusqueda
-        valor={busqueda}
-        onCambiar={setBusqueda}
-        placeholder="Buscar documento"
-        accessibilityLabel="Buscar documento"
-      />
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: spacing.sm, paddingRight: spacing.md }}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ flex: 1 }}
-          contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md }}>
-          {FILTROS_DOCUMENTO.map((f) => (
-            <ChipFiltro key={f.titulo} texto={f.titulo} elegido={estado === f.estado} onPress={() => setEstado(f.estado)} />
-          ))}
-        </ScrollView>
+      {/* Buscar y cómo verlos en una fila; los filtros debajo, con todo el ancho (no se cruzan). */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md }}>
+        <CampoBusqueda
+          valor={busqueda}
+          onCambiar={setBusqueda}
+          placeholder="Buscar documento"
+          accessibilityLabel="Buscar documento"
+          style={{ flex: 1, marginHorizontal: 0 }}
+        />
         <View
           accessibilityRole="radiogroup"
           accessibilityLabel="Vista"
-          style={{ flexDirection: 'row', gap: 4, padding: 3, borderRadius: 12, backgroundColor: '#E8E3F5' }}>
-          <BotonVista icono="carpeta" titulo="Cuadrícula" elegido={cuadricula} onPress={() => setVista('cuadricula')} />
-          <BotonVista icono="documento" titulo="Lista" elegido={!cuadricula} onPress={() => setVista('lista')} />
+          style={{ flexDirection: 'row', gap: 2, padding: 4, borderRadius: 16, backgroundColor: '#E8E3F5' }}>
+          <BotonVista icono="lista" titulo="Lista" elegido={!cuadricula} onPress={() => setVista('lista')} />
+          <BotonVista icono="cuadricula" titulo="Cuadrícula" elegido={cuadricula} onPress={() => setVista('cuadricula')} />
         </View>
       </View>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0 }}
+        contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
+        {FILTROS_DOCUMENTO.map((f) => (
+          <ChipFiltro key={f.titulo} texto={f.titulo} elegido={estado === f.estado} onPress={() => setEstado(f.estado)} />
+        ))}
+      </ScrollView>
 
       <FlatList
         // Cambiar de columnas pide montar otra lista.
@@ -92,23 +101,25 @@ export default function Docs() {
         columnWrapperStyle={cuadricula ? { gap: 10 } : undefined}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
-        contentContainerStyle={{ gap: 10, padding: spacing.md, paddingBottom: 100 }}
+        contentContainerStyle={{ flexGrow: 1, gap: 10, padding: spacing.md, paddingBottom: 100 }}
         ListEmptyComponent={
-          documentos.data ? (
-            <View style={{ alignItems: 'center', gap: 6, paddingTop: spacing.xl }}>
-              <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold }}>
-                {todos.length === 0 ? 'Aún no hay documentos' : 'Ningún documento coincide'}
-              </Texto>
-              <Texto variante="nota" style={{ textAlign: 'center' }}>
-                {todos.length === 0
-                  ? puedeSubir
-                    ? 'Sube el primero con el botón +.'
-                    : 'Cuando tu equipo suba uno, aparecerá aquí.'
-                  : 'Prueba con otra búsqueda o filtro.'}
-              </Texto>
-            </View>
-          ) : (
+          !documentos.data ? (
             <Texto variante="nota">Cargando…</Texto>
+          ) : todos.length === 0 ? (
+            <EstadoVacio
+              tema="documentos"
+              texto="Aún no hay"
+              destacado="documentos"
+              descripcion={puedeSubir ? 'Toca + para subir el primero.' : 'Cuando tu equipo suba uno, aparecerá aquí.'}
+            />
+          ) : (
+            <EstadoVacio
+              tema="documentos"
+              texto="Ningún documento"
+              destacado="coincide"
+              descripcion="Prueba con otra búsqueda o filtro."
+              accion={{ titulo: 'Quitar filtros', onPress: quitarFiltros }}
+            />
           )
         }
       />
@@ -131,6 +142,7 @@ export default function Docs() {
   );
 }
 
+/** Lo elegido es una capa fija que solo cambia su opacidad (sin repintar el botón). */
 function BotonVista({
   icono,
   titulo,
@@ -142,6 +154,7 @@ function BotonVista({
   elegido: boolean;
   onPress: () => void;
 }) {
+  const reducido = useMovimientoReducido();
   return (
     <Presionable
       accessibilityRole="radio"
@@ -149,15 +162,24 @@ function BotonVista({
       accessibilityState={{ checked: elegido }}
       onPress={onPress}
       hitSlop={4}
-      style={{
-        width: 36,
-        height: 36,
-        borderRadius: 10,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: elegido ? colors.superficie : 'transparent',
-      }}>
-      <Icono nombre={icono} tamano={16} color={elegido ? colors.acento : colors.textoSecundario} />
+      style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          {
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            bottom: 0,
+            left: 0,
+            borderRadius: 12,
+            backgroundColor: colors.superficie,
+            opacity: elegido ? 1 : 0,
+          },
+          !reducido && { transitionProperty: 'opacity', transitionDuration: motion.estado, transitionTimingFunction: 'ease-out' },
+        ]}
+      />
+      <Icono nombre={icono} tamano={18} color={elegido ? colors.acento : colors.textoSecundario} />
     </Presionable>
   );
 }

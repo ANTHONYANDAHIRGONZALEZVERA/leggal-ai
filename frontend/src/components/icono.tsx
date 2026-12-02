@@ -65,6 +65,9 @@ const trazos = {
   ubicacion: { d: 'M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', grosor: 1.9 },
   clip: { d: 'M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5', grosor: 1.9 },
   descargar: { d: 'M12 4v11M7 10l5 5 5-5M5 20h14', grosor: 2 },
+  // Ver en cuadrícula o en lista (Docs).
+  cuadricula: { d: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', grosor: 2 },
+  lista: { d: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', grosor: 2.2 },
   filtro: { d: 'M4 6h16M7 12h10M10 18h4', grosor: 2.2 },
   papelera: { d: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', grosor: 1.9 },
 } as const;
