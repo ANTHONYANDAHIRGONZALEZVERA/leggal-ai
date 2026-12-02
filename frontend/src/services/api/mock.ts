@@ -9,6 +9,8 @@ import { leerCarga, leerVencimiento } from './jwt';
 import { crearRutasCodigos, emitirVerificacion, reiniciarCodigos } from './mock-codigos';
 import { crearRutasAdministracion, olvidarMiembro, otrosAdministradores, reiniciarAdministracion } from './mock-administracion';
 import { crearRutasCuenta, olvidarCuenta, recordarAvisosOnboarding, reiniciarCuenta } from './mock-cuenta';
+import { crearRutasAsistente } from './mock-asistente';
+import { crearRutasDocumentosAgenda, reiniciarSubidas } from './mock-documentos-agenda';
 import { crearRutasTrabajo, reiniciarTrabajo } from './mock-trabajo';
 import {
   crearRutasEmpresas,
@@ -114,6 +116,7 @@ export function reiniciarMock() {
   reiniciarAdministracion();
   reiniciarCuenta();
   reiniciarTrabajo();
+  reiniciarSubidas();
 }
 reiniciarMock();
 
@@ -260,6 +263,9 @@ const codigos = crearRutasCodigos({
   },
 });
 
+/** Lo que necesitan las rutas de datos de trabajo (casos, documentos, agenda, asistente). */
+const trabajo = { responder, fallar, empresaDeSesion: (sid: string) => sesiones.get(sid)?.tid, empresasDe };
+
 const rutasPrivadas: Record<string, ManejadorPrivado> = {
   ...codigos.privadas,
   ...crearRutasEmpresas({
@@ -281,7 +287,10 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
   // Ajustes y Privacidad y datos (propuesta: docs/api/ajustes-privacidad-borrador-frontend.md).
   ...crearRutasCuenta({ responder, fallar, empresasDe, otrosAdministradores, borrarPersona }),
   // Casos y Clientes (propuesta: docs/api/casos-clientes-borrador-frontend.md).
-  ...crearRutasTrabajo({ responder, fallar, empresaDeSesion: (sid) => sesiones.get(sid)?.tid, empresasDe }),
+  ...crearRutasTrabajo(trabajo),
+  // Documentos, Agenda, Búsqueda y Asistente (propuesta: docs/api/docs-agenda-asistente-borrador-frontend.md).
+  ...crearRutasDocumentosAgenda(trabajo),
+  ...crearRutasAsistente(trabajo),
   // Elegir el espacio (B45, docs/api/auth.md): la misma sesión pasa a esa empresa y
   // entrega tokens nuevos con su tid. Solo a un espacio donde es miembro activo.
   [`POST ${RUTAS_AUTH.cambiarEspacio}`]: ({ empresaId }, persona, sid) => {

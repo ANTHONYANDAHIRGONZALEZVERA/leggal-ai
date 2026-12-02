@@ -28,8 +28,18 @@ jest.mock('@react-native-community/netinfo', () => require('@react-native-commun
 // Micrófono (expo-audio): en Jest no hay módulo nativo. Por defecto el permiso
 // todavía se puede pedir; cada prueba cambia la respuesta si necesita otra.
 jest.mock('expo-audio', () => ({
-  getRecordingPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true, status: 'undetermined', expires: 'never' })),
-  requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true, status: 'granted', expires: 'never' })),
+  getRecordingPermissionsAsync: jest.fn(async () => ({
+    granted: false,
+    canAskAgain: true,
+    status: 'undetermined',
+    expires: 'never',
+  })),
+  requestRecordingPermissionsAsync: jest.fn(async () => ({
+    granted: true,
+    canAskAgain: true,
+    status: 'granted',
+    expires: 'never',
+  })),
 }));
 
 // Las decoraciones se pausan cuando su pantalla no está al frente
@@ -69,5 +79,37 @@ jest.mock('@expo/ui', () => {
       isPresented ? createElement(View, { testID: 'hoja' }, children) : null,
     Button: ({ label, onPress }: { label: string; onPress?: () => void }) =>
       createElement(Pressable, { accessibilityRole: 'button', onPress }, createElement(Text, null, label)),
+  };
+});
+
+// Selector de archivos (expo-document-picker): sin módulo nativo en Jest. Por
+// defecto la persona cancela; cada prueba le da el archivo que necesita.
+jest.mock('expo-document-picker', () => ({
+  getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));
+
+// Selector de fecha nativo de @expo/ui: en Jest es un botón que elige la
+// fecha que la prueba deje en `globalThis.__fechaElegida` (o la misma).
+jest.mock('@expo/ui/community/datetime-picker', () => {
+  const { createElement } = require('react');
+  const { Pressable, Text } = require('react-native');
+  return {
+    DateTimePicker: ({
+      value,
+      mode,
+      onValueChange,
+    }: {
+      value: Date;
+      mode: string;
+      onValueChange: (e: unknown, d: Date) => void;
+    }) =>
+      createElement(
+        Pressable,
+        {
+          accessibilityRole: 'button',
+          onPress: () => onValueChange({}, (globalThis as { __fechaElegida?: Date }).__fechaElegida ?? value),
+        },
+        createElement(Text, null, `Confirmar ${mode === 'time' ? 'hora' : 'fecha'}`),
+      ),
   };
 });

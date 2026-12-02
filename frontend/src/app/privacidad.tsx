@@ -20,6 +20,7 @@ import { PALABRA_ELIMINAR } from '@/features/cuenta/contrato';
 import { useGuardarConsentimientos } from '@/features/cuenta/use-cuenta';
 import { ErrorApi } from '@/services/api/errores';
 import { avisar } from '@/services/avisos';
+import { usePreferencias } from '@/services/preferencias';
 import { useSesion } from '@/services/sesion';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
 
@@ -43,6 +44,7 @@ export default function Privacidad() {
       // La cuenta ya no existe: se borra lo guardado y la app vuelve al inicio de sesión.
       cliente.clear();
       useSesion.getState().cerrar();
+      usePreferencias.getState().olvidarBusquedas();
       avisar('Tu cuenta se eliminó', 'exito');
     },
   });

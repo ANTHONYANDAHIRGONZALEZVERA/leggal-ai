@@ -5,7 +5,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { ScrollView, View } from 'react-native';
-import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AvisoError } from '@/components/aviso-error';
@@ -18,20 +17,19 @@ import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { SelectorPestanas } from '@/components/selector-pestanas';
 import { Texto } from '@/components/texto';
-import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 import { EncabezadoAdmin } from '@/features/administracion/piezas';
 import { CLAVES_CLIENTES, consultarClientes } from '@/features/clientes/api';
 import { MATERIAS } from '@/features/onboarding/esquemas';
 import { aplicarErrorApi } from '@/services/api/errores-formulario';
 import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
-import { colors, fontFamily, gradients, MARGEN_PANTALLA, motion, spacing } from '@/theme';
+import { colors, fontFamily, gradients, MARGEN_PANTALLA, spacing } from '@/theme';
 
 import { CLAVES_CASOS, consultarResponsables, crearCaso, editarCaso } from './api';
 import { ESTADOS_CASO, type CambioCaso, type Caso } from './contrato';
 import { esquemaCaso, type DatosCaso } from './esquemas';
-import { Iniciales } from './piezas';
 
+import { SelectorResponsable } from './selector-responsable';
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/casos'));
 const CAMPOS = ['titulo', 'materia', 'estado', 'clienteId', 'responsableId', 'numeroJudicial', 'descripcion'] as const;
 
@@ -49,7 +47,6 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
   const { top, bottom } = useSafeAreaInsets();
   const cliente = useQueryClient();
   const yo = useSesion((s) => s.usuario?.id);
-  const reducido = useMovimientoReducido();
   const [errorGeneral, setErrorGeneral] = useState<string>();
   const [eligiendoCliente, setEligiendoCliente] = useState(false);
   // Si su rol no ve clientes, el selector queda vacío (sin "No tienes permiso" de toda la pantalla).
@@ -190,52 +187,11 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
 
           <View style={{ gap: 8 }}>
             <Texto variante="etiqueta">Responsable</Texto>
-            <View
-              accessibilityRole="radiogroup"
-              accessibilityLabel="Responsable"
-              style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-              {(responsables.data ?? []).map((r) => {
-                const elegido = r.id === responsableId;
-                return (
-                  <Presionable
-                    key={r.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: elegido }}
-                    accessibilityLabel={r.nombre}
-                    onPress={() => setValue('responsableId', r.id, { shouldDirty: true, shouldValidate: true })}
-                    style={{ alignItems: 'center', gap: 4, width: 64 }}>
-                    <View style={{ padding: 4 }}>
-                      <Iniciales nombre={r.nombre} tamano={40} />
-                      {/* El aro es una capa fija que solo cambia su opacidad (regla de selección de fluidez). */}
-                      <Animated.View
-                        pointerEvents="none"
-                        style={[
-                          {
-                            position: 'absolute',
-                            inset: 0,
-                            borderRadius: 24,
-                            borderWidth: 2,
-                            borderColor: colors.acento,
-                            opacity: elegido ? 1 : 0,
-                          },
-                          !reducido && {
-                            transitionProperty: 'opacity',
-                            transitionDuration: motion.estado,
-                            transitionTimingFunction: 'ease-out',
-                          },
-                        ]}
-                      />
-                    </View>
-                    <Texto
-                      variante="nota"
-                      numberOfLines={1}
-                      style={{ fontSize: 11, color: elegido ? colors.acento : colors.textoSecundario }}>
-                      {r.nombre.split(' ')[0]}
-                    </Texto>
-                  </Presionable>
-                );
-              })}
-            </View>
+            <SelectorResponsable
+              personas={responsables.data ?? []}
+              valor={responsableId}
+              onCambiar={(id) => setValue('responsableId', id, { shouldDirty: true, shouldValidate: true })}
+            />
             {errors.responsableId && (
               <Texto variante="nota" style={{ color: colors.error }}>
                 {errors.responsableId.message}

@@ -105,6 +105,14 @@ function Navegacion() {
         <Stack.Screen name="caso/[id]" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="caso/nuevo" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="caso/editar/[id]" options={{ animation: 'ios_from_right' }} />
+        {/* Documentos, Agenda, Búsqueda y Asistente (las listas de Docs y Agenda son pestañas). */}
+        <Stack.Screen name="documento/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="actividad/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="actividad/nueva" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="actividad/editar/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="busqueda" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="chat" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="historial-chats" options={{ animation: 'ios_from_right' }} />
       </Stack.Protected>
     </Stack>
   );

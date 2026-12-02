@@ -1,6 +1,7 @@
 import { api } from '@/services/api';
 import { RUTAS_AUTH, type RespuestaSesionApi, type RespuestaYoApi, type UsuarioApi } from '@/services/api/contrato';
 import { useSesion } from '@/services/sesion';
+import { usePreferencias } from '@/services/preferencias';
 
 import type { DatosInicioSesion, DatosRegistro } from './esquemas';
 
@@ -56,5 +57,7 @@ export async function cerrarSesion() {
     // Ver arriba: el cierre local no depende del servidor.
   } finally {
     cerrar();
+    // Lo buscado puede tener nombres de clientes: no queda para otra cuenta en este teléfono.
+    usePreferencias.getState().olvidarBusquedas();
   }
 }

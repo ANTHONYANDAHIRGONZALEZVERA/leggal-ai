@@ -1,4 +1,4 @@
-import type { CambioCaso, Caso, CasoResumen, EventoCaso, PersonaRef } from '@/features/casos/contrato';
+import type { CambioCaso, Caso, CasoResumen } from '@/features/casos/contrato';
 import { esquemaCaso } from '@/features/casos/esquemas';
 import type { CambioCliente, Cliente, ClienteResumen } from '@/features/clientes/contrato';
 import { esquemaCliente } from '@/features/clientes/esquemas';
@@ -6,11 +6,12 @@ import { esquemaCliente } from '@/features/clientes/esquemas';
 import type { RespuestaTransporte } from './cliente';
 import type { EmpresaApi } from './contrato';
 import { equipoActivo, exigirPermiso, negado } from './mock-administracion';
+import { datosDe, nuevoId, reiniciarDatos, type CasoGuardado, type ClienteGuardado } from './mock-datos';
 
 // Casos y Clientes en la API simulada, según
-// docs/api/casos-clientes-borrador-frontend.md. Cada empresa tiene los suyos:
-// ACCONS arranca con los del diseño y las demás, vacías. Cada ruta revisa el
-// permiso del rol en "casos" o "clientes" (ver para leer, editar para cambiar).
+// docs/api/casos-clientes-borrador-frontend.md. Los datos viven en
+// mock-datos.ts. Cada ruta revisa el permiso del rol en "casos" o "clientes"
+// (ver para leer, editar para cambiar).
 
 type Cuerpo = Record<string, unknown>;
 type Persona = { id: string; nombre: string; nombreVisible: string | null };
@@ -22,167 +23,19 @@ export type HerramientasTrabajo = {
   empresasDe: (usuarioId: string) => EmpresaApi[];
 };
 
-type CasoGuardado = Omit<Caso, 'cliente' | 'responsable'> & { clienteId: string | null; responsable: PersonaRef };
-type ClienteGuardado = Omit<Cliente, 'totalCasos' | 'casos'>;
+/** Lo usan las pruebas y mock.ts: vuelve a los datos del diseño. */
+export const reiniciarTrabajo = reiniciarDatos;
 
-const ACCONS = 'emp-accons';
-const DIA = 24 * 60 * 60 * 1000;
+const casosDe = (empresaId: string) => datosDe(empresaId).casos;
+const clientesDe = (empresaId: string) => datosDe(empresaId).clientes;
 
-let casos = new Map<string, CasoGuardado[]>();
-let clientes = new Map<string, ClienteGuardado[]>();
-let contador = 0;
-
-function datosAccons() {
-  const ahora = Date.now();
-  const fecha = (dias: number) => new Date(ahora + dias * DIA).toISOString();
-  const cliente = (
-    id: string,
-    tipo: 'persona' | 'empresa',
-    nombre: string,
-    identificacion: string,
-    extra: Partial<ClienteGuardado> = {},
-  ): ClienteGuardado => ({
-    id,
-    tipo,
-    nombre,
-    identificacion,
-    contactoPrincipal: null,
-    correo: null,
-    telefono: null,
-    direccion: null,
-    notas: null,
-    responsable: null,
-    creadoEn: '2025-03-10T15:00:00.000Z',
-    ...extra,
-  });
-  const maria = { id: 'usr-mflopez', nombre: 'María Fernanda López' };
-  const carlos = { id: 'usr-candrade', nombre: 'Carlos Andrade' };
-  const demo = { id: 'usr-demo', nombre: 'Usuario Demo' };
-  const listaClientes = [
-    cliente('cli-1', 'persona', 'Pedro Salinas', '1712345675', {
-      correo: 'pedro.salinas@gmail.com',
-      telefono: '+593 99 456 7812',
-      direccion: 'Av. Amazonas N24-12, Quito',
-      responsable: maria,
-    }),
-    cliente('cli-2', 'empresa', 'Inmobiliaria Los Andes Cía. Ltda.', '1792345678001', {
-      contactoPrincipal: 'Gabriela Mora',
-      correo: 'legal@losandes.ec',
-      telefono: '+593 2 245 9087',
-      responsable: carlos,
-    }),
-    cliente('cli-3', 'empresa', 'Textiles del Pacífico S.A.', '0991234567001', {
-      contactoPrincipal: 'Raúl Vera',
-      correo: 'gerencia@textilespacifico.ec',
-      responsable: demo,
-    }),
-    cliente('cli-4', 'empresa', 'Comercial Andina S.A.', '1791234567001', {
-      contactoPrincipal: 'Lorena Paz',
-      responsable: maria,
-    }),
-    cliente('cli-5', 'persona', 'Ana María Rivas', '0908765431', { telefono: '0987654321' }),
-    cliente('cli-6', 'persona', 'Lucía Cevallos', '0104567896'),
-  ];
-  const evento = (
-    id: string,
-    tipo: EventoCaso['tipo'],
-    titulo: string,
-    dias: number,
-    autor: string | null,
-    detalle: string | null = null,
-  ): EventoCaso => ({
-    id,
-    tipo,
-    titulo,
-    detalle,
-    fecha: fecha(dias),
-    autor,
-  });
-  const caso = (
-    c: Omit<CasoGuardado, 'creadoEn' | 'actualizadoEn' | 'eventos'> & { eventos?: EventoCaso[]; hace: number },
-  ): CasoGuardado => {
-    const { hace, eventos, ...resto } = c;
-    return {
-      ...resto,
-      creadoEn: fecha(-hace - 30),
-      actualizadoEn: fecha(-hace),
-      eventos: eventos ?? [evento(`${c.id}-e1`, 'creado', 'Caso creado', -hace - 30, c.responsable.nombre)],
-    };
-  };
-  const listaCasos = [
-    caso({
-      id: 'cas-0142',
-      numero: '0142',
-      titulo: 'Despido intempestivo',
-      materia: 'laboral',
-      estado: 'en_tramite',
-      clienteId: 'cli-1',
-      responsable: maria,
-      proximoPlazo: { titulo: 'Contestar la demanda', fecha: fecha(2) },
-      numeroJudicial: '17371-2026-00412',
-      descripcion:
-        'El trabajador fue despedido sin aviso tras 6 años. Se reclama la indemnización del artículo 188 del Código del Trabajo y los haberes pendientes.',
-      hace: 0.1,
-      eventos: [
-        evento('e4', 'plazo', 'Plazo: contestar la demanda', 2, null, 'Vence en el juzgado de trabajo'),
-        evento('e3', 'documento', 'Se agregó "Acta de finiquito.pdf"', -1, 'María Fernanda López'),
-        evento('e2', 'audiencia', 'Audiencia preliminar fijada', -5, 'Carlos Andrade', 'Unidad Judicial de Trabajo de Quito'),
-        evento('e1', 'creado', 'Caso creado', -20, 'María Fernanda López'),
-      ],
-    }),
-    caso({
-      id: 'cas-0138',
-      numero: '0138',
-      titulo: 'Terminación de arrendamiento',
-      materia: 'civil',
-      estado: 'pendiente',
-      clienteId: 'cli-2',
-      responsable: carlos,
-      proximoPlazo: null,
-      numeroJudicial: null,
-      descripcion: 'El arrendatario dejó de pagar 4 meses. Se busca terminar el contrato y recuperar el local.',
-      hace: 2,
-    }),
-    caso({
-      id: 'cas-0131',
-      numero: '0131',
-      titulo: 'Reclamo administrativo',
-      materia: 'tributario',
-      estado: 'en_tramite',
-      clienteId: 'cli-3',
-      responsable: demo,
-      proximoPlazo: { titulo: 'Audiencia en el SRI', fecha: fecha(6) },
-      numeroJudicial: null,
-      descripcion: 'Reclamo por la glosa del impuesto a la renta 2024.',
-      hace: 4,
-    }),
-    caso({
-      id: 'cas-0119',
-      numero: '0119',
-      titulo: 'Reforma de estatutos',
-      materia: 'societario',
-      estado: 'cerrado',
-      clienteId: 'cli-4',
-      responsable: maria,
-      proximoPlazo: null,
-      numeroJudicial: null,
-      descripcion: null,
-      hace: 30,
-    }),
-  ];
-  return { listaCasos, listaClientes };
+/** El próximo plazo o audiencia sin cumplir del caso (también si ya venció): sale de su agenda. */
+export function proximoPlazo(empresaId: string, casoId: string): CasoResumen['proximoPlazo'] {
+  const pendientes = datosDe(empresaId)
+    .actividades.filter((a) => a.casoId === casoId && !a.completada && (a.tipo === 'plazo' || a.tipo === 'audiencia'))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+  return pendientes[0] ? { titulo: pendientes[0].titulo, fecha: pendientes[0].fecha } : null;
 }
-
-export function reiniciarTrabajo() {
-  const { listaCasos, listaClientes } = datosAccons();
-  casos = new Map([[ACCONS, listaCasos]]);
-  clientes = new Map([[ACCONS, listaClientes]]);
-  contador = 0;
-}
-reiniciarTrabajo();
-
-const casosDe = (empresaId: string) => casos.get(empresaId) ?? [];
-const clientesDe = (empresaId: string) => clientes.get(empresaId) ?? [];
 
 export function crearRutasTrabajo(h: HerramientasTrabajo) {
   const { responder, fallar } = h;
@@ -199,7 +52,7 @@ export function crearRutasTrabajo(h: HerramientasTrabajo) {
       estado: c.estado,
       cliente: cliente ? { id: cliente.id, nombre: cliente.nombre } : null,
       responsable: c.responsable,
-      proximoPlazo: c.proximoPlazo,
+      proximoPlazo: proximoPlazo(empresaId, c.id),
       actualizadoEn: c.actualizadoEn,
     };
   }
@@ -315,16 +168,15 @@ export function crearRutasTrabajo(h: HerramientasTrabajo) {
       const autor = persona.nombreVisible ?? persona.nombre;
       const nuevo: CasoGuardado = {
         ...resto,
-        id: `cas-${numero}-${++contador}`,
+        id: nuevoId(`cas-${numero}`),
         numero,
         clienteId,
         responsable,
-        proximoPlazo: null,
         creadoEn: ahora,
         actualizadoEn: ahora,
-        eventos: [{ id: `ev-${contador}`, tipo: 'creado', titulo: 'Caso creado', detalle: null, fecha: ahora, autor }],
+        eventos: [{ id: nuevoId('ev'), tipo: 'creado', titulo: 'Caso creado', detalle: null, fecha: ahora, autor }],
       };
-      casos.set(g.empresaId, [nuevo, ...lista]);
+      lista.unshift(nuevo);
       return responder(201, detalleCaso(nuevo, g.empresaId));
     },
     'PATCH /cases/:id': (cuerpo: Cuerpo, persona: Persona, sid: string) => {
@@ -341,7 +193,7 @@ export function crearRutasTrabajo(h: HerramientasTrabajo) {
       if (resto.estado !== caso.estado) {
         const de = { en_tramite: 'En trámite', pendiente: 'Pendiente', cerrado: 'Cerrado' };
         caso.eventos.unshift({
-          id: `ev-${++contador}`,
+          id: nuevoId('ev'),
           tipo: 'estado',
           titulo: `Estado: ${de[caso.estado]} → ${de[resto.estado]}`,
           detalle: null,
@@ -378,11 +230,11 @@ export function crearRutasTrabajo(h: HerramientasTrabajo) {
       if ('error' in leido) return leido.error;
       const nuevo: ClienteGuardado = {
         ...leido.cambio,
-        id: `cli-n${++contador}`,
+        id: nuevoId('cli'),
         responsable: { id: persona.id, nombre: persona.nombreVisible ?? persona.nombre },
         creadoEn: new Date().toISOString(),
       };
-      clientes.set(g.empresaId, [...clientesDe(g.empresaId), nuevo]);
+      clientesDe(g.empresaId).push(nuevo);
       return responder(201, detalleCliente(nuevo, g.empresaId));
     },
     'PATCH /clients/:id': (cuerpo: Cuerpo, persona: Persona, sid: string) => {

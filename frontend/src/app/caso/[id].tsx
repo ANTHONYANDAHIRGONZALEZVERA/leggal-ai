@@ -17,6 +17,9 @@ import { CLAVES_CASOS, consultarCaso } from '@/features/casos/api';
 import type { Caso, EventoCaso, TipoEvento } from '@/features/casos/contrato';
 import { fechaCorta, textoPlazo, tituloMateria } from '@/features/casos/esquemas';
 import { EtiquetaEstado } from '@/features/casos/piezas';
+import { CLAVES_DOCUMENTOS, consultarDocumentos } from '@/features/documentos/api';
+import { FilaDocumento } from '@/features/documentos/piezas';
+import { useSubirDocumento } from '@/features/documentos/use-subir-documento';
 import { avisar } from '@/services/avisos';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
 
@@ -89,24 +92,7 @@ export default function DetalleCaso() {
             />
             {pestana === 'resumen' && <Resumen caso={caso} />}
             {pestana === 'trazabilidad' && <Trazabilidad eventos={caso.eventos} />}
-            {pestana === 'documentos' && (
-              <View
-                style={{
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: spacing.lg,
-                  borderRadius: 18,
-                  backgroundColor: colors.superficie,
-                }}>
-                <Icono nombre="documento" tamano={26} color={colors.acento} />
-                <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold }}>
-                  Aún no hay documentos
-                </Texto>
-                <Texto variante="nota" style={{ textAlign: 'center' }}>
-                  Adjuntar y ver documentos del caso llega con la biblioteca de Docs.
-                </Texto>
-              </View>
-            )}
+            {pestana === 'documentos' && <DocumentosDelCaso casoId={caso.id} />}
           </ScrollView>
           <View
             style={{
@@ -129,7 +115,7 @@ export default function DetalleCaso() {
               variante="morado"
               icono="chispa"
               iconoAlInicio
-              onPress={() => avisar('Preguntar a la IA: llega pronto')}
+              onPress={() => router.push({ pathname: '/chat', params: { casoId: caso.id } })}
               style={{ flex: 1.4 }}
             />
           </View>
@@ -261,6 +247,48 @@ function Trazabilidad({ eventos }: { eventos: EventoCaso[] }) {
           </View>
         </View>
       ))}
+    </View>
+  );
+}
+
+/** Documentos del caso y "Subir documento" (va directo a este caso). */
+function DocumentosDelCaso({ casoId }: { casoId: string }) {
+  const puedeSubir = usePuedeEditar('documentos');
+  const subir = useSubirDocumento({ casoId });
+  // Si su rol no ve documentos, la pestaña lo dice sin mandar a "No tienes permiso".
+  const documentos = useQuery({
+    queryKey: CLAVES_DOCUMENTOS.delCaso(casoId),
+    queryFn: () => consultarDocumentos(casoId),
+    meta: { accesoPropio: true },
+  });
+  return (
+    <View style={{ gap: 10 }}>
+      {documentos.isError && (
+        <Texto variante="nota" style={{ textAlign: 'center', paddingVertical: spacing.md }}>
+          No se pudieron ver los documentos del caso.
+        </Texto>
+      )}
+      {documentos.data?.length === 0 && (
+        <View style={{ alignItems: 'center', gap: 6, padding: spacing.lg, borderRadius: 18, backgroundColor: colors.superficie }}>
+          <Icono nombre="documento" tamano={26} color={colors.acento} />
+          <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold }}>
+            Aún no hay documentos
+          </Texto>
+        </View>
+      )}
+      {documentos.data?.map((d) => (
+        <FilaDocumento key={d.id} documento={d} />
+      ))}
+      {puedeSubir && (
+        <Boton
+          titulo="Subir documento"
+          variante="blanco"
+          icono="clip"
+          iconoAlInicio
+          cargando={subir.subiendo}
+          onPress={() => void subir.elegir()}
+        />
+      )}
     </View>
   );
 }

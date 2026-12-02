@@ -3,7 +3,8 @@ import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from '
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
 
-import Inicio, { AVISO_ASISTENTE, AVISO_VOZ } from '@/app/(tabs)/inicio';
+import Inicio from '@/app/(tabs)/inicio';
+import { AVISO_VOZ } from '@/features/asistente/piezas';
 import { DURACION_AVISO_MS } from '@/components/aviso-flotante';
 import { iniciarSesion } from '@/features/auth/api';
 import { crearEmpresa, solicitarAcceso } from '@/features/empresas/api';
@@ -26,7 +27,11 @@ jest.mock('expo-router', () => ({ router: { navigate: jest.fn(), push: jest.fn()
 // La entrada usa la espera real de la transición (en una pestaña, el respaldo de 400 ms).
 jest.unmock('@/components/use-tras-transicion');
 
-const PREFERENCIAS = { usos: ['resumir_documentos' as const], canal: 'ambos' as const, notificaciones: { plazos: false, resumenDiario: false } };
+const PREFERENCIAS = {
+  usos: ['resumir_documentos' as const],
+  canal: 'ambos' as const,
+  notificaciones: { plazos: false, resumenDiario: false },
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -122,18 +127,26 @@ describe('Inicio', () => {
     expect(router.push).toHaveBeenCalledWith('/espacios');
   });
 
-  test.each([
-    ['la lupa', () => screen.getByRole('button', { name: 'Buscar' }), 'La búsqueda llega pronto'],
-    ['la campana', () => screen.getByRole('button', { name: 'Notificaciones' }), 'Las notificaciones llegan pronto'],
-  ])('%s avisa que llega pronto', async (_que, boton, mensaje) => {
+  test('la lupa abre la búsqueda', async () => {
     await entrar(USUARIO_DEMO);
     const user = userEvent.setup();
     await renderizar(<Inicio />);
     await screen.findByText('ACCONS S.A.S.');
 
-    await user.press(boton());
+    await user.press(screen.getByRole('button', { name: 'Buscar' }));
 
-    expect(await screen.findByText(mensaje)).toBeOnTheScreen();
+    expect(router.push).toHaveBeenCalledWith('/busqueda');
+  });
+
+  test('la campana avisa que llega pronto', async () => {
+    await entrar(USUARIO_DEMO);
+    const user = userEvent.setup();
+    await renderizar(<Inicio />);
+    await screen.findByText('ACCONS S.A.S.');
+
+    await user.press(screen.getByRole('button', { name: 'Notificaciones' }));
+
+    expect(await screen.findByText('Las notificaciones llegan pronto')).toBeOnTheScreen();
   });
 
   test('el aviso se va solo', async () => {
@@ -143,12 +156,12 @@ describe('Inicio', () => {
     // Relojes simulados recién aquí: la API simulada también usa setTimeout.
     jest.useFakeTimers();
     try {
-      await fireEvent.press(screen.getByRole('button', { name: 'Buscar' }));
-      expect(screen.getByText('La búsqueda llega pronto')).toBeOnTheScreen();
+      await fireEvent.press(screen.getByRole('button', { name: 'Notificaciones' }));
+      expect(screen.getByText('Las notificaciones llegan pronto')).toBeOnTheScreen();
 
       await act(() => jest.advanceTimersByTime(DURACION_AVISO_MS));
 
-      expect(screen.queryByText('La búsqueda llega pronto')).not.toBeOnTheScreen();
+      expect(screen.queryByText('Las notificaciones llegan pronto')).not.toBeOnTheScreen();
     } finally {
       jest.useRealTimers();
     }
@@ -226,18 +239,18 @@ const PERMISO = {
 
 const microfono = () => screen.getByRole('button', { name: 'Hablar con el asistente' });
 
-// El asistente y la voz llegan después del plan actual: la caja y el
-// micrófono avisan que llegan pronto. El permiso de micrófono se pide solo la
+// La caja abre el chat del asistente; la voz llega después: el micrófono
+// avisa que llega pronto. El permiso de micrófono se pide solo la
 // primera vez que se toca el micrófono, explicando antes para qué es.
 describe('Caja de pregunta y micrófono', () => {
-  test('tocar la caja avisa que el asistente llega pronto', async () => {
+  test('tocar la caja abre el chat del asistente', async () => {
     const user = userEvent.setup();
     await entrar(USUARIO_DEMO);
     await renderizar(<Inicio />);
 
     await user.press(screen.getByRole('button', { name: 'Pregunta sobre tus casos' }));
 
-    expect(screen.getByText(AVISO_ASISTENTE)).toBeOnTheScreen();
+    expect(router.push).toHaveBeenCalledWith('/chat');
   });
 
   test('la primera vez explica para qué es antes de pedir el permiso; al permitir, avisa que la voz llega pronto', async () => {
@@ -314,7 +327,9 @@ describe('Caja de pregunta y micrófono', () => {
     await user.press(microfono());
 
     expect(await screen.findByText('Abrir Ajustes')).toBeOnTheScreen();
-    expect(screen.getByText('El micrófono está desactivado para Leggal AI. Actívalo en los Ajustes del teléfono.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('El micrófono está desactivado para Leggal AI. Actívalo en los Ajustes del teléfono.'),
+    ).toBeOnTheScreen();
     expect(requestRecordingPermissionsAsync).not.toHaveBeenCalled();
   });
 });

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Modal, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -11,7 +12,9 @@ import { Icono } from '@/components/icono';
 import { Ondas } from '@/components/ondas';
 import { PantallaPermiso, type PuntoPermiso } from '@/components/pantalla-permiso';
 import { Texto } from '@/components/texto';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 import { useTrasTransicion } from '@/components/use-tras-transicion';
+import { AVISO_VOZ } from '@/features/asistente/piezas';
 import { CajaPregunta } from '@/features/inicio/caja-pregunta';
 import { EncabezadoInicio } from '@/features/inicio/encabezado-inicio';
 import { useEspacioActivo } from '@/features/inicio/espacio';
@@ -21,12 +24,8 @@ import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, destacado, fontFamily, gradients, motion } from '@/theme';
 import { iniciales, primerNombre } from '@/utils/texto';
-import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
 const ALTO_ESCENA = 262;
-
-export const AVISO_ASISTENTE = 'El asistente llega pronto';
-export const AVISO_VOZ = 'Las consultas por voz llegan pronto';
 
 // Para qué se usa el micrófono, antes de pedir el permiso (diseño PermisoSistema).
 const PUNTOS_MICROFONO: PuntoPermiso[] = [
@@ -148,7 +147,7 @@ export default function Inicio() {
           </Aparecer>
 
           <View style={{ flex: 1, minHeight: 16 }} />
-          <CajaPregunta onPreguntar={() => avisar(AVISO_ASISTENTE)} onMicrofono={() => void microfono.tocar()} />
+          <CajaPregunta onPreguntar={() => router.push('/chat')} onMicrofono={() => void microfono.tocar()} />
         </ScrollView>
       </Animated.View>
 

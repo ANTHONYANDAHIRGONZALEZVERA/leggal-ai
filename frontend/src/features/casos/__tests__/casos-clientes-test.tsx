@@ -53,7 +53,9 @@ describe('Tus casos', () => {
 
     expect(await screen.findByText('Despido intempestivo')).toBeOnTheScreen();
     expect(screen.getByText('4 casos · Más recientes')).toBeOnTheScreen();
-    expect(screen.getByText('Contestar la demanda · En 2 días')).toBeOnTheScreen();
+    // El próximo plazo sale de la agenda del caso (también los vencidos).
+    expect(screen.getByText('Audiencia preliminar · En 2 días')).toBeOnTheScreen();
+    expect(screen.getByText('Presentar escrito de pruebas · Venció ayer')).toBeOnTheScreen();
 
     await user.type(screen.getByLabelText('Buscar caso'), 'N.º 0138');
     await waitFor(() => expect(screen.queryByText('Despido intempestivo')).not.toBeOnTheScreen());
@@ -68,7 +70,7 @@ describe('Tus casos', () => {
     expect(router.push).toHaveBeenCalledWith({ pathname: '/caso/[id]', params: { id: 'cas-0119' } });
   });
 
-  test('ordenar por plazo pone primero el que vence antes', async () => {
+  test('ordenar por plazo pone primero el vencido y luego el que vence antes', async () => {
     const user = userEvent.setup();
     await renderizar(<Casos />);
     await screen.findByText('Despido intempestivo');
@@ -76,8 +78,12 @@ describe('Tus casos', () => {
     await user.press(screen.getByRole('button', { name: 'Ordenar: Más recientes' }));
     await user.press(within(screen.getByTestId('hoja')).getByRole('button', { name: 'Plazo más cercano' }));
     const tarjetas = screen.getAllByRole('button', { name: /^Caso \d+/ });
-    expect(tarjetas[0]).toHaveProp('accessibilityLabel', expect.stringContaining('Caso 0142'));
-    expect(tarjetas[1]).toHaveProp('accessibilityLabel', expect.stringContaining('Caso 0131'));
+    expect(tarjetas.map((t) => t.props.accessibilityLabel.slice(0, 9))).toEqual([
+      'Caso 0138',
+      'Caso 0142',
+      'Caso 0131',
+      'Caso 0119',
+    ]);
   });
 
   test('"Nuevo caso" abre el formulario; quien solo puede ver no lo tiene y el servidor tampoco lo deja', async () => {
@@ -118,8 +124,10 @@ describe('Detalle del caso', () => {
     await user.press(screen.getByRole('tab', { name: 'Trazabilidad' }));
     expect(screen.getByText('Audiencia preliminar fijada')).toBeOnTheScreen();
 
+    await user.press(screen.getByRole('button', { name: 'Ver grafo' }));
+    expect(await screen.findByText('Grafo del caso: llega pronto')).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Preguntar a la IA' }));
-    expect(await screen.findByText('Preguntar a la IA: llega pronto')).toBeOnTheScreen();
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/chat', params: { casoId: 'cas-0142' } });
 
     await user.press(screen.getByRole('button', { name: 'Editar caso' }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/caso/editar/[id]', params: { id: 'cas-0142' } });
