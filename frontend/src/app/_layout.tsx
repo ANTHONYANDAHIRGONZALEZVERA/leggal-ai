@@ -7,7 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AvisosAnfitrion } from '@/components/aviso-flotante';
 import { conectarConsultasALaRed } from '@/services/conexion';
-import { crearClienteConsultas } from '@/services/consultas';
+import { crearClienteConsultas, vaciarAlCambiarDeCuenta } from '@/services/consultas';
 import { marcarAppAbierta } from '@/services/entrada';
 import { useAcceso, useSesionLeida } from '@/services/sesion';
 import { useSesionAlDia } from '@/services/sesion-al-abrir';
@@ -27,6 +27,8 @@ export default function RootLayout() {
   const sesionAlDia = useSesionAlDia(sesionLeida);
   // Un solo cliente de consultas durante toda la vida de la app.
   const [clienteConsultas] = useState(crearClienteConsultas);
+  // Lo de una cuenta no queda a la vista de la siguiente en este teléfono.
+  useEffect(() => vaciarAlCambiarDeCuenta(clienteConsultas), [clienteConsultas]);
   // Si una fuente falla se sigue con la del sistema en vez de bloquear la app.
   const listo = (fuentesCargadas || errorFuentes !== null) && sesionAlDia;
 

@@ -920,6 +920,12 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Sin coincidencias | "Ninguna conversación coincide." |
 | Reglas | `resaltar`, `cuando`/`grupoDe` y `agruparHistorial` |
 
+### Cambio de cuenta: `src/services/__tests__/cambio-de-cuenta-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Demo → Personal | Con la misma caché, después de cerrar sesión y entrar como Personal, Casos y Docs salen vacíos (no los de la demo) |
+| Cuándo se vacía | Al cerrar sesión y al entrar con otra cuenta; renovar el token de la misma persona no la vacía |
+
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
 | Prueba | Qué asegura |
@@ -1118,7 +1124,9 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
   nada, se repitió en el lugar correcto). Agenda: no ordenar por hora al
   agrupar (1), clave del día en UTC en vez de hora local (1) y no mostrar
   "Día libre" (1). Docs: "Quitar filtros" sin limpiar el estado (1) y no
-  mostrar el estado vacío (1). Luego se restauró.
+  mostrar el estado vacío (1). Cambio de cuenta: no vaciar la caché (fallaron
+  2; Personal veía los casos de la demo) y vaciarla también al renovar el
+  token (1). Luego se restauró.
 
 - 2 dic 2026 (Docs, Agenda, Búsqueda y Chat IA): buscar sin esperar (falló 1),
   que el servidor busque documentos sin permiso (1) o acepte 1 letra (1), no

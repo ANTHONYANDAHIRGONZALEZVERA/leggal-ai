@@ -1,6 +1,7 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
 import { reaccionarAlAcceso, valeReintentar } from './acceso';
+import { useSesion } from './sesion';
 
 // Caché de datos del servidor (TanStack Query) para toda la app.
 export function crearClienteConsultas() {
@@ -30,4 +31,21 @@ export function crearClienteConsultas() {
     },
   });
   return cliente;
+}
+
+/**
+ * Vacía la caché cuando cambia la persona: al cerrar sesión (a mano, por
+ * vencerse o porque la revocaron) o al entrar con otra cuenta. Sin esto, la
+ * cuenta siguiente en el mismo teléfono veía hasta 5 minutos los casos,
+ * documentos y empresas de la anterior. Renovar el token de la misma persona
+ * no la vacía. Devuelve cómo dejar de escuchar.
+ */
+export function vaciarAlCambiarDeCuenta(cliente: QueryClient) {
+  let anterior = useSesion.getState().usuario?.id ?? null;
+  return useSesion.subscribe(({ usuario }) => {
+    const actual = usuario?.id ?? null;
+    if (actual === anterior) return;
+    if (anterior) cliente.clear();
+    anterior = actual;
+  });
 }
