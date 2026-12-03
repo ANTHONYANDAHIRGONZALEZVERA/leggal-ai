@@ -148,6 +148,39 @@ describe('API simulada: recuperar la contraseña (B28)', () => {
     });
   });
 
+  test('con o sin cuenta, reset responde igual: sin pedir código, después de pedirlo y al agotar los intentos', async () => {
+    const intento = (correo: string, codigo = '000000') => restablecer({ correo, codigo, contrasena: 'NuevaClave2026!' });
+    const otro = 'nadie@ejemplo.com';
+
+    // Sin haber llamado a forgot (o con el código vencido): 410 en los dos.
+    const sinPedir = await intento(USUARIO_DEMO.correo);
+    expect(sinPedir).toMatchObject({ estado: 410, datos: { codigo: 'CODIGO_EXPIRADO' } });
+    expect(await intento(otro)).toEqual(sinPedir);
+
+    // Con un código vigente, uno equivocado: 400 en los dos (y cuenta el intento).
+    await olvide(USUARIO_DEMO.correo);
+    await olvide(otro);
+    const equivocado = await intento(USUARIO_DEMO.correo);
+    expect(equivocado).toMatchObject({ estado: 400, datos: { codigo: 'CODIGO_INCORRECTO' } });
+    expect(await intento(otro)).toEqual(equivocado);
+
+    // Hasta 5 intentos fallidos; el sexto es 429 en los dos.
+    for (let i = 1; i < INTENTOS_POR_CODIGO; i++) {
+      await intento(USUARIO_DEMO.correo);
+      await intento(otro);
+    }
+    const bloqueado = await intento(USUARIO_DEMO.correo);
+    expect(bloqueado).toMatchObject({ estado: 429, datos: { codigo: 'DEMASIADOS_INTENTOS' } });
+    expect(await intento(otro)).toEqual(bloqueado);
+
+    // Vencido después de pedirlo: 410 en los dos.
+    await olvide(USUARIO_DEMO.correo);
+    vencerCodigos();
+    const vencido = await intento(USUARIO_DEMO.correo);
+    expect(vencido).toMatchObject({ estado: 410 });
+    expect(await intento(otro)).toEqual(vencido);
+  });
+
   test('una cuenta que no existe nunca puede restablecer', async () => {
     await olvide('nadie@empresa.com');
 

@@ -55,6 +55,10 @@ Dos pasos: el correo, y luego el código más la contraseña nueva.
 Cuerpo: `{ "correo": "ana@empresa.com" }`
 - **204 siempre**, exista o no la cuenta: así no se revela qué correos tienen
   cuenta. Si existe, envía el código (respetando los 45 s sin avisar).
+- **También registra un código pendiente para correos sin cuenta**, sin
+  enviar correo ni crear usuario: el backend guarda solo la huella del correo
+  (hash), con su vencimiento y sus intentos. Así `reset` se comporta igual en
+  los dos casos (ver la tabla de abajo).
 - **400** `VALIDACION` solo si el correo está mal escrito.
 - Límite por IP recomendado (como el login).
 
@@ -64,13 +68,22 @@ Cuerpo: `{ "correo": "...", "codigo": "123456", "contrasena": "..." }`
   (plan B28). La app lleva a "Iniciar sesión".
 - **400** `CODIGO_INCORRECTO` (cuenta un intento) o `VALIDACION` con
   `campos.contrasena` (mismas reglas del registro: 8 a 72 caracteres).
-- **Correo sin cuenta:** exactamente el mismo `400 CODIGO_INCORRECTO`
-  (mismo mensaje y mismos `campos`), haciendo antes el mismo trabajo
-  criptográfico contra un hash falso para que el tiempo tampoco lo delate
-  (como el login). Así `forgot` + `reset` no revelan qué correos tienen cuenta.
-- **410** `CODIGO_EXPIRADO`: solo para una cuenta que existe y cuyo código
-  venció o nunca se pidió.
-- **429** `DEMASIADOS_INTENTOS`.
+- **410** `CODIGO_EXPIRADO`: el código venció o nunca se pidió.
+- **429** `DEMASIADOS_INTENTOS`: después de 5 intentos fallidos.
+- **Con o sin cuenta, la misma respuesta** (mismo estado, código, mensaje y
+  `campos`), haciendo el mismo trabajo criptográfico contra un hash falso para
+  que el tiempo tampoco lo delate (como el login):
+
+| Situación | Con cuenta | Sin cuenta |
+|---|---|---|
+| Nunca se pidió código o venció | `410 CODIGO_EXPIRADO` | `410 CODIGO_EXPIRADO` |
+| Código vigente y se escribe uno equivocado | `400 CODIGO_INCORRECTO`, cuenta el intento | `400 CODIGO_INCORRECTO`, cuenta el intento |
+| Sin cuenta y se escribe "el correcto" | — | `400 CODIGO_INCORRECTO`, cuenta el intento (nunca hubo código real) |
+| Sexto intento (después de 5 fallidos) | `429 DEMASIADOS_INTENTOS` | `429 DEMASIADOS_INTENTOS` |
+
+  Por eso `reset` pasa siempre por la revisión del código pendiente, exista o
+  no la cuenta, y solo al final mira si hay alguien a quien cambiarle la
+  contraseña.
 
 ## API simulada
 - Todos los códigos son **`123456`** para poder probar sin correo.
