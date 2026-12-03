@@ -62,7 +62,12 @@ export function normalizarUsuario(texto: string): string {
     .replace(/\s+/g, '');
 }
 
-const nombreUsuario = z
+/**
+ * Formato del @usuario, sin mirar los reservados: lo comparten el onboarding
+ * y B33. En la disponibilidad, un reservado no es un error de formato sino un
+ * nombre ocupado (la app no conoce la lista).
+ */
+export const formatoUsuario = z
   .string()
   .max(60, 'Máximo 30 caracteres')
   .transform(normalizarUsuario)
@@ -77,12 +82,13 @@ const nombreUsuario = z
       .refine(
         (u) => !/[._]$/.test(u),
         'No puede terminar en punto ni guion bajo',
-      )
-      .refine(
-        (u) => !USUARIOS_RESERVADOS.has(u),
-        'Ese nombre de usuario no está disponible',
       ),
   );
+
+const nombreUsuario = formatoUsuario.refine(
+  (u) => !USUARIOS_RESERVADOS.has(u),
+  'Ese nombre de usuario no está disponible',
+);
 
 /**
  * Matrícula del Foro de Abogados. El formato varía por provincia y año, así
@@ -167,3 +173,25 @@ export const esquemaOnboarding = z.strictObject({
 export type DatosOnboarding = z.output<typeof esquemaOnboarding>;
 
 export const esquemaRespuestaUsuario = z.object({ usuario: esquemaUsuarioApi });
+
+// B33, GET /usuarios/disponible y GET /usuarios/sugerencias.
+
+export const esquemaConsultaDisponible = z.object({ usuario: formatoUsuario });
+export type ConsultaDisponible = z.output<typeof esquemaConsultaDisponible>;
+
+export const esquemaConsultaSugerencias = z.object({
+  nombre: z
+    .string()
+    .trim()
+    .min(2, 'Mínimo 2 caracteres')
+    .max(80, 'Máximo 80 caracteres'),
+});
+export type ConsultaSugerencias = z.output<typeof esquemaConsultaSugerencias>;
+
+export const esquemaRespuestaDisponible = z.object({
+  usuario: z.string(),
+  disponible: z.boolean(),
+});
+export const esquemaRespuestaSugerencias = z.object({
+  sugerencias: z.array(z.string()).max(3),
+});

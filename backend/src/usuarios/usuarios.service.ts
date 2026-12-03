@@ -4,11 +4,83 @@ import { aUsuarioApi } from '../auth/usuario-api';
 import { ErrorApi } from '../comun/errores/error-api';
 import { Prisma } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import type { DatosOnboarding } from './esquemas';
+import { LimitadorVentana } from '../comun/limite/limitador-ventana';
+import { type DatosOnboarding, USUARIOS_RESERVADOS } from './esquemas';
+import { candidatosUsuario } from './sugerencias';
+
+/**
+ * B33: consultas por persona y por minuto, sumando disponibilidad y
+ * sugerencias. La app espera 400 ms después de cada tecla, así que escribir
+ * con normalidad queda muy por debajo; el límite corta a quien recorre
+ * nombres en masa para saber cuáles existen.
+ */
+export const CONSULTAS_USUARIO_POR_MINUTO = 60;
+const MINUTO_MS = 60_000;
 
 @Injectable()
 export class UsuariosService {
+  private readonly limitador = new LimitadorVentana(
+    CONSULTAS_USUARIO_POR_MINUTO,
+    MINUTO_MS,
+  );
+
   constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * B33, GET /usuarios/disponible. Llega ya normalizado y con formato válido.
+   * Un reservado aparece como ocupado, y el @usuario propio como libre: la
+   * persona puede repetir el onboarding con el que ya tiene.
+   */
+  async disponible(
+    usuarioId: string,
+    usuario: string,
+  ): Promise<{ usuario: string; disponible: boolean }> {
+    this.limitar(usuarioId);
+    if (USUARIOS_RESERVADOS.has(usuario)) {
+      return { usuario, disponible: false };
+    }
+    const dueno = await this.prisma.usuario.findUnique({
+      where: { nombreUsuario: usuario },
+      select: { id: true },
+    });
+    return { usuario, disponible: !dueno || dueno.id === usuarioId };
+  }
+
+  /**
+   * B33, GET /usuarios/sugerencias: hasta 3 @usuarios libres armados con el
+   * nombre visible. Una sola consulta a la base para todos los candidatos.
+   */
+  async sugerencias(
+    usuarioId: string,
+    nombre: string,
+  ): Promise<{ sugerencias: string[] }> {
+    this.limitar(usuarioId);
+    const candidatos = candidatosUsuario(nombre);
+    if (candidatos.length === 0) {
+      return { sugerencias: [] };
+    }
+    const tomados = await this.prisma.usuario.findMany({
+      where: { nombreUsuario: { in: candidatos }, id: { not: usuarioId } },
+      select: { nombreUsuario: true },
+    });
+    const ocupados = new Set(tomados.map((u) => u.nombreUsuario));
+    return {
+      sugerencias: candidatos.filter((c) => !ocupados.has(c)).slice(0, 3),
+    };
+  }
+
+  private limitar(usuarioId: string) {
+    const esperaMs = this.limitador.registrar(usuarioId);
+    if (esperaMs !== null) {
+      throw new ErrorApi(
+        HttpStatus.TOO_MANY_REQUESTS,
+        'DEMASIADOS_INTENTOS',
+        'Hiciste demasiadas consultas. Espera un momento.',
+        null,
+        esperaMs / 1000,
+      );
+    }
+  }
 
   /**
    * B34, PATCH /users/me/onboarding: todo lo de los 5 pasos de una vez. Se
