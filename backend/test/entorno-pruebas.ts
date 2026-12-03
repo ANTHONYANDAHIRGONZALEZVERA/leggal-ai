@@ -10,6 +10,8 @@ cargarArchivoEnv();
 const valoresDePrueba: Record<string, string> = {
   DATABASE_URL:
     'postgresql://leggal:cambia_esta_clave@localhost:5432/leggal_ai',
+  // Las e2e prueban la caché de permisos con el Redis de docker compose.
+  REDIS_URL: 'redis://localhost:6379',
   JWT_SECRETO: 'secreto-solo-para-pruebas-automaticas-0123456789',
   VERSION_TERMINOS: '1.0',
   VERSION_PRIVACIDAD: '1.0',

@@ -49,6 +49,10 @@ describe('Autenticación (e2e)', () => {
       data: { usadoEn: new Date(Date.now() - segundos * 1000) },
     });
 
+  // Para limpiar los logins fallidos con un correo sin cuenta: no tienen
+  // actor, así que se reconocen por la hora.
+  const inicio = new Date();
+
   beforeAll(async () => {
     const modulo = await Test.createTestingModule({
       imports: [AppModule],
@@ -60,6 +64,20 @@ describe('Autenticación (e2e)', () => {
   });
 
   afterAll(async () => {
+    // Desde B46 el registro y el login dejan filas en la bitácora: se borran
+    // antes, porque al borrar a la persona quedarían sin actor.
+    await prisma.auditoria.deleteMany({
+      where: {
+        OR: [
+          { actor: { correo: { endsWith: DOMINIO } } },
+          {
+            actorId: null,
+            accion: 'auth.login_fallido',
+            creadoEn: { gte: inicio },
+          },
+        ],
+      },
+    });
     // Borrar los usuarios borra en cascada sus sesiones y aceptaciones.
     await prisma.usuario.deleteMany({
       where: { correo: { endsWith: DOMINIO } },

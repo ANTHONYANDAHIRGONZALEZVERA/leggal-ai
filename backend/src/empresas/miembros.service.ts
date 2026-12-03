@@ -3,6 +3,7 @@ import type { SesionActual } from '../auth/guardia/sesion-actual';
 import { ErrorApi } from '../comun/errores/error-api';
 import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
 import type { EstadoMembresia, Prisma } from '../generated/prisma/client';
+import { CachePermisos } from '../permisos/cache-permisos';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   aRolEmpresa,
@@ -65,7 +66,10 @@ const esAdministradorActivo = (membresia: MembresiaConPersona) =>
  */
 @Injectable()
 export class MiembrosService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: CachePermisos,
+  ) {}
 
   /** GET /members: con búsqueda y filtros, por nombre. */
   async listar(
@@ -247,8 +251,9 @@ export class MiembrosService {
    * Transacción de cada cambio. El candado por empresa ordena los cambios de
    * miembros: sin él, dos administradores que se quitan el rol al mismo
    * tiempo verían cada uno "queda otro" y la empresa quedaría sin ninguno.
-   * El cambio devuelve la fila de la bitácora, o null si no cambió nada.
-   * Devuelve el tenant para leer el resultado sin volver a consultarlo.
+   * El cambio devuelve la fila de la bitácora, o null si no cambió nada. Si
+   * cambió, invalida la caché de permisos de la empresa. Devuelve el tenant
+   * para leer el resultado sin volver a consultarlo.
    */
   private async modificar(
     sesion: SesionActual,
@@ -258,12 +263,16 @@ export class MiembrosService {
     ) => Promise<Prisma.AuditoriaCreateManyInput | null>,
   ): Promise<string> {
     const tenantId = await empresaDeEquipo(this.prisma, sesion);
-    await this.prisma.$transaction(async (tx) => {
+    const huboCambio = await this.prisma.$transaction(async (tx) => {
       const clave = `miembros:${tenantId}`;
       await tx.$executeRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${clave}::text))`;
       const evento = await cambio(tx, tenantId);
       if (evento) await tx.auditoria.create({ data: evento });
+      return evento !== null;
     });
+    // Después del commit: el guard de la persona tiene que ver el cambio en
+    // su siguiente petición, no cuando venza la caché (B43).
+    if (huboCambio) await this.cache.invalidar(tenantId);
     return tenantId;
   }
 

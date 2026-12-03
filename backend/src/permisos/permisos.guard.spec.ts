@@ -1,11 +1,13 @@
 import type { ExecutionContext } from '@nestjs/common';
 import type { Reflector } from '@nestjs/core';
 import type { SesionActual } from '../auth/guardia/sesion-actual';
-import type { PrismaService } from '../prisma/prisma.service';
+import type { CachePermisos } from './cache-permisos';
 import { type PermisoRequerido, PermisosGuard } from './permisos.guard';
 
-// El guard con una base falsa, para que corra en CI sin PostgreSQL. Las e2e
-// (test/permisos.e2e-spec.ts) lo prueban con la base real y los roles del seed.
+// El guard con una caché de permisos falsa, para que corra en CI sin
+// PostgreSQL ni Redis. Qué membresías cuentan como activas lo prueba
+// cache-permisos.spec.ts; las e2e (test/permisos.e2e-spec.ts) prueban todo
+// junto con la base real.
 const USUARIO = '8f1c2d7a-3b4e-4f6a-9c1d-2e3f4a5b6c7d';
 const EMPRESA = '1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
 
@@ -20,18 +22,21 @@ function armar(
   membresia: MembresiaFalsa | null,
   sesion: Partial<SesionActual> | null = {},
 ) {
-  const findUnique = jest.fn().mockResolvedValue(
-    membresia && {
-      id: 'm-1',
-      estado: membresia.estado,
-      rol: {
-        id: 'r-1',
-        clave: membresia.clave,
-        permisos: membresia.nivel ? [{ nivel: membresia.nivel }] : [],
-      },
-    },
+  // Como la caché real: solo devuelve algo si la membresía está activa.
+  const obtener = jest.fn().mockResolvedValue(
+    membresia?.estado === 'activa'
+      ? {
+          membresiaId: 'm-1',
+          rolId: 'r-1',
+          rolClave: membresia.clave,
+          permisos:
+            membresia.nivel && requerido
+              ? { [requerido.modulo]: membresia.nivel }
+              : {},
+        }
+      : null,
   );
-  const prisma = { membresia: { findUnique } } as unknown as PrismaService;
+  const cache = { obtener } as unknown as CachePermisos;
   const reflector = {
     getAllAndOverride: () => requerido,
   } as unknown as Reflector;
@@ -52,8 +57,8 @@ function armar(
     getClass: () => undefined,
   } as unknown as ExecutionContext;
   return {
-    pasa: () => new PermisosGuard(prisma, reflector).canActivate(contexto),
-    findUnique,
+    pasa: () => new PermisosGuard(cache, reflector).canActivate(contexto),
+    obtener,
     peticion,
   };
 }
@@ -71,7 +76,7 @@ const aprobarIa: PermisoRequerido = { modulo: 'aprobar_ia', nivel: 'editar' };
 
 describe('PermisosGuard', () => {
   it('pasa con membresía activa y el nivel justo, y guarda la membresía', async () => {
-    const { pasa, findUnique, peticion } = armar(casosEditar, {
+    const { pasa, obtener, peticion } = armar(casosEditar, {
       estado: 'activa',
       clave: 'abogado',
       nivel: 'editar',
@@ -82,20 +87,8 @@ describe('PermisosGuard', () => {
       rolId: 'r-1',
       rolClave: 'abogado',
     });
-    // Busca por la empresa del token y la persona del token, y solo el módulo pedido.
-    expect(findUnique).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: {
-          tenantId_usuarioId: { tenantId: EMPRESA, usuarioId: USUARIO },
-        },
-      }),
-    );
-    const consulta = findUnique.mock.calls[0][0] as {
-      select: { rol: { select: { permisos: { where: unknown } } } };
-    };
-    expect(consulta.select.rol.select.permisos.where).toEqual({
-      moduloClave: 'casos',
-    });
+    // Pide los permisos de la empresa del token y la persona del token.
+    expect(obtener).toHaveBeenCalledWith(EMPRESA, USUARIO);
   });
 
   it('"editar" incluye "ver"', async () => {
@@ -121,7 +114,7 @@ describe('PermisosGuard', () => {
   });
 
   it.each(['en_espera', 'suspendida', 'rechazada'])(
-    '403 SIN_ACCESO_EMPRESA con la membresía %s, aunque el rol tenga el permiso',
+    '403 SIN_ACCESO_EMPRESA con la membresía %s (la caché no la da por activa), aunque el rol tenga el permiso',
     async (estado) => {
       const { pasa } = armar(casosVer, {
         estado,
@@ -137,14 +130,14 @@ describe('PermisosGuard', () => {
     expect(await resultado(pasa())).toBe('403 SIN_ACCESO_EMPRESA');
   });
 
-  it('403 EMPRESA_NO_ELEGIDA si el token no trae empresa (tid null), sin consultar la base', async () => {
-    const { pasa, findUnique } = armar(
+  it('403 EMPRESA_NO_ELEGIDA si el token no trae empresa (tid null), sin consultar permisos', async () => {
+    const { pasa, obtener } = armar(
       casosVer,
       { estado: 'activa', clave: 'administrador', nivel: 'editar' },
       { empresaId: null },
     );
     expect(await resultado(pasa())).toBe('403 EMPRESA_NO_ELEGIDA');
-    expect(findUnique).not.toHaveBeenCalled();
+    expect(obtener).not.toHaveBeenCalled();
   });
 
   it.each([
