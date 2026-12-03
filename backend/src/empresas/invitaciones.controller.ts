@@ -21,14 +21,13 @@ import {
   type SesionActual,
   UsuarioActual,
 } from '../auth/guardia/sesion-actual';
-import { ErrorApi } from '../comun/errores/error-api';
 import {
   Contexto,
   type ContextoPeticion,
 } from '../comun/peticion/contexto-peticion';
+import { IdPipe } from '../comun/validacion/id.pipe';
 import { ESQUEMA_ERROR, esquemaOpenApi } from '../comun/validacion/openapi';
 import { ValidacionZodPipe } from '../comun/validacion/validacion-zod.pipe';
-import { z } from '../comun/validacion/zod-es';
 import { ESQUEMA_JWT } from '../swagger';
 import {
   type DatosCodigo,
@@ -138,17 +137,9 @@ export class InvitacionesController {
   })
   @error(404, 'NO_ENCONTRADO: no existe o es de otra persona')
   async cancelar(
-    @Param('id') id: string,
+    @Param('id', new IdPipe('No encontramos esa solicitud.')) id: string,
     @UsuarioActual() sesion: SesionActual,
   ): Promise<void> {
-    // Un id con otro formato tampoco existe: mismo 404 que uno ajeno.
-    if (!z.uuid().safeParse(id).success) {
-      throw new ErrorApi(
-        HttpStatus.NOT_FOUND,
-        'NO_ENCONTRADO',
-        'No encontramos esa solicitud.',
-      );
-    }
     await this.invitaciones.cancelar(id, sesion.usuarioId);
   }
 }

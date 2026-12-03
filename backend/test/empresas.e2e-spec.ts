@@ -72,7 +72,11 @@ describe('Empresas, códigos, onboarding y switch-tenant (e2e)', () => {
     };
   }
 
-  /** Crea un código de invitación (B38 todavía no tiene ruta) y devuelve el texto. */
+  /**
+   * Crea un código directo en la base y devuelve el texto. Así se arman casos
+   * vencidos o revocados sin esperar; la ruta de B38 se prueba en
+   * administracion-empresa.e2e-spec.ts.
+   */
   async function crearCodigo(
     tenantId: string,
     opciones: {
