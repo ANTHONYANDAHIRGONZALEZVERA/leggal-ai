@@ -233,7 +233,9 @@ empresa, la IP y el [dispositivo](auth.md#objeto-dispositivo) (en
 `membresia.cambiar_rol`, `membresia.suspender`, `membresia.reactivar`,
 `membresia.quitar` y `empresa.actualizar` (con `antes` y `despues`). Una
 acción que no cambia nada no deja fila. Nunca se guarda el código en claro ni
-su huella.
+su huella. La lista completa y cómo leerla (`GET /audit`) están en
+[`auditoria.md`](auditoria.md). La matriz de permisos de cada rol (B44) está
+en [`permisos.md`](permisos.md#permisos-por-rol-b44).
 
 ### Tipos
 
