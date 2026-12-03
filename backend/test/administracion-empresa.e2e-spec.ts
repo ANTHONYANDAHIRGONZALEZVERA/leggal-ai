@@ -258,6 +258,8 @@ describe('Administración de la empresa: códigos y solicitudes (e2e)', () => {
         http().post('/invitations'),
         empresa.admin.tokenAcceso,
       )
+        .set('User-Agent', 'okhttp/4.12.0')
+        .set('X-Dispositivo', 'android')
         .send({ rolId: abogado, usosMaximos: 3, venceEn })
         .expect(201);
 
@@ -292,18 +294,47 @@ describe('Administración de la empresa: códigos y solicitudes (e2e)', () => {
         actorId: empresa.admin.usuario.id,
         entidad: 'invitacion',
       });
+      // El dispositivo va dentro de detalle (jsonb), no en una columna aparte.
+      expect(evento.detalle).toMatchObject({
+        rolId: abogado,
+        dispositivo: {
+          plataforma: 'android',
+          cliente: 'app',
+          movil: true,
+          navegador: null,
+          fuente: 'user-agent',
+          userAgent: 'okhttp/4.12.0',
+        },
+      });
       const detalle = JSON.stringify(evento.detalle);
       expect(detalle).not.toContain(codigo.replace('-', ''));
       expect(detalle).not.toContain(fila.hashCodigo);
 
       // El código generado sirve para unirse (B39).
       const persona = await registrar();
+      const safari =
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
       const { body: vista } = await con(
         http().post('/invitations/preview'),
         persona.tokenAcceso,
       )
+        .set('User-Agent', safari)
         .send({ codigo: codigo.toLowerCase() })
         .expect(200);
+      // El intento de B39 también guarda el dispositivo en detalle.
+      const intento = await prisma.auditoria.findFirstOrThrow({
+        where: { actorId: persona.usuario.id, accion: 'invitacion.intento' },
+      });
+      expect(intento.detalle).toEqual({
+        dispositivo: {
+          plataforma: 'ios',
+          cliente: 'navegador',
+          movil: true,
+          navegador: 'Safari 18',
+          fuente: 'user-agent',
+          userAgent: safari,
+        },
+      });
       expect(vista).toMatchObject({
         empresa: { id: empresa.id },
         rol: { codigo: 'abogado' },

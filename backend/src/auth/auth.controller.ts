@@ -50,7 +50,8 @@ const error = (status: number, description: string) =>
 @ApiHeader({
   name: 'X-Dispositivo',
   required: false,
-  description: 'android, ios o web. Si falta, se guarda "desconocido".',
+  description:
+    'Respaldo opcional (android, ios o web). El dispositivo se detecta con User-Agent y Client Hints; esta cabecera solo se usa si no dicen la plataforma.',
 })
 @ApiHeader({
   name: 'X-Version-App',

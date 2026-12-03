@@ -2,7 +2,10 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { AuthService } from '../auth/auth.service';
 import type { SesionActual } from '../auth/guardia/sesion-actual';
 import { ErrorApi } from '../comun/errores/error-api';
-import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
+import {
+  type ContextoPeticion,
+  detalleConDispositivo,
+} from '../comun/peticion/contexto-peticion';
 import { type Entorno, ENTORNO } from '../config/entorno';
 import {
   type Empresa,
@@ -244,7 +247,7 @@ export class InvitacionesService {
         data: {
           actorId: sesion.usuarioId,
           accion: ACCION_INTENTO,
-          dispositivo: contexto.dispositivo,
+          detalle: detalleConDispositivo(contexto),
           ip: contexto.ip,
         },
       });
