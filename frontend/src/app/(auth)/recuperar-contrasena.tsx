@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { ScrollView, View } from 'react-native';
+import { BackHandler, ScrollView, View } from 'react-native';
 
 import { Aparecer } from '@/components/aparecer';
 import { AvisoError } from '@/components/aviso-error';
@@ -52,15 +52,6 @@ export default function RecuperarContrasena() {
     defaultValues: { codigo: '', contrasena: '' },
   });
 
-  const pedirCodigo = useMutation({
-    mutationFn: pedirCodigoContrasena,
-    onSuccess: (_vacio, enviado) => {
-      setCorreo(enviado);
-      reiniciar();
-      setPaso('codigo');
-    },
-  });
-
   const cambiar = useMutation({
     mutationFn: (datos: DatosNuevaContrasena) => restablecerContrasena({ correo, ...datos }),
     onSuccess: () => setPaso('listo'),
@@ -68,6 +59,18 @@ export default function RecuperarContrasena() {
       if (!(error instanceof ErrorApi)) return;
       if (ERRORES_DEL_CODIGO.includes(error.codigo)) formularioNueva.setError('codigo', { message: error.message });
       else if (error.campos?.contrasena) formularioNueva.setError('contrasena', { message: error.campos.contrasena });
+    },
+  });
+
+  const pedirCodigo = useMutation({
+    mutationFn: pedirCodigoContrasena,
+    onSuccess: (_vacio, enviado) => {
+      setCorreo(enviado);
+      reiniciar();
+      // Al reenviar, el código anterior ya no sirve: se borran los dígitos y su error.
+      formularioNueva.resetField('codigo');
+      cambiar.reset();
+      setPaso('codigo');
     },
   });
 
@@ -86,6 +89,21 @@ export default function RecuperarContrasena() {
     } else if (router.canGoBack()) router.back();
     else router.replace('/iniciar-sesion');
   }
+
+  // En el paso del código, el "atrás" del teléfono hace lo mismo que la flecha:
+  // vuelve al paso del correo (sin perder la pantalla ni lo escrito en el correo).
+  useFocusEffect(
+    useCallback(() => {
+      if (paso !== 'codigo') return;
+      const suscripcion = BackHandler.addEventListener('hardwareBackPress', () => {
+        volver();
+        return true;
+      });
+      return () => suscripcion.remove();
+      // volver solo depende del paso.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [paso]),
+  );
 
   return (
     <PantallaConEsfera>
@@ -225,7 +243,8 @@ export default function RecuperarContrasena() {
             )}
             {paso === 'codigo' && (
               <>
-                <AvisoError mensaje={errorGeneral} />
+                {/* También si falla "Reenviar código" (antes solo se veía en el paso 1). */}
+                <AvisoError mensaje={errorGeneral ?? pedirCodigo.error?.message} />
                 <Boton titulo="Cambiar contraseña" icono="flecha" cargando={cambiar.isPending} onPress={() => enviarNueva()} />
               </>
             )}

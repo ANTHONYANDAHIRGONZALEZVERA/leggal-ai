@@ -161,7 +161,7 @@ Botones del Login que solo existen en desarrollo con la API simulada.
 | Sin red | La sesión se cierra igual |
 | Sin sesión | No llama al servidor |
 
-### Sesión guardada: `src/services/__tests__/sesion-test.ts` (8)
+### Sesión guardada: `src/services/__tests__/sesion-test.ts` (11)
 `useSesion` y `useAcceso` (F10).
 | Prueba | Qué asegura |
 |---|---|
@@ -173,6 +173,9 @@ Botones del Login que solo existen en desarrollo con la API simulada.
 | Acceso onboarding | Con sesión y onboarding pendiente es "onboarding" |
 | Acceso app | Con sesión y onboarding hecho es "app" |
 | Terminar onboarding | Pasa a "app" sin perder la sesión |
+| Verificar con la API simulada | Correo sin verificar y onboarding pendiente: primero "verificar" |
+| Backend real sin B27 | Sin `EXPO_PUBLIC_VERIFICAR_CORREO` no se queda atrapada en "Revisa tu correo": va al onboarding |
+| Cuentas antiguas | Con el onboarding hecho no se bloquea aunque el correo no esté verificado |
 
 ### Sesión al abrir la app: `src/services/__tests__/sesion-al-abrir-test.ts` (3)
 `useSesionAlDia`: cuánto espera el splash al refresh de la apertura.
@@ -502,7 +505,7 @@ Pantalla F23 contra la API simulada (B27), con una cuenta recién creada.
 | Correo de otra cuenta | Se avisa debajo del campo y no cambia nada |
 | Atrás | La flecha y el "atrás" del teléfono salen al inicio de sesión |
 
-### ¿Olvidaste tu contraseña?: `src/features/auth/__tests__/recuperar-contrasena-test.tsx` (8)
+### ¿Olvidaste tu contraseña?: `src/features/auth/__tests__/recuperar-contrasena-test.tsx` (11)
 Pantalla F24 contra la API simulada (B28).
 | Prueba | Qué asegura |
 |---|---|
@@ -512,6 +515,9 @@ Pantalla F24 contra la API simulada (B28).
 | Código incorrecto | Se avisa debajo de las cajas |
 | Validación | 6 dígitos y mínimo 8 caracteres |
 | Usar otro correo | Vuelve al paso 1 |
+| Atrás del teléfono en el paso 2 | Vuelve al paso del correo con lo escrito (no sale de la pantalla) |
+| Falla al reenviar | El error se ve en el paso del código |
+| Reenviar | Borra los dígitos y el error del código anterior |
 | Flecha en el paso 1 | Vuelve al inicio de sesión |
 | Iniciar sesión | Al terminar lleva al inicio de sesión |
 
@@ -693,6 +699,10 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
 - 2 dic 2026 (segunda revisión de Joel en la #35): que `forgot` solo registre
   el código si hay cuenta (fallaron 3) y que `reset` conteste antes de revisar
   el código cuando no hay cuenta (1). Luego se restauró.
+- 2 dic 2026 (tercera revisión de Joel en la #35): pedir "Revisa tu correo"
+  también con el backend real sin B27 (falló 1), no escuchar el "atrás" del
+  teléfono en el paso del código (1), no mostrar el error de "Reenviar código"
+  en el paso 2 (1) y no borrar los dígitos al reenviar (1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

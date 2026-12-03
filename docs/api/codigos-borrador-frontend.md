@@ -85,6 +85,13 @@ Cuerpo: `{ "correo": "...", "codigo": "123456", "contrasena": "..." }`
   no la cuenta, y solo al final mira si hay alguien a quien cambiarle la
   contraseña.
 
+## Mientras el backend no tenga B27
+Con el backend real la app **no pide** "Revisa tu correo": hoy `correoVerificado`
+llega siempre en `false` y `/auth/verify-email` da 404, así que toda cuenta
+nueva quedaría atrapada ahí. Cuando B27 esté, se activa con
+`EXPO_PUBLIC_VERIFICAR_CORREO=true` (en `.env.local` o en EAS). Con la API
+simulada se pide siempre.
+
 ## API simulada
 - Todos los códigos son **`123456`** para poder probar sin correo.
 - Una cuenta creada con "Crear cuenta" empieza sin verificar; las de prueba

@@ -1,9 +1,13 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { BackHandler } from 'react-native';
 
 import RecuperarContrasena from '@/app/(auth)/recuperar-contrasena';
 import { iniciarSesion } from '@/features/auth/api';
+import { useCuentaRegresiva } from '@/features/auth/use-cuenta-regresiva';
 import { renderizar } from '@/pruebas/renderizar';
+import { api } from '@/services/api';
+import { ErrorApi } from '@/services/api/errores';
 import { reiniciarMock, USUARIO_DEMO } from '@/services/api/mock';
 import { CODIGO_DE_PRUEBA } from '@/services/api/mock-codigos';
 
@@ -13,14 +17,27 @@ jest.mock('@/components/ondas', () => ({ Ondas: () => null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => true) },
+  // La pantalla está al frente: escucha el "atrás" del teléfono.
+  useFocusEffect: (efecto: () => void | (() => void)) => require('react').useEffect(efecto, [efecto]),
 }));
+// La cuenta regresiva real se prueba aparte; aquí se puede adelantar.
+jest.mock('@/features/auth/use-cuenta-regresiva', () => {
+  const real = jest.requireActual('@/features/auth/use-cuenta-regresiva');
+  return { ...real, useCuentaRegresiva: jest.fn(real.useCuentaRegresiva) };
+});
+const cuentaReal = jest.requireActual('@/features/auth/use-cuenta-regresiva').useCuentaRegresiva;
+/** Como si ya hubieran pasado los 45 s: se puede reenviar. */
+const yaSePuedeReenviar = () => jest.mocked(useCuentaRegresiva).mockReturnValue({ restante: 0, reiniciar: jest.fn() });
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.mocked(useCuentaRegresiva).mockImplementation(cuentaReal);
   reiniciarMock();
 });
+afterEach(() => jest.restoreAllMocks());
 
 const NUEVA = 'NuevaClave2026!';
+const INCORRECTO = 'El código no es correcto. Revísalo e inténtalo de nuevo.';
 const correo = () => screen.getByLabelText('Correo electrónico');
 const codigo = () => screen.getByLabelText('Código de verificación');
 const nueva = () => screen.getByLabelText('Contraseña nueva');
@@ -103,6 +120,47 @@ describe('¿Olvidaste tu contraseña?', () => {
 
     expect(correo()).toBeOnTheScreen();
     expect(router.back).not.toHaveBeenCalled();
+  });
+
+  test('en el paso del código, el "atrás" del teléfono vuelve al paso del correo con lo escrito', async () => {
+    const escuchar = jest.spyOn(BackHandler, 'addEventListener');
+    const user = userEvent.setup();
+    await renderizar(<RecuperarContrasena />);
+    await pedirCodigo(user);
+    const atras = escuchar.mock.calls.findLast(([evento]) => evento === 'hardwareBackPress')?.[1] as (() => boolean) | undefined;
+
+    expect(atras?.()).toBe(true);
+    expect(await screen.findByRole('button', { name: 'Enviar código' })).toBeOnTheScreen();
+    expect(correo()).toHaveDisplayValue(USUARIO_DEMO.correo);
+    expect(router.back).not.toHaveBeenCalled();
+  });
+
+  test('si falla "Reenviar código" lo dice en el paso del código', async () => {
+    yaSePuedeReenviar();
+    const user = userEvent.setup();
+    await renderizar(<RecuperarContrasena />);
+    await pedirCodigo(user);
+
+    jest.spyOn(api, 'peticion').mockRejectedValueOnce(new ErrorApi('ERROR_SERVIDOR', 500));
+    await user.press(screen.getByRole('button', { name: 'Reenviar código' }));
+
+    expect(await screen.findByText('El servidor tuvo un problema. Inténtalo en unos minutos.')).toBeOnTheScreen();
+  });
+
+  test('al reenviar se borran los dígitos y el error del código anterior', async () => {
+    yaSePuedeReenviar();
+    const user = userEvent.setup();
+    await renderizar(<RecuperarContrasena />);
+    await pedirCodigo(user);
+    await user.type(codigo(), '000000');
+    await user.type(nueva(), NUEVA);
+    await user.press(screen.getByRole('button', { name: 'Cambiar contraseña' }));
+    expect(await screen.findByText(INCORRECTO)).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Reenviar código' }));
+
+    await waitFor(() => expect(screen.queryByText(INCORRECTO)).not.toBeOnTheScreen());
+    expect(codigo()).toHaveDisplayValue('');
   });
 
   test('en el primer paso la flecha vuelve al inicio de sesión', async () => {
