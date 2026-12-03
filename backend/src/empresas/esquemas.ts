@@ -20,23 +20,28 @@ const tamanos = Object.keys(TAMANOS_EQUIPO) as [
   ...(keyof typeof TAMANOS_EQUIPO)[],
 ];
 
+// Reglas compartidas por POST /tenants (B35) y PATCH /tenants/:id (B42).
+const razonSocial = z
+  .string()
+  .trim()
+  .min(3, 'Ingresa la razón social')
+  .max(120, 'Máximo 120 caracteres')
+  .regex(/[\p{L}\d]/u, 'Ingresa la razón social');
+
+const ruc = z
+  .string()
+  .trim()
+  .superRefine((ruc, ctx) => {
+    const problema = problemaRuc(ruc);
+    if (problema) ctx.addIssue({ code: 'custom', message: problema });
+  });
+
 // B35, POST /tenants: una empresa o el espacio personal, según "tipo".
 export const esquemaNuevaEmpresa = z.discriminatedUnion('tipo', [
   z.strictObject({
     tipo: z.literal('empresa'),
-    razonSocial: z
-      .string()
-      .trim()
-      .min(3, 'Ingresa la razón social')
-      .max(120, 'Máximo 120 caracteres')
-      .regex(/[\p{L}\d]/u, 'Ingresa la razón social'),
-    ruc: z
-      .string()
-      .trim()
-      .superRefine((ruc, ctx) => {
-        const problema = problemaRuc(ruc);
-        if (problema) ctx.addIssue({ code: 'custom', message: problema });
-      }),
+    razonSocial,
+    ruc,
     tamanoEquipo: z
       .enum(tamanos, { error: 'Elige el tamaño de tu equipo' })
       .transform((t) => TAMANOS_EQUIPO[t]),
@@ -231,3 +236,101 @@ export type RolEmpresa = z.infer<typeof esquemaRolEmpresa>;
 export type CodigoInvitacion = z.infer<typeof esquemaCodigoInvitacion>;
 export type CodigoCreado = z.infer<typeof esquemaCodigoCreado>;
 export type SolicitudEmpresa = z.infer<typeof esquemaSolicitudEmpresa>;
+
+// ---------------------------------------------------------------------------
+// Miembros (B41) y datos de la empresa (B42).
+// ---------------------------------------------------------------------------
+
+// B41, GET /members: filtros de la lista. Todos opcionales.
+export const esquemaFiltroMiembros = z.strictObject({
+  q: z
+    .string()
+    .trim()
+    .max(80, 'Máximo 80 caracteres')
+    // "@andrea" busca el @usuario: la arroba no forma parte de lo guardado.
+    .transform((texto) => texto.replace(/^@/, '').trim() || undefined)
+    .optional()
+    .meta({ description: 'Busca en el nombre, el @usuario y el correo' }),
+  rolId: z.uuid('Elige un rol de tu empresa').optional(),
+  estado: z.enum(['activa', 'suspendida']).optional(),
+});
+
+export type FiltroMiembros = z.output<typeof esquemaFiltroMiembros>;
+
+// B41, PATCH /members/:id: por ahora solo el rol.
+export const esquemaCambioMiembro = z.strictObject({
+  rolId: z.uuid('Elige un rol de tu empresa'),
+});
+
+export type DatosCambioMiembro = z.output<typeof esquemaCambioMiembro>;
+
+// B42, PATCH /tenants/:id: al menos uno de los dos.
+export const esquemaEditarEmpresa = z
+  .strictObject({ razonSocial: razonSocial.optional(), ruc: ruc.optional() })
+  .refine(
+    (datos) => datos.razonSocial !== undefined || datos.ruc !== undefined,
+    {
+      error: 'Envía la razón social o el RUC',
+    },
+  );
+
+export type DatosEditarEmpresa = z.output<typeof esquemaEditarEmpresa>;
+
+export const esquemaMiembro = z.object({
+  id: z.uuid().meta({ description: 'id de la membresía' }),
+  usuario: z.object({
+    id: z.uuid(),
+    nombre: z.string(),
+    nombreVisible: z.string().nullable(),
+    nombreUsuario: z.string().nullable(),
+    correo: z.string(),
+  }),
+  rol: esquemaRolEmpresa,
+  estado: z.enum(['activa', 'suspendida']),
+  origen: z.enum(['creador', 'codigo', 'dominio']),
+  esYo: z.boolean().meta({ description: 'true si es quien hace la petición' }),
+  miembroDesde: z.iso.datetime().meta({
+    description: 'Cuándo entró (aprobación, acceso inmediato o creación)',
+  }),
+});
+
+export const esquemaDetalleMiembro = z.object({
+  miembro: esquemaMiembro.extend({
+    aprobadoPor: z
+      .object({ id: z.uuid(), nombre: z.string() })
+      .nullable()
+      .meta({ description: 'null si la creó o entró con acceso inmediato' }),
+    actualizadoEn: z.iso.datetime(),
+  }),
+});
+
+export const esquemaListaMiembros = z.object({
+  miembros: z.array(esquemaMiembro),
+});
+
+export const esquemaDatosEmpresa = z.object({
+  empresa: esquemaEmpresaResumen.extend({
+    nombre: z.string().meta({ description: 'La razón social' }),
+    tipo: z.enum(['empresa', 'personal']),
+    ruc: z.string().nullable(),
+    tamanoEquipo: z.enum(['1-5', '6-20', '21-50', '50+']).nullable(),
+    plan: z.string(),
+    creadaEn: z.iso.datetime(),
+  }),
+});
+
+export const esquemaResumenAdministracion = z.object({
+  resumen: z.object({
+    miembrosActivos: z.int(),
+    miembrosSuspendidos: z.int(),
+    solicitudesPendientes: z.int(),
+    codigosVigentes: z.int(),
+  }),
+});
+
+export type Miembro = z.infer<typeof esquemaMiembro>;
+export type DetalleMiembro = z.infer<typeof esquemaDetalleMiembro>['miembro'];
+export type DatosEmpresa = z.infer<typeof esquemaDatosEmpresa>['empresa'];
+export type ResumenAdministracion = z.infer<
+  typeof esquemaResumenAdministracion
+>['resumen'];

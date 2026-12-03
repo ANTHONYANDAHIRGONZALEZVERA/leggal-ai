@@ -30,6 +30,7 @@ Por módulo:
 - [Roles y permisos (B08 y adelanto de B43)](backend/permisos.md): seed de roles base y guard `@RequierePermiso()`.
 - [Empresas, códigos, onboarding y switch-tenant (B34, B35, B39 y B45)](backend/empresas.md): crear empresa o espacio personal, unirse con código, solicitudes, onboarding y cambio de empresa.
 - [Códigos de invitación y solicitudes de acceso (B38 y B40)](backend/administracion.md): generar, listar y revocar códigos; aprobar (una o todas) y rechazar solicitudes; permisos y espacio personal.
+- [Miembros y datos de la empresa (B41 y B42)](backend/miembros.md): lista con búsqueda y filtros, detalle, cambiar rol, suspender, reactivar y quitar con la regla del último Administrador; datos, edición y contadores de la empresa.
 - [Consultas de @usuario (B33)](backend/usuarios.md): disponibilidad, sugerencias y su límite por persona.
 
 ### Dispositivo en jsonb (observación del tutor) — 2026-11-29
