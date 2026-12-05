@@ -1,4 +1,5 @@
 import type { Usuario } from '../generated/prisma/client';
+import { rutaPublica } from '../almacenamiento/claves';
 import type { UsuarioApi } from './esquemas';
 
 /**
@@ -7,7 +8,8 @@ import type { UsuarioApi } from './esquemas';
  *
  * En la base se guardan fechas (cuándo se verificó el correo, cuándo terminó
  * el onboarding) porque sirven de evidencia; la app solo necesita saber si ya
- * pasó, así que se envían como booleanos.
+ * pasó, así que se envían como booleanos. De la foto se guarda la clave en el
+ * almacenamiento y se envía la URL.
  */
 export function aUsuarioApi(usuario: Usuario): UsuarioApi {
   return {
@@ -18,6 +20,7 @@ export function aUsuarioApi(usuario: Usuario): UsuarioApi {
     correo: usuario.correo,
     correoVerificado: usuario.correoVerificadoEn !== null,
     onboardingCompleto: usuario.onboardingCompletoEn !== null,
+    fotoUrl: usuario.fotoClave ? rutaPublica(usuario.fotoClave) : null,
     creadoEn: usuario.creadoEn.toISOString(),
   };
 }

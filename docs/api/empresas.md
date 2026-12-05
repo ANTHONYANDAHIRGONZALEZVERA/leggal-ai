@@ -366,6 +366,11 @@ La membresía no se borra: la persona puede **volver a pedir** con un código
 vigente y se reutiliza la misma (vuelve al final de la cola). Quién la rechazó
 queda en la bitácora.
 
+Al aprobar o rechazar (también con `approve-all`), quien pidió unirse recibe
+un **aviso push** en sus teléfonos registrados, después de guardar la
+decisión. Si el aviso falla, la respuesta no cambia
+([usuarios.md](usuarios.md#avisos-que-se-envían)).
+
 Errores de `approve` y `reject`:
 
 | HTTP | `codigo` | Cuándo |
@@ -657,8 +662,6 @@ caracteres.
 
 ## Pendiente
 
-- **Avisos push** al aprobar o rechazar una solicitud
-  ([`notificaciones-propuesta.md`](notificaciones-propuesta.md)).
 - **Verificación del correo (B27):** acordar si se exige `correoVerificado`
   para crear o unirse a una empresa (revisión de la #35).
 - **Verificar el RUC contra el SRI** desde el backend y marcar `verificada`.
