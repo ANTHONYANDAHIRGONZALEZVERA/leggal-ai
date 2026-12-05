@@ -136,6 +136,7 @@ Los tokens no se borran: quedan inactivos y vuelven con otro `POST`.
 |---|---|
 | `POST /auth/logout` | Los de esa sesión. |
 | Cuenta suspendida al renovar la sesión | Los de esa sesión. |
+| `POST /auth/logout-others` | Los de todas las sesiones menos la actual. |
 | `POST /auth/password/reset` | Todos los de la persona (también se cierran todas sus sesiones). |
 | Se reutilizó un refresh (robo) | Todos los de la persona. |
 | Expo responde `DeviceNotRegistered` (app desinstalada o sin permiso) | Ese token. |

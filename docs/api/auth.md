@@ -6,10 +6,10 @@
 > Si algo de este contrato cambia, se cambia primero aquí, en una PR que
 > revisen los dos, y después en el código.
 
-Cubre `register`, `login`, `refresh`, `logout`, `me` y `switch-tenant`
-(cambio de empresa, B45). Crear empresas, unirse con un código y el onboarding
-están en [`empresas.md`](empresas.md). La verificación de correo, la
-recuperación de contraseña y Google se documentan aquí cuando lleguen.
+Cubre `register`, `login`, `refresh`, `logout`, `logout-others` (B30),
+`me`, `switch-tenant` (cambio de empresa, B45) y los códigos por correo
+(B27, B28 y B29). Crear empresas, unirse con un código y el onboarding están
+en [`empresas.md`](empresas.md). Google se documenta aquí cuando llegue.
 
 ## Convenciones generales
 
@@ -472,8 +472,8 @@ espacio" y "Mis empresas".
 ## POST /auth/logout
 
 Revoca la sesión actual (la del `sid` del token). Las demás sesiones de la
-persona siguen abiertas. Para cerrarlas está `POST /auth/logout-others`
-(semana 2, pantalla Seguridad).
+persona siguen abiertas. Para cerrarlas está
+[`POST /auth/logout-others`](#post-authlogout-others-b30).
 
 **Protegida:** sí, pero **acepta un `tokenAcceso` vencido** siempre que su
 firma sea válida (HS256) y su contenido tenga la forma esperada. Así la app
@@ -504,6 +504,44 @@ venció, también responde 204.
 **401 NO_AUTENTICADO o TOKEN_INVALIDO**: el token falta, tiene una firma que
 no es válida o está mal formado. Nunca responde `TOKEN_EXPIRADO`. En ese caso la app borra la sesión local igual: para la
 persona el resultado es el mismo.
+
+---
+
+## POST /auth/logout-others (B30)
+
+"Cerrar sesión en otros dispositivos" (pantalla Seguridad). Revoca **todas
+las sesiones de la persona menos la actual** (la del `sid` del token), en
+todas sus empresas. La actual sigue abierta, con su empresa activa.
+
+**Protegida:** sí, con un token de acceso vigente (a diferencia de `logout`,
+no acepta uno vencido: la app renueva antes). Sin cuerpo.
+
+```http
+POST /auth/logout-others
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+**200 OK**
+
+```json
+{ "sesionesCerradas": 2 }
+```
+
+- `sesionesCerradas`: cuántas sesiones **abiertas** se cerraron. Una sesión
+  renovada muchas veces cuenta una vez, y las que ya habían vencido no
+  cuentan. La app puede mostrar "Cerramos 2 sesiones" o, con `0`, "No había
+  otras sesiones abiertas".
+- Se puede repetir: la segunda vez responde `{ "sesionesCerradas": 0 }`.
+- En los otros teléfonos, el siguiente uso del token o del refresh responde
+  `401 SESION_REVOCADA` y la app vuelve al login.
+- Los tokens push de las otras sesiones se desactivan: esos teléfonos dejan
+  de recibir avisos de la cuenta ([usuarios.md](usuarios.md#tokens-push)).
+- Queda en la bitácora (`auth.cerrar_otras_sesiones`, sin empresa).
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 401 | `NO_AUTENTICADO`, `TOKEN_INVALIDO`, `TOKEN_EXPIRADO` o `SESION_REVOCADA` | Sin token, token vencido, o esta sesión ya fue cerrada (por ejemplo, desde otro teléfono). |
+| 403 | `USUARIO_INACTIVO` | La cuenta está suspendida. |
 
 ---
 
