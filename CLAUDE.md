@@ -29,6 +29,7 @@ contraseña por empresa.
 | `identidades_externas` | Google o Facebook se vinculan a la persona | Siempre filtrado por el `sub` del JWT |
 | `sesiones` | Una sesión existe antes de elegir empresa; guarda la empresa activa en `empresa_activa_id` | Siempre filtrado por el `sub` y el `sid` del JWT |
 | `codigos_verificacion` | Verificar el correo y recuperar la contraseña ocurren antes de tener empresa | Verificar: siempre filtrado por el usuario. Recuperar: por la huella (HMAC) del correo, que existe aunque no haya cuenta, para no revelar qué correos están registrados (B28) |
+| `tokens_push` | El teléfono es de la persona y recibe avisos de todas sus empresas | Siempre filtrado por el `sub` del JWT; al cerrar una sesión se desactivan los de su `sid` |
 | `modulos` | Catálogo fijo, igual para todas las empresas | Solo lectura desde la API; lo carga el seed |
 
 Llevan tenant_id: `roles`, `rol_permisos`, `membresias`, `invitaciones` y

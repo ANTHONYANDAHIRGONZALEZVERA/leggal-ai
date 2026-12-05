@@ -3,6 +3,8 @@ import type { SesionActual } from '../auth/guardia/sesion-actual';
 import { ErrorApi } from '../comun/errores/error-api';
 import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
 import type { Prisma } from '../generated/prisma/client';
+import { avisoSolicitud } from '../notificaciones/avisos';
+import { NotificacionesService } from '../notificaciones/notificaciones.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   aRolEmpresa,
@@ -34,7 +36,10 @@ type MembresiaConSolicitante = Prisma.MembresiaGetPayload<{
  */
 @Injectable()
 export class SolicitudesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificaciones: NotificacionesService,
+  ) {}
 
   /** GET /join-requests: pendientes, la más antigua primero (orden de llegada). */
   async pendientes(sesion: SesionActual): Promise<SolicitudEmpresa[]> {
@@ -58,7 +63,7 @@ export class SolicitudesService {
     contexto: ContextoPeticion,
   ): Promise<SolicitudEmpresa> {
     const tenantId = await empresaDeEquipo(this.prisma, sesion);
-    return this.prisma.$transaction(async (tx) => {
+    const aprobada = await this.prisma.$transaction(async (tx) => {
       const rol = rolId ? await rolDeLaEmpresa(tx, tenantId, rolId) : null;
       const solicitud = await this.buscar(tx, id, tenantId);
       await this.decidir(tx, id, tenantId, {
@@ -83,6 +88,8 @@ export class SolicitudesService {
       });
       return aSolicitudEmpresa(await this.buscar(tx, id, tenantId));
     });
+    await this.avisar(tenantId, [aprobada]);
+    return aprobada;
   }
 
   /**
@@ -96,7 +103,7 @@ export class SolicitudesService {
     contexto: ContextoPeticion,
   ): Promise<SolicitudEmpresa> {
     const tenantId = await empresaDeEquipo(this.prisma, sesion);
-    return this.prisma.$transaction(async (tx) => {
+    const rechazada = await this.prisma.$transaction(async (tx) => {
       await this.buscar(tx, id, tenantId);
       await this.decidir(tx, id, tenantId, {
         estado: 'rechazada',
@@ -115,6 +122,8 @@ export class SolicitudesService {
       });
       return aSolicitudEmpresa(await this.buscar(tx, id, tenantId));
     });
+    await this.avisar(tenantId, [rechazada]);
+    return rechazada;
   }
 
   /**
@@ -129,7 +138,7 @@ export class SolicitudesService {
     contexto: ContextoPeticion,
   ): Promise<SolicitudEmpresa[]> {
     const tenantId = await empresaDeEquipo(this.prisma, sesion);
-    return this.prisma.$transaction(async (tx) => {
+    const aprobadas = await this.prisma.$transaction(async (tx) => {
       const aprobadas = await tx.membresia.updateManyAndReturn({
         where: { tenantId, estado: 'en_espera' },
         data: {
@@ -159,6 +168,34 @@ export class SolicitudesService {
       });
       return membresias.map(aSolicitudEmpresa);
     });
+    await this.avisar(tenantId, aprobadas);
+    return aprobadas;
+  }
+
+  /**
+   * Avisa a quien pidió unirse, ya con la decisión confirmada (después del
+   * commit). La respuesta no espera a Expo, y un aviso que falla no deshace
+   * nada: aprobar sigue aprobado.
+   */
+  private async avisar(
+    tenantId: string,
+    decididas: SolicitudEmpresa[],
+  ): Promise<void> {
+    if (decididas.length === 0) return;
+    // Si esta lectura falla, se queda sin aviso; la decisión ya está guardada.
+    const empresa = await this.prisma.empresa
+      .findUnique({ where: { id: tenantId }, select: { nombre: true } })
+      .catch(() => null);
+    if (!empresa) return;
+    for (const solicitud of decididas) {
+      if (solicitud.estado !== 'aprobada' && solicitud.estado !== 'rechazada') {
+        continue;
+      }
+      this.notificaciones.avisarSinEsperar(
+        solicitud.solicitante.id,
+        avisoSolicitud(empresa.nombre, solicitud.id, solicitud.estado),
+      );
+    }
   }
 
   /**

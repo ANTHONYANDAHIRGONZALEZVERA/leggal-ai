@@ -195,3 +195,24 @@ export const esquemaRespuestaDisponible = z.object({
 export const esquemaRespuestaSugerencias = z.object({
   sugerencias: z.array(z.string()).max(3),
 });
+
+// POST /users/me/push-tokens. El formato de Expo es ExponentPushToken[...] (o
+// ExpoPushToken[...] en versiones más nuevas); el contenido entre corchetes
+// son letras, números, "-" y "_". Cualquier otra cosa se rechaza antes de
+// llegar a la base o a Expo.
+export const formatoTokenPush = z
+  .string()
+  .trim()
+  .max(255)
+  .regex(
+    /^(ExponentPushToken|ExpoPushToken)\[[A-Za-z0-9_-]{1,200}\]$/,
+    'No es un token push de Expo.',
+  );
+
+export const esquemaTokenPush = z.strictObject({
+  token: formatoTokenPush.meta({
+    example: 'ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]',
+  }),
+  plataforma: z.enum(['android', 'ios']),
+});
+export type DatosTokenPush = z.output<typeof esquemaTokenPush>;

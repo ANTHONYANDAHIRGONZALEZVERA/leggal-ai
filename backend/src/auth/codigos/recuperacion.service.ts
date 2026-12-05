@@ -8,6 +8,7 @@ import { type Entorno, ENTORNO } from '../../config/entorno';
 import { CorreoService } from '../../correo/correo.service';
 import { correoRecuperacion } from '../../correo/plantillas';
 import type { Usuario } from '../../generated/prisma/client';
+import { desactivarTokensPush } from '../../notificaciones/tokens-push';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { DatosRestablecerContrasena } from '../esquemas';
 import { AlmacenCodigos, EsperaReenvio } from './almacen-codigos';
@@ -136,6 +137,8 @@ export class RecuperacionService {
         where: { usuarioId: cuenta.id, revocadoEn: null },
         data: { revocadoEn: ahora },
       });
+      // Y ningún teléfono sigue recibiendo avisos de esta cuenta.
+      await desactivarTokensPush(tx, cuenta.id);
       await tx.auditoria.create({
         data: filaAuditoria({
           tenantId: null,
