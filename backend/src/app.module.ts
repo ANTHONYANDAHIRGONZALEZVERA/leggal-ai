@@ -13,6 +13,7 @@ import { NotificacionesModule } from './notificaciones/notificaciones.module';
 import { PermisosModule } from './permisos/permisos.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';
+import { SaludModule } from './salud/salud.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 
 @Module({
@@ -29,6 +30,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
     EmpresasModule,
     UsuariosModule,
     AuditoriaModule,
+    SaludModule,
   ],
   controllers: [AppController],
   providers: [
