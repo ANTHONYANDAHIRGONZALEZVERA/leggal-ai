@@ -27,6 +27,8 @@ que solo sirven para pruebas. Así corren igual en tu PC y en CI.
 
 Por módulo:
 - [Autenticación (B05, B06, B07 y B11)](backend/auth.md): register, login, refresh, me, logout y el guard del token.
+- [Cerrar sesión en otros dispositivos (B30)](backend/logout-otros.md): cierra las demás sesiones, cuenta solo las abiertas, desactiva sus tokens push y no toca a otras personas.
+- [Estado del servidor (B21)](backend/salud.md): `/health/live` y `/health/ready` con PostgreSQL y Redis, fallas y tiempo máximo.
 - [Roles y permisos (B08 y adelanto de B43)](backend/permisos.md): seed de roles base y guard `@RequierePermiso()`.
 - [Empresas, códigos, onboarding y switch-tenant (B34, B35, B39 y B45)](backend/empresas.md): crear empresa o espacio personal, unirse con código, solicitudes, onboarding y cambio de empresa.
 - [Códigos de invitación y solicitudes de acceso (B38 y B40)](backend/administracion.md): generar, listar y revocar códigos; aprobar (una o todas) y rechazar solicitudes; permisos y espacio personal.

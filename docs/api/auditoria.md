@@ -21,6 +21,7 @@ Nunca se guardan contraseñas, tokens, códigos de invitación ni su huella.
 | `auth.verificar_correo` | — | Se confirma el correo con el código (B27) | — |
 | `auth.cambiar_correo` | — | Se corrige el correo antes de verificarlo (B27) | `correoAnterior`, `correoNuevo` |
 | `auth.olvide_contrasena` | — | Se pide un código para cambiar la contraseña (B28), exista o no la cuenta. Sin el correo escrito; el actor solo si la cuenta existe | `emitido` (false si fue antes de 45 s o pasado el tope por hora) |
+| `auth.cerrar_otras_sesiones` | — | "Cerrar sesión en otros dispositivos" (B30) | `sesionesCerradas` |
 | `auth.restablecer_contrasena` | — | Se cambia la contraseña con el código (B28) | `sesionesCerradas` |
 | `usuario.cambiar_foto` | — | Se sube o reemplaza la foto de perfil | `reemplazo`, `tipo` (MIME real), `bytes` |
 | `usuario.quitar_foto` | — | Se quita la foto (solo si había una) | — |
