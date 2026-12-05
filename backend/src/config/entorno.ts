@@ -30,9 +30,49 @@ const esquemaEntorno = z.object({
   // app, y se guarda en aceptaciones_legales al registrarse.
   VERSION_TERMINOS: z.string().trim().min(1).max(20),
   VERSION_PRIVACIDAD: z.string().trim().min(1).max(20),
+
+  // Correos con códigos (B29). Cómo se envían:
+  //   resend  → la API de Resend (necesita RESEND_API_KEY). La de producción.
+  //   consola → no se envía nada: el correo (con el código) sale en el log.
+  //             Solo para desarrollo; en producción el backend no arranca.
+  //   memoria → se guardan en memoria para que las pruebas los lean.
+  // Sin definir: resend si hay RESEND_API_KEY, si no consola.
+  CORREO_TRANSPORTE: z.enum(['resend', 'consola', 'memoria']).optional(),
+  RESEND_API_KEY: z.string().trim().min(1).optional(),
+  // "Nombre <direccion>". El dominio tiene que estar verificado en Resend.
+  CORREO_REMITENTE: z
+    .string()
+    .trim()
+    .min(3)
+    .default('Leggal AI <no-responder@leggal.ai>'),
 });
 
 export type Entorno = z.infer<typeof esquemaEntorno>;
+
+export type TransporteCorreo = NonNullable<Entorno['CORREO_TRANSPORTE']>;
+
+/** El transporte que se usa de verdad, con los valores por defecto aplicados. */
+export const transporteCorreo = (entorno: Entorno): TransporteCorreo =>
+  entorno.CORREO_TRANSPORTE ?? (entorno.RESEND_API_KEY ? 'resend' : 'consola');
+
+/**
+ * Reglas entre variables, que el esquema de cada una no puede ver. Se revisan
+ * junto con las demás al arrancar.
+ */
+function problemasDelEntorno(entorno: Entorno): string[] {
+  const problemas: string[] = [];
+  const transporte = transporteCorreo(entorno);
+  if (transporte === 'resend' && !entorno.RESEND_API_KEY) {
+    problemas.push('RESEND_API_KEY: hace falta con CORREO_TRANSPORTE=resend');
+  }
+  // Con consola o memoria los códigos quedarían en el log o sin enviar.
+  if (entorno.NODE_ENV === 'production' && transporte !== 'resend') {
+    problemas.push(
+      `CORREO_TRANSPORTE: en producción tiene que ser resend (no ${transporte})`,
+    );
+  }
+  return problemas;
+}
 
 /** Token de inyección para recibir el entorno validado en los servicios. */
 export const ENTORNO = Symbol('ENTORNO');
@@ -46,12 +86,15 @@ export function validarEntorno(
   variables: Record<string, string | undefined>,
 ): Entorno {
   const resultado = esquemaEntorno.safeParse(variables);
-  if (resultado.success) {
+  const lineas = resultado.success
+    ? problemasDelEntorno(resultado.data)
+    : resultado.error.issues.map(
+        (problema) => `${problema.path.join('.')}: ${problema.message}`,
+      );
+  if (resultado.success && lineas.length === 0) {
     return resultado.data;
   }
-  const problemas = resultado.error.issues
-    .map((problema) => `  - ${problema.path.join('.')}: ${problema.message}`)
-    .join('\n');
+  const problemas = lineas.map((linea) => `  - ${linea}`).join('\n');
   throw new Error(
     `Variables de entorno inválidas o faltantes:\n${problemas}\n` +
       'Revisa tu .env usando .env.example como guía.',

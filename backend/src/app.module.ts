@@ -6,6 +6,7 @@ import { AuditoriaModule } from './auditoria/auditoria.module';
 import { AuthModule } from './auth/auth.module';
 import { FiltroErrores } from './comun/errores/filtro-errores';
 import { ConfiguracionModule } from './config/configuracion.module';
+import { CorreoModule } from './correo/correo.module';
 import { EmpresasModule } from './empresas/empresas.module';
 import { PermisosModule } from './permisos/permisos.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -18,6 +19,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
     ConfiguracionModule,
     PrismaModule,
     RedisModule,
+    CorreoModule,
     AuthModule,
     PermisosModule,
     EmpresasModule,
