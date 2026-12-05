@@ -112,6 +112,11 @@ export const esquemaRespuestaSesion = z.object({
 });
 
 export type UsuarioApi = z.infer<typeof esquemaUsuarioApi>;
+
+/** B30, POST /auth/logout-others. */
+export const esquemaRespuestaCerrarOtras = z.object({
+  sesionesCerradas: z.number().int().nonnegative().meta({ example: 2 }),
+});
 export type RespuestaSesion = z.infer<typeof esquemaRespuestaSesion>;
 
 /** Empresa de la persona en GET /auth/me (membresías activas o en espera). */

@@ -464,8 +464,56 @@ export class AuthService {
       }),
       // El teléfono deja de recibir avisos de esta cuenta, aunque la app no
       // alcance a llamar a DELETE /users/me/push-tokens.
-      desactivarTokensPush(this.prisma, sesion.usuarioId, sesion.sesionId),
+      desactivarTokensPush(this.prisma, sesion.usuarioId, {
+        sesionId: sesion.sesionId,
+      }),
     ]);
+  }
+
+  /**
+   * B30, POST /auth/logout-others ("Cerrar sesión en otros dispositivos" en
+   * Seguridad): revoca todas las sesiones de la persona menos la del token, y
+   * esos teléfonos dejan de recibir avisos. Devuelve cuántas sesiones
+   * seguían abiertas (sin contar las que ya habían vencido), para que la app
+   * diga "Cerramos 2 sesiones".
+   */
+  async cerrarOtrasSesiones(
+    sesion: SesionActual,
+    contexto: ContextoPeticion,
+  ): Promise<{ sesionesCerradas: number }> {
+    const ahora = new Date();
+    return this.prisma.$transaction(async (tx) => {
+      const revocadas = await tx.sesion.updateManyAndReturn({
+        where: {
+          usuarioId: sesion.usuarioId,
+          familiaId: { not: sesion.sesionId },
+          revocadoEn: null,
+        },
+        data: { revocadoEn: ahora },
+        select: { familiaId: true, usadoEn: true, venceEn: true },
+      });
+      // Una sesión es una familia; está abierta si su refresh vigente (el
+      // que no se usó) no venció. Las filas ya rotadas no cuentan aparte.
+      const sesionesCerradas = new Set(
+        revocadas
+          .filter((f) => f.usadoEn === null && f.venceEn > ahora)
+          .map((f) => f.familiaId),
+      ).size;
+      await desactivarTokensPush(tx, sesion.usuarioId, {
+        exceptoSesionId: sesion.sesionId,
+      });
+      await tx.auditoria.create({
+        data: filaAuditoria({
+          tenantId: null,
+          actorId: sesion.usuarioId,
+          accion: 'auth.cerrar_otras_sesiones',
+          entidad: { tipo: 'usuario', id: sesion.usuarioId },
+          contexto,
+          detalle: { sesionesCerradas },
+        }),
+      });
+      return { sesionesCerradas };
+    });
   }
 
   private async revocarFamilia(
@@ -478,7 +526,7 @@ export class AuthService {
         where: { familiaId, revocadoEn: null },
         data: { revocadoEn: ahora },
       }),
-      desactivarTokensPush(this.prisma, usuarioId, familiaId),
+      desactivarTokensPush(this.prisma, usuarioId, { sesionId: familiaId }),
     ]);
   }
 

@@ -51,7 +51,9 @@ export class NotificacionesService {
 
   /** DELETE /users/me/push-tokens: los de esta sesión. Idempotente. */
   async desactivarDeSesion(sesion: SesionActual): Promise<void> {
-    await desactivarTokensPush(this.prisma, sesion.usuarioId, sesion.sesionId);
+    await desactivarTokensPush(this.prisma, sesion.usuarioId, {
+      sesionId: sesion.sesionId,
+    });
   }
 
   /**
