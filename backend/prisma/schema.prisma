@@ -279,22 +279,32 @@ model Sesion {
   @@map("sesiones")
 }
 
-// Códigos de 6 dígitos para verificar el correo o recuperar la contraseña.
-// Ocurren antes de tener empresa, por eso no llevan tenant_id.
+// Códigos de 6 dígitos que llegan por correo (B27 y B28). Ocurren antes de
+// tener empresa, por eso no llevan tenant_id. Solo vale el último emitido de
+// cada dueño: reenviar o cambiar el correo crea uno nuevo y los anteriores
+// dejan de servir. El código se guarda como HMAC, nunca en claro.
+//
+// - verificar_correo: de una persona (usuario_id).
+// - recuperar_contrasena: de una huella del correo (HMAC), exista o no la
+//   cuenta. Así "¿Olvidaste tu contraseña?" hace exactamente lo mismo con o
+//   sin cuenta y no revela qué correos están registrados. Un CHECK de la
+//   migración exige el dueño que corresponde a cada tipo.
 model CodigoVerificacion {
-  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  usuarioId  String     @map("usuario_id") @db.Uuid
-  tipo       TipoCodigo
-  hashCodigo String     @map("hash_codigo")
-  intentos   Int        @default(0) // máximo 5
-  venceEn    DateTime   @map("vence_en") @db.Timestamptz(3) // 10 minutos
-  usadoEn    DateTime?  @map("usado_en") @db.Timestamptz(3)
-  creadoEn   DateTime   @default(now()) @map("creado_en") @db.Timestamptz(3)
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId    String?    @map("usuario_id") @db.Uuid
+  huellaCorreo String?    @map("huella_correo") @db.VarChar(64)
+  tipo         TipoCodigo
+  hashCodigo   String     @map("hash_codigo")
+  intentos     Int        @default(0) // máximo 5
+  venceEn      DateTime   @map("vence_en") @db.Timestamptz(3) // 10 minutos
+  usadoEn      DateTime?  @map("usado_en") @db.Timestamptz(3)
+  creadoEn     DateTime   @default(now()) @map("creado_en") @db.Timestamptz(3)
 
-  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  usuario Usuario? @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
-  // Buscar el último código vigente y controlar el reenvío cada 45 segundos.
+  // El último código vigente, el reenvío cada 45 s y el tope por hora.
   @@index([usuarioId, tipo, creadoEn(sort: Desc)])
+  @@index([huellaCorreo, tipo, creadoEn(sort: Desc)])
   @@map("codigos_verificacion")
 }
 

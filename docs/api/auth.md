@@ -163,16 +163,20 @@ Códigos del formato de error. El backend los usa en todas las rutas, no solo en
 | 403 | `ESPACIO_PERSONAL` | Ruta de administración de una empresa (códigos, solicitudes, miembros, datos, roles o bitácora) llamada desde el espacio personal. La app ofrece cambiar a una empresa ([empresas.md](empresas.md#administración-de-la-empresa-b38-a-b42)). |
 | 404 | `NO_ENCONTRADO` | La ruta o el recurso no existe (o pertenece a otra empresa: el backend no distingue los dos casos). |
 | 404 | `CODIGO_INVALIDO` | El código de invitación no existe ([empresas.md](empresas.md)). |
-| 409 | `CORREO_EN_USO` | Registro con un correo que ya tiene cuenta. |
+| 400 | `CODIGO_INCORRECTO` | El código de 6 dígitos del correo no es el correcto. Trae `campos.codigo` y cuenta un intento ([códigos por correo](#códigos-por-correo-b27-b28-y-b29)). |
+| 409 | `CORREO_EN_USO` | Registro (o `PATCH /auth/email`) con un correo que ya tiene cuenta. |
+| 409 | `CORREO_YA_VERIFICADO` | `PATCH /auth/email` con el correo ya verificado. |
 | 409 | `RUC_EN_USO` | Ya hay una empresa con ese RUC. Trae `campos.ruc`. |
 | 409 | `USUARIO_EN_USO` | Otra persona ya tiene ese @usuario (onboarding). Trae `campos.nombreUsuario`. |
 | 409 | `YA_ES_MIEMBRO` | El código es de una empresa donde la persona ya es miembro activo. |
 | 409 | `SOLICITUD_EXISTENTE` | Ya hay una solicitud en espera para esa empresa. |
 | 409 | `ULTIMO_ADMINISTRADOR` | Se intentó quitar el rol, suspender o quitar al último Administrador activo de la empresa ([empresas.md](empresas.md#regla-del-último-administrador)). |
 | 409 | `SOLICITUD_NO_PENDIENTE` | El administrador intentó aprobar o rechazar una solicitud que ya se decidió o que la persona canceló. La app refresca la lista. |
-| 410 | `CODIGO_VENCIDO` | El código venció, se revocó o ya no tiene usos. |
+| 410 | `CODIGO_VENCIDO` | El código **de invitación** venció, se revocó o ya no tiene usos. |
+| 410 | `CODIGO_EXPIRADO` | El código **del correo** venció, ya se usó o nunca se pidió. La app ofrece pedir otro. |
 | 4xx | `SOLICITUD_INVALIDA` | Cualquier otro error 4xx sin código propio, por ejemplo un **cuerpo que no es JSON válido** (400), 405 o 415. Lleva `campos: null`: `VALIDACION` se usa solo cuando hay campos que marcar. La app muestra el mensaje genérico. |
-| 429 | `DEMASIADOS_INTENTOS` | Se superó el límite de peticiones. La respuesta trae la cabecera `Retry-After` en segundos. |
+| 429 | `DEMASIADOS_INTENTOS` | Se superó el límite de peticiones. La respuesta trae la cabecera `Retry-After` en segundos. También: 5 intentos fallidos con un código del correo (sin `Retry-After`: hay que pedir otro código). |
+| 429 | `ESPERA_REENVIO` | Se pidió otro código del correo antes de 45 s, o ya van 5 en la hora. Trae `Retry-After` en segundos. |
 | 500 | `ERROR_INTERNO` | Error no esperado. El mensaje es genérico y no trae detalles del servidor. |
 
 ## Objeto usuario
@@ -273,7 +277,10 @@ una versión distinta.
 ### Respuestas
 
 **201 Created**: la [respuesta de sesión](#respuesta-de-sesión), con
-`correoVerificado: false` y `tid` nulo dentro del token.
+`correoVerificado: false` y `tid` nulo dentro del token. Además **envía al
+correo el código de 6 dígitos** para verificarlo
+([B27](#códigos-por-correo-b27-b28-y-b29)). Si el correo no sale, la cuenta
+igual queda creada: la persona pide otro desde "Revisa tu correo".
 
 **400 VALIDACION**
 
@@ -563,6 +570,150 @@ login sin intentar refresh.
 **403 USUARIO_INACTIVO**: la cuenta se suspendió con la sesión abierta.
 
 ---
+
+## Códigos por correo (B27, B28 y B29)
+
+Reemplaza a la propuesta del frontend (`docs/api/codigos-borrador-frontend.md`
+en la #35): mismas rutas, cuerpos y códigos de error. Diferencias anotadas
+como **Cambio**.
+
+### Reglas comunes
+
+- Código de **6 dígitos** al azar. Se guarda como **HMAC** con el secreto del
+  servidor, nunca en claro: con un hash simple, quien copiara la base
+  probaría el millón de combinaciones en segundos.
+- **Vence en 10 minutos.** **5 intentos** fallidos por código; el sexto
+  responde `429 DEMASIADOS_INTENTOS` (hay que pedir otro).
+- **Solo vale el último** código emitido: pedir otro (o cambiar el correo)
+  deja sin efecto los anteriores.
+- **Reenvío como mínimo cada 45 s** y, **Cambio:** como mucho **5 códigos por
+  hora** por cuenta (o por correo, en la recuperación). Con 5 intentos cada
+  uno, son 25 intentos por hora contra una cuenta: el millón de combinaciones
+  llevaría años.
+- El código se acepta con espacios al pegar (`123 456`). Con otro formato:
+  `400 VALIDACION` en `campos.codigo`.
+- Los correos ([B29](#correos-b29)) llevan solo el código, sin enlaces.
+
+### POST /auth/verify-email (B27, privada)
+
+Confirma el correo con el código que llegó al registrarse.
+
+```json
+{ "codigo": "123456" }
+```
+
+**200 OK** → `{ "usuario": UsuarioApi }` con `correoVerificado: true`.
+Idempotente: si ya estaba verificado responde 200 sin mirar el código.
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `CODIGO_INCORRECTO` | No es el código. Trae `campos.codigo` y cuenta un intento. |
+| 410 | `CODIGO_EXPIRADO` | Venció, ya se usó o no hay código. |
+| 429 | `DEMASIADOS_INTENTOS` | 5 intentos fallidos con este código. |
+
+### POST /auth/verify-email/resend (B27, privada)
+
+Sin cuerpo. **204** y envía un código nuevo; el anterior deja de servir. Si el
+correo ya está verificado: **204** sin enviar nada.
+
+**429 ESPERA_REENVIO** con `Retry-After`: menos de 45 s desde el último, o 5
+en la hora.
+
+### PATCH /auth/email (B27, privada, "Cambiar correo")
+
+Corrige un correo mal escrito **antes de verificarlo**.
+
+```json
+{ "correo": "nuevo@empresa.com" }
+```
+
+**200 OK** → `{ "usuario": UsuarioApi }` con el correo nuevo. Envía un código
+a ese correo; el enviado al anterior deja de servir. El inicio de sesión pasa
+a ser con el correo nuevo.
+
+- A un correo **distinto** no espera los 45 s (quien se equivocó al
+  escribirlo no tiene por qué), pero sí cuenta para el tope por hora.
+  **Cambio:** al **mismo** correo cuenta como reenviar y respeta los 45 s.
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `VALIDACION` | Correo mal escrito (`campos.correo`). |
+| 409 | `CORREO_EN_USO` | Otra cuenta tiene ese correo (`campos.correo`). |
+| 409 | `CORREO_YA_VERIFICADO` | Ya está verificado: no se cambia por aquí. |
+| 429 | `ESPERA_REENVIO` | Ver arriba. Trae `Retry-After`. |
+
+### POST /auth/password/forgot (B28, pública)
+
+```json
+{ "correo": "ana@empresa.com" }
+```
+
+**204 siempre** (si el correo está bien escrito), exista o no la cuenta.
+
+- Registra un código pendiente **por la huella del correo** (un HMAC; no se
+  guarda el correo) **exista o no la cuenta**, sin crear usuario. Solo si la
+  cuenta existe se envía el correo, y **sin esperar** al proveedor: si no, la
+  respuesta tardaría más justo cuando la cuenta existe.
+- Pedido antes de 45 s, o pasado el tope de 5 por hora: **204 igual**, sin
+  emitir otro código (un 429 diría que alguien lo pidió hace poco).
+- Queda en la bitácora (`auth.olvide_contrasena`), sin el correo escrito.
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `VALIDACION` | Correo mal escrito. |
+| 429 | `DEMASIADOS_INTENTOS` | **Cambio:** más de 10 pedidos en 15 minutos desde la misma IP. Trae `Retry-After`. |
+
+### POST /auth/password/reset (B28, pública)
+
+```json
+{ "correo": "ana@empresa.com", "codigo": "123456", "contrasena": "Nueva.Clave.2026" }
+```
+
+**204 No Content**: cambia la contraseña, **cierra todas las sesiones** de la
+cuenta (también la de este teléfono, si tenía) y, **Cambio:** da el correo por
+verificado (el código llegó a él). La app lleva a "Iniciar sesión".
+
+**Con o sin cuenta, la misma respuesta** (mismo estado, código, mensaje,
+`campos` y cabeceras):
+
+| Situación | Con cuenta | Sin cuenta |
+|---|---|---|
+| Nunca se pidió código, ya se usó o venció | `410 CODIGO_EXPIRADO` | `410 CODIGO_EXPIRADO` |
+| Código equivocado | `400 CODIGO_INCORRECTO`, cuenta el intento | `400 CODIGO_INCORRECTO`, cuenta el intento |
+| Sin cuenta y el código "correcto" | — | `400 CODIGO_INCORRECTO`, cuenta el intento |
+| Sexto intento (después de 5 fallidos) | `429 DEMASIADOS_INTENTOS` | `429 DEMASIADOS_INTENTOS` |
+
+Por qué es igual: `forgot` deja un código pendiente en los dos casos, así que
+`reset` siempre compara contra un HMAC guardado (en tiempo constante) y solo
+al final mira si hay una cuenta. No hace falta un hash falso como en el login:
+el código "falso" existe de verdad en la base.
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `VALIDACION` | Contraseña (8 a 72 caracteres, como al registrarse) o código mal formado. |
+| 429 | `DEMASIADOS_INTENTOS` | **Cambio:** también más de 30 intentos en 15 minutos desde la misma IP (con `Retry-After`). |
+
+### Correos (B29)
+
+| Correo | Cuándo | Asunto |
+|---|---|---|
+| Verificación | Al registrarse, reenviar o cambiar el correo | `123456 es tu código de Leggal AI` |
+| Recuperación | `forgot`, solo si la cuenta existe | `123456 es tu código para cambiar la contraseña` |
+
+En español, en texto plano y HTML, con el código, su vigencia (10 minutos) y
+qué hacer si no lo pidió. El nombre de la persona se escapa (no puede meter
+HTML). Sin enlaces.
+
+Cómo salen, según `CORREO_TRANSPORTE` (ver `backend/.env.example`):
+
+| Valor | Qué hace |
+|---|---|
+| `resend` | Los envía por la API de Resend (`RESEND_API_KEY`, `CORREO_REMITENTE`). El de producción. |
+| `consola` | No envía nada: el correo, con el código, sale en la consola del backend. Por defecto si no hay `RESEND_API_KEY`. **En producción el backend no arranca así.** |
+| `memoria` | Los guarda en memoria para las pruebas e2e. |
+
+Si un correo no sale, la acción que lo pidió no falla (queda en el log, sin el
+código).
 
 ## Flujo esperado en la app
 
