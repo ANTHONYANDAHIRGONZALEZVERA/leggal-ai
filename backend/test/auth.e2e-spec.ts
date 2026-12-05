@@ -107,6 +107,7 @@ describe('Autenticación (e2e)', () => {
         correo, // recortado y en minúsculas
         correoVerificado: false,
         onboardingCompleto: false,
+        fotoUrl: null,
         creadoEn: expect.any(String),
       });
 

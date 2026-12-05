@@ -6,6 +6,7 @@ import { filaAuditoria } from '../auditoria/fila-auditoria';
 import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
 import { type Entorno, ENTORNO } from '../config/entorno';
 import { Prisma, type Sesion, type Usuario } from '../generated/prisma/client';
+import { desactivarTokensPush } from '../notificaciones/tokens-push';
 import { PrismaService } from '../prisma/prisma.service';
 import { VerificacionCorreoService } from './codigos/verificacion.service';
 import type { SesionActual } from './guardia/sesion-actual';
@@ -231,7 +232,7 @@ export class AuthService {
     // Cuenta suspendida con la sesión abierta: se cierra la sesión y la app
     // vuelve al login, que le explica el motivo (403 USUARIO_INACTIVO).
     if (sesion.usuario.estado !== 'activo') {
-      await this.revocarFamilia(sesion.familiaId, ahora);
+      await this.revocarFamilia(sesion.usuarioId, sesion.familiaId, ahora);
       throw sesionRevocada();
     }
 
@@ -274,10 +275,14 @@ export class AuthService {
     if (!dentroDeGracia) {
       // Robo: alguien tiene un refresh viejo. Se cierran todas las sesiones
       // de la persona, no solo esta familia.
-      await this.prisma.sesion.updateMany({
-        where: { usuarioId: sesion.usuarioId, revocadoEn: null },
-        data: { revocadoEn: ahora },
-      });
+      await this.prisma.$transaction([
+        this.prisma.sesion.updateMany({
+          where: { usuarioId: sesion.usuarioId, revocadoEn: null },
+          data: { revocadoEn: ahora },
+        }),
+        // Sin sesiones abiertas, ningún teléfono debe seguir recibiendo avisos.
+        desactivarTokensPush(this.prisma, sesion.usuarioId),
+      ]);
       throw sesionRevocada();
     }
 
@@ -447,22 +452,34 @@ export class AuthService {
    * estaba cerrada, no cambia nada y la ruta responde 204 igual.
    */
   async cerrarSesion(sesion: SesionActual): Promise<void> {
-    await this.prisma.sesion.updateMany({
-      // usuarioId además del sid: un sid ajeno no cierra nada.
-      where: {
-        familiaId: sesion.sesionId,
-        usuarioId: sesion.usuarioId,
-        revocadoEn: null,
-      },
-      data: { revocadoEn: new Date() },
-    });
+    await this.prisma.$transaction([
+      this.prisma.sesion.updateMany({
+        // usuarioId además del sid: un sid ajeno no cierra nada.
+        where: {
+          familiaId: sesion.sesionId,
+          usuarioId: sesion.usuarioId,
+          revocadoEn: null,
+        },
+        data: { revocadoEn: new Date() },
+      }),
+      // El teléfono deja de recibir avisos de esta cuenta, aunque la app no
+      // alcance a llamar a DELETE /users/me/push-tokens.
+      desactivarTokensPush(this.prisma, sesion.usuarioId, sesion.sesionId),
+    ]);
   }
 
-  private async revocarFamilia(familiaId: string, ahora: Date): Promise<void> {
-    await this.prisma.sesion.updateMany({
-      where: { familiaId, revocadoEn: null },
-      data: { revocadoEn: ahora },
-    });
+  private async revocarFamilia(
+    usuarioId: string,
+    familiaId: string,
+    ahora: Date,
+  ): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.sesion.updateMany({
+        where: { familiaId, revocadoEn: null },
+        data: { revocadoEn: ahora },
+      }),
+      desactivarTokensPush(this.prisma, usuarioId, familiaId),
+    ]);
   }
 
   private obtenerHashFalso(): Promise<string> {

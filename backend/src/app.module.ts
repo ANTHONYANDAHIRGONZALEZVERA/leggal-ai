@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { AppController } from './app.controller';
+import { AlmacenamientoModule } from './almacenamiento/almacenamiento.module';
 import { AppService } from './app.service';
 import { AuditoriaModule } from './auditoria/auditoria.module';
 import { AuthModule } from './auth/auth.module';
@@ -8,6 +9,7 @@ import { FiltroErrores } from './comun/errores/filtro-errores';
 import { ConfiguracionModule } from './config/configuracion.module';
 import { CorreoModule } from './correo/correo.module';
 import { EmpresasModule } from './empresas/empresas.module';
+import { NotificacionesModule } from './notificaciones/notificaciones.module';
 import { PermisosModule } from './permisos/permisos.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RedisModule } from './redis/redis.module';
@@ -20,6 +22,8 @@ import { UsuariosModule } from './usuarios/usuarios.module';
     PrismaModule,
     RedisModule,
     CorreoModule,
+    NotificacionesModule,
+    AlmacenamientoModule,
     AuthModule,
     PermisosModule,
     EmpresasModule,

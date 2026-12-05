@@ -131,6 +131,14 @@ enum OrigenMembresia {
   @@map("origen_membresia")
 }
 
+// Sistema del teléfono que registró el token push.
+enum PlataformaPush {
+  android
+  ios
+
+  @@map("plataforma_push")
+}
+
 // ---------------------------------------------------------------------------
 // Empresa (el tenant). Su id es el tenant_id de las demás tablas.
 // ---------------------------------------------------------------------------
@@ -181,6 +189,9 @@ model Usuario {
   estado               EstadoUsuario @default(activo)
   // Empresa que se recupera al iniciar sesión (contrato B03, login).
   ultimaEmpresaId      String?       @map("ultima_empresa_id") @db.Uuid
+  // Foto de perfil: clave en el almacenamiento (avatares/<usuarioId>/<uuid>.jpg),
+  // nunca el nombre que mandó la app. Nulo = iniciales.
+  fotoClave            String?       @map("foto_clave") @db.VarChar(120)
   creadoEn             DateTime      @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn        DateTime      @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
@@ -194,6 +205,7 @@ model Usuario {
   membresiasAprobadas Membresia[]          @relation("AprobadaPor")
   invitacionesCreadas Invitacion[]
   acciones            Auditoria[]
+  tokensPush          TokenPush[]
 
   @@map("usuarios")
 }
@@ -277,6 +289,28 @@ model Sesion {
   @@index([familiaId])
   @@index([usuarioId, revocadoEn])
   @@map("sesiones")
+}
+
+// Tokens push de Expo, uno por teléfono. El token es único: si otra persona
+// inicia sesión en el mismo teléfono, el token pasa a ella. Se guarda la
+// sesión (sid) que lo registró para desactivarlo al cerrar esa sesión, sin
+// tocar los otros teléfonos de la persona. No se borra: queda inactivo.
+model TokenPush {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId     String         @map("usuario_id") @db.Uuid
+  sesionId      String         @map("sesion_id") @db.Uuid // familia_id de sesiones (el sid)
+  token         String         @unique @db.VarChar(255) // ExponentPushToken[...]
+  plataforma    PlataformaPush
+  activo        Boolean        @default(true)
+  creadoEn      DateTime       @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime       @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  // A quién avisar (activos de una persona) y qué cerrar al salir de una sesión.
+  @@index([usuarioId, activo])
+  @@index([sesionId])
+  @@map("tokens_push")
 }
 
 // Códigos de 6 dígitos que llegan por correo (B27 y B28). Ocurren antes de

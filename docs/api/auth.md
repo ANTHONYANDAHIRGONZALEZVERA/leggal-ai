@@ -172,6 +172,7 @@ Códigos del formato de error. El backend los usa en todas las rutas, no solo en
 | 409 | `SOLICITUD_EXISTENTE` | Ya hay una solicitud en espera para esa empresa. |
 | 409 | `ULTIMO_ADMINISTRADOR` | Se intentó quitar el rol, suspender o quitar al último Administrador activo de la empresa ([empresas.md](empresas.md#regla-del-último-administrador)). |
 | 409 | `SOLICITUD_NO_PENDIENTE` | El administrador intentó aprobar o rechazar una solicitud que ya se decidió o que la persona canceló. La app refresca la lista. |
+| 413 | `ARCHIVO_MUY_GRANDE` | La foto de perfil pesa más de 5 MB ([usuarios.md](usuarios.md#post-usersmeavatar)). |
 | 410 | `CODIGO_VENCIDO` | El código **de invitación** venció, se revocó o ya no tiene usos. |
 | 410 | `CODIGO_EXPIRADO` | El código **del correo** venció, ya se usó o nunca se pidió. La app ofrece pedir otro. |
 | 4xx | `SOLICITUD_INVALIDA` | Cualquier otro error 4xx sin código propio, por ejemplo un **cuerpo que no es JSON válido** (400), 405 o 415. Lleva `campos: null`: `VALIDACION` se usa solo cuando hay campos que marcar. La app muestra el mensaje genérico. |
@@ -194,6 +195,7 @@ pantalla (verificar correo, onboarding o inicio) sin hacer una segunda petición
   "correo": "andrea.ruiz@ejemplo.com",
   "correoVerificado": false,
   "onboardingCompleto": false,
+  "fotoUrl": null,
   "creadoEn": "2026-11-17T14:05:00.000Z"
 }
 ```
@@ -204,6 +206,7 @@ pantalla (verificar correo, onboarding o inicio) sin hacer una segunda petición
 | `nombreVisible`, `nombreUsuario` | Se llenan en el onboarding (B34). Son `null` hasta entonces. |
 | `correoVerificado` | `false` hasta verificar el correo con el código (B27). La app lo usa para mostrar "Revisa tu correo". |
 | `onboardingCompleto` | `false` hasta terminar el paso 5/5. La app lo usa para decidir si muestra el onboarding. |
+| `fotoUrl` | Foto de perfil, o `null` para mostrar las iniciales. Mientras el almacenamiento sea local es **relativa a la API** (`/archivos/avatares/...`); con R2 será absoluta. La app la resuelve con `new URL(fotoUrl, URL_API)`, que sirve para las dos ([usuarios.md](usuarios.md#foto-de-perfil)). |
 | `creadoEn` | Fecha de registro. |
 
 ## Respuesta de sesión
@@ -223,6 +226,7 @@ pantalla (verificar correo, onboarding o inicio) sin hacer una segunda petición
     "correo": "andrea.ruiz@ejemplo.com",
     "correoVerificado": false,
     "onboardingCompleto": false,
+    "fotoUrl": null,
     "creadoEn": "2026-11-17T14:05:00.000Z"
   }
 }
@@ -491,7 +495,9 @@ Sin cuerpo.
 ### Respuestas
 
 **204 No Content**: sesión cerrada (se revoca la familia completa del `sid`,
-así ningún refresh de esa sesión vuelve a servir). Es idempotente: si la
+así ningún refresh de esa sesión vuelve a servir). También se desactivan los
+tokens push de esa sesión: el teléfono deja de recibir avisos de la cuenta
+aunque la app no alcance a llamar a `DELETE /users/me/push-tokens`. Es idempotente: si la
 sesión ya estaba revocada, la cuenta está suspendida o el token de acceso
 venció, también responde 204.
 
@@ -533,6 +539,7 @@ X-Version-App: 1.0.0
     "correo": "andrea.ruiz@ejemplo.com",
     "correoVerificado": false,
     "onboardingCompleto": false,
+    "fotoUrl": null,
     "creadoEn": "2026-11-17T14:05:00.000Z"
   },
   "empresaActivaId": null,
@@ -670,7 +677,8 @@ a ser con el correo nuevo.
 ```
 
 **204 No Content**: cambia la contraseña, **cierra todas las sesiones** de la
-cuenta (también la de este teléfono, si tenía) y, **Cambio:** da el correo por
+cuenta (también la de este teléfono, si tenía), desactiva todos sus tokens
+push ([usuarios.md](usuarios.md#tokens-push)) y, **Cambio:** da el correo por
 verificado (el código llegó a él). La app lleva a "Iniciar sesión".
 
 **Con o sin cuenta, la misma respuesta** (mismo estado, código, mensaje,
