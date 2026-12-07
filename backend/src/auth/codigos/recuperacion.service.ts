@@ -75,7 +75,7 @@ export class RecuperacionService {
       if (!(error instanceof EsperaReenvio)) throw error;
     }
 
-    await this.prisma.auditoria.create({
+    await this.prisma.auditoria.createMany({
       data: filaAuditoria({
         tenantId: null,
         // Sin cuenta, sin actor: no se guarda el correo que escribieron.
@@ -139,7 +139,7 @@ export class RecuperacionService {
       });
       // Y ningún teléfono sigue recibiendo avisos de esta cuenta.
       await desactivarTokensPush(tx, cuenta.id);
-      await tx.auditoria.create({
+      await tx.auditoria.createMany({
         data: filaAuditoria({
           tenantId: null,
           actorId: cuenta.id,

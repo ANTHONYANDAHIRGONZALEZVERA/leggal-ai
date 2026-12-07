@@ -83,7 +83,7 @@ export class FotoPerfilService {
           where: { id: sesion.usuarioId },
           data: { fotoClave: clave },
         });
-        await tx.auditoria.create({
+        await tx.auditoria.createMany({
           data: this.evento(sesion, contexto, 'usuario.cambiar_foto', {
             reemplazo: anterior !== null,
             tipo: tipo.mime,
@@ -112,7 +112,7 @@ export class FotoPerfilService {
         where: { id: sesion.usuarioId },
         data: { fotoClave: null },
       });
-      await tx.auditoria.create({
+      await tx.auditoria.createMany({
         data: this.evento(sesion, contexto, 'usuario.quitar_foto', {}),
       });
       return actual;

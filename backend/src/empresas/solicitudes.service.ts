@@ -72,7 +72,7 @@ export class SolicitudesService {
         aprobadoEn: new Date(),
         ...(rol && { rolId: rol.id }),
       });
-      await tx.auditoria.create({
+      await tx.auditoria.createMany({
         data: filaAuditoria(
           tenantId,
           sesion,
@@ -110,7 +110,7 @@ export class SolicitudesService {
         aprobadoPorId: null,
         aprobadoEn: null,
       });
-      await tx.auditoria.create({
+      await tx.auditoria.createMany({
         data: filaAuditoria(
           tenantId,
           sesion,
