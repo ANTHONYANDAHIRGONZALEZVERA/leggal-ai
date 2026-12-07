@@ -6,6 +6,7 @@ import { AppService } from './app.service';
 import { AuditoriaModule } from './auditoria/auditoria.module';
 import { AuthModule } from './auth/auth.module';
 import { FiltroErrores } from './comun/errores/filtro-errores';
+import { LimiteGlobalModule } from './comun/limite/limite-global.module';
 import { ConfiguracionModule } from './config/configuracion.module';
 import { CorreoModule } from './correo/correo.module';
 import { EmpresasModule } from './empresas/empresas.module';
@@ -22,6 +23,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
     ConfiguracionModule,
     PrismaModule,
     RedisModule,
+    LimiteGlobalModule,
     CorreoModule,
     NotificacionesModule,
     AlmacenamientoModule,
