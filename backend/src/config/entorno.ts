@@ -10,6 +10,36 @@ const esquemaEntorno = z.object({
     .enum(['development', 'test', 'production'])
     .default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
+
+  // Seguridad HTTP (B12). Orígenes web (Expo web, panel) que pueden llamar a
+  // la API desde un navegador, separados por coma: https://app.leggal.ai.
+  // Las apps de Android e iOS no pasan por CORS y no necesitan estar aquí.
+  // En desarrollo, además, se aceptan localhost y las IP de la red local.
+  CORS_ORIGENES: z
+    .string()
+    .optional()
+    .transform((valor) =>
+      (valor ?? '')
+        .split(',')
+        .map((origen) => origen.trim().replace(/\/$/, ''))
+        .filter(Boolean),
+    )
+    .pipe(
+      z.array(
+        z
+          .string()
+          .regex(
+            /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i,
+            'cada origen es esquema://dominio[:puerto], sin ruta ni comodines',
+          ),
+      ),
+    ),
+  // Peticiones por minuto y por IP en toda la API. Los límites propios de
+  // cada ruta (login, códigos, consultas) siguen aparte y son más estrictos.
+  LIMITE_PETICIONES_POR_MINUTO: z.coerce.number().int().positive().default(300),
+  // Cuántos proxies hay delante de la API (Caddy o Nginx en el VPS = 1). Sin
+  // esto, req.ip sería la del proxy y todas las personas compartirían el límite.
+  PROXIES_DE_CONFIANZA: z.coerce.number().int().min(0).max(5).default(0),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   // Caché corta de permisos del guard (B43). Opcional: sin ella (o si Redis
   // se cae) el guard consulta la base en cada petición, que es correcto pero
@@ -97,6 +127,14 @@ function problemasDelEntorno(entorno: Entorno): string[] {
     problemas.push(
       `CORREO_TRANSPORTE: en producción tiene que ser resend (no ${transporte})`,
     );
+  }
+  if (entorno.NODE_ENV === 'production') {
+    const inseguros = entorno.CORS_ORIGENES.filter(
+      (o) => !o.startsWith('https://'),
+    );
+    if (inseguros.length > 0) {
+      problemas.push('CORS_ORIGENES: en producción solo orígenes https://');
+    }
   }
   const avisos = transporteNotificaciones(entorno);
   if (entorno.NODE_ENV === 'production' && avisos !== 'expo') {

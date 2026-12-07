@@ -140,6 +140,8 @@ describe('Foto de perfil y avisos push (e2e)', () => {
       const foto = await http().get(fotoUrl).expect(200);
       expect(foto.headers['content-type']).toBe('image/jpeg');
       expect(foto.headers['x-content-type-options']).toBe('nosniff');
+      // Se puede mostrar desde Expo web u otro origen (helmet pone same-origin al resto).
+      expect(foto.headers['cross-origin-resource-policy']).toBe('cross-origin');
       expect(foto.headers['cache-control']).toContain('immutable');
       expect(Buffer.compare(foto.body as Buffer, JPEG)).toBe(0);
 

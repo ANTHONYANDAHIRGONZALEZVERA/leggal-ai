@@ -480,7 +480,9 @@ describe('Códigos por correo: verificar y recuperar (e2e)', () => {
       expect(await prisma.usuario.count({ where: { correo: sinCuenta } })).toBe(
         0,
       );
-    });
+      // Probar el millón de combinaciones tarda unos segundos solo, pero con
+      // todas las suites en paralelo puede pasar de los 30 s por defecto.
+    }, 120_000);
 
     it('forgot muy seguido: 204 igual, pero no emite otro código ni otro correo', async () => {
       const { conCuenta } = await pareja();
