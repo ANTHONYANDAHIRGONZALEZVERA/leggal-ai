@@ -83,8 +83,9 @@ Se rompió el código a propósito para comprobar que las e2e fallan:
 
 Estas rutas todavía no manejan datos de empresas: el token sale con `tid: null`
 (semana 1). Lo que sí se prueba es que el cuerpo **no** puede traer un
-`tenantId` y que una sesión solo devuelve los datos de su propia persona. La
-prueba de aislamiento entre empresas llega con B35–B37.
+`tenantId` y que una sesión solo devuelve los datos de su propia persona. El
+aislamiento entre empresas lo prueban las suites de empresas y, en la base,
+[RLS (B36 y B37)](rls-aislamiento.md).
 
 ## Probado a mano
 

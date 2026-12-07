@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
 import { AyudasEmpresa, type Empresa, type Sesion } from './ayudas-empresa';
 
 // B41 (miembros) y B42 (datos y contadores de la empresa) contra PostgreSQL
@@ -17,7 +17,7 @@ interface MiembroApi {
 
 describe('Administración de la empresa: miembros y datos (e2e)', () => {
   let a: AyudasEmpresa;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
 
   const get = (ruta: string, token: string) => a.con(a.http().get(ruta), token);
   const post = (ruta: string, token: string) =>

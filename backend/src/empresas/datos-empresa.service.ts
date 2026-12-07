@@ -64,7 +64,7 @@ export class DatosEmpresaService {
             ...(cambiaRuc && { ruc: datos.ruc, verificada: false }),
           },
         });
-        await tx.auditoria.create({
+        await tx.auditoria.createMany({
           data: filaAuditoria(
             tenantId,
             sesion,
@@ -107,34 +107,38 @@ export class DatosEmpresaService {
   ): Promise<ResumenAdministracion> {
     const tenantId = await this.empresaDeLaRuta(id, sesion);
     const ahora = new Date();
-    const contar = (estado: 'activa' | 'suspendida' | 'en_espera') =>
-      this.prisma.membresia.count({ where: { tenantId, estado } });
+    // Una transacción (una conexión, la misma foto de los datos) con el
+    // contexto de RLS aplicado una sola vez.
     const [
       miembrosActivos,
       miembrosSuspendidos,
       solicitudesPendientes,
       codigosVigentes,
-    ] = await this.prisma.$transaction([
-      contar('activa'),
-      contar('suspendida'),
-      contar('en_espera'),
-      // La misma regla que estadoCodigo() === 'vigente', pero en la base.
-      this.prisma.invitacion.count({
-        where: {
-          tenantId,
-          revocadoEn: null,
-          AND: [
-            { OR: [{ venceEn: null }, { venceEn: { gt: ahora } }] },
-            {
-              OR: [
-                { usosMaximos: null },
-                { usos: { lt: this.prisma.invitacion.fields.usosMaximos } },
-              ],
-            },
-          ],
-        },
-      }),
-    ]);
+    ] = await this.prisma.$transaction(async (tx) => {
+      const contar = (estado: 'activa' | 'suspendida' | 'en_espera') =>
+        tx.membresia.count({ where: { tenantId, estado } });
+      return Promise.all([
+        contar('activa'),
+        contar('suspendida'),
+        contar('en_espera'),
+        // La misma regla que estadoCodigo() === 'vigente', pero en la base.
+        tx.invitacion.count({
+          where: {
+            tenantId,
+            revocadoEn: null,
+            AND: [
+              { OR: [{ venceEn: null }, { venceEn: { gt: ahora } }] },
+              {
+                OR: [
+                  { usosMaximos: null },
+                  { usos: { lt: tx.invitacion.fields.usosMaximos } },
+                ],
+              },
+            ],
+          },
+        }),
+      ]);
+    });
     return {
       miembrosActivos,
       miembrosSuspendidos,

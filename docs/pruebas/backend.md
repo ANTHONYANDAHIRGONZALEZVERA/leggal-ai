@@ -28,6 +28,7 @@ que solo sirven para pruebas. Así corren igual en tu PC y en CI.
 Por módulo:
 - [Autenticación (B05, B06, B07 y B11)](backend/auth.md): register, login, refresh, me, logout y el guard del token.
 - [Cerrar sesión en otros dispositivos (B30)](backend/logout-otros.md): cierra las demás sesiones, cuenta solo las abiertas, desactiva sus tokens push y no toca a otras personas.
+- [RLS y aislamiento entre empresas (B36 y B37)](backend/rls-aislamiento.md): sin contexto PostgreSQL no muestra filas; desde una empresa no se ve ni se toca otra aunque falte el filtro; los flujos que cruzan empresas siguen funcionando.
 - [Seguridad HTTP (B12)](backend/seguridad-http.md): cabeceras de helmet, CORS en desarrollo y producción, y límite global con su 429 y Retry-After.
 - [Estado del servidor (B21)](backend/salud.md): `/health/live` y `/health/ready` con PostgreSQL y Redis, fallas y tiempo máximo.
 - [Roles y permisos (B08 y adelanto de B43)](backend/permisos.md): seed de roles base y guard `@RequierePermiso()`.

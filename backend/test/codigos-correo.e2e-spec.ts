@@ -13,7 +13,8 @@ import { LimitadorVentana } from './../src/comun/limite/limitador-ventana';
 import { type Entorno, ENTORNO } from './../src/config/entorno';
 import { CorreoService } from './../src/correo/correo.service';
 import type { TransporteMemoria } from './../src/correo/transportes';
-import { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
+import { bdAdmin } from './bd-admin';
 
 // B27 (verificar el correo), B28 (recuperar la contraseña) y B29 (correos)
 // contra PostgreSQL real (docker compose up -d). Los correos quedan en memoria
@@ -47,7 +48,7 @@ async function crearApp(limitesIp: LimitesRecuperacion) {
 
 describe('Códigos por correo: verificar y recuperar (e2e)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let buzon: TransporteMemoria;
   let secreto: string;
   const inicio = new Date();
@@ -105,7 +106,7 @@ describe('Códigos por correo: verificar y recuperar (e2e)', () => {
 
   beforeAll(async () => {
     app = await crearApp(limites(10_000));
-    prisma = app.get(PrismaService);
+    prisma = bdAdmin();
     buzon = app.get(CorreoService).buzon()!;
     secreto = app.get<Entorno>(ENTORNO).JWT_SECRETO;
   });
