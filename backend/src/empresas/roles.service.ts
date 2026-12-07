@@ -120,7 +120,7 @@ export class RolesService {
           update: { nivel },
         });
       }
-      await tx.auditoria.create({
+      await tx.auditoria.createMany({
         data: filaAuditoria(
           tenantId,
           sesion,

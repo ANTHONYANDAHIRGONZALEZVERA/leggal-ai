@@ -8,6 +8,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { ErrorApi } from '../../comun/errores/error-api';
+import { fijarContextoBd } from '../../prisma/contexto-bd';
 import { PrismaService } from '../../prisma/prisma.service';
 import { TokensService } from '../tokens.service';
 import type { SesionActual } from './sesion-actual';
@@ -65,6 +66,10 @@ export class JwtAuthGuard implements CanActivate {
     const { sub, tid, sid } = await this.tokens.verificarAcceso(token, {
       permitirVencido: permitirCerrada,
     });
+
+    // RLS (B36): desde aquí las consultas de la petición ven la empresa del
+    // token y las membresías propias de la persona en sus otras empresas.
+    fijarContextoBd({ usuarioId: sub, tenantId: tid });
 
     if (permitirCerrada) {
       peticion.sesionActual = { usuarioId: sub, sesionId: sid, empresaId: tid };

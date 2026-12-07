@@ -6,7 +6,8 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { hashRefresco } from './../src/auth/tokens.service';
-import { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
+import { bdAdmin } from './bd-admin';
 
 // Contrato de autenticación (docs/api/auth.md) contra PostgreSQL real.
 // Necesita Docker: docker compose up -d. Cada prueba usa correos únicos del
@@ -16,7 +17,7 @@ const CONTRASENA = 'Lunes.Claro.2026';
 
 describe('Autenticación (e2e)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let jwt: JwtService;
 
   const correoNuevo = () => `persona.${randomUUID()}${DOMINIO}`;
@@ -59,7 +60,7 @@ describe('Autenticación (e2e)', () => {
     }).compile();
     app = modulo.createNestApplication();
     await app.init();
-    prisma = app.get(PrismaService);
+    prisma = bdAdmin();
     jwt = app.get(JwtService);
   });
 

@@ -15,7 +15,7 @@ import {
   type SesionActual,
   UsuarioActual,
 } from './../src/auth/guardia/sesion-actual';
-import type { Prisma } from './../src/generated/prisma/client';
+import type { Prisma, PrismaClient } from './../src/generated/prisma/client';
 import type { EstadoMembresia } from './../src/generated/prisma/enums';
 import {
   type ClaveRolBase,
@@ -28,7 +28,7 @@ import {
   aplicarRolesBase,
   sincronizarModulos,
 } from './../src/permisos/roles-base';
-import { PrismaService } from './../src/prisma/prisma.service';
+import { bdAdmin } from './bd-admin';
 
 // B08 y el adelanto de B43 contra PostgreSQL real (docker compose up -d): el
 // seed de roles sobre empresas de prueba y el guard de permisos con rutas de
@@ -72,7 +72,7 @@ class ModuloDePrueba {}
 
 describe('Roles y permisos (e2e)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let jwt: JwtService;
 
   const http = () => request(app.getHttpServer());
@@ -133,7 +133,7 @@ describe('Roles y permisos (e2e)', () => {
     }).compile();
     app = modulo.createNestApplication();
     await app.init();
-    prisma = app.get(PrismaService);
+    prisma = bdAdmin();
     jwt = app.get(JwtService);
   });
 

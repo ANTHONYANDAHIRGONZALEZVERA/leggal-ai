@@ -5,7 +5,8 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import type { ClaveRolBase } from './../src/permisos/catalogo';
-import { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
+import { bdAdmin } from './bd-admin';
 
 // Ayudas comunes de las e2e de administración de la empresa (B38, B40, B41 y
 // B42): registrar personas, crear empresas y meter miembros con códigos
@@ -34,7 +35,7 @@ export interface CodigoCreado {
 export class AyudasEmpresa {
   private constructor(
     readonly app: INestApplication<App>,
-    readonly prisma: PrismaService,
+    readonly prisma: PrismaClient,
     private readonly dominio: string,
   ) {}
 
@@ -45,7 +46,7 @@ export class AyudasEmpresa {
     }).compile();
     const app = modulo.createNestApplication<INestApplication<App>>();
     await app.init();
-    return new AyudasEmpresa(app, app.get(PrismaService), dominio);
+    return new AyudasEmpresa(app, bdAdmin(), dominio);
   }
 
   http = () => request(this.app.getHttpServer());
