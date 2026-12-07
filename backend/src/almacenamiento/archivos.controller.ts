@@ -57,6 +57,9 @@ export class ArchivosController {
       .setHeader('Content-Type', tipo.mime)
       .setHeader('X-Content-Type-Options', 'nosniff')
       .setHeader('Content-Security-Policy', "default-src 'none'")
+      // Helmet pone same-origin en toda la API; la foto sí se muestra desde
+      // otro origen (Expo web en :8081, más adelante el panel).
+      .setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
       // El nombre cambia en cada subida: el contenido de una URL nunca cambia.
       .setHeader('Cache-Control', 'public, max-age=31536000, immutable')
       .send(datos);

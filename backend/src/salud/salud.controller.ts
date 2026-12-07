@@ -1,5 +1,6 @@
 import { Controller, Get, Header, HttpStatus, Res } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import {
   type RespuestaListo,
@@ -32,6 +33,9 @@ export class SaludController {
 
   @Get('live')
   @Header('Cache-Control', 'no-store')
+  // Docker la consulta cada pocos segundos: nunca debe recibir un 429 y
+  // reiniciar un contenedor sano. /ready sí cuenta (consulta la base).
+  @SkipThrottle()
   @ApiOperation({
     summary: '¿El proceso responde? No consulta la base ni Redis.',
     description:
