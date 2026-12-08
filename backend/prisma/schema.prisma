@@ -90,15 +90,6 @@ enum TipoCodigo {
   @@map("tipo_codigo")
 }
 
-enum Dispositivo {
-  android
-  ios
-  web
-  desconocido
-
-  @@map("dispositivo")
-}
-
 enum NivelPermiso {
   ninguno
   ver
@@ -264,18 +255,21 @@ model IdentidadExterna {
 // al rotar, logout revoca la familia completa, y un refresh ya usado se
 // reconoce (usado_en no es nulo) para cerrar todas las sesiones por robo.
 model Sesion {
-  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  familiaId       String      @map("familia_id") @db.Uuid
-  usuarioId       String      @map("usuario_id") @db.Uuid
-  hashRefresco    String      @unique @map("hash_refresco") // nunca el token en claro
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  familiaId       String    @map("familia_id") @db.Uuid
+  usuarioId       String    @map("usuario_id") @db.Uuid
+  hashRefresco    String    @unique @map("hash_refresco") // nunca el token en claro
   // Empresa activa de esta sesión; se copia al rotar y cambia con switch-tenant.
-  empresaActivaId String?     @map("empresa_activa_id") @db.Uuid
-  dispositivo     Dispositivo @default(desconocido)
-  ip              String?     @db.Inet
-  venceEn         DateTime    @map("vence_en") @db.Timestamptz(3)
-  usadoEn         DateTime?   @map("usado_en") @db.Timestamptz(3)
-  revocadoEn      DateTime?   @map("revocado_en") @db.Timestamptz(3)
-  creadoEn        DateTime    @default(now()) @map("creado_en") @db.Timestamptz(3)
+  empresaActivaId String?   @map("empresa_activa_id") @db.Uuid
+  // Objeto que arma el backend con User-Agent y Client Hints (X-Dispositivo
+  // solo de respaldo): { plataforma, cliente, movil, navegador, fuente,
+  // userAgent }. Ver src/comun/peticion/dispositivo.ts.
+  dispositivo     Json
+  ip              String?   @db.Inet
+  venceEn         DateTime  @map("vence_en") @db.Timestamptz(3)
+  usadoEn         DateTime? @map("usado_en") @db.Timestamptz(3)
+  revocadoEn      DateTime? @map("revocado_en") @db.Timestamptz(3)
+  creadoEn        DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
 
   usuario       Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   empresaActiva Empresa? @relation(fields: [empresaActivaId], references: [id], onDelete: SetNull)
@@ -413,16 +407,18 @@ model Invitacion {
 // elegir empresa (registro, login). Quitar UPDATE y DELETE al usuario de la API
 // se hace en la migración de seguridad a nivel de fila (B36).
 model Auditoria {
-  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId    String?     @map("tenant_id") @db.Uuid
-  actorId     String?     @map("actor_id") @db.Uuid // nulo en intentos fallidos sin usuario
-  accion      String      @db.VarChar(60) // por ejemplo auth.login, membresia.aprobar
-  entidad     String?     @db.VarChar(60)
-  entidadId   String?     @map("entidad_id") @db.Uuid
-  detalle     Json? // datos del cambio; nunca contraseñas, tokens ni códigos
-  dispositivo Dispositivo @default(desconocido)
-  ip          String?     @db.Inet
-  creadoEn    DateTime    @default(now()) @map("creado_en") @db.Timestamptz(3)
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String?  @map("tenant_id") @db.Uuid
+  actorId   String?  @map("actor_id") @db.Uuid // nulo en intentos fallidos sin usuario
+  accion    String   @db.VarChar(60) // por ejemplo auth.login, membresia.aprobar
+  entidad   String?  @db.VarChar(60)
+  entidadId String?  @map("entidad_id") @db.Uuid
+  // Datos del cambio; nunca contraseñas, tokens ni códigos. Siempre trae
+  // "dispositivo" (el mismo objeto que sesiones.dispositivo); en jsonb para
+  // filtrar con detalle->'dispositivo'->>'plataforma' sin otra tabla.
+  detalle   Json?
+  ip        String?  @db.Inet
+  creadoEn  DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
 
   // Restrict: la bitácora no desaparece si se intenta borrar la empresa.
   empresa Empresa? @relation(fields: [tenantId], references: [id], onDelete: Restrict)

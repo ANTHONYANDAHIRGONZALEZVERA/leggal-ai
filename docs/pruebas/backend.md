@@ -32,6 +32,35 @@ Por módulo:
 - [Códigos de invitación y solicitudes de acceso (B38 y B40)](backend/administracion.md): generar, listar y revocar códigos; aprobar (una o todas) y rechazar solicitudes; permisos y espacio personal.
 - [Consultas de @usuario (B33)](backend/usuarios.md): disponibilidad, sugerencias y su límite por persona.
 
+### Dispositivo en jsonb (observación del tutor) — 2026-11-29
+
+Rama `refactor/auditoria-useragent-jsonb`. El enum `dispositivo` pasa a un
+objeto en jsonb detectado con `User-Agent` y Client Hints
+([contrato](../api/auth.md#objeto-dispositivo)).
+
+Unitarias (`src/comun/peticion/dispositivo.spec.ts`, ✅ 23 de 23), con
+cabeceras reales de cada cliente:
+
+| Qué se prueba | Esperado |
+|---|---|
+| Client Hints | Chrome en Windows y Android (con el UA congelado "Android 10; K"): plataforma, móvil y marca salen de `Sec-CH-UA-*`; Edge gana a "Chromium" y pierde "Microsoft"; solo relleno → Chromium; plataforma desconocida → completa con el UA |
+| User-Agent | Safari y Chrome en iPhone, Safari en Mac, Firefox en Linux, Samsung Internet, Edge sin hints y Chromebook; la app (`okhttp`, `CFNetwork`, Expo Go) queda como `cliente: "app"` sin navegador; recorta a 256 caracteres; cabecera repetida usa la primera |
+| `X-Dispositivo` | Solo da la plataforma si las cabeceras nativas no la dicen; `web` solo marca navegador; nunca pisa al UA; un valor raro se ignora |
+
+E2E:
+
+| Archivo | Caso | Resultado |
+|---|---|---|
+| `test/auth.e2e-spec.ts` | Registro con Chrome en Android (UA + Client Hints, `X-Dispositivo: ios` de distractor): `sesiones.dispositivo` es el objeto completo con `fuente: "client-hints"` | ✅ |
+| `test/auth.e2e-spec.ts` | Registro solo con `X-Dispositivo: android`: la sesión queda `android`/`app` (respaldo) | ✅ |
+| `test/infraestructura.e2e-spec.ts` | `okhttp` → objeto de la app en Android; solo `X-Dispositivo: ios` → `fuente: "x-dispositivo"` | ✅ |
+| `test/administracion-empresa.e2e-spec.ts` | `invitacion.crear` guarda `detalle.dispositivo` junto a los datos de la acción; el intento de B39 desde Safari en iPhone guarda `{ dispositivo: { ..., navegador: "Safari 18" } }` | ✅ |
+
+Migración (`20261130022949_auditoria_dispositivo_jsonb`) probada en una base
+temporal con filas de `auditoria` (`ios`, `web` con `detalle` previo,
+`desconocido`): cada valor se convierte al objeto y el `detalle` anterior se
+conserva. En la base local convirtió 8 sesiones (4 `android`, 4 `desconocido`).
+
 ### Infraestructura común (B05, PR de infraestructura) — 2026-11-20
 
 Unitarias:
@@ -40,7 +69,7 @@ Unitarias:
 |---|---|---|
 | `src/config/entorno.spec.ts` | Valores por defecto del contrato (15 min, 30 días, 30 s de gracia); conversión a número; rechazo de `JWT_SECRETO` corto y de una `DATABASE_URL` que no es PostgreSQL; el error lista todas las variables que faltan **sin mostrar sus valores** | ✅ 5 de 5 |
 | `src/comun/validacion/validacion-zod.pipe.spec.ts` | Datos válidos pasan; error `400 VALIDACION` con un mensaje por campo; campos que sobran (por ejemplo `tenantId`) quedan marcados; mensajes por defecto en español; cuerpo que no es objeto | ✅ 5 de 5 |
-| `src/comun/peticion/contexto-peticion.spec.ts` | Lee `X-Dispositivo`, `X-Version-App` e IP; mayúsculas y espacios; sin cabeceras no rechaza; formato del borrador `android/1.0.0` y versiones mal formadas se ignoran; cabecera repetida | ✅ 9 de 9 |
+| `src/comun/peticion/contexto-peticion.spec.ts` | Arma el dispositivo, lee `X-Version-App` e IP; sin cabeceras no rechaza; versiones mal formadas se ignoran; `detalleConDispositivo` agrega el dispositivo sin perder los datos de la acción y sin que se pueda pisar (actualizado en el refactor de dispositivo) | ✅ 9 de 9 |
 
 E2E (`test/infraestructura.e2e-spec.ts`, con la app completa):
 
@@ -51,7 +80,7 @@ E2E (`test/infraestructura.e2e-spec.ts`, con la app completa):
 | JSON mal formado | `400 SOLICITUD_INVALIDA` con `campos: null` (desde B11; antes `VALIDACION`) | ✅ |
 | Ruta inexistente | `404 NO_ENCONTRADO` | ✅ |
 | Error inesperado | `500 ERROR_INTERNO` sin el detalle interno en la respuesta | ✅ |
-| Cabeceras de la app | `dispositivo` y `versionApp` leídos | ✅ |
+| Cabeceras de la app | `dispositivo` como objeto (desde `User-Agent`; `X-Dispositivo` solo de respaldo) y `versionApp` leídos | ✅ |
 | `PrismaService` contra PostgreSQL | `SELECT 1` responde por el adaptador `pg` | ✅ |
 
 Aislamiento entre empresas: no aplica todavía; esta PR no agrega endpoints con datos.

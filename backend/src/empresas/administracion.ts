@@ -1,7 +1,10 @@
 import { HttpStatus, InternalServerErrorException } from '@nestjs/common';
 import type { SesionActual } from '../auth/guardia/sesion-actual';
 import { ErrorApi } from '../comun/errores/error-api';
-import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
+import {
+  type ContextoPeticion,
+  detalleConDispositivo,
+} from '../comun/peticion/contexto-peticion';
 import type { Prisma, Rol } from '../generated/prisma/client';
 import { aRolAsignado } from './invitaciones.service';
 import type { RolEmpresa } from './esquemas';
@@ -68,7 +71,7 @@ export const aRolEmpresa = (rol: Rol): RolEmpresa => ({
 
 /**
  * Fila de la bitácora para una acción del administrador. `detalle` nunca
- * lleva códigos en claro ni su huella.
+ * lleva códigos en claro ni su huella; el dispositivo va dentro de él.
  */
 export const filaAuditoria = (
   tenantId: string,
@@ -83,7 +86,6 @@ export const filaAuditoria = (
   accion,
   entidad: entidad.tipo,
   entidadId: entidad.id,
-  detalle,
-  dispositivo: contexto.dispositivo,
+  detalle: detalleConDispositivo(contexto, detalle),
   ip: contexto.ip,
 });
