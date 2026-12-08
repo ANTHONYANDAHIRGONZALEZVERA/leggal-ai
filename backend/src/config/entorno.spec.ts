@@ -53,4 +53,20 @@ describe('validarEntorno', () => {
       validarEntorno({ ...minimo, DATABASE_URL: 'mysql://u:c@localhost/bd' }),
     ).toThrow(/DATABASE_URL/);
   });
+
+  it('una variable vacía cuenta como no definida (así la pasa Docker Compose)', () => {
+    const entorno = validarEntorno({
+      ...minimo,
+      EXPO_ACCESS_TOKEN: '',
+      REDIS_URL: '',
+      CORS_ORIGENES: '',
+    });
+    expect(entorno.EXPO_ACCESS_TOKEN).toBeUndefined();
+    expect(entorno.REDIS_URL).toBeUndefined();
+    expect(entorno.CORS_ORIGENES).toEqual([]);
+    // Una obligatoria vacía sigue fallando.
+    expect(() => validarEntorno({ ...minimo, JWT_SECRETO: '' })).toThrow(
+      /JWT_SECRETO/,
+    );
+  });
 });

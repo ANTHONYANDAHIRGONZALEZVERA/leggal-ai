@@ -163,7 +163,13 @@ export const ENTORNO = Symbol('ENTORNO');
 export function validarEntorno(
   variables: Record<string, string | undefined>,
 ): Entorno {
-  const resultado = esquemaEntorno.safeParse(variables);
+  // Vacía = no definida. Docker Compose pasa "" cuando la variable no está en
+  // .env.prod (EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}), y una opcional
+  // vacía no debe tumbar el arranque. Las obligatorias siguen fallando.
+  const definidas = Object.fromEntries(
+    Object.entries(variables).filter(([, valor]) => valor !== ''),
+  );
+  const resultado = esquemaEntorno.safeParse(definidas);
   const lineas = resultado.success
     ? problemasDelEntorno(resultado.data)
     : resultado.error.issues.map(
