@@ -105,6 +105,14 @@ Solo para desarrollo (`devDependencies`, no van al servidor en producción):
 | 2026-11-08 | tsconfig-paths | 4.2.0 | Resolver los alias de rutas de `tsconfig.json` | Tony |
 | 2026-11-08 | typescript | 6.0.3 | Tipado estático | Tony |
 
+### Versiones forzadas (`overrides` en `backend/package.json`)
+Dependencias transitivas que se fijan a mano por seguridad. Cada una se quita
+cuando el paquete que la trae ya use una versión corregida.
+
+| Fecha | Paquete | Versión | Lo trae | Por qué | Quitar cuando | Quién |
+|---|---|---|---|---|---|---|
+| 2026-12-08 | effect | 3.22.5 | `prisma` 7.10.1 → `@prisma/config` 7.10.1 (fija `3.20.0`) | [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw): ReDoS en `Schema.TemplateLiteral` (alta, `<=3.22.0`). Issue #27. Es la última versión con más de dos semanas publicada | Salga un Prisma 7.x cuyo `@prisma/config` traiga `effect` > 3.22.0 (`npm view @prisma/config dependencies.effect`) | Joel |
+
 Quitado en B01: `@nestjs/observe` (lo agregó la plantilla de Nest, nunca se
 instaló y enviaba telemetría a un servicio externo). La observabilidad se
 decidirá aparte.
