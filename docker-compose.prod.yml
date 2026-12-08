@@ -1,0 +1,179 @@
+# Producción en el VPS (B15–B17). Guía completa: docs/despliegue/produccion-vps.md
+#
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#
+# Orden de arranque (depends_on espera a cada paso):
+#   db y redis sanos → migrar (prisma migrate deploy, como administrador)
+#   → usuario-api (crea o actualiza el usuario restringido) → api sana → caddy
+#
+# Dos usuarios de PostgreSQL (RLS, docs/api/rls.md):
+#   - Administrador (POSTGRES_ADMIN_USUARIO): dueño de las tablas. Solo lo usan
+#     las migraciones y los respaldos. La API nunca recibe su clave.
+#   - API (POSTGRES_API_USUARIO): con login, sin superusuario y sin BYPASSRLS,
+#     miembro del rol leggal_api. Aunque alguien lograra un RESET ROLE, sigue
+#     sin poder saltarse RLS.
+#
+# Solo Caddy publica puertos. La base y Redis están en una red interna, sin
+# salida a internet ni puertos en el VPS.
+#
+# Las claves que van dentro de una URL (base y Redis) deben ser solo letras y
+# números, por ejemplo `openssl rand -hex 32`, para no tener que escaparlas.
+
+name: leggal
+
+x-seguridad: &seguridad
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg16-bookworm
+    restart: unless-stopped
+    <<: *seguridad
+    environment:
+      POSTGRES_USER: ${POSTGRES_ADMIN_USUARIO:?falta POSTGRES_ADMIN_USUARIO}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_CLAVE:?falta POSTGRES_ADMIN_CLAVE}
+      POSTGRES_DB: ${POSTGRES_BD:?falta POSTGRES_BD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [interna]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:7.4.12-bookworm
+    restart: unless-stopped
+    <<: *seguridad
+    # Con clave aunque esté en la red interna, y con AOF para no perder la
+    # caché de límites en un reinicio.
+    command: ["redis-server", "--requirepass", "${REDIS_CLAVE:?falta REDIS_CLAVE}", "--appendonly", "yes"]
+    environment:
+      # redis-cli la lee de aquí (healthcheck) sin ponerla en la línea de comandos.
+      REDISCLI_AUTH: ${REDIS_CLAVE}
+    volumes:
+      - redisdata:/data
+    networks: [interna]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Corre las migraciones pendientes y termina. Con el administrador: es el
+  # dueño de las tablas y crea el rol leggal_api en la primera migración de RLS.
+  migrar:
+    build:
+      context: ./backend
+      target: migraciones
+    image: leggal-migrar:${VERSION_IMAGEN:-local}
+    restart: "no"
+    <<: *seguridad
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_ADMIN_USUARIO}:${POSTGRES_ADMIN_CLAVE}@db:5432/${POSTGRES_BD}
+    networks: [interna]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Crea (o actualiza la clave de) el usuario de la API y lo hace miembro de
+  # leggal_api. Va después de migrar porque leggal_api lo crea una migración.
+  usuario-api:
+    image: pgvector/pgvector:0.8.7-pg16-bookworm
+    restart: "no"
+    <<: *seguridad
+    entrypoint: ["bash", "/scripts/usuario-api.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_ADMIN_USUARIO}
+      PGPASSWORD: ${POSTGRES_ADMIN_CLAVE}
+      PGDATABASE: ${POSTGRES_BD}
+      API_USUARIO: ${POSTGRES_API_USUARIO:?falta POSTGRES_API_USUARIO}
+      API_CLAVE: ${POSTGRES_API_CLAVE:?falta POSTGRES_API_CLAVE}
+    volumes:
+      - ./infra/postgres/usuario-api.sh:/scripts/usuario-api.sh:ro
+    networks: [interna]
+    depends_on:
+      migrar:
+        condition: service_completed_successfully
+
+  api:
+    build:
+      context: ./backend
+      target: produccion
+    image: leggal-api:${VERSION_IMAGEN:-local}
+    restart: unless-stopped
+    <<: *seguridad
+    # Solo puede escribir en el volumen de fotos y en /tmp.
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      # El usuario restringido: la API nunca entra como administrador.
+      DATABASE_URL: postgresql://${POSTGRES_API_USUARIO}:${POSTGRES_API_CLAVE}@db:5432/${POSTGRES_BD}
+      REDIS_URL: redis://:${REDIS_CLAVE}@redis:6379
+      JWT_SECRETO: ${JWT_SECRETO:?falta JWT_SECRETO}
+      VERSION_TERMINOS: ${VERSION_TERMINOS:?falta VERSION_TERMINOS}
+      VERSION_PRIVACIDAD: ${VERSION_PRIVACIDAD:?falta VERSION_PRIVACIDAD}
+      CORS_ORIGENES: ${CORS_ORIGENES:-}
+      # Caddy es el único proxy delante: req.ip sale de su X-Forwarded-For.
+      PROXIES_DE_CONFIANZA: "1"
+      LIMITE_PETICIONES_POR_MINUTO: ${LIMITE_PETICIONES_POR_MINUTO:-300}
+      CORREO_TRANSPORTE: resend
+      RESEND_API_KEY: ${RESEND_API_KEY:?falta RESEND_API_KEY}
+      CORREO_REMITENTE: ${CORREO_REMITENTE:-Leggal AI <no-responder@leggal.ai>}
+      ALMACENAMIENTO_TRANSPORTE: local
+      ARCHIVOS_CARPETA: /app/uploads
+      NOTIFICACIONES_TRANSPORTE: expo
+      EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
+    volumes:
+      - archivos:/app/uploads
+    # interna: base y Redis. web: Caddy, y salida a Resend y Expo.
+    networks: [interna, web]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      usuario-api:
+        condition: service_completed_successfully
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    <<: *seguridad
+    ports:
+      - "${PUERTO_HTTP:-80}:80"
+      - "${PUERTO_HTTPS:-443}:443"
+      - "${PUERTO_HTTPS:-443}:443/udp"
+    environment:
+      DOMINIO_API: ${DOMINIO_API:?falta DOMINIO_API}
+      CORREO_ACME: ${CORREO_ACME:?falta CORREO_ACME}
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificados de Let's Encrypt: si se pierden, se piden de nuevo y hay
+      # un límite semanal.
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [web]
+    depends_on:
+      api:
+        condition: service_healthy
+
+networks:
+  # Sin salida a internet: la base y Redis solo hablan con la API.
+  interna:
+    internal: true
+  web:
+
+volumes:
+  pgdata:
+  redisdata:
+  archivos:
+  caddy_data:
+  caddy_config:

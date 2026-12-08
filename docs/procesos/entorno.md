@@ -87,6 +87,17 @@ Notas de security-guidance:
 Los dos tienen healthcheck (`pg_isready` y `redis-cli ping`). Con
 `docker compose ps` se ve si están `healthy` antes de migrar o arrancar la API.
 
+### Imágenes de producción (B15, `docker-compose.prod.yml`)
+Además de las dos de arriba (las mismas versiones):
+
+| Imagen y versión | Para qué |
+|---|---|
+| node:26.13.0-bookworm-slim | Base de `backend/Dockerfile` (compilar y correr la API) |
+| caddy:2.11.9-alpine | Proxy con HTTPS automático delante de la API |
+| rclone/rclone:1.76.0 | Subir los respaldos a Cloudflare R2 (`infra/scripts/respaldo-bd.sh`) |
+
+Guía: [docs/despliegue/produccion-vps.md](../despliegue/produccion-vps.md).
+
 Desde B43 la API usa Redis (`REDIS_URL` en `.env`) para la caché corta de
 permisos. Es opcional: sin él la API funciona igual, consultando la base. Las
 pruebas e2e sí lo necesitan.
