@@ -44,6 +44,11 @@ export type DispositivoDetectado = {
 };
 
 export const LARGO_MAXIMO_USER_AGENT = 256;
+/**
+ * "Samsung Internet 131" tiene 20. Sec-CH-UA la escribe el cliente: una marca
+ * o una versión de miles de caracteres no debe llegar entera a la base.
+ */
+export const LARGO_MAXIMO_NAVEGADOR = 40;
 
 /** Lo que se guarda cuando no llega ninguna cabecera útil. */
 export const DISPOSITIVO_DESCONOCIDO: DispositivoDetectado = {
@@ -108,7 +113,7 @@ function navegadorClientHints(secChUa: string): string | null {
   const marca = marcas.find(({ nombre }) => nombre !== 'Chromium') ?? marcas[0];
   if (!marca) return null;
   const nombre = marca.nombre.replace(/^Google |^Microsoft /, '');
-  return `${nombre} ${marca.version}`;
+  return `${nombre} ${marca.version}`.slice(0, LARGO_MAXIMO_NAVEGADOR);
 }
 
 function navegadorUserAgent(userAgent: string): string | null {
@@ -142,14 +147,19 @@ function desdeXDispositivo(
 export function detectarDispositivo(
   headers: IncomingHttpHeaders,
 ): DispositivoDetectado {
-  const userAgent = cabecera(headers, 'user-agent');
+  // Se recorta antes de evaluar las expresiones: con un User-Agent de 16 KB
+  // hecho a propósito, algunas tardarían mucho más de lo necesario.
+  const userAgent = cabecera(headers, 'user-agent').slice(
+    0,
+    LARGO_MAXIMO_USER_AGENT,
+  );
   const chPlataforma = sinComillas(cabecera(headers, 'sec-ch-ua-platform'));
   const chMovil = cabecera(headers, 'sec-ch-ua-mobile');
   const chMarcas = cabecera(headers, 'sec-ch-ua');
 
   const resultado: DispositivoDetectado = {
     ...DISPOSITIVO_DESCONOCIDO,
-    userAgent: userAgent ? userAgent.slice(0, LARGO_MAXIMO_USER_AGENT) : null,
+    userAgent: userAgent || null,
   };
 
   // 1. Client Hints: más precisas que el User-Agent, que los navegadores

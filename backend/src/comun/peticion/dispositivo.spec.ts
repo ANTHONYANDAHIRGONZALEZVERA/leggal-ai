@@ -1,6 +1,7 @@
 import {
   DISPOSITIVO_DESCONOCIDO,
   detectarDispositivo,
+  LARGO_MAXIMO_NAVEGADOR,
   LARGO_MAXIMO_USER_AGENT,
 } from './dispositivo';
 
@@ -153,6 +154,43 @@ describe('detectarDispositivo', () => {
       expect(
         detectarDispositivo({ 'user-agent': largo }).userAgent,
       ).toHaveLength(LARGO_MAXIMO_USER_AGENT);
+    });
+
+    it(`Sec-CH-UA con marca o versión enorme: el navegador no pasa de ${LARGO_MAXIMO_NAVEGADOR} caracteres`, () => {
+      const enorme = 'x'.repeat(8000);
+      const version = '9'.repeat(8000);
+      for (const marcas of [
+        `"${enorme}";v="131", "Not_A Brand";v="24"`,
+        `"Google Chrome";v="${version}", "Chromium";v="${version}"`,
+        `"${enorme}";v="${version}"`,
+      ]) {
+        const { navegador } = detectarDispositivo({
+          'sec-ch-ua': marcas,
+          'sec-ch-ua-platform': '"Windows"',
+        });
+        expect(navegador).not.toBeNull();
+        expect(navegador!.length).toBeLessThanOrEqual(LARGO_MAXIMO_NAVEGADOR);
+      }
+      // Con versión enorme se conserva el nombre: sigue siendo útil.
+      expect(
+        detectarDispositivo({
+          'sec-ch-ua': `"Google Chrome";v="${version}"`,
+        }).navegador,
+      ).toMatch(/^Chrome 9+$/);
+    });
+
+    it(`User-Agent enorme (16 KB) se recorta antes de evaluarlo: rápido y dentro del límite`, () => {
+      // Hecho para que la expresión de Safari recorra la cadena una y otra vez.
+      const malicioso = `Mozilla/5.0 ${'Version/1'.repeat(1800)}`;
+      const inicio = performance.now();
+      for (let i = 0; i < 20; i++) {
+        const resultado = detectarDispositivo({ 'user-agent': malicioso });
+        expect(resultado.userAgent).toHaveLength(LARGO_MAXIMO_USER_AGENT);
+        expect(resultado.cliente).toBe('navegador');
+      }
+      // 20 llamadas sobre 256 caracteres: milisegundos. Sin el recorte, cada
+      // una recorría los 16 KB.
+      expect(performance.now() - inicio).toBeLessThan(200);
     });
 
     it('cabecera repetida: usa la primera', () => {
