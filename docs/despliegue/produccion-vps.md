@@ -17,7 +17,7 @@ B23 (respaldos), B25 (monitor externo) y B50 (desplegar una versión nueva).
 ```
 Internet ──443/80──► caddy ──red "web"──► api:3000 ──red "interna"──► db:5432
                                              │                       redis:6379
-                                             └──► Resend, Expo (salida)
+                                             └──► Brevo (SMTP), Expo (salida)
 ```
 
 - **Solo Caddy publica puertos** (80, 443 y 443/udp para HTTP/3). La base y
@@ -107,8 +107,9 @@ curl -fsS https://$DOMINIO_API/health/ready                         # 200, base 
 
 Antes de poner la URL en la app:
 
-- `RESEND_API_KEY` es real y el dominio de `CORREO_REMITENTE` está verificado
-  en Resend (SPF y DKIM, B20).
+- `SMTP_USUARIO` y `SMTP_CLAVE` son los de Brevo (SMTP & API → SMTP) y el
+  remitente de `CORREO_REMITENTE` está verificado en Brevo, idealmente con un
+  dominio propio autenticado (SPF y DKIM, B20).
 - `CORS_ORIGENES` solo lleva orígenes `https://`. Vacío si solo se usa la app
   nativa.
 - La API no arranca si en producción falta algo obligatorio: lo valida
@@ -223,7 +224,8 @@ Con Docker Desktop y otro `.env` fuera del repositorio:
 
 ```bash
 # DOMINIO_API=localhost (Caddy usa su propia autoridad local), PUERTO_HTTP=18080,
-# PUERTO_HTTPS=18443, RESEND_API_KEY con cualquier valor que empiece con re_.
+# PUERTO_HTTPS=18443, SMTP_USUARIO y SMTP_CLAVE
+# con cualquier valor (los correos fallan, pero la API arranca).
 export COMPOSE_PROJECT_NAME=leggal-prueba
 docker compose -f docker-compose.prod.yml --env-file ../env.prueba up -d --build
 curl -k https://localhost:18443/health/ready
