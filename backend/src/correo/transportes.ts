@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { createTransport, type Transporter } from 'nodemailer';
 import type { CorreoArmado } from './plantillas';
 
 /** Un correo listo para salir. */
@@ -8,8 +9,8 @@ export interface Mensaje extends CorreoArmado {
 
 /**
  * Cómo sale un correo. El resto del backend no sabe cuál se usa: lo decide
- * CORREO_TRANSPORTE al arrancar (correo.module.ts). Agregar otro (por
- * ejemplo SMTP) es escribir otra clase con este método.
+ * CORREO_TRANSPORTE al arrancar (correo.module.ts). Agregar otro es escribir
+ * otra clase con este método.
  */
 export interface Transporte {
   enviar(mensaje: Mensaje): Promise<void>;
@@ -49,6 +50,71 @@ export class TransporteResend implements Transporte {
       throw new Error(`Resend respondió ${respuesta.status}`);
     }
   }
+}
+
+/** Datos de conexión del servidor SMTP (por ejemplo, Brevo). */
+export interface OpcionesSmtp {
+  host: string;
+  puerto: number;
+  usuario: string;
+  clave: string;
+  remitente: string;
+}
+
+/** Cuánto se espera al servidor SMTP en cada paso (conectar, saludo, envío). */
+const ESPERA_SMTP_MS = 10_000;
+
+/**
+ * Cualquier servidor SMTP, con Nodemailer. Con Brevo: smtp-relay.brevo.com:587.
+ */
+export class TransporteSmtp implements Transporte {
+  private readonly cliente: Transporter;
+
+  constructor(private readonly opciones: OpcionesSmtp) {
+    const tlsDirecto = opciones.puerto === 465;
+    this.cliente = createTransport({
+      host: opciones.host,
+      port: opciones.puerto,
+      // 465 abre TLS desde el inicio. En 587 (Brevo) se conecta en claro y
+      // se sube a TLS con STARTTLS; requireTLS lo exige para que, si alguien
+      // en el camino lo quita, la clave no viaje sin cifrar.
+      secure: tlsDirecto,
+      requireTLS: !tlsDirecto,
+      auth: { user: opciones.usuario, pass: opciones.clave },
+      connectionTimeout: ESPERA_SMTP_MS,
+      greetingTimeout: ESPERA_SMTP_MS,
+      socketTimeout: ESPERA_SMTP_MS,
+    });
+  }
+
+  async enviar(mensaje: Mensaje): Promise<void> {
+    try {
+      await this.cliente.sendMail({
+        from: this.opciones.remitente,
+        to: mensaje.para,
+        subject: mensaje.asunto,
+        html: mensaje.html,
+        text: mensaje.texto,
+      });
+    } catch (error) {
+      // Solo el código: la respuesta del servidor puede repetir el correo
+      // de la persona (por ejemplo, "550 <ana@x.ec> rechazado").
+      throw new Error(`SMTP falló: ${codigoSmtp(error)}`);
+    }
+  }
+}
+
+/** "EAUTH (535)", "ETIMEDOUT"... sin el texto de la respuesta. */
+function codigoSmtp(error: unknown): string {
+  const { code, responseCode } = (error ?? {}) as {
+    code?: unknown;
+    responseCode?: unknown;
+  };
+  const partes = [
+    typeof code === 'string' ? code : 'error',
+    typeof responseCode === 'number' ? `(${responseCode})` : '',
+  ];
+  return partes.join(' ').trim();
 }
 
 /**

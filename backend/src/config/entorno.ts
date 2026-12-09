@@ -62,14 +62,24 @@ const esquemaEntorno = z.object({
   VERSION_PRIVACIDAD: z.string().trim().min(1).max(20),
 
   // Correos con códigos (B29). Cómo se envían:
-  //   resend  → la API de Resend (necesita RESEND_API_KEY). La de producción.
+  //   resend  → la API de Resend (necesita RESEND_API_KEY).
+  //   smtp    → un servidor SMTP, como Brevo (necesita SMTP_HOST, SMTP_USUARIO
+  //             y SMTP_CLAVE).
   //   consola → no se envía nada: el correo (con el código) sale en el log.
   //             Solo para desarrollo; en producción el backend no arranca.
   //   memoria → se guardan en memoria para que las pruebas los lean.
   // Sin definir: resend si hay RESEND_API_KEY, si no consola.
-  CORREO_TRANSPORTE: z.enum(['resend', 'consola', 'memoria']).optional(),
+  CORREO_TRANSPORTE: z
+    .enum(['resend', 'smtp', 'consola', 'memoria'])
+    .optional(),
   RESEND_API_KEY: z.string().trim().min(1).optional(),
-  // "Nombre <direccion>". El dominio tiene que estar verificado en Resend.
+  SMTP_HOST: z.string().trim().min(1).optional(),
+  // 587 = STARTTLS (Brevo); 465 = TLS desde el inicio.
+  SMTP_PUERTO: z.coerce.number().int().min(1).max(65_535).default(587),
+  SMTP_USUARIO: z.string().trim().min(1).optional(),
+  SMTP_CLAVE: z.string().trim().min(1).optional(),
+  // "Nombre <direccion>". La dirección tiene que estar verificada en el
+  // proveedor (Resend o Brevo), si no el correo se rechaza o cae en spam.
   CORREO_REMITENTE: z
     .string()
     .trim()
@@ -122,10 +132,21 @@ function problemasDelEntorno(entorno: Entorno): string[] {
   if (transporte === 'resend' && !entorno.RESEND_API_KEY) {
     problemas.push('RESEND_API_KEY: hace falta con CORREO_TRANSPORTE=resend');
   }
+  if (transporte === 'smtp') {
+    for (const nombre of ['SMTP_HOST', 'SMTP_USUARIO', 'SMTP_CLAVE'] as const) {
+      if (!entorno[nombre]) {
+        problemas.push(`${nombre}: hace falta con CORREO_TRANSPORTE=smtp`);
+      }
+    }
+  }
   // Con consola o memoria los códigos quedarían en el log o sin enviar.
-  if (entorno.NODE_ENV === 'production' && transporte !== 'resend') {
+  if (
+    entorno.NODE_ENV === 'production' &&
+    transporte !== 'resend' &&
+    transporte !== 'smtp'
+  ) {
     problemas.push(
-      `CORREO_TRANSPORTE: en producción tiene que ser resend (no ${transporte})`,
+      `CORREO_TRANSPORTE: en producción tiene que ser resend o smtp (no ${transporte})`,
     );
   }
   if (entorno.NODE_ENV === 'production') {
