@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -21,6 +22,7 @@ import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
 import { consultarPermisoNotificaciones, pedirPermisoNotificaciones } from '@/features/notificaciones/permiso';
 import { PUNTOS_NOTIFICACIONES } from '@/features/notificaciones/puntos';
+import { clavePermisoNotificaciones } from '@/features/notificaciones/use-permiso-notificaciones';
 import { useBorradorOnboarding } from '@/features/onboarding/borrador';
 import { enviarOnboarding } from '@/features/onboarding/envio';
 import {
@@ -61,6 +63,7 @@ type Permiso = { campo: Aviso; estado: 'preguntar' | 'bloqueado' } | null;
 export default function Preferencias() {
   const { top } = useSafeAreaInsets();
   const { perfil, area, modo, empresa, solicitud, preferencias } = useBorradorOnboarding();
+  const clienteConsultas = useQueryClient();
   const [permiso, setPermiso] = useState<Permiso>(null);
   const [errorEnvio, setErrorEnvio] = useState<string>();
   const [errorPermiso, setErrorPermiso] = useState<string>();
@@ -108,6 +111,8 @@ export default function Preferencias() {
         return;
       }
       const estado = await pedirPermisoNotificaciones();
+      // Con el permiso al día, el token push se registra ya (use-registro-push).
+      clienteConsultas.setQueryData(clavePermisoNotificaciones, estado);
       if (estado === 'bloqueado') return setPermiso({ ...permiso, estado });
       setPermiso(null);
       if (estado === 'concedido') setValue(`notificaciones.${permiso.campo}`, true);
