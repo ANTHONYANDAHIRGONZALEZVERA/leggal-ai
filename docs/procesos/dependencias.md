@@ -33,6 +33,8 @@
 | 2026-11-21 | expo-image-manipulator | 58.0.16 | Recortar, comprimir y quitar metadatos (EXIF/GPS) de la foto de perfil (F09) | Tony |
 | 2026-11-21 | expo-image-picker | 58.0.10 | Elegir la foto de perfil de la galería o tomarla con la cámara (F09) | Tony |
 | 2026-11-21 | expo-notifications | 58.1.9 | Pedir permiso de avisos y avisar cuando aprueban la solicitud a una empresa (F33) | Tony |
+| 2026-12-08 | @react-native-google-signin/google-signin | 17.0.0 | Selector de cuentas de Google en Android para "Continuar con Google" (F28). Solo en una build de desarrollo o de la tienda, no en Expo Go | Joel |
+| 2026-12-08 | expo-dev-client | 58.0.21 | Build de desarrollo, necesaria para Google (F28). Se eligió la 58.0.21 y no la 58.0.22 porque esa tenía menos de dos semanas publicada | Joel |
 | 2026-11-14 | expo-linking | 58.0.17 | Enlaces profundos (lo usa expo-router) | Tony |
 | 2026-11-14 | expo-router | 58.0.31 | Navegación por archivos | Tony |
 | 2026-11-14 | expo-secure-store | 58.0.3 | Guardar tokens de sesión cifrados (F04) | Tony |

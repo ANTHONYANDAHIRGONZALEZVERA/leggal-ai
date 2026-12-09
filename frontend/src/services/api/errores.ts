@@ -39,6 +39,11 @@ const mensajes: Record<string, string> = {
   CODIGO_EXPIRADO: 'El código venció. Pide uno nuevo.',
   ESPERA_REENVIO: 'Espera unos segundos antes de pedir otro código.',
   CORREO_YA_VERIFICADO: 'Tu correo ya está verificado.',
+  // Continuar con Google (B32).
+  GOOGLE_TOKEN_INVALIDO: 'No pudimos confirmar tu cuenta de Google. Inténtalo de nuevo.',
+  GOOGLE_CORREO_NO_VERIFICADO: 'Tu cuenta de Google no tiene el correo verificado. Verifícalo en Google o usa tu correo y contraseña.',
+  GOOGLE_NO_DISPONIBLE: 'Entrar con Google no está disponible ahora. Usa tu correo o inténtalo más tarde.',
+  TERMINOS_REQUERIDOS: 'Para crear tu cuenta con Google, acepta los Términos y la Política de privacidad.',
 };
 
 export class ErrorApi extends Error {

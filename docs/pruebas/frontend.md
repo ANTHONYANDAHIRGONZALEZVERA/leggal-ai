@@ -43,10 +43,11 @@ workflow deja un comentario con el error.
 | `@expo/ui` | Dibuja vistas nativas (SwiftUI / Compose) que en Jest quedan como cajas vacías sin texto. `jest.setup.ts` lo reemplaza: la hoja muestra su contenido solo si está abierta y los botones se pueden tocar. |
 | `Alert.alert` | El diálogo nativo no existe en Jest: las pruebas lo espían y "tocan" el botón que corresponde (por ejemplo, "Sí, cancelar"). |
 | `expo-notifications` y el permiso del 5/5 | El aviso del sistema no existe en Jest. `permiso-test` reemplaza el módulo; la pantalla reemplaza `features/notificaciones/permiso` (ya probado aparte). El `Switch` se mueve con `fireEvent(…, 'valueChange')`: con un toque simulado no cambia y la prueba pasaría sin probar nada. |
+| `@react-native-google-signin/google-signin` | El selector de cuentas de Google es nativo. `google-test` (servicios) reemplaza la librería; las pantallas reemplazan `pedirTokenGoogle` y la API simulada lee el correo de un idToken de prueba (sin firma). |
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (495)
+## Pruebas actuales (514)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -122,6 +123,31 @@ Desde F10 la pantalla no navega: guarda la sesión y la navegación (probada en
 | Contraseña incorrecta | Muestra el aviso "Correo o contraseña incorrectos." y no entra |
 | Reintento | El aviso desaparece al volver a intentar con la cuenta correcta |
 | Crear cuenta | El enlace lleva a `/registro` |
+
+### Continuar con Google (pantallas): `src/features/auth/__tests__/google-test.tsx` (7)
+F29: el botón Google de "Bienvenido de nuevo" y "Crea tu cuenta" contra la API
+simulada, que sigue las reglas de `POST /auth/google` (B32).
+| Prueba | Qué asegura |
+|---|---|
+| Cuenta existente | Entra directo, sin preguntar por los Términos |
+| Cuenta nueva, acepta | Pregunta los Términos una vez, crea la cuenta verificada y sin onboarding, y no vuelve a abrir Google |
+| Cuenta nueva, cancela | No crea nada ni muestra error |
+| "Crea tu cuenta" con la casilla marcada | No vuelve a preguntar por los Términos |
+| Cierra el selector | No pasa nada |
+| Google no disponible (Expo Go, web) | Muestra el motivo en el aviso |
+| Backend rechaza el token | Muestra el mensaje de `GOOGLE_TOKEN_INVALIDO` y no entra |
+
+### Selector de Google: `src/services/__tests__/google-test.ts` (12)
+F28: `pedirTokenGoogle` con la librería reemplazada.
+| Prueba | Qué asegura |
+|---|---|
+| Éxito | Configura el ID **web**, cierra la cuenta anterior antes de abrir el selector (para poder elegir otra) y devuelve el idToken |
+| Varios toques | Configura una sola vez |
+| Cerrar el selector, cancelar, otro en curso | `cancelado`, sin mensaje |
+| Sin Google Play, DEVELOPER_ERROR (falta la SHA-1), otra falla | Un mensaje para cada caso |
+| Respuesta sin idToken | Error de configuración |
+| Sin `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` / en la web | No abre Google y explica por qué |
+| Expo Go (sin el módulo nativo) | La app no se cae: avisa que hace falta la build de desarrollo |
 
 ### Navegación según la sesión: `src/features/auth/__tests__/navegacion-test.tsx` (17)
 `app/_layout.tsx` y `app/index.tsx` reales (F10) con el enrutador de Expo Router

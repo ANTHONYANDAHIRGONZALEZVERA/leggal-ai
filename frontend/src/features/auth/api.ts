@@ -1,5 +1,6 @@
 import { api } from '@/services/api';
 import { RUTAS_AUTH, type RespuestaSesionApi, type RespuestaYoApi, type UsuarioApi } from '@/services/api/contrato';
+import { olvidarCuentaGoogle } from '@/services/google';
 import { useSesion } from '@/services/sesion';
 
 import type { DatosInicioSesion, DatosRegistro } from './esquemas';
@@ -7,6 +8,19 @@ import type { DatosInicioSesion, DatosRegistro } from './esquemas';
 // Peticiones de acceso según el contrato del backend (B03, docs/api/auth.md).
 export function iniciarSesion(datos: DatosInicioSesion) {
   return api.peticion<RespuestaSesionApi>(RUTAS_AUTH.login, { metodo: 'POST', cuerpo: datos, publica: true });
+}
+
+/**
+ * "Continuar con Google" (B32): el backend verifica el idToken y entra, vincula
+ * o crea la cuenta. aceptaTerminos solo hace falta si con ese correo no hay
+ * cuenta (si falta, responde TERMINOS_REQUERIDOS).
+ */
+export function entrarConGoogle(idToken: string, aceptaTerminos: boolean) {
+  return api.peticion<RespuestaSesionApi>(RUTAS_AUTH.google, {
+    metodo: 'POST',
+    cuerpo: { idToken, ...(aceptaTerminos && { aceptaTerminos: true }) },
+    publica: true,
+  });
 }
 
 export function registrarse(datos: DatosRegistro) {
@@ -56,5 +70,7 @@ export async function cerrarSesion() {
     // Ver arriba: el cierre local no depende del servidor.
   } finally {
     cerrar();
+    // Si entró con Google, que la próxima vez vuelva a preguntar la cuenta.
+    void olvidarCuentaGoogle();
   }
 }
