@@ -755,8 +755,9 @@ Cómo salen, según `CORREO_TRANSPORTE` (ver `backend/.env.example`):
 
 | Valor | Qué hace |
 |---|---|
-| `resend` | Los envía por la API de Resend (`RESEND_API_KEY`, `CORREO_REMITENTE`). El de producción. |
-| `consola` | No envía nada: el correo, con el código, sale en la consola del backend. Por defecto si no hay `RESEND_API_KEY`. **En producción el backend no arranca así.** |
+| `smtp` | Los envía por SMTP con Nodemailer (`SMTP_HOST`, `SMTP_PUERTO`, `SMTP_USUARIO`, `SMTP_CLAVE`, `CORREO_REMITENTE`). Con Brevo: `smtp-relay.brevo.com:587`, con STARTTLS obligatorio. |
+| `resend` | Los envía por la API de Resend (`RESEND_API_KEY`, `CORREO_REMITENTE`). |
+| `consola` | No envía nada: el correo, con el código, sale en la consola del backend. Por defecto si no hay `RESEND_API_KEY`. **En producción el backend no arranca así** (tiene que ser `smtp` o `resend`). |
 | `memoria` | Los guarda en memoria para las pruebas e2e. |
 
 Si un correo no sale, la acción que lo pidió no falla (queda en el log, sin el

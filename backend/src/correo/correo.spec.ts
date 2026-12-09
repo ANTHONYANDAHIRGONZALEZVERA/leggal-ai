@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { createTransport } from 'nodemailer';
 import { validarEntorno } from '../config/entorno';
 import { crearTransporte } from './correo.module';
 import { CorreoService } from './correo.service';
@@ -13,13 +14,25 @@ import {
   TransporteConsola,
   TransporteMemoria,
   TransporteResend,
+  TransporteSmtp,
 } from './transportes';
+
+// Sin red: se revisa con qué opciones se arma Nodemailer y qué se le pasa.
+jest.mock('nodemailer', () => ({ createTransport: jest.fn() }));
+const crearNodemailer = jest.mocked(createTransport);
 
 const BASE = {
   DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
   JWT_SECRETO: 'x'.repeat(32),
   VERSION_TERMINOS: '1.0',
   VERSION_PRIVACIDAD: '1.0',
+};
+
+const BREVO = {
+  CORREO_TRANSPORTE: 'smtp',
+  SMTP_HOST: 'smtp-relay.brevo.com',
+  SMTP_USUARIO: 'usuario@smtp-brevo.com',
+  SMTP_CLAVE: 'clave-smtp',
 };
 
 describe('Plantillas de correo (B29)', () => {
@@ -114,6 +127,63 @@ describe('Transportes y CorreoService (B29)', () => {
     fetchFalso.mockRestore();
   });
 
+  it('smtp 587 (Brevo): STARTTLS obligatorio, credenciales y los dos formatos', async () => {
+    const sendMail = jest.fn().mockResolvedValue({ messageId: '1' });
+    crearNodemailer.mockReturnValueOnce({ sendMail } as never);
+    const transporte = crearTransporte(
+      validarEntorno({
+        ...BASE,
+        ...BREVO,
+        CORREO_REMITENTE: 'Leggal AI <no@leggal.ai>',
+      }),
+    );
+    expect(transporte).toBeInstanceOf(TransporteSmtp);
+    expect(crearNodemailer).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        host: 'smtp-relay.brevo.com',
+        port: 587,
+        secure: false,
+        requireTLS: true,
+        auth: { user: 'usuario@smtp-brevo.com', pass: 'clave-smtp' },
+      }),
+    );
+    await transporte.enviar({ para: 'ana@x.ec', ...correo });
+    expect(sendMail).toHaveBeenCalledWith({
+      from: 'Leggal AI <no@leggal.ai>',
+      to: 'ana@x.ec',
+      subject: correo.asunto,
+      html: correo.html,
+      text: correo.texto,
+    });
+  });
+
+  it('smtp 465: TLS desde el inicio', () => {
+    crearTransporte(validarEntorno({ ...BASE, ...BREVO, SMTP_PUERTO: '465' }));
+    expect(crearNodemailer).toHaveBeenLastCalledWith(
+      expect.objectContaining({ port: 465, secure: true, requireTLS: false }),
+    );
+  });
+
+  it('smtp: un rechazo es un error con el código, sin la respuesta del servidor', async () => {
+    const rechazo = Object.assign(
+      new Error('Invalid login: 535 5.7.8 ana@x.ec'),
+      { code: 'EAUTH', responseCode: 535 },
+    );
+    crearNodemailer.mockReturnValueOnce({
+      sendMail: jest.fn().mockRejectedValue(rechazo),
+    } as never);
+    const transporte = new TransporteSmtp({
+      host: 'h',
+      puerto: 587,
+      usuario: 'u',
+      clave: 'c',
+      remitente: 'a <a@b.c>',
+    });
+    const fallo = transporte.enviar({ para: 'ana@x.ec', ...correo });
+    await expect(fallo).rejects.toThrow('SMTP falló: EAUTH (535)');
+    await expect(fallo).rejects.not.toThrow('ana@x.ec');
+  });
+
   it('un envío que falla no rompe a quien envía y el log no muestra el código', async () => {
     const error = jest.spyOn(Logger.prototype, 'error').mockImplementation();
     const roto: Transporte = {
@@ -136,6 +206,7 @@ describe('Transportes y CorreoService (B29)', () => {
     [{}, TransporteConsola],
     [{ RESEND_API_KEY: 're_x' }, TransporteResend],
     [{ CORREO_TRANSPORTE: 'memoria' }, TransporteMemoria],
+    [BREVO, TransporteSmtp],
     [
       { CORREO_TRANSPORTE: 'consola', RESEND_API_KEY: 're_x' },
       TransporteConsola,
@@ -152,7 +223,7 @@ describe('Transportes y CorreoService (B29)', () => {
 describe('Entorno del correo (B29)', () => {
   it('en producción no arranca sin Resend: los códigos quedarían en el log', () => {
     expect(() => validarEntorno({ ...BASE, NODE_ENV: 'production' })).toThrow(
-      'CORREO_TRANSPORTE: en producción tiene que ser resend (no consola)',
+      'CORREO_TRANSPORTE: en producción tiene que ser resend o smtp (no consola)',
     );
     expect(() =>
       validarEntorno({
@@ -169,6 +240,32 @@ describe('Entorno del correo (B29)', () => {
         RESEND_API_KEY: 're_x',
       }).NODE_ENV,
     ).toBe('production');
+  });
+
+  it('en producción arranca con smtp', () => {
+    expect(
+      validarEntorno({ ...BASE, ...BREVO, NODE_ENV: 'production' })
+        .CORREO_TRANSPORTE,
+    ).toBe('smtp');
+  });
+
+  it('smtp sin host, usuario o clave no arranca, y el error no muestra valores', () => {
+    const intentar = () =>
+      validarEntorno({
+        ...BASE,
+        CORREO_TRANSPORTE: 'smtp',
+        SMTP_USUARIO: 'usuario@smtp-brevo.com',
+      });
+    expect(intentar).toThrow('SMTP_HOST: hace falta con CORREO_TRANSPORTE=smtp');
+    expect(intentar).toThrow('SMTP_CLAVE: hace falta con CORREO_TRANSPORTE=smtp');
+    expect(intentar).not.toThrow('usuario@smtp-brevo.com');
+  });
+
+  it('smtp usa el puerto 587 por defecto y rechaza uno inválido', () => {
+    expect(validarEntorno({ ...BASE, ...BREVO }).SMTP_PUERTO).toBe(587);
+    expect(() =>
+      validarEntorno({ ...BASE, ...BREVO, SMTP_PUERTO: '99999' }),
+    ).toThrow('SMTP_PUERTO');
   });
 
   it('resend sin clave no arranca, y el error no muestra valores', () => {
