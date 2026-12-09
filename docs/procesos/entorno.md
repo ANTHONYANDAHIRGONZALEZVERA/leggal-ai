@@ -59,6 +59,22 @@ Notas de security-guidance:
 - Claude, para iniciar sesión en Claude Code.
 - Google Play Console (pendiente de decidir si es personal o de organización).
 
+## Google Cloud: "Continuar con Google" (B32, F27–F29)
+- Credencial **web** (OAuth): su ID va en `GOOGLE_CLIENT_ID` del backend y en
+  `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` del frontend. Es el destinatario del
+  idToken; no es secreto.
+- Credencial **Android** del mismo proyecto, con el paquete de la app y una
+  huella SHA-1 por cada firma: la build de desarrollo (`eas credentials` o
+  `keytool` sobre el debug.keystore), la clave de subida y la "App signing key
+  certificate" de Google Play. Si falta la de la build que corre, Google
+  responde DEVELOPER_ERROR y la app muestra "Google rechazó la configuración".
+- iOS todavía no: hace falta una credencial iOS y agregar el plugin de
+  `@react-native-google-signin/google-signin` en `app.json` con su `iosUrlScheme`.
+- La librería es nativa: Google funciona en la build de desarrollo
+  (`npx expo run:android` o EAS con `expo-dev-client`), no en Expo Go ni en la
+  web. Con `expo-dev-client` instalado, `npm start` abre la build de
+  desarrollo; para seguir usando Expo Go: `npm run start:go`.
+
 ## Problemas conocidos en Windows
 - Si npm da "ejecución de scripts deshabilitada" en PowerShell:
   `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`

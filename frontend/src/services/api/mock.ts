@@ -282,7 +282,7 @@ const rutas: Record<string, Manejador> = {
     const usuario = usuarios.get(texto(correo));
     // Mismo error si el correo no existe o la contraseña falla: así no se
     // revela qué correos tienen cuenta.
-    if (!usuario || usuario.contrasena !== contrasena) {
+    if (!usuario?.contrasena || usuario.contrasena !== contrasena) {
       return fallar(401, 'CREDENCIALES_INVALIDAS', 'El correo o la contraseña no son correctos.');
     }
     return responder(200, abrirSesion(usuario));
@@ -313,6 +313,43 @@ const rutas: Record<string, Manejador> = {
     // Le llega el código para verificar el correo ("Revisa tu correo", B27).
     emitirVerificacion(usuario.id);
     return responder(201, abrirSesion(usuario));
+  },
+
+  // "Continuar con Google" (B32). El simulador no puede verificar la firma de
+  // Google: solo lee el correo y el nombre del idToken. Mismas reglas que el
+  // backend: entra o vincula por correo; una cuenta nueva pide los Términos.
+  [`POST ${RUTAS_AUTH.google}`]: ({ idToken, aceptaTerminos }) => {
+    const carga = leerCarga(texto(idToken));
+    const correo = texto(carga?.email);
+    if (!correo || carga?.email_verified !== true) {
+      return fallar(401, 'GOOGLE_TOKEN_INVALIDO', 'No pudimos confirmar tu cuenta de Google. Inténtalo de nuevo.');
+    }
+    const existente = usuarios.get(correo);
+    if (existente) {
+      existente.correoVerificado = true;
+      return responder(200, abrirSesion(existente));
+    }
+    if (aceptaTerminos !== true) {
+      return fallar(
+        422,
+        'TERMINOS_REQUERIDOS',
+        'Para crear tu cuenta con Google, acepta los Términos y la Política de privacidad.',
+      );
+    }
+    const usuario: UsuarioSimulado = {
+      id: `usr-${usuarios.size + 1}`,
+      nombre: texto(carga?.name) || correo.split('@')[0],
+      nombreVisible: null,
+      nombreUsuario: null,
+      correo,
+      correoVerificado: true,
+      onboardingCompleto: false,
+      creadoEn: new Date().toISOString(),
+      // Sin contraseña: el login con correo nunca coincide.
+      contrasena: '',
+    };
+    usuarios.set(correo, usuario);
+    return responder(200, abrirSesion(usuario));
   },
 
   [`POST ${RUTAS_AUTH.refresh}`]: ({ tokenRefresco }) => {
