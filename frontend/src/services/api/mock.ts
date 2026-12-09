@@ -254,6 +254,16 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
   'GET /usuarios/disponible': ({ usuario }) =>
     responder(200, { usuario, disponible: !usuariosTomados.has(texto(usuario)) }),
   'GET /usuarios/sugerencias': ({ nombre }) => responder(200, { sugerencias: sugerenciasPara(texto(nombre)) }),
+  // Token push de este teléfono: el mismo formato que valida el backend. No se
+  // guarda nada: en el mock no hay avisos que enviar.
+  'POST /users/me/push-tokens': ({ token, plataforma }) => {
+    const campos: Record<string, string> = {};
+    if (!/^(ExponentPushToken|ExpoPushToken)\[[A-Za-z0-9_-]{1,200}\]$/.test(texto(token))) campos.token = 'No es un token push de Expo.';
+    if (plataforma !== 'android' && plataforma !== 'ios') campos.plataforma = 'Plataforma inválida';
+    if (Object.keys(campos).length > 0) return fallar(400, 'VALIDACION', 'Revisa los datos.', campos);
+    return responder(204);
+  },
+  'DELETE /users/me/push-tokens': () => responder(204),
   // Envío final del onboarding (B34): datos de los 5 pasos; queda completo.
   'PATCH /users/me/onboarding': (cuerpo, persona) => {
     const nombreVisible = texto(cuerpo.nombreVisible).trim();

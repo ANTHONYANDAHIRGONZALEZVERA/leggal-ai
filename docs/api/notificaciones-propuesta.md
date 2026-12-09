@@ -16,13 +16,20 @@
   diseño (PermisoSistema).
 - Si da el permiso, la preferencia se envía con el onboarding
   (`preferencias.notificaciones` en `PATCH /users/me/onboarding`).
-- **Todavía no se registra el teléfono para push**: en Expo Go (Android, SDK
-  53+) no se puede. Hace falta la build de desarrollo de EAS (F14–F16).
+- **Registra el teléfono para push** (`features/notificaciones/push.ts`): con
+  sesión y permiso concedido, pide el token a Expo y lo envía a
+  `POST /users/me/push-tokens` (contrato del backend en `docs/api/usuarios.md`).
+  Lo hace al abrir la app, al entrar, al conceder el permiso y al volver de
+  Ajustes. En Expo Go no lo intenta: desde el SDK 53, en Android pedir el token
+  ahí lanza un error. Para probar los push hace falta la build de desarrollo
+  (`npm run android`).
+- Con la app abierta, los avisos se muestran (`setNotificationHandler`). El
+  canal de Android "avisos" (el mismo que usa el backend) se crea al abrir la app.
 
 ## Lo que falta y quién lo hace
 | Paso | Quién | Qué |
 |---|---|---|
-| 1 | Frontend | Con la build de EAS, obtener el token push (`getExpoPushTokenAsync`) cuando la persona dio el permiso, y enviarlo al backend al iniciar sesión y cada vez que cambie. |
+| 1 | Frontend | ~~Obtener el token push y enviarlo al backend~~. Hecho: `push.ts` y `use-registro-push.ts`. |
 | 2 | Backend | Guardar los tokens por persona y dispositivo (ruta de abajo). |
 | 3 | Backend | Enviar el aviso cuando pase algo (tabla de eventos) por el servicio push de Expo. |
 | 4 | Los dos | Credenciales de Firebase (FCM V1) cargadas en EAS para Android; en iOS las gestiona EAS. |

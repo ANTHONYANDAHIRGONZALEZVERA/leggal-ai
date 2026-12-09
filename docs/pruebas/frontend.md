@@ -47,7 +47,7 @@ workflow deja un comentario con el error.
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (514)
+## Pruebas actuales (536)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -419,6 +419,32 @@ Pantalla "¿Para qué usarás Leggal AI?" (F31) y `esquemaPreferencias`.
 | Estados (4) | Dado o provisional de iOS → concedido; negado → preguntar; negado para siempre → bloqueado |
 | Android | Crea el canal "avisos" antes de pedir el permiso (Android 13+ lo necesita) |
 | iOS | No crea canales y pide alertas, globo y sonido |
+
+### Avisos push: `src/features/notificaciones/__tests__/push-test.ts` (14)
+Se reemplazan `expo-notifications`, `expo-constants`, `isRunningInExpoGo` (de `expo`) y la API.
+| Prueba | Qué asegura |
+|---|---|
+| Disponibilidad (5) | Hay push en Android e iOS; no en Expo Go (en Android pedir el token lanza) ni en la web |
+| Manejador | Con la app abierta, el aviso se muestra arriba y en la lista, con sonido y sin globo |
+| Expo Go | El manejador se configura igual (los avisos locales funcionan ahí) |
+| Una sola vez | Llamar de nuevo no vuelve a configurar |
+| iOS y web | En iOS no crea canales; en la web no hace nada |
+| Fallo del sistema | No lanza: la app abre igual |
+| Registro | Pide el token con el projectId de EAS y hace POST /users/me/push-tokens con token y plataforma |
+| Expo Go | No pide el token ni llama al backend |
+| Sin projectId | No lo intenta |
+| Expo falla | Lanza y no llama al backend |
+
+### Cuándo se registra el token: `src/features/notificaciones/__tests__/registro-push-test.tsx` (8)
+| Prueba | Qué asegura |
+|---|---|
+| Sesión y permiso | Lo registra una vez, sin pedir el permiso |
+| Permiso preguntar o bloqueado (2) | No registra ni muestra el aviso del sistema |
+| Sin sesión | No registra; al entrar, sí |
+| Sesión nueva | Lo registra de nuevo (el logout dio de baja el anterior) |
+| Permiso concedido en el onboarding | Lo registra en el momento (preferencias y 4/5 actualizan la caché) |
+| Volver de Ajustes | Al volver la app al frente con el permiso activado, lo registra |
+| Sin red | El fallo no rompe nada |
 
 ### Onboarding 4/5: `src/features/empresas/__tests__/empresa-test.tsx` (21)
 Pantalla "Conéctate a tu empresa" (F33), contra la API simulada con sesión real.

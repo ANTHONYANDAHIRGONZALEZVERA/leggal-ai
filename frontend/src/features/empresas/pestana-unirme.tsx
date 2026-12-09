@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Modal, View } from 'react-native';
@@ -13,6 +13,7 @@ import { TarjetaEmpresa } from '@/components/tarjeta-empresa';
 import { Texto } from '@/components/texto';
 import { consultarPermisoNotificaciones, pedirPermisoNotificaciones } from '@/features/notificaciones/permiso';
 import { PUNTOS_NOTIFICACIONES } from '@/features/notificaciones/puntos';
+import { clavePermisoNotificaciones } from '@/features/notificaciones/use-permiso-notificaciones';
 import { useBorradorOnboarding } from '@/features/onboarding/borrador';
 import { colors, fontFamily, spacing } from '@/theme';
 import { conPunto } from '@/utils/texto';
@@ -26,6 +27,7 @@ import { codigoConGuion, LARGO_CODIGO } from './esquemas';
 // por dominio verificado quedan fuera de estas dos semanas (plan).
 export function PestanaUnirme() {
   const { solicitud, guardarSolicitud } = useBorradorOnboarding();
+  const clienteConsultas = useQueryClient();
   const [codigo, setCodigo] = useState('');
   /** Empresa a la que se pidió acceso, mientras se ofrece activar los avisos. */
   const [ofrecerAvisos, setOfrecerAvisos] = useState<string | null>(null);
@@ -59,7 +61,10 @@ export function PestanaUnirme() {
 
   /** Con o sin permiso, la solicitud ya se envió: sigue a "Solicitud enviada". */
   async function cerrarAvisos(pedir: boolean) {
-    if (pedir) await pedirPermisoNotificaciones().catch(() => null);
+    const estado = pedir ? await pedirPermisoNotificaciones().catch(() => null) : null;
+    // Con el permiso al día, el token push se registra ya (use-registro-push):
+    // el aviso de la aprobación tiene que llegar a este teléfono.
+    if (estado) clienteConsultas.setQueryData(clavePermisoNotificaciones, estado);
     setOfrecerAvisos(null);
     router.push('/solicitud');
   }
