@@ -11,7 +11,7 @@ Fecha: 2026-11-29 · Rama: `feat/B41-B42-miembros-empresa` · Responsable: Joel
 | Tipo | Archivo | Casos | Resultado |
 |---|---|---|---|
 | Unitarias | `src/empresas/esquemas.spec.ts` (bloques B41 y B42) | 17 nuevos | ✅ |
-| E2E (PostgreSQL real) | `test/miembros-empresa.e2e-spec.ts` | 33 | ✅ |
+| E2E (PostgreSQL real) | `test/miembros-empresa.e2e-spec.ts` | 34 | ✅ |
 
 Las e2e usan correos `@pruebas-b41.leggal.test`. Las ayudas comunes
 (registrar, crear empresa, generar y canjear códigos, limpiar) están en
@@ -44,6 +44,7 @@ limpieza de uno no borre lo del otro.
 |---|---|---|
 | Sin filtros | Activos y suspendidos ordenados por nombre, con `esYo` en quien consulta; la solicitud en espera no aparece; trae @usuario, correo, rol y origen | ✅ |
 | Búsqueda | Por nombre sin distinguir mayúsculas, por apellido con tilde (`VÉLEZ`), por `@usuario` con arroba, por correo; sin coincidencias → `[]` | ✅ |
+| Búsqueda literal | `%`, `_` y `` no son comodines de `LIKE`: `@carla_ruiz` no encuentra a `carlaxruiz`, `_` solo a quien lo tiene, `%` y `carla%ruiz` a nadie (antes del arreglo, la prueba fallaba) | ✅ |
 | Filtros | Por rol, por estado y combinados (con la búsqueda también) | ✅ |
 | Filtro inválido | `estado=en_espera`, `rolId` que no es uuid o parámetro desconocido → `400 VALIDACION` | ✅ |
 | Detalle | Miembro aprobado con `aprobadoPor` y `actualizadoEn` | ✅ |

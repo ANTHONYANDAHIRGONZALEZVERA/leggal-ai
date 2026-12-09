@@ -73,8 +73,11 @@ export class MiembrosService {
     sesion: SesionActual,
   ): Promise<Miembro[]> {
     const tenantId = await empresaDeEquipo(this.prisma, sesion);
+    // Prisma arma un LIKE con el texto tal cual: "%" (cualquier texto) y "_"
+    // (cualquier carácter) serían comodines, y @carla_ruiz encontraría a
+    // carlaxruiz. Se escapan, junto con "\", para buscar el texto literal.
     const contiene = (texto: string) => ({
-      contains: texto,
+      contains: texto.replace(/[\\%_]/g, '\\$&'),
       mode: 'insensitive' as const,
     });
     const membresias = await this.prisma.membresia.findMany({

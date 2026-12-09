@@ -424,7 +424,7 @@ Miembros de la empresa, **por nombre**. Permiso: Administración `ver`.
 
 | Parámetro | Reglas |
 |---|---|
-| `q` | Opcional, hasta 80 caracteres. Busca, sin distinguir mayúsculas, en nombre, nombre visible, @usuario y correo. Se acepta con `@` (`@andrea`). Vacío no filtra. |
+| `q` | Opcional, hasta 80 caracteres. Busca, sin distinguir mayúsculas, en nombre, nombre visible, @usuario y correo. Se acepta con `@` (`@andrea`). El texto es literal: `%` y `_` no son comodines. Vacío no filtra. |
 | `rolId` | Opcional. Solo los de ese rol. Un rol de otra empresa simplemente no devuelve nada. |
 | `estado` | Opcional: `activa` o `suspendida`. Sin él, los dos. |
 

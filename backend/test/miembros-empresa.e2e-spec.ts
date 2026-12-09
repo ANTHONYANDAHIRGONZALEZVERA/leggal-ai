@@ -212,6 +212,38 @@ describe('Administración de la empresa: miembros y datos (e2e)', () => {
       }
     });
 
+    it('búsqueda literal: % y _ no son comodines (@carla_ruiz no encuentra a carlaxruiz)', async () => {
+      // Empresa aparte: los @usuario son únicos en toda la base, así que
+      // llevan un sufijo por si quedó algo de una corrida anterior.
+      const otra = await a.empresaNueva('Estudio Comodines');
+      const carla = await a.miembroCon(otra, 'abogado', 'Carla Ruiz Paz');
+      const parecida = await a.miembroCon(otra, 'abogado', 'Carlota Ruiz Paz');
+      const sufijo = String(Date.now()).slice(-6);
+      await prisma.usuario.update({
+        where: { id: carla.usuario.id },
+        data: { nombreUsuario: `carla_ruiz${sufijo}` },
+      });
+      await prisma.usuario.update({
+        where: { id: parecida.usuario.id },
+        data: { nombreUsuario: `carlaxruiz${sufijo}` },
+      });
+      const buscar = async (q: string) => {
+        const { body } = await get(
+          `/members?q=${encodeURIComponent(q)}`,
+          otra.admin.tokenAcceso,
+        ).expect(200);
+        return ids(body.miembros as MiembroApi[]);
+      };
+
+      // En SQL LIKE, "_" es cualquier carácter y "%" cualquier texto: sin
+      // escaparlos, @carla_ruiz encontraría también a carlaxruiz.
+      expect(await buscar(`@carla_ruiz${sufijo}`)).toEqual([carla.membresiaId]);
+      expect(await buscar('_')).toEqual([carla.membresiaId]);
+      expect(await buscar('%')).toEqual([]);
+      expect(await buscar('carla%ruiz')).toEqual([]);
+      expect(await buscar('\\')).toEqual([]);
+    });
+
     it('filtro por rol y por estado, también combinados', async () => {
       const abogado = await a.rolId(empresa.id, 'abogado');
       expect(ids(await listar(`?rolId=${abogado}`))).toEqual([bea.membresiaId]);
