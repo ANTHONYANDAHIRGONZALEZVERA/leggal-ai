@@ -35,6 +35,12 @@
         }
       ],
       "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "avisos"
+        }
+      ],
       "expo-font",
       "expo-status-bar",
       [
