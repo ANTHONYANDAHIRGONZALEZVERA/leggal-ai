@@ -85,22 +85,7 @@ export class AuthService {
         const usuario = await tx.usuario.create({
           data: { nombre: datos.nombre, correo: datos.correo, hashContrasena },
         });
-        // La versión la pone el servidor: la app solo dice que aceptó.
-        await tx.aceptacionLegal.createMany({
-          data: (
-            [
-              { documento: 'terminos', version: this.entorno.VERSION_TERMINOS },
-              {
-                documento: 'privacidad',
-                version: this.entorno.VERSION_PRIVACIDAD,
-              },
-            ] as const
-          ).map((aceptacion) => ({
-            ...aceptacion,
-            usuarioId: usuario.id,
-            ip: contexto.ip,
-          })),
-        });
+        await this.guardarAceptaciones(tx, usuario.id, contexto);
         // Antes de tener empresa: sin tenant (B46).
         await tx.auditoria.createMany({
           data: filaAuditoria({
@@ -161,9 +146,21 @@ export class AuthService {
         'Tu cuenta está suspendida. Escríbenos si crees que es un error.',
       );
     }
-    // Recupera la última empresa en la que trabajó, si su membresía sigue
-    // activa (contrato del login). Si no, entra sin empresa (tid nulo). Para
-    // leer esa membresía, RLS necesita saber quién es (B36).
+    return this.entrar(usuario, contexto);
+  }
+
+  /**
+   * Abre la sesión de alguien que ya probó quién es (con su contraseña o con
+   * Google, B32) y lo deja en la bitácora. Recupera la última empresa en la
+   * que trabajó, si su membresía sigue activa (contrato del login). Si no,
+   * entra sin empresa (tid nulo).
+   */
+  async entrar(
+    usuario: Usuario,
+    contexto: ContextoPeticion,
+    detalle?: Prisma.InputJsonObject,
+  ): Promise<RespuestaSesion> {
+    // Para leer esa membresía, RLS necesita saber quién es (B36).
     fijarContextoBd({ usuarioId: usuario.id });
     return this.prisma.$transaction(async (tx) => {
       const sesion = await this.abrirSesion(tx, usuario, contexto, {
@@ -176,6 +173,7 @@ export class AuthService {
           accion: 'auth.login',
           entidad: { tipo: 'usuario', id: usuario.id },
           contexto,
+          ...(detalle && { detalle }),
         }),
       });
       return sesion;
@@ -188,10 +186,11 @@ export class AuthService {
    * de alguien más (o un error de tipeo) y no hace falta guardarlo; si lo es,
    * ya está el actor. Nunca la contraseña.
    */
-  private async loginFallido(
+  async loginFallido(
     actorId: string | null,
     motivo: 'credenciales' | 'usuario_inactivo',
     contexto: ContextoPeticion,
+    metodo?: 'google',
   ): Promise<void> {
     await this.prisma.auditoria.createMany({
       data: filaAuditoria({
@@ -200,8 +199,27 @@ export class AuthService {
         accion: 'auth.login_fallido',
         ...(actorId && { entidad: { tipo: 'usuario', id: actorId } }),
         contexto,
-        detalle: { motivo },
+        detalle: { motivo, ...(metodo && { metodo }) },
       }),
+    });
+  }
+
+  /**
+   * Guarda que la persona aceptó los Términos y la Política. La versión la
+   * pone el servidor: la app solo dice que aceptó.
+   */
+  async guardarAceptaciones(
+    tx: Prisma.TransactionClient,
+    usuarioId: string,
+    contexto: ContextoPeticion,
+  ): Promise<void> {
+    await tx.aceptacionLegal.createMany({
+      data: (
+        [
+          { documento: 'terminos', version: this.entorno.VERSION_TERMINOS },
+          { documento: 'privacidad', version: this.entorno.VERSION_PRIVACIDAD },
+        ] as const
+      ).map((aceptacion) => ({ ...aceptacion, usuarioId, ip: contexto.ip })),
     });
   }
 

@@ -9,6 +9,8 @@ const BASE = {
   JWT_SECRETO: 'x'.repeat(32),
   VERSION_TERMINOS: '1.0',
   VERSION_PRIVACIDAD: '1.0',
+  // En producción es obligatorio (B32).
+  GOOGLE_CLIENT_ID: 'prueba.apps.googleusercontent.com',
 };
 const PRODUCCION = { ...BASE, NODE_ENV: 'production', RESEND_API_KEY: 're_x' };
 

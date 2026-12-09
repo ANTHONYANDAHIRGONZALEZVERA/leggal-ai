@@ -27,6 +27,7 @@ que solo sirven para pruebas. Así corren igual en tu PC y en CI.
 
 Por módulo:
 - [Autenticación (B05, B06, B07 y B11)](backend/auth.md): register, login, refresh, me, logout y el guard del token.
+- [Entrar con Google (B32)](backend/google.md): verificar el idToken, crear la cuenta con los Términos, vincular una cuenta existente (y proteger la que nunca verificó su correo) y aislamiento entre empresas.
 - [Cerrar sesión en otros dispositivos (B30)](backend/logout-otros.md): cierra las demás sesiones, cuenta solo las abiertas, desactiva sus tokens push y no toca a otras personas.
 - [RLS y aislamiento entre empresas (B36 y B37)](backend/rls-aislamiento.md): sin contexto PostgreSQL no muestra filas; desde una empresa no se ve ni se toca otra aunque falte el filtro; los flujos que cruzan empresas siguen funcionando.
 - [Despliegue en producción (B15–B17, B23, B25, B50)](backend/despliegue.md): imagen y compose de producción en Docker Desktop, HTTPS con Caddy, usuario restringido de PostgreSQL con RLS, y respaldo cifrado con restauración.

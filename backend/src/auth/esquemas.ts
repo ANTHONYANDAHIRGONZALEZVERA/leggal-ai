@@ -47,6 +47,20 @@ export const esquemaLogin = z.strictObject({
     .max(72, 'Máximo 72 caracteres'),
 });
 
+/**
+ * B32: el idToken que Google le dio a la app. aceptaTerminos solo hace falta
+ * si con ese correo todavía no hay cuenta (si falta: 422 TERMINOS_REQUERIDOS).
+ */
+export const esquemaGoogle = z.strictObject({
+  // Un idToken de Google ronda los 1200 caracteres; el tope evita textos enormes.
+  idToken: z.string().min(1, 'Falta el token de Google').max(4096),
+  aceptaTerminos: z
+    .literal(true, {
+      error: 'Debes aceptar los Términos y la Política para continuar',
+    })
+    .optional(),
+});
+
 export const esquemaRefresco = z.strictObject({
   tokenRefresco: z.string().min(1).max(128),
 });
@@ -78,6 +92,7 @@ export type DatosRestablecerContrasena = z.output<
 export type DatosRegistro = z.output<typeof esquemaRegistro>;
 export type DatosCambiarEmpresa = z.output<typeof esquemaCambiarEmpresa>;
 export type DatosLogin = z.output<typeof esquemaLogin>;
+export type DatosGoogle = z.output<typeof esquemaGoogle>;
 export type DatosRefresco = z.output<typeof esquemaRefresco>;
 
 // Respuestas: sirven de tipo y de documentación en Swagger.
