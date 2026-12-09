@@ -26,6 +26,8 @@ const BASE = {
   JWT_SECRETO: 'x'.repeat(32),
   VERSION_TERMINOS: '1.0',
   VERSION_PRIVACIDAD: '1.0',
+  // En producción es obligatorio (B32).
+  GOOGLE_CLIENT_ID: 'prueba.apps.googleusercontent.com',
 };
 
 const BREVO = {
@@ -256,8 +258,12 @@ describe('Entorno del correo (B29)', () => {
         CORREO_TRANSPORTE: 'smtp',
         SMTP_USUARIO: 'usuario@smtp-brevo.com',
       });
-    expect(intentar).toThrow('SMTP_HOST: hace falta con CORREO_TRANSPORTE=smtp');
-    expect(intentar).toThrow('SMTP_CLAVE: hace falta con CORREO_TRANSPORTE=smtp');
+    expect(intentar).toThrow(
+      'SMTP_HOST: hace falta con CORREO_TRANSPORTE=smtp',
+    );
+    expect(intentar).toThrow(
+      'SMTP_CLAVE: hace falta con CORREO_TRANSPORTE=smtp',
+    );
     expect(intentar).not.toThrow('usuario@smtp-brevo.com');
   });
 
