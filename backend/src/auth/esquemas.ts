@@ -91,6 +91,11 @@ export const esquemaUsuarioApi = z.object({
   correo: z.email(),
   correoVerificado: z.boolean(),
   onboardingCompleto: z.boolean(),
+  fotoUrl: z.string().nullable().meta({
+    description:
+      'Foto de perfil; null = iniciales. Con almacenamiento local es relativa a la API (/archivos/...): resolver con new URL(fotoUrl, URL_API).',
+    example: '/archivos/avatares/3f0c…/9f2c….jpg',
+  }),
   creadoEn: z.iso.datetime(),
 });
 

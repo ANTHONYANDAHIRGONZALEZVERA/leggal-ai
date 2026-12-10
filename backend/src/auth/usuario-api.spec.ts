@@ -12,12 +12,13 @@ const base: Usuario = {
   onboardingCompletoEn: null,
   estado: 'activo',
   ultimaEmpresaId: null,
+  fotoClave: null,
   creadoEn: new Date('2026-11-17T14:05:00.000Z'),
   actualizadoEn: new Date('2026-11-17T14:05:00.000Z'),
 };
 
 describe('aUsuarioApi', () => {
-  it('devuelve exactamente los 8 campos del contrato', () => {
+  it('devuelve exactamente los 9 campos del contrato', () => {
     expect(aUsuarioApi(base)).toEqual({
       id: base.id,
       nombre: 'Andrea Ruiz Mora',
@@ -26,6 +27,7 @@ describe('aUsuarioApi', () => {
       correo: 'andrea.ruiz@ejemplo.com',
       correoVerificado: false,
       onboardingCompleto: false,
+      fotoUrl: null,
       creadoEn: '2026-11-17T14:05:00.000Z',
     });
   });
@@ -44,5 +46,13 @@ describe('aUsuarioApi', () => {
     });
     expect(usuario.correoVerificado).toBe(true);
     expect(usuario.onboardingCompleto).toBe(true);
+  });
+
+  it('arma la URL de la foto con la clave, sin exponer la carpeta del disco', () => {
+    const clave =
+      'avatares/8f1c2d7a-3b4e-4f6a-9c1d-2e3f4a5b6c7d/0b6c3b1e-8a43-4c1e-9f6e-2f5d1c7a9b10.jpg';
+    expect(aUsuarioApi({ ...base, fotoClave: clave }).fotoUrl).toBe(
+      `/archivos/${clave}`,
+    );
   });
 });

@@ -33,6 +33,7 @@ Por módulo:
 - [Miembros y datos de la empresa (B41 y B42)](backend/miembros.md): lista con búsqueda y filtros, detalle, cambiar rol, suspender, reactivar y quitar con la regla del último Administrador; datos, edición y contadores de la empresa.
 - [Caché de permisos, permisos por rol y bitácora (B43, B44, B46 y B47)](backend/permisos-auditoria.md): caché en Redis con invalidación y caída de Redis; matriz por rol con sus reglas; eventos de la bitácora y `GET /audit` con filtros y cursor.
 - [Códigos por correo (B27, B28 y B29)](backend/codigos-correo.md): verificar el correo, reenviar, cambiar el correo, recuperar la contraseña sin revelar qué correos existen, límites y plantillas de correo.
+- [Foto de perfil y avisos push](backend/avatar-notificaciones.md): subida con firma real y tope de 5 MB, reemplazo y borrado sin huérfanos, tokens push por sesión y avisos al aprobar o rechazar solicitudes.
 - [Consultas de @usuario (B33)](backend/usuarios.md): disponibilidad, sugerencias y su límite por persona.
 
 ### Dispositivo en jsonb (observación del tutor) — 2026-11-29
