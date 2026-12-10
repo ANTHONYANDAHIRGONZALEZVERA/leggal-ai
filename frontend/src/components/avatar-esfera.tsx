@@ -57,10 +57,11 @@ export function AvatarEsfera({ nombre, foto, onSubirFoto }: Props) {
             animationPlayState: pausada ? 'paused' : 'running',
           },
         ]}>
-        {/* Skia: se dibuja cuando la pantalla terminó de entrar. */}
+        {/* Skia: se dibuja cuando la pantalla terminó de entrar. androidWarmup: el aro gira
+            por fuera (la vista) y su dibujo no cambia; ver Icono. */}
         <DespuesDeTransicion>
           {(aparicion) => (
-            <Canvas style={{ width: ARO, height: ARO }}>
+            <Canvas androidWarmup style={{ width: ARO, height: ARO }}>
               <Group opacity={aparicion}>
                 <Circle cx={ARO / 2} cy={ARO / 2} r={(ARO - GROSOR_ARO) / 2} style="stroke" strokeWidth={GROSOR_ARO}>
                   <SweepGradient c={vec(ARO / 2, ARO / 2)} colors={IRIS} />

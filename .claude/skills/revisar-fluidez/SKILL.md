@@ -100,6 +100,12 @@ Canvas la usa en `<Group opacity={aparicion}>`.
   `useReducedMotion` de Reanimated directo: así también respeta "Animaciones
   reducidas" de Ajustes.
 - **`Icono` es un Canvas de Skia**: en listas largas, a lo sumo uno por fila.
+- **Skia y pestañas en Android: `androidWarmup` en todo Canvas estático.**
+  Al ocultar una pestaña, Android destruye la superficie (`TextureView`) de
+  cada Canvas y al volver la recrea: sin esto se ve vacío unos milisegundos
+  (parpadeo). `androidWarmup` pinta una copia detrás mientras tanto. Nunca en
+  un Canvas que se mueve por dentro (esferas, ondas): la copia queda como
+  fantasma detrás. Una prueba (`skia-sin-parpadeo-test`) lo exige.
 
 ### Esperas y procesos
 - **Ninguna espera artificial**: si una barra o un retraso no espera algo

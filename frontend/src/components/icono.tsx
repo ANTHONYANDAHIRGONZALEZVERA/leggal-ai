@@ -100,10 +100,15 @@ type Props = {
   color?: string;
 };
 
+// androidWarmup: al cambiar de pestaña Android destruye la superficie del
+// Canvas y la vuelve a crear; mientras Skia redibuja quedaba vacía unos
+// milisegundos (el parpadeo). Con esto, la vista pinta una copia del dibujo
+// detrás hasta que la superficie nueva está lista. Solo en dibujos que no se
+// mueven por dentro: en uno animado la copia quedaría como un "fantasma".
 export function Icono({ nombre, tamano = 20, color = colors.texto }: Props) {
   if (nombre === 'google') {
     return (
-      <Canvas style={{ width: tamano, height: tamano }}>
+      <Canvas androidWarmup style={{ width: tamano, height: tamano }}>
         <Group transform={[{ scale: tamano / 48 }]}>
           {google.map((parte) => (
             <Path key={parte.color} path={parte.d} color={parte.color} />
@@ -115,7 +120,7 @@ export function Icono({ nombre, tamano = 20, color = colors.texto }: Props) {
 
   const { d, grosor } = trazos[nombre];
   return (
-    <Canvas style={{ width: tamano, height: tamano }}>
+    <Canvas androidWarmup style={{ width: tamano, height: tamano }}>
       <Group transform={[{ scale: tamano / 24 }]}>
         <Path path={d} color={color} style="stroke" strokeWidth={grosor} strokeCap="round" strokeJoin="round" />
       </Group>

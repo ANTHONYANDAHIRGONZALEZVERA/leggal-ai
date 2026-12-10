@@ -926,6 +926,13 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Demo → Personal | Con la misma caché, después de cerrar sesión y entrar como Personal, Casos y Docs salen vacíos (no los de la demo) |
 | Cuándo se vacía | Al cerrar sesión y al entrar con otra cuenta; renovar el token de la misma persona no la vacía |
 
+### Skia sin parpadeo: `src/components/__tests__/skia-sin-parpadeo-test.tsx` (2)
+Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Canvas.
+| Prueba | Qué asegura |
+|---|---|
+| Íconos | Todos piden `androidWarmup` (también el de Google): no quedan vacíos al volver a una pestaña en Android |
+| Ilustraciones de estado vacío | Las tres (carpeta, agenda, documentos) piden `androidWarmup` |
+
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
 | Prueba | Qué asegura |
@@ -1134,6 +1141,9 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
   falla (1), enviar la pregunta inicial sin guardia (se reenviaba sin parar y
   Jest se quedó sin memoria), aprobar datos sin "Aprobar IA" (1) y contar
   actividades completadas como próximo plazo (1). Luego se restauró.
+
+- 10 dic 2026 (parpadeo al cambiar de pestaña): quitar `androidWarmup` de los
+  íconos (falló 1) y de las ilustraciones (1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

@@ -142,6 +142,7 @@ export type TemaIlustracion = 'carpeta' | 'agenda' | 'documentos';
 
 const DIBUJOS: Record<TemaIlustracion, ComponentType> = { carpeta: Carpeta, agenda: Calendario, documentos: Documentos };
 
+// androidWarmup: ver Icono (sin parpadeo al volver a la pestaña).
 /** Con `ancho` se escala entera (el alto sale de la proporción). */
 export function IlustracionVacia({ ancho = 240, tema = 'carpeta' }: { ancho?: number; tema?: TemaIlustracion }) {
   const escala = ancho / ANCHO;
@@ -150,7 +151,7 @@ export function IlustracionVacia({ ancho = 240, tema = 'carpeta' }: { ancho?: nu
   return (
     <DespuesDeTransicion style={{ width: ancho, height: alto }}>
       {(aparicion) => (
-        <Canvas style={{ width: ancho, height: alto }}>
+        <Canvas androidWarmup style={{ width: ancho, height: alto }}>
           {/* El fundido va dentro del dibujo (en Android, un Canvas con opacidad 0 puede quedar en blanco). */}
           <Group opacity={aparicion} transform={[{ scale: escala }]}>
             <Dibujo />
