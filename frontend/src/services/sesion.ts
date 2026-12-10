@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { almacenSeguro } from './almacen-seguro';
+import { configApi } from './api/config';
 import type { Tokens } from './api/cliente';
 import type { RespuestaSesionApi, UsuarioApi } from './api/contrato';
 
@@ -54,11 +55,15 @@ export const useSesion = create<EstadoSesion>()(
  * - onboarding: con sesión, pero sin terminar los pasos de bienvenida.
  * - app: con sesión y onboarding hecho (pestañas).
  */
-export type Acceso = 'invitado' | 'onboarding' | 'app';
+export type Acceso = 'invitado' | 'verificar' | 'onboarding' | 'app';
 
 export function useAcceso(): Acceso {
   return useSesion(({ tokens, usuario }) => {
     if (!tokens || !usuario) return 'invitado';
+    // Correo sin verificar: primero "Revisa tu correo" (B27). Quien ya terminó
+    // el onboarding no se bloquea (cuentas de antes de la verificación). Con
+    // el backend real se salta hasta que exista B27 (configApi.verificarCorreo).
+    if (configApi.verificarCorreo && !usuario.correoVerificado && !usuario.onboardingCompleto) return 'verificar';
     return usuario.onboardingCompleto ? 'app' : 'onboarding';
   });
 }
