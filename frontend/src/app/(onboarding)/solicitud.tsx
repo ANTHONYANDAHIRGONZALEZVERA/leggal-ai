@@ -90,7 +90,7 @@ function pasos(estado: EstadoSolicitud, codigo: string): Paso[] {
 // modo personal mientras el administrador responde, o cancelarla.
 export default function Solicitud() {
   const reducido = useReducedMotion();
-  const { perfil, solicitud, guardarSolicitud } = useBorradorOnboarding();
+  const { perfil, solicitud, codigoSolicitud, guardarSolicitud } = useBorradorOnboarding();
   const avisos = usePermisoNotificaciones();
 
   // Estado al día desde el servidor (B39), revisado cada 30 s mientras espera.
@@ -119,7 +119,8 @@ export default function Solicitud() {
   if (!perfil) return <Redirect href="/perfil" />;
   if (!solicitud) return <Redirect href="/empresa" />;
 
-  const { empresa, rol, codigo } = solicitud;
+  const { empresa, rol } = solicitud;
+  const codigo = codigoSolicitud ?? '';
   const estado = alDia?.estado ?? solicitud.estado;
   // Sin permiso, "te avisaremos" sería falso: se ofrece activarlos.
   const sinAvisos = avisos.estado === 'preguntar' || avisos.estado === 'bloqueado';

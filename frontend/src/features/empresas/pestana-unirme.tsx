@@ -39,12 +39,15 @@ export function PestanaUnirme() {
     enabled: completo,
     retry: false,
     staleTime: Infinity,
+    // Sus errores (también SIN_ACCESO_EMPRESA, si la suspendieron ahí) se muestran bajo el código.
+    meta: { accesoPropio: true },
   });
 
   const solicitar = useMutation({
     mutationFn: () => solicitarAcceso(codigoConGuion(codigo)),
+    meta: { accesoPropio: true },
     onSuccess: async (nueva) => {
-      guardarSolicitud(nueva);
+      guardarSolicitud(nueva, codigoConGuion(codigo));
       // Si la empresa no pide aprobación ya es miembro: sigue al 5/5.
       if (nueva.estado === 'aprobada') return router.push('/preferencias');
       // Es el mejor momento para ofrecer los avisos: lo que espera es la

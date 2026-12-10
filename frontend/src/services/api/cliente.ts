@@ -37,6 +37,16 @@ export type Peticion = {
    * 401. Para cerrar sesión, donde renovar solo para luego revocar no sirve.
    */
   sinRenovar?: boolean;
+  /**
+   * La ruta entrega una sesión nueva y revoca el refresh actual
+   * (switch-tenant, POST /tenants, canjear un código). Va en la misma cola
+   * que el refresh (contrato B03, "Rotación y robo"): espera al que esté en
+   * curso, y un refresh que llegue mientras tanto la espera a ella y usa los
+   * tokens nuevos. Si los mandara a la vez, el servidor revocaría la sesión.
+   * Recibe la respuesta y devuelve la sesión que trae (o null); el cliente la
+   * guarda antes de terminar.
+   */
+  cambiaSesion?: (datos: unknown) => RespuestaSesionApi | null;
 };
 
 export const RUTA_REFRESH = RUTAS_AUTH.refresh;
@@ -49,6 +59,8 @@ export function crearClienteApi(o: OpcionesCliente) {
   // Si varias peticiones encuentran el token vencido a la vez, comparten una
   // sola renovación en vez de pedir varios tokens nuevos.
   let renovacionEnCurso: Promise<boolean> | null = null;
+  /** Petición en curso que cambia la sesión (ver `cambiaSesion`). */
+  let cambioEnCurso: Promise<unknown> | null = null;
 
   async function enviar(ruta: string, { metodo = 'GET', cuerpo }: Peticion, token?: string): Promise<Resultado> {
     const control = new AbortController();
@@ -80,19 +92,27 @@ export function crearClienteApi(o: OpcionesCliente) {
    * el error y la sesión se conserva, porque no dicen nada sobre si sigue válida.
    */
   function renovar(): Promise<boolean> {
-    const tokens = o.obtenerTokens();
-    if (!tokens) return Promise.resolve(false);
-    renovacionEnCurso ??= (async () => {
-      try {
+    if (!o.obtenerTokens()) return Promise.resolve(false);
+    if (!renovacionEnCurso) {
+      const esta = (async () => {
+        // Si se está cambiando la sesión, su refresh ya no sirve: se espera y se usa el nuevo.
+        while (cambioEnCurso) await cambioEnCurso.catch(() => undefined);
+        const tokens = o.obtenerTokens();
+        if (!tokens) return false;
         const r = await enviar(RUTA_REFRESH, { metodo: 'POST', cuerpo: { tokenRefresco: tokens.renovacion } });
         if (r.estado === 401) return false;
         if (!r.ok) throw ErrorApi.desdeRespuesta(r.estado, r.datos);
         o.guardarSesion(r.datos as RespuestaSesionApi);
         return true;
-      } finally {
-        renovacionEnCurso = null;
-      }
-    })();
+      })();
+      // Se limpia después de guardarla (si terminara de inmediato, limpiarla
+      // adentro dejaría una promesa vieja "en curso" para siempre).
+      renovacionEnCurso = esta;
+      esta.then(
+        () => (renovacionEnCurso === esta ? (renovacionEnCurso = null) : undefined),
+        () => (renovacionEnCurso === esta ? (renovacionEnCurso = null) : undefined),
+      );
+    }
     return renovacionEnCurso;
   }
 
@@ -126,6 +146,29 @@ export function crearClienteApi(o: OpcionesCliente) {
   }
 
   async function peticion<T>(ruta: string, opciones: Peticion = {}): Promise<T> {
+    if (!opciones.cambiaSesion) return enviarConSesion<T>(ruta, opciones);
+    // El token se renueva antes, fuera de la cola: adentro no se renueva
+    // (un refresh esperaría a este mismo cambio y ninguno terminaría).
+    const actual = o.obtenerTokens()?.acceso;
+    if (actual && vencePronto(actual)) await renovarOExpirar();
+    // En la cola: después del refresh o del cambio que esté en curso. Desde
+    // que sale del bucle hasta marcarse en curso no hay ningún await.
+    while (renovacionEnCurso || cambioEnCurso) await (renovacionEnCurso ?? cambioEnCurso)?.catch(() => undefined);
+    const cambio = (async () => {
+      const datos = await enviarConSesion<T>(ruta, { ...opciones, sinRenovar: true });
+      const sesion = opciones.cambiaSesion!(datos);
+      if (sesion) o.guardarSesion(sesion);
+      return datos;
+    })();
+    cambioEnCurso = cambio;
+    try {
+      return await cambio;
+    } finally {
+      if (cambioEnCurso === cambio) cambioEnCurso = null;
+    }
+  }
+
+  async function enviarConSesion<T>(ruta: string, opciones: Peticion): Promise<T> {
     let token = opciones.publica ? undefined : o.obtenerTokens()?.acceso;
     // Si al token le queda menos de un minuto, se renueva antes de usarlo:
     // así la petición no falla a mitad de camino.

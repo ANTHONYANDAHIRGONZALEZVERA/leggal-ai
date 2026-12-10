@@ -1,5 +1,6 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { useEmpresaEnElToken } from '@/features/espacios/use-empresa-en-el-token';
 import { colors, fontFamily } from '@/theme';
 
 // Barra de 5 pestañas del diseño (F12), nativa: en Android es la barra de
@@ -7,6 +8,8 @@ import { colors, fontFamily } from '@/theme';
 // diseño (fondo lila suave detrás del ícono activo). Íconos del sistema
 // (Material Symbols / SF Symbols) equivalentes a los del diseño.
 export default function TabsLayout() {
+  // Dentro de la app el token siempre trae una empresa (revisión de la #34).
+  useEmpresaEnElToken();
   return (
     <NativeTabs
       backgroundColor="#FBFAFE"

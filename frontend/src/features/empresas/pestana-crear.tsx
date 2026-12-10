@@ -11,7 +11,6 @@ import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { useBorradorOnboarding } from '@/features/onboarding/borrador';
 import { aplicarErrorApi } from '@/services/api/errores-formulario';
-import { useSesion } from '@/services/sesion';
 import { colors, fontFamily, spacing } from '@/theme';
 
 import { crearEmpresa } from './api';
@@ -46,8 +45,8 @@ export function PestanaCrear() {
   const crear = handleSubmit(async (datos) => {
     setErrorGeneral(undefined);
     try {
+      // La sesión nueva (ya dentro de la empresa) la guarda el cliente de la API.
       const respuesta = await crearEmpresa(datos);
-      useSesion.getState().iniciar(respuesta);
       guardarEmpresa(respuesta.empresa);
       router.push('/preferencias');
     } catch (error) {

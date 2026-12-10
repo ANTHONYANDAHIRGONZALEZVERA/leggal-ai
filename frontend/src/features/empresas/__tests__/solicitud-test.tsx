@@ -48,7 +48,8 @@ beforeEach(async () => {
   borrador.vaciar();
   borrador.guardarPerfil({ nombre: 'Andrea Ruiz', usuario: 'andrea.r' });
   useSesion.getState().iniciar(await iniciarSesion({ correo: USUARIO_NUEVO.correo, contrasena: USUARIO_NUEVO.contrasena }));
-  borrador.guardarSolicitud(await solicitarAcceso(CODIGOS_DE_PRUEBA.accons));
+  // Como en el 4/5: la app recuerda el código que escribió (el servidor no lo devuelve).
+  borrador.guardarSolicitud(await solicitarAcceso(CODIGOS_DE_PRUEBA.accons), 'ACC-7K2');
 });
 
 const id = () => useBorradorOnboarding.getState().solicitud!.id;
