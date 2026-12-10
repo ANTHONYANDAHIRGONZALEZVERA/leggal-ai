@@ -78,7 +78,7 @@ export const filaAuditoria = (
   sesion: SesionActual,
   contexto: ContextoPeticion,
   accion: string,
-  entidad: { tipo: 'invitacion' | 'membresia'; id: string },
+  entidad: { tipo: 'invitacion' | 'membresia' | 'empresa'; id: string },
   detalle: Prisma.InputJsonObject,
 ): Prisma.AuditoriaCreateManyInput => ({
   tenantId,
