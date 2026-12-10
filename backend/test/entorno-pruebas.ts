@@ -30,3 +30,8 @@ process.env.CORREO_TRANSPORTE = 'memoria';
 // en el disco.
 process.env.NOTIFICACIONES_TRANSPORTE = 'memoria';
 process.env.ALMACENAMIENTO_TRANSPORTE = 'memoria';
+
+// Todas las e2e salen de 127.0.0.1 y, con Redis, comparten la cuenta del
+// límite global: se sube para que no se estorben. test/seguridad-http.e2e-spec.ts
+// arma su propia app con un límite bajo.
+process.env.LIMITE_PETICIONES_POR_MINUTO = '1000000';
