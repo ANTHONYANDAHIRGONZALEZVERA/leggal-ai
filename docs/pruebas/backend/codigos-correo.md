@@ -11,7 +11,7 @@ Fecha: 2026-12-05 · Rama: `feat/B27-B28-B29-correos` · Responsable: Joel
 | Tipo | Archivo | Casos | Resultado |
 |---|---|---|---|
 | Unitarias | `src/auth/codigos/codigo-correo.spec.ts` | 4 | ✅ |
-| Unitarias | `src/correo/correo.spec.ts` | 21 | ✅ |
+| Unitarias | `src/correo/correo.spec.ts` | 24 (7 de SMTP, 2026-12-08) | ✅ |
 | Unitarias | `src/auth/esquemas.spec.ts` (bloque de códigos) | 8 nuevos | ✅ |
 | E2E (PostgreSQL real) | `test/codigos-correo.e2e-spec.ts` | 23 | ✅ |
 
@@ -39,8 +39,9 @@ otra con límite 2 para probar justamente ese límite.
 | Transporte en memoria | Guarda en el acto y devuelve el último código por dirección |
 | Transporte Resend | Llama a la API con la clave, el remitente, texto y HTML; un 422 es un error con el estado y **sin el cuerpo** (que puede repetir el correo) |
 | `CorreoService` | Un envío que falla devuelve `false`, no lanza, y el log no muestra el código |
-| Elegir transporte | Sin clave → consola; con clave → resend; `memoria` y `consola` explícitos |
-| Entorno | En producción no arranca con `consola` ni `memoria`; `resend` sin clave no arranca; remitente por defecto |
+| Transporte SMTP (Brevo) | Puerto 587: `secure: false` y `requireTLS: true` (STARTTLS obligatorio), con usuario y clave del entorno; 465: TLS desde el inicio. Envía remitente, destinatario, asunto, texto y HTML. Un rechazo es un error con el código (`EAUTH (535)`) y **sin la respuesta del servidor**. Nodemailer simulado: sin red |
+| Elegir transporte | Sin clave → consola; con clave → resend; `smtp`, `memoria` y `consola` explícitos |
+| Entorno | En producción no arranca con `consola` ni `memoria` (sí con `resend` o `smtp`); `resend` sin clave no arranca; `smtp` sin host, usuario o clave no arranca (sin mostrar valores); puerto 587 por defecto y uno inválido no arranca; remitente por defecto |
 | Esquemas | Código con espacios al pegar; rechaza 5, 7, letras, vacío y guion; correo recortado y en minúsculas; reset con las reglas de contraseña del registro y sin campos de más |
 
 ## E2E
