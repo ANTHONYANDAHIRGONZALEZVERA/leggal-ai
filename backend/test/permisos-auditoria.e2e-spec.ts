@@ -454,6 +454,11 @@ describe('Permisos por rol, caché y bitácora (e2e)', () => {
         ['membresia.suspender'],
       ],
       ['sin coincidencias', '?accion=rol.cambiar_permisos', []],
+      // "_" es literal, no el comodín de LIKE: sin escaparlo, membresi_ y
+      // invitaci_n encontrarían membresia.* e invitacion.*.
+      ['"_" literal (r_l)', '?accion=r_l', []],
+      ['"_" literal (membresi_)', '?accion=membresi_', []],
+      ['"_" literal (invitaci_n.*)', '?accion=invitaci_n.*', []],
     ])('filtro: %s', async (_caso, consulta, acciones) => {
       const { eventos } = await bitacora(empresa, consulta);
       expect(eventos.map((e) => e.accion)).toEqual(acciones);

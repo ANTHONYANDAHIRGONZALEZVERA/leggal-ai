@@ -16,7 +16,7 @@ Fecha: 2026-12-02 · Rama: `feat/B43-B44-B46-permisos-auditoria` · Responsable:
 | Unitarias | `src/empresas/esquemas.spec.ts` (`PATCH /roles/:id/permissions`) | 6 nuevos | ✅ |
 | Unitarias | `src/auditoria/esquemas.spec.ts` | 15 | ✅ |
 | Unitarias | `src/auditoria/cursor.spec.ts` | 5 | ✅ |
-| E2E (PostgreSQL y Redis reales) | `test/permisos-auditoria.e2e-spec.ts` | 22 | ✅ |
+| E2E (PostgreSQL y Redis reales) | `test/permisos-auditoria.e2e-spec.ts` | 25 | ✅ |
 
 Las e2e usan correos `@pruebas-b43.leggal.test` y las ayudas de
 `test/ayudas-empresa.ts`. Necesitan **PostgreSQL y Redis** de
@@ -79,7 +79,7 @@ que empezó la suite.
 |---|---|---|
 | Lista | La más nueva primero; solo eventos de la empresa (ningún `auth.*`); actor con nombre, `dispositivo` aparte (Chrome en Windows), `detalle` sin el dispositivo, IP | ✅ |
 | Cursor | Con `limite=2`, 3 páginas que juntas son exactamente la lista completa, sin repetir ni saltar | ✅ |
-| Filtros | Acción exacta, `membresia.*`, `invitacion` (sin `.*`), plataforma `android`, cliente `navegador`, sin coincidencias | ✅ |
+| Filtros | Acción exacta, `membresia.*`, `invitacion` (sin `.*`), plataforma `android`, cliente `navegador`, sin coincidencias; `_` literal y no comodín de LIKE (`r_l`, `membresi_` e `invitaci_n.*` no encuentran nada) | ✅ |
 | Usuario y fechas | Por usuario; `desde` y `hasta` incluidos; combinados con el usuario | ✅ |
 | Inválidos | `limite` 0 o 101, acción rara, usuario que no es uuid, fecha sin ISO, `hasta` antes de `desde`, cursor alterado, `tenantId` → `400` con el campo | ✅ |
 | **Aislamiento** | Otra empresa solo ve su propio `empresa.crear`; con un `usuarioId` de esta empresa, nada | ✅ |

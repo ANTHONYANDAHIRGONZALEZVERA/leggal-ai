@@ -31,10 +31,13 @@ export class AuditoriaService {
     if (filtro.accion) {
       // "membresia" o "membresia.*": todas las de esa entidad.
       const entidad = filtro.accion.replace(/\.\*$/, '');
+      // startsWith arma un LIKE y "_" es su comodín de un carácter: sin
+      // escaparlo, "membresi_" encontraría membresia.*. El esquema solo deja
+      // pasar [a-z_] y ".", así que "%" y "\" no pueden llegar aquí.
       condiciones.push(
         entidad.includes('.')
           ? { accion: entidad }
-          : { accion: { startsWith: `${entidad}.` } },
+          : { accion: { startsWith: `${entidad.replace(/_/g, '\\_')}.` } },
       );
     }
     if (filtro.usuarioId) condiciones.push({ actorId: filtro.usuarioId });
