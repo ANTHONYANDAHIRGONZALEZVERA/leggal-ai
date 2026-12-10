@@ -20,3 +20,8 @@ const valoresDePrueba: Record<string, string> = {
 for (const [nombre, valor] of Object.entries(valoresDePrueba)) {
   process.env[nombre] ??= valor;
 }
+
+// Este sí se impone sobre el .env: con "resend" en el .env local, las
+// pruebas mandarían correos de verdad. En memoria, además, se pueden leer
+// los códigos.
+process.env.CORREO_TRANSPORTE = 'memoria';

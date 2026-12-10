@@ -1,4 +1,56 @@
-import { esquemaLogin, esquemaRefresco, esquemaRegistro } from './esquemas';
+import {
+  esquemaCambiarCorreo,
+  esquemaLogin,
+  esquemaOlvideContrasena,
+  esquemaRefresco,
+  esquemaRegistro,
+  esquemaRestablecerContrasena,
+  esquemaVerificarCorreo,
+} from './esquemas';
+
+describe('Códigos por correo (B27 y B28): esquemas', () => {
+  it('el código acepta espacios al pegar ("123 456")', () => {
+    expect(esquemaVerificarCorreo.parse({ codigo: ' 123 456 ' })).toEqual({
+      codigo: '123456',
+    });
+  });
+
+  it.each(['12345', '1234567', '12a456', '', '123-456'])(
+    'rechaza el código "%s"',
+    (codigo) => {
+      expect(esquemaVerificarCorreo.safeParse({ codigo }).success).toBe(false);
+    },
+  );
+
+  it('correo recortado y en minúsculas, como al registrarse', () => {
+    expect(
+      esquemaOlvideContrasena.parse({ correo: ' Ana@Estudio.EC ' }),
+    ).toEqual({ correo: 'ana@estudio.ec' });
+    expect(esquemaCambiarCorreo.parse({ correo: 'ANA@x.ec' })).toEqual({
+      correo: 'ana@x.ec',
+    });
+  });
+
+  it('reset: correo, código y contraseña con las reglas del registro', () => {
+    const valido = {
+      correo: 'ana@x.ec',
+      codigo: '004817',
+      contrasena: 'Lunes.Claro.2026',
+    };
+    expect(esquemaRestablecerContrasena.parse(valido)).toEqual(valido);
+    for (const cambio of [
+      { contrasena: 'corta' },
+      { contrasena: 'x'.repeat(73) },
+      { codigo: 'abcdef' },
+      { tenantId: 'x' },
+    ]) {
+      expect(
+        esquemaRestablecerContrasena.safeParse({ ...valido, ...cambio })
+          .success,
+      ).toBe(false);
+    }
+  });
+});
 
 const registroValido = {
   nombre: 'Andrea Ruiz Mora',

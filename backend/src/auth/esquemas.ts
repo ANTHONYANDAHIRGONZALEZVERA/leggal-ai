@@ -11,6 +11,19 @@ const correo = z
   .toLowerCase()
   .pipe(z.email('Ingresa un correo válido').max(254));
 
+/** Mismas reglas al registrarse y al crear una contraseña nueva (B28). */
+const contrasenaNueva = z
+  .string()
+  .min(8, 'Mínimo 8 caracteres')
+  .max(72, 'Máximo 72 caracteres');
+
+/** El código de 6 dígitos del correo (B27 y B28). Se aceptan espacios al pegar. */
+const codigoCorreo = z
+  .string()
+  .max(20, 'Escribe los 6 dígitos del código')
+  .transform((texto) => texto.replace(/\s/g, ''))
+  .pipe(z.string().regex(/^\d{6}$/, 'Escribe los 6 dígitos del código'));
+
 export const esquemaRegistro = z.strictObject({
   nombre: z
     .string()
@@ -18,10 +31,7 @@ export const esquemaRegistro = z.strictObject({
     .min(3, 'Ingresa tu nombre completo')
     .max(80, 'Máximo 80 caracteres'),
   correo,
-  contrasena: z
-    .string()
-    .min(8, 'Mínimo 8 caracteres')
-    .max(72, 'Máximo 72 caracteres'),
+  contrasena: contrasenaNueva,
   aceptaTerminos: z.literal(true, {
     error: 'Debes aceptar los Términos y la Política para continuar',
   }),
@@ -45,6 +55,25 @@ export const esquemaRefresco = z.strictObject({
 export const esquemaCambiarEmpresa = z.strictObject({
   empresaId: z.uuid('Elige un espacio'),
 });
+
+// B27: verificar el correo y corregirlo antes de verificarlo.
+export const esquemaVerificarCorreo = z.strictObject({ codigo: codigoCorreo });
+export const esquemaCambiarCorreo = z.strictObject({ correo });
+
+// B28: recuperar la contraseña.
+export const esquemaOlvideContrasena = z.strictObject({ correo });
+export const esquemaRestablecerContrasena = z.strictObject({
+  correo,
+  codigo: codigoCorreo,
+  contrasena: contrasenaNueva,
+});
+
+export type DatosVerificarCorreo = z.output<typeof esquemaVerificarCorreo>;
+export type DatosCambiarCorreo = z.output<typeof esquemaCambiarCorreo>;
+export type DatosOlvideContrasena = z.output<typeof esquemaOlvideContrasena>;
+export type DatosRestablecerContrasena = z.output<
+  typeof esquemaRestablecerContrasena
+>;
 
 export type DatosRegistro = z.output<typeof esquemaRegistro>;
 export type DatosCambiarEmpresa = z.output<typeof esquemaCambiarEmpresa>;
