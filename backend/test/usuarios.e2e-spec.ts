@@ -4,7 +4,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
+import { bdAdmin } from './bd-admin';
 import { CONSULTAS_USUARIO_POR_MINUTO } from './../src/usuarios/usuarios.service';
 
 // B33 (disponibilidad y sugerencias de @usuario) contra PostgreSQL real
@@ -26,7 +27,7 @@ const letras = (largo: number) =>
 
 describe('Consultas de @usuario (e2e)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
 
   const http = () => request(app.getHttpServer());
   const con = (peticion: request.Test, token: string) =>
@@ -62,7 +63,7 @@ describe('Consultas de @usuario (e2e)', () => {
     }).compile();
     app = modulo.createNestApplication();
     await app.init();
-    prisma = app.get(PrismaService);
+    prisma = bdAdmin();
   });
 
   afterAll(async () => {

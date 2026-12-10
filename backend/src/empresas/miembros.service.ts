@@ -270,7 +270,7 @@ export class MiembrosService {
       const clave = `miembros:${tenantId}`;
       await tx.$executeRaw`SELECT 1 FROM pg_advisory_xact_lock(hashtext(${clave}::text))`;
       const evento = await cambio(tx, tenantId);
-      if (evento) await tx.auditoria.create({ data: evento });
+      if (evento) await tx.auditoria.createMany({ data: evento });
       return evento !== null;
     });
     // Después del commit: el guard de la persona tiene que ver el cambio en

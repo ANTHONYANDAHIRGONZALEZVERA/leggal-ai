@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { type Entorno, ENTORNO } from './../src/config/entorno';
 import { hashCodigo } from './../src/empresas/codigo-invitacion';
 import type { ClaveRolBase } from './../src/permisos/catalogo';
-import type { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
 import {
   AyudasEmpresa,
   type CodigoCreado,
@@ -16,7 +16,7 @@ const DOMINIO = '@pruebas-b38.leggal.test';
 
 describe('Administración de la empresa: códigos y solicitudes (e2e)', () => {
   let ayudas: AyudasEmpresa;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let secreto: string;
 
   const http = () => ayudas.http();

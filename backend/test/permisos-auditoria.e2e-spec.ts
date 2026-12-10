@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { claveCache } from './../src/permisos/cache-permisos';
-import type { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
 import { RedisService } from './../src/redis/redis.service';
 import { AyudasEmpresa, type Empresa } from './ayudas-empresa';
 
@@ -37,7 +37,7 @@ interface EventoApi {
 
 describe('Permisos por rol, caché y bitácora (e2e)', () => {
   let a: AyudasEmpresa;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
 
   const get = (ruta: string, token: string) => a.con(a.http().get(ruta), token);
   const patch = (ruta: string, token: string) =>
