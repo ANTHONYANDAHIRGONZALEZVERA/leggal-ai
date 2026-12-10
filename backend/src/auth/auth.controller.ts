@@ -25,10 +25,12 @@ import { ESQUEMA_JWT } from '../swagger';
 import { AuthService } from './auth.service';
 import {
   type DatosCambiarEmpresa,
+  type DatosGoogle,
   type DatosLogin,
   type DatosRefresco,
   type DatosRegistro,
   esquemaCambiarEmpresa,
+  esquemaGoogle,
   esquemaLogin,
   esquemaRefresco,
   esquemaRegistro,
@@ -38,6 +40,7 @@ import {
   type RespuestaSesion,
   type RespuestaYo,
 } from './esquemas';
+import { GoogleService } from './google/google.service';
 import { JwtAuthGuard, PermitirSesionCerrada } from './guardia/jwt-auth.guard';
 import { type SesionActual, UsuarioActual } from './guardia/sesion-actual';
 
@@ -45,8 +48,8 @@ const SESION = esquemaOpenApi(esquemaRespuestaSesion, 'salida');
 const error = (status: number, description: string) =>
   ApiResponse({ status, description, schema: ESQUEMA_ERROR });
 
-// Rutas de autenticación (contrato: docs/api/auth.md). register, login y
-// refresh son públicas; me, logout y logout-others exigen el token de acceso
+// Rutas de autenticación (contrato: docs/api/auth.md). register, login,
+// google y refresh son públicas; me, logout y logout-others exigen el token de acceso
 // (JwtAuthGuard).
 @ApiTags('Autenticación')
 @ApiHeader({
@@ -62,7 +65,10 @@ const error = (status: number, description: string) =>
 })
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly google: GoogleService,
+  ) {}
 
   @Post('register')
   @HttpCode(HttpStatus.CREATED)
@@ -91,6 +97,26 @@ export class AuthController {
     @Contexto() contexto: ContextoPeticion,
   ): Promise<RespuestaSesion> {
     return this.auth.iniciarSesion(datos, contexto);
+  }
+
+  @Post('google')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Entrar con Google: verifica el idToken y entra, vincula o crea la cuenta',
+  })
+  @ApiBody({ schema: esquemaOpenApi(esquemaGoogle) })
+  @ApiResponse({ status: 200, description: 'Sesión abierta', schema: SESION })
+  @error(400, 'VALIDACION')
+  @error(401, 'GOOGLE_TOKEN_INVALIDO')
+  @error(403, 'GOOGLE_CORREO_NO_VERIFICADO o USUARIO_INACTIVO')
+  @error(422, 'TERMINOS_REQUERIDOS (cuenta nueva sin aceptaTerminos)')
+  @error(503, 'GOOGLE_NO_DISPONIBLE')
+  entrarConGoogle(
+    @Body(new ValidacionZodPipe(esquemaGoogle)) datos: DatosGoogle,
+    @Contexto() contexto: ContextoPeticion,
+  ): Promise<RespuestaSesion> {
+    return this.google.entrar(datos, contexto);
   }
 
   @Post('refresh')

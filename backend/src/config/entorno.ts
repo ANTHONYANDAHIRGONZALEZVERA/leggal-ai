@@ -86,6 +86,19 @@ const esquemaEntorno = z.object({
     .min(3)
     .default('Leggal AI <no-responder@leggal.ai>'),
 
+  // B32: ID del cliente **web** de Google Cloud (termina en
+  // .apps.googleusercontent.com). Es el destinatario que se exige en el
+  // idToken; la app lo usa como webClientId. Sin definir, POST /auth/google
+  // responde 503 (en producción es obligatorio).
+  GOOGLE_CLIENT_ID: z
+    .string()
+    .trim()
+    .regex(
+      /^[\w-]+\.apps\.googleusercontent\.com$/,
+      'ID de cliente de Google no válido',
+    )
+    .optional(),
+
   // Dónde se guardan los archivos subidos (foto de perfil):
   //   local   → en ARCHIVOS_CARPETA, servidos por GET /archivos/... Para
   //             desarrollo o un servidor con disco persistente.
@@ -162,6 +175,9 @@ function problemasDelEntorno(entorno: Entorno): string[] {
     problemas.push(
       `NOTIFICACIONES_TRANSPORTE: en producción tiene que ser expo (no ${avisos})`,
     );
+  }
+  if (entorno.NODE_ENV === 'production' && !entorno.GOOGLE_CLIENT_ID) {
+    problemas.push('GOOGLE_CLIENT_ID: hace falta en producción (B32)');
   }
   // En memoria las fotos se perderían en cada reinicio.
   if (

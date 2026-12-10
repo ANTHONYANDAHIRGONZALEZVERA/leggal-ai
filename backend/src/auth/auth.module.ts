@@ -11,6 +11,11 @@ import {
   RecuperacionService,
 } from './codigos/recuperacion.service';
 import { VerificacionCorreoService } from './codigos/verificacion.service';
+import { GoogleService } from './google/google.service';
+import {
+  VERIFICADOR_GOOGLE,
+  VerificadorGoogleOficial,
+} from './google/verificador-google';
 import { JwtAuthGuard } from './guardia/jwt-auth.guard';
 import { TokensService } from './tokens.service';
 
@@ -40,6 +45,16 @@ import { TokensService } from './tokens.service';
     VerificacionCorreoService,
     RecuperacionService,
     { provide: LIMITES_RECUPERACION, useFactory: limitesPorDefecto },
+    GoogleService,
+    {
+      // Sin GOOGLE_CLIENT_ID (desarrollo), POST /auth/google responde 503.
+      provide: VERIFICADOR_GOOGLE,
+      inject: [ENTORNO],
+      useFactory: (entorno: Entorno) =>
+        entorno.GOOGLE_CLIENT_ID
+          ? new VerificadorGoogleOficial(entorno.GOOGLE_CLIENT_ID)
+          : null,
+    },
   ],
   // AuthService: las empresas (B35, B39) abren la sesión en la empresa nueva.
   exports: [AuthService, TokensService, JwtAuthGuard],
