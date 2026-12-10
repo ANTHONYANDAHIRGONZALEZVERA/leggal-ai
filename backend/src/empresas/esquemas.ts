@@ -1,5 +1,6 @@
 import { esquemaRespuestaSesion } from '../auth/esquemas';
 import type { TamanoEquipo } from '../generated/prisma/enums';
+import { MODULOS, type ModuloClave } from '../permisos/catalogo';
 import { z } from '../comun/validacion/zod-es';
 import { LARGO_CODIGO, normalizarCodigo } from './codigo-invitacion';
 import { problemaRuc } from './ruc';
@@ -334,3 +335,57 @@ export type DatosEmpresa = z.infer<typeof esquemaDatosEmpresa>['empresa'];
 export type ResumenAdministracion = z.infer<
   typeof esquemaResumenAdministracion
 >['resumen'];
+
+// ---------------------------------------------------------------------------
+// Permisos por rol (B44).
+// ---------------------------------------------------------------------------
+
+const esquemaNivel = z.enum(['ninguno', 'ver', 'editar'], {
+  error: 'Elige Ninguno, Ver o Editar',
+});
+
+// PATCH /roles/:id/permissions: solo los módulos que cambian. Un módulo que
+// no existe responde 400 en su nombre.
+export const esquemaCambioPermisos = z.strictObject({
+  permisos: z
+    .strictObject(
+      Object.fromEntries(
+        MODULOS.map(({ clave }) => [clave, esquemaNivel.optional()]),
+      ) as Record<ModuloClave, z.ZodOptional<typeof esquemaNivel>>,
+    )
+    .refine((permisos) => Object.keys(permisos).length > 0, {
+      error: 'Cambia al menos un módulo',
+    }),
+});
+
+export type DatosCambioPermisos = z.output<typeof esquemaCambioPermisos>;
+
+export const esquemaPermisoModulo = z.object({
+  modulo: z.enum(
+    MODULOS.map((m) => m.clave) as [ModuloClave, ...ModuloClave[]],
+  ),
+  nombre: z.string().meta({ example: 'Casos' }),
+  nivel: esquemaNivel,
+  niveles: z.array(esquemaNivel).meta({
+    description:
+      'Niveles que se pueden elegir. Si es uno solo, la app lo muestra bloqueado.',
+  }),
+});
+
+export const esquemaRolConPermisos = esquemaRolEmpresa.extend({
+  esSistema: z.boolean().meta({
+    description: 'Uno de los cinco roles base (no se puede borrar)',
+  }),
+  miembros: z.int().meta({ description: 'Miembros activos y suspendidos' }),
+  permisos: z.array(esquemaPermisoModulo).meta({
+    description: 'Los 8 módulos, en el orden de la pantalla',
+  }),
+});
+
+export const esquemaListaRoles = z.object({
+  roles: z.array(esquemaRolConPermisos),
+});
+
+export const esquemaRolRespuesta = z.object({ rol: esquemaRolConPermisos });
+
+export type RolConPermisos = z.infer<typeof esquemaRolConPermisos>;

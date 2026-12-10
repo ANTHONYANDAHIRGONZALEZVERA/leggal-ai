@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { AuthService } from '../auth/auth.service';
 import type { SesionActual } from '../auth/guardia/sesion-actual';
 import { ErrorApi } from '../comun/errores/error-api';
+import { filaAuditoria } from '../auditoria/fila-auditoria';
 import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
 import { type Empresa, Prisma } from '../generated/prisma/client';
 import { aplicarRolesBase } from '../permisos/roles-base';
@@ -149,6 +150,16 @@ export class EmpresasService {
         origen: 'creador',
         aprobadoEn: new Date(),
       },
+    });
+    await tx.auditoria.create({
+      data: filaAuditoria({
+        tenantId: empresa.id,
+        actorId: sesion.usuarioId,
+        accion: 'empresa.crear',
+        entidad: { tipo: 'empresa', id: empresa.id },
+        contexto,
+        detalle: { tipo: empresa.tipo },
+      }),
     });
     return {
       ...(await this.auth.entrarAEmpresa(tx, sesion, empresa.id, contexto)),

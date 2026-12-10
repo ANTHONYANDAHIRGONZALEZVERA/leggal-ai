@@ -85,6 +85,10 @@ describe('Sesión: /auth/me y /auth/logout (e2e)', () => {
     await prisma.empresa.deleteMany({
       where: { nombre: { startsWith: PREFIJO_EMPRESA } },
     });
+    // Registro y login dejan filas en la bitácora (B46).
+    await prisma.auditoria.deleteMany({
+      where: { actor: { correo: { endsWith: DOMINIO } } },
+    });
     await prisma.usuario.deleteMany({
       where: { correo: { endsWith: DOMINIO } },
     });

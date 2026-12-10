@@ -160,7 +160,7 @@ Códigos del formato de error. El backend los usa en todas las rutas, no solo en
 | 403 | `EMPRESA_NO_ELEGIDA` | La ruta es de una empresa, pero el token no trae ninguna (`tid: null`). La app lleva a "Elige tu espacio". Detalle en [permisos.md](permisos.md). |
 | 403 | `SIN_ACCESO_EMPRESA` | La persona no es miembro de la empresa (la del token, la que pide en `switch-tenant`, o una ruta `/tenants/:id` con otra empresa que la del token) o su membresía no está activa (en espera, suspendida, rechazada o cancelada). También al canjear un código de una empresa donde está suspendida. La app refresca `/auth/me` para actualizar sus empresas. |
 | 403 | `SIN_PERMISO` | Es miembro activo, pero su rol no tiene el nivel pedido en ese módulo. La app muestra "No tienes permiso". |
-| 403 | `ESPACIO_PERSONAL` | Ruta de administración de una empresa (códigos, solicitudes, miembros o datos) llamada desde el espacio personal. La app ofrece cambiar a una empresa ([empresas.md](empresas.md#administración-de-la-empresa-b38-a-b42)). |
+| 403 | `ESPACIO_PERSONAL` | Ruta de administración de una empresa (códigos, solicitudes, miembros, datos, roles o bitácora) llamada desde el espacio personal. La app ofrece cambiar a una empresa ([empresas.md](empresas.md#administración-de-la-empresa-b38-a-b42)). |
 | 404 | `NO_ENCONTRADO` | La ruta o el recurso no existe (o pertenece a otra empresa: el backend no distingue los dos casos). |
 | 404 | `CODIGO_INVALIDO` | El código de invitación no existe ([empresas.md](empresas.md)). |
 | 409 | `CORREO_EN_USO` | Registro con un correo que ya tiene cuenta. |

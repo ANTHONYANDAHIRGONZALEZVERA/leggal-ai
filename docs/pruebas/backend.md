@@ -9,7 +9,7 @@ Desde `backend/`:
 | Comando | Qué hace | Necesita |
 |---|---|---|
 | `npm test` | Pruebas unitarias (`src/**/*.spec.ts`) | Nada |
-| `npm run test:e2e` | Pruebas e2e (`test/**/*.e2e-spec.ts`) con HTTP real | PostgreSQL de Docker (`docker compose up -d`) |
+| `npm run test:e2e` | Pruebas e2e (`test/**/*.e2e-spec.ts`) con HTTP real | PostgreSQL y Redis de Docker (`docker compose up -d`) |
 | `npm run test:cov` | Unitarias con cobertura | Nada |
 
 Antes de la primera vez: `npx prisma generate` (crea el cliente en `src/generated/prisma`).
@@ -31,6 +31,7 @@ Por módulo:
 - [Empresas, códigos, onboarding y switch-tenant (B34, B35, B39 y B45)](backend/empresas.md): crear empresa o espacio personal, unirse con código, solicitudes, onboarding y cambio de empresa.
 - [Códigos de invitación y solicitudes de acceso (B38 y B40)](backend/administracion.md): generar, listar y revocar códigos; aprobar (una o todas) y rechazar solicitudes; permisos y espacio personal.
 - [Miembros y datos de la empresa (B41 y B42)](backend/miembros.md): lista con búsqueda y filtros, detalle, cambiar rol, suspender, reactivar y quitar con la regla del último Administrador; datos, edición y contadores de la empresa.
+- [Caché de permisos, permisos por rol y bitácora (B43, B44, B46 y B47)](backend/permisos-auditoria.md): caché en Redis con invalidación y caída de Redis; matriz por rol con sus reglas; eventos de la bitácora y `GET /audit` con filtros y cursor.
 - [Consultas de @usuario (B33)](backend/usuarios.md): disponibilidad, sugerencias y su límite por persona.
 
 ### Dispositivo en jsonb (observación del tutor) — 2026-11-29
