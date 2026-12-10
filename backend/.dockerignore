@@ -1,0 +1,16 @@
+# Lo que nunca entra a la imagen: secretos, artefactos locales y pruebas.
+# El cliente de Prisma y dist/ se generan dentro de la imagen.
+.env
+.env.*
+!.env.example
+node_modules
+dist
+coverage
+uploads
+src/generated
+test
+*.tsbuildinfo
+*.log
+docker-compose.yml
+Dockerfile
+.dockerignore

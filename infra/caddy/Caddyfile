@@ -1,0 +1,40 @@
+# Caddy delante de la API (B16): HTTPS automático con Let's Encrypt, HTTP/3 y
+# redirección de http a https. Es el único servicio con puertos publicados.
+#
+# DOMINIO_API y CORREO_ACME salen de .env.prod (docker-compose.prod.yml).
+# Con DOMINIO_API=localhost, Caddy usa su propia autoridad local: sirve para
+# probar el compose en una PC (docs/despliegue/produccion-vps.md).
+
+{
+	email {$CORREO_ACME}
+	# Sin panel de administración: nada cambia la configuración en caliente.
+	admin off
+}
+
+{$DOMINIO_API} {
+	encode zstd gzip
+
+	# La foto de perfil pesa hasta 5 MB (más el formulario). La API corta
+	# antes con su propio error; esto frena cuerpos enormes en el proxy.
+	request_body {
+		max_size 6MB
+	}
+
+	# Caddy pone X-Forwarded-For con la IP real e ignora la que mande el
+	# cliente (sin trusted_proxies). La API confía en un solo proxy
+	# (PROXIES_DE_CONFIANZA=1) para su límite por IP.
+	reverse_proxy api:3000 {
+		health_uri /health/live
+		health_interval 15s
+	}
+
+	header {
+		-Server
+		# HSTS ya la manda helmet desde la API; preload se decide aparte.
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
