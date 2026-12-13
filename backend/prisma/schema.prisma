@@ -99,6 +99,31 @@ enum OperacionIa {
   @@map("operacion_ia")
 }
 
+// Grafo de conocimiento jurídico (docs/api/grafos.md).
+enum TipoNodoGrafo {
+  documento
+  persona
+  empresa
+  clausula
+  norma
+  riesgo
+  caso
+
+  @@map("tipo_nodo_grafo")
+}
+
+enum RelacionGrafo {
+  FIRMA
+  REPRESENTA_A
+  CONTIENE_CLAUSULA
+  CITA_NORMA
+  TIENE_RIESGO
+  VENCE_EN
+  RELACIONADO_CON
+
+  @@map("relacion_grafo")
+}
+
 enum NivelPermiso {
   ninguno
   ver
@@ -176,6 +201,8 @@ model Empresa {
   sesiones                  Sesion[]
   usuariosConEstaComoUltima Usuario[]    @relation("UltimaEmpresa")
   consumosIa                ConsumoIa[]
+  nodosGrafo                NodoGrafo[]
+  aristasGrafo              AristaGrafo[]
 
   @@map("empresas")
 }
@@ -510,4 +537,53 @@ model ConsumoIa {
   // GET /ia/consumo: lo de la empresa en un rango de fechas.
   @@index([tenantId, creadoEn])
   @@map("consumos_ia")
+}
+
+/// Nodo del grafo de conocimiento de una empresa: un documento, una parte,
+/// una cláusula, una norma, un riesgo o un caso.
+model NodoGrafo {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId            String        @map("tenant_id") @db.Uuid
+  tipo                TipoNodoGrafo
+  etiqueta            String        @db.VarChar(200)
+  // Para no duplicar: sin tildes, en minúsculas y con un solo espacio. "María
+  // Pérez" y "maria  perez" son el mismo nodo de la misma empresa.
+  etiquetaNormalizada String        @map("etiqueta_normalizada") @db.VarChar(200)
+  descripcion         String?       @db.VarChar(5000)
+  metadatos           Json?         @db.JsonB
+  // Documento o caso de otro módulo al que corresponde (sin llave foránea:
+  // esos módulos todavía no existen).
+  referenciaId        String?       @map("referencia_id") @db.Uuid
+  creadoEn            DateTime      @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn       DateTime      @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  empresa   Empresa       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  salientes AristaGrafo[] @relation("AristaOrigen")
+  entrantes AristaGrafo[] @relation("AristaDestino")
+
+  @@unique([tenantId, id]) // destino de las llaves compuestas de las aristas
+  @@unique([tenantId, tipo, etiquetaNormalizada]) // un nodo por (tipo, etiqueta) en cada empresa
+  @@index([tenantId, referenciaId])
+  @@map("nodos_grafo")
+}
+
+/// Relación dirigida entre dos nodos de la misma empresa.
+model AristaGrafo {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String        @map("tenant_id") @db.Uuid
+  origenId  String        @map("origen_id") @db.Uuid
+  destinoId String        @map("destino_id") @db.Uuid
+  relacion  RelacionGrafo
+  peso      Float         @default(1.0)
+  metadatos Json?         @db.JsonB
+  creadoEn  DateTime      @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  empresa Empresa   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Llaves compuestas: PostgreSQL rechaza unir nodos de dos empresas.
+  origen  NodoGrafo @relation("AristaOrigen", fields: [tenantId, origenId], references: [tenantId, id], onDelete: Cascade)
+  destino NodoGrafo @relation("AristaDestino", fields: [tenantId, destinoId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([tenantId, origenId, destinoId, relacion]) // sin relaciones repetidas
+  @@index([tenantId, destinoId]) // recorrer el grafo en los dos sentidos
+  @@map("aristas_grafo")
 }

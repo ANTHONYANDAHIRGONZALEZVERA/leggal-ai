@@ -87,7 +87,7 @@ describe('B37: aislamiento entre empresas con RLS (e2e)', () => {
       });
     });
 
-    it('las seis tablas con tenant_id tienen RLS activado y forzado', async () => {
+    it('las ocho tablas con tenant_id tienen RLS activado y forzado', async () => {
       const tablas = await admin.$queryRaw<
         { tabla: string; activa: boolean; forzada: boolean }[]
       >`SELECT relname AS tabla, relrowsecurity AS activa, relforcerowsecurity AS forzada
@@ -95,10 +95,12 @@ describe('B37: aislamiento entre empresas con RLS (e2e)', () => {
           AND relrowsecurity ORDER BY relname`;
       expect(tablas).toEqual(
         [
+          'aristas_grafo',
           'auditoria',
           'consumos_ia',
           'invitaciones',
           'membresias',
+          'nodos_grafo',
           'rol_permisos',
           'roles',
         ].map((tabla) => ({ tabla, activa: true, forzada: true })),

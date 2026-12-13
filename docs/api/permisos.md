@@ -12,7 +12,7 @@ cada uno: `ninguno`, `ver` o `editar`. `editar` incluye `ver`.
 |---|---|
 | `casos` | Casos |
 | `clientes` | Clientes |
-| `documentos` | Documentos |
+| `documentos` | Documentos (también el grafo de conocimiento, [grafos.md](grafos.md): `ver` = ver la red, `editar` = crear, generar y borrar) |
 | `actividades` | Actividades |
 | `asistente_ia` | Asistente IA (`editar` = poder usarlo) |
 | `aprobar_ia` | Aprobar respuestas IA |

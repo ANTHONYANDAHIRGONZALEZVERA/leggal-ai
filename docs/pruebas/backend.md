@@ -41,6 +41,7 @@ Por módulo:
 - [Códigos por correo (B27, B28 y B29)](backend/codigos-correo.md): verificar el correo, reenviar, cambiar el correo, recuperar la contraseña sin revelar qué correos existen, límites y plantillas de correo.
 - [Foto de perfil y avisos push](backend/avatar-notificaciones.md): subida con firma real y tope de 5 MB, reemplazo y borrado sin huérfanos, tokens push por sesión y avisos al aprobar o rechazar solicitudes.
 - [Asistente de IA](backend/ia.md): consultar, analizar documento, redactar y consumo mensual; permisos, validación, aislamiento por RLS de `consumos_ia`, bitácora sin texto, fallas del proveedor (503/502), límite por persona y prueba de humo con Gemini real.
+- [Grafo de conocimiento jurídico](backend/grafos.md): nodos y aristas idempotentes, recorrido recursivo por profundidad (1 a 3), filtros y límite, borrado en cascada, generación desde el análisis de IA, permisos por rol (Solo lectura ve pero no escribe), bitácora sin texto y aislamiento entre empresas (API, RLS y llaves compuestas).
 - [Consultas de @usuario (B33)](backend/usuarios.md): disponibilidad, sugerencias y su límite por persona.
 
 ### Dispositivo en jsonb (observación del tutor) — 2026-11-29

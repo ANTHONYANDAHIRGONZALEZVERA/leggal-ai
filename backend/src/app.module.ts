@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { AlmacenamientoModule } from './almacenamiento/almacenamiento.module';
 import { AppService } from './app.service';
 import { AuditoriaModule } from './auditoria/auditoria.module';
+import { GrafosModule } from './grafos/grafos.module';
 import { IaModule } from './ia/ia.module';
 import { AuthModule } from './auth/auth.module';
 import { FiltroErrores } from './comun/errores/filtro-errores';
@@ -34,6 +35,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
     UsuariosModule,
     AuditoriaModule,
     IaModule,
+    GrafosModule,
     SaludModule,
   ],
   controllers: [AppController],
