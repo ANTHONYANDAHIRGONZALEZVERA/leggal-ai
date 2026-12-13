@@ -1,4 +1,8 @@
-import { OAuth2Client } from 'google-auth-library';
+import {
+  type LoginTicket,
+  OAuth2Client,
+  type VerifyIdTokenOptions,
+} from 'google-auth-library';
 import { validarEntorno } from '../../config/entorno';
 import { nombreDe } from './google.service';
 import {
@@ -20,11 +24,18 @@ describe('B32: verificador de Google (sin red)', () => {
     OAuth2Client.prototype,
     'getFederatedSignonCertsAsync',
   );
-  const verificar = jest.spyOn(OAuth2Client.prototype, 'verifyIdToken');
+  // verifyIdToken tiene dos firmas (con callback y con promesa) y spyOn toma
+  // la de callback, que devuelve void: se tipa con la de promesa, la que usa
+  // el verificador.
+  const verificar = jest.spyOn(
+    OAuth2Client.prototype,
+    'verifyIdToken',
+  ) as unknown as jest.MockInstance<
+    Promise<LoginTicket>,
+    [VerifyIdTokenOptions]
+  >;
   const ticket = (datos: object) =>
-    ({ getPayload: () => datos }) as unknown as Awaited<
-      ReturnType<OAuth2Client['verifyIdToken']>
-    >;
+    ({ getPayload: () => datos }) as unknown as LoginTicket;
 
   beforeEach(() => {
     certs.mockReset().mockResolvedValue({} as never);
