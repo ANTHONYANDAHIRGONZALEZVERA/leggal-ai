@@ -124,16 +124,20 @@ services:
       # Caddy es el único proxy delante: req.ip sale de su X-Forwarded-For.
       PROXIES_DE_CONFIANZA: "1"
       LIMITE_PETICIONES_POR_MINUTO: ${LIMITE_PETICIONES_POR_MINUTO:-300}
-      CORREO_TRANSPORTE: resend
-      RESEND_API_KEY: ${RESEND_API_KEY:?falta RESEND_API_KEY}
-      CORREO_REMITENTE: ${CORREO_REMITENTE:-Leggal AI <no-responder@leggal.ai>}
+      # Correos con código por SMTP (Brevo): STARTTLS obligatorio en 587.
+      CORREO_TRANSPORTE: smtp
+      SMTP_HOST: ${SMTP_HOST:-smtp-relay.brevo.com}
+      SMTP_PUERTO: ${SMTP_PUERTO:-587}
+      SMTP_USUARIO: ${SMTP_USUARIO:?falta SMTP_USUARIO}
+      SMTP_CLAVE: ${SMTP_CLAVE:?falta SMTP_CLAVE}
+      CORREO_REMITENTE: ${CORREO_REMITENTE:?falta CORREO_REMITENTE}
       ALMACENAMIENTO_TRANSPORTE: local
       ARCHIVOS_CARPETA: /app/uploads
       NOTIFICACIONES_TRANSPORTE: expo
       EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
     volumes:
       - archivos:/app/uploads
-    # interna: base y Redis. web: Caddy, y salida a Resend y Expo.
+    # interna: base y Redis. web: Caddy, y salida a Brevo (SMTP) y Expo.
     networks: [interna, web]
     depends_on:
       db:
