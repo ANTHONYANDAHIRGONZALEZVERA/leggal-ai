@@ -7,6 +7,9 @@ import { claveYo, espacioActivo } from '@/features/inicio/espacio';
 import { useBorradorOnboarding } from '@/features/onboarding/borrador';
 import { enviarOnboarding } from '@/features/onboarding/envio';
 import { renderizar } from '@/pruebas/renderizar';
+import { api } from '@/services/api';
+import { RUTAS_AUTH } from '@/services/api/contrato';
+import { ErrorApi } from '@/services/api/errores';
 import { leerCarga } from '@/services/api/jwt';
 import { reiniciarMock, USUARIO_DEMO, USUARIO_NUEVO } from '@/services/api/mock';
 import type { RespuestaYoApi } from '@/services/api/contrato';
@@ -81,6 +84,29 @@ describe('Elige tu espacio', () => {
     expect(cache.getQueryData(['casos'])).toBeUndefined();
     // Al volver, /auth/me ya trae la empresa nueva: el Inicio no ve ni un instante la anterior.
     expect(empresaAlVolver).toBe('Bufete Andrade & Asociados');
+  });
+
+  test('si no puede entrar (por ejemplo SIN_ACCESO_EMPRESA) vuelve a pedir /auth/me y sigue en la que estaba', async () => {
+    await entrar(USUARIO_DEMO);
+    const cache = crearClienteConsultas();
+    const invalidar = jest.spyOn(cache, 'invalidateQueries');
+    // Lo suspendieron con la lista abierta: el servidor rechaza el cambio.
+    const original = api.peticion.bind(api);
+    jest.spyOn(api, 'peticion').mockImplementation((ruta, opciones) =>
+      ruta === RUTAS_AUTH.cambiarEspacio
+        ? Promise.reject(new ErrorApi('SIN_ACCESO_EMPRESA', 403))
+        : original(ruta, opciones),
+    );
+    const user = userEvent.setup();
+    await renderizar(<Espacios />, cache);
+
+    await user.press(await opcion(/^Bufete Andrade/));
+    await user.press(screen.getByRole('button', { name: 'Entrar a Bufete Andrade & Asociados' }));
+
+    await waitFor(() => expect(invalidar).toHaveBeenCalledWith({ queryKey: claveYo }));
+    expect(tidActual()).toBe('emp-accons');
+    expect(router.back).not.toHaveBeenCalled();
+    jest.restoreAllMocks();
   });
 
   test('también puede pasar a su espacio personal', async () => {

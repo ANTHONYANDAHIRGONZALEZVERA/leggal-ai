@@ -20,9 +20,9 @@ import { colors, fontFamily, gradients, MARGEN_PANTALLA, spacing } from '@/theme
 import { iniciales } from '@/utils/texto';
 
 const TONOS: Record<EstadoEmpresa, { fondo: string; texto: string }> = {
-  'En uso': { fondo: '#ECE7FF', texto: '#4B2FE0' },
-  Activa: { fondo: '#DDF4F6', texto: '#0B7A8B' },
-  'Solicitud pendiente': { fondo: '#FFF1DC', texto: '#7A4300' },
+  'En uso': colors.tonos.violeta,
+  Activa: colors.tonos.turquesa,
+  'Solicitud pendiente': colors.tonos.ambar,
 };
 
 // "Mis empresas" (F38): todas sus empresas con su estado (en uso, activa o

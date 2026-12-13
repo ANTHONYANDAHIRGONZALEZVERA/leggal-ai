@@ -628,13 +628,14 @@ Contrato B03 (`docs/api/auth.md`, notas del refresh) y revisión de Joel en la #
 | Ninguna activa | Crea (o recupera) su espacio personal y entra |
 | Con empresa en el token | No hace nada |
 
-### Elige tu espacio: `src/features/espacios/__tests__/elegir-espacio-test.tsx` (6)
+### Elige tu espacio: `src/features/espacios/__tests__/elegir-espacio-test.tsx` (7)
 Contra la API simulada con sesión real (F38, B45).
 | Prueba | Qué asegura |
 |---|---|
 | Modo Empresa | Sus empresas y su espacio personal, con la que está en uso elegida; la solicitud pendiente no aparece |
 | Modo Personal | Solo su espacio personal, con la explicación para trabajar con un equipo |
 | Entrar a otra empresa | Token con su `tid`, la caché de la empresa anterior vacía y, **en el instante en que vuelve al Inicio**, `/auth/me` ya trae la empresa nueva |
+| No puede entrar | Si `switch-tenant` falla (por ejemplo `SIN_ACCESO_EMPRESA`), vuelve a pedir `/auth/me` y sigue en la empresa en la que estaba (revisión de Joel en la #36) |
 | Al espacio personal | También se puede pasar a él |
 | La que ya está en uso | Vuelve sin pedir nada al servidor |
 | Registrar nueva empresa | Avisa que llega pronto |
@@ -771,6 +772,8 @@ Contra la API simulada con sesión real (F38, B45).
   entrar sola a la única empresa activa cuando el token no trae empresa (1) y
   un login que no recupera la última empresa (4) y no revocar el refresh
   anterior al cambiar de espacio (1). Luego se restauró.
+- 13 dic 2026 (revisión de Joel en la #36): no volver a pedir `/auth/me`
+  cuando falla el cambio de espacio (falló 1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

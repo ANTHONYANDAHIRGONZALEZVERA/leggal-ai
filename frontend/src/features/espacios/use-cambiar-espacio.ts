@@ -12,6 +12,10 @@ import { cambiarEspacio } from './api';
  *    Lo que está en pantalla se vuelve a pedir con el token nuevo.
  * 3. Espera a que `/auth/me` traiga el espacio nuevo. Recién ahí termina, así
  *    el Inicio nunca muestra ni un instante la empresa anterior.
+ *
+ * Si falla (por ejemplo SIN_ACCESO_EMPRESA: lo suspendieron con la lista
+ * abierta), se vuelve a pedir `/auth/me`, como dice el contrato, para que
+ * "Elige tu espacio" deje de ofrecer ese espacio.
  */
 export function useCambiarEspacio({ alTerminar }: { alTerminar?: () => void } = {}) {
   const clienteConsultas = useQueryClient();
@@ -24,5 +28,6 @@ export function useCambiarEspacio({ alTerminar }: { alTerminar?: () => void } = 
       ]);
       alTerminar?.();
     },
+    onError: () => clienteConsultas.invalidateQueries({ queryKey: claveYo }),
   });
 }

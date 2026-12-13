@@ -15,11 +15,7 @@ import { useSesion } from '@/services/sesion';
 import { colors, fontFamily, gradients, MARGEN_PANTALLA, spacing } from '@/theme';
 import { iniciales } from '@/utils/texto';
 
-const VIOLETA = { color: '#4B2FE0', fondo: '#ECE7FF' };
-const TURQUESA = { color: '#0B7A8B', fondo: '#DDF4F6' };
-const ROSA = { color: '#B0287A', fondo: '#FCE7F3' };
-const AZUL = { color: '#2B55C9', fondo: '#E4ECFF' };
-const AMBAR = { color: '#A15C00', fondo: '#FFF1DC' };
+const { violeta: VIOLETA, turquesa: TURQUESA, rosa: ROSA, azul: AZUL, ambar: AMBAR } = colors.tonos;
 
 // "Más" (F38, diseño "Mi perfil"): perfil, espacio activo con Cambiar,
 // secciones Trabajo, Empresa y Cuenta, y Cerrar sesión. La sección Empresa
@@ -39,7 +35,14 @@ export default function Mas() {
     icono: OpcionMenu['icono'],
     tono: { color: string; fondo: string },
     extra?: Partial<OpcionMenu>,
-  ): OpcionMenu => ({ titulo, icono, ...tono, onPress: () => setAviso(`${titulo}: llega pronto`), ...extra });
+  ): OpcionMenu => ({
+    titulo,
+    icono,
+    color: tono.color,
+    fondo: tono.fondo,
+    onPress: () => setAviso(`${titulo}: llega pronto`),
+    ...extra,
+  });
 
   function confirmarCierre() {
     Alert.alert('¿Cerrar sesión?', 'Tendrás que volver a ingresar tu correo y contraseña.', [
