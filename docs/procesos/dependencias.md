@@ -22,8 +22,8 @@
 | 2026-11-14 | @expo-google-fonts/plus-jakarta-sans | 0.4.2 | Fuente Plus Jakarta Sans del diseño (F05) | Tony |
 | 2026-11-14 | @shopify/react-native-skia | 2.14.0 | Dibujar las esferas animadas e íconos del diseño (F06) | Tony |
 | 2026-11-14 | @expo/ui | 58.0.28 | Componentes nativos (SwiftUI/Compose); peer opcional de expo-router | Tony |
-| 2026-11-14 | @hookform/resolvers | 7.0.6 | Conecta los esquemas de Zod con React Hook Form (F04) | Tony |
-| 2026-11-14 | @tanstack/react-query | 5.107.1 | Peticiones a la API con caché y reintentos (F04) | Tony |
+| 2026-12-13 | @hookform/resolvers | 7.0.9 | Conecta los esquemas de Zod con React Hook Form (F04) | Dependabot (#43) |
+| 2026-12-13 | @tanstack/react-query | 5.108.4 | Peticiones a la API con caché y reintentos (F04) | Dependabot (#43) |
 | 2026-11-14 | @types/react | 19.3.0 | Tipos de React para TypeScript | Tony |
 | 2026-11-14 | expo | 58.0.25 | SDK de Expo | Tony |
 | 2026-11-14 | expo-constants | 58.0.16 | Datos de configuración de la app | Tony |
@@ -61,7 +61,7 @@ Solo para desarrollo (`devDependencies`, no van dentro de la app):
 | 2026-11-15 | eslint | 9.39.5 | Revisar estilo y errores comunes del código (F13) | Tony |
 | 2026-11-15 | eslint-config-expo | 58.0.4 | Reglas de ESLint recomendadas por Expo (F13) | Tony |
 | 2026-11-15 | jest | 30.5.2 | Correr las pruebas automáticas; jest-expo 58 exige Jest 30 (F13) | Tony |
-| 2026-11-15 | jest-expo | 58.0.14 | Configuración de Jest para Expo y React Native (F13) | Tony |
+| 2026-12-13 | jest-expo | 58.0.16 | Configuración de Jest para Expo y React Native (F13) | Dependabot (#43) |
 
 Quitados en F04 (solo los usaba el ejemplo de la plantilla): expo-device, expo-glass-effect, expo-web-browser.
 
