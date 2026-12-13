@@ -6,7 +6,12 @@ import type { Prisma } from '../generated/prisma/client';
 
 /** A qué se refiere el evento. Lista cerrada: GET /audit filtra por ella. */
 export type EntidadAuditada =
-  'usuario' | 'empresa' | 'invitacion' | 'membresia' | 'rol';
+  | 'usuario'
+  | 'empresa'
+  | 'invitacion'
+  | 'membresia'
+  | 'rol'
+  | 'consumo_ia';
 
 export interface EventoAuditoria {
   /** null en lo que pasa antes de elegir empresa (registro, login). */

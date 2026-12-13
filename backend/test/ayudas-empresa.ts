@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModuleBuilder } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
@@ -39,11 +39,17 @@ export class AyudasEmpresa {
     private readonly dominio: string,
   ) {}
 
-  /** Levanta la app completa contra el PostgreSQL de Docker. */
-  static async iniciar(dominio: string): Promise<AyudasEmpresa> {
-    const modulo = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+  /**
+   * Levanta la app completa contra el PostgreSQL de Docker. `preparar` permite
+   * reemplazar un proveedor (la prueba de humo de la IA usa el real).
+   */
+  static async iniciar(
+    dominio: string,
+    preparar: (modulo: TestingModuleBuilder) => TestingModuleBuilder = (m) => m,
+  ): Promise<AyudasEmpresa> {
+    const modulo = await preparar(
+      Test.createTestingModule({ imports: [AppModule] }),
+    ).compile();
     const app = modulo.createNestApplication<INestApplication<App>>();
     await app.init();
     return new AyudasEmpresa(app, bdAdmin(), dominio);

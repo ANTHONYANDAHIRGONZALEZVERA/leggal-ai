@@ -90,6 +90,15 @@ enum TipoCodigo {
   @@map("tipo_codigo")
 }
 
+// Qué se le pidió a la IA (src/ia, docs/api/ia.md).
+enum OperacionIa {
+  consultar
+  analizar_documento
+  redactar
+
+  @@map("operacion_ia")
+}
+
 enum NivelPermiso {
   ninguno
   ver
@@ -166,6 +175,7 @@ model Empresa {
   auditoria                 Auditoria[]
   sesiones                  Sesion[]
   usuariosConEstaComoUltima Usuario[]    @relation("UltimaEmpresa")
+  consumosIa                ConsumoIa[]
 
   @@map("empresas")
 }
@@ -206,6 +216,7 @@ model Usuario {
   invitacionesCreadas Invitacion[]
   acciones            Auditoria[]
   tokensPush          TokenPush[]
+  consumosIa          ConsumoIa[]
 
   @@map("usuarios")
 }
@@ -473,4 +484,30 @@ model Auditoria {
   // empresa de una persona (registro, login), sin un índice aparte por actor.
   @@index([tenantId, actorId, creadoEn(sort: Desc)])
   @@map("auditoria")
+}
+
+// Una fila por cada petición que la IA respondió (docs/api/ia.md): cuánto
+// gastó cada empresa y quién lo pidió, para GET /ia/consumo y para cobrar o
+// poner topes. Nunca guarda el texto de la consulta ni la respuesta: pueden
+// traer datos de clientes. Solo se agrega (como auditoria): la API no puede
+// cambiar ni borrar filas.
+model ConsumoIa {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String      @map("tenant_id") @db.Uuid
+  // Nulo si la persona ya no existe: el consumo sigue contando para la empresa.
+  usuarioId     String?     @map("usuario_id") @db.Uuid
+  operacion     OperacionIa
+  proveedor     String      @db.VarChar(40) // gemini, groq, openrouter, simulado...
+  modelo        String      @db.VarChar(100)
+  tokensEntrada Int         @map("tokens_entrada")
+  tokensSalida  Int         @map("tokens_salida")
+  duracionMs    Int         @map("duracion_ms")
+  creadoEn      DateTime    @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  empresa Empresa  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  usuario Usuario? @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+
+  // GET /ia/consumo: lo de la empresa en un rango de fechas.
+  @@index([tenantId, creadoEn])
+  @@map("consumos_ia")
 }
