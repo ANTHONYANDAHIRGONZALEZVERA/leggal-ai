@@ -7,6 +7,7 @@ import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
 import { type Entorno, ENTORNO } from '../config/entorno';
 import { Prisma, type Sesion, type Usuario } from '../generated/prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { VerificacionCorreoService } from './codigos/verificacion.service';
 import type { SesionActual } from './guardia/sesion-actual';
 import type {
   DatosLogin,
@@ -57,9 +58,13 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly tokens: TokensService,
     @Inject(ENTORNO) private readonly entorno: Entorno,
+    private readonly verificacion: VerificacionCorreoService,
   ) {}
 
-  /** B05: crea la cuenta, guarda la aceptación legal y abre la primera sesión. */
+  /**
+   * B05: crea la cuenta, guarda la aceptación legal y abre la primera sesión.
+   * B27: además le envía el código para verificar el correo.
+   */
   async registrar(
     datos: DatosRegistro,
     contexto: ContextoPeticion,
@@ -67,9 +72,14 @@ export class AuthService {
     const hashContrasena = await argon2.hash(datos.contrasena, {
       type: argon2.argon2id,
     });
+    let creada: {
+      respuesta: RespuestaSesion;
+      usuario: Usuario;
+      codigo: string;
+    };
     try {
       // Todo o nada: no puede quedar una cuenta sin su aceptación legal.
-      return await this.prisma.$transaction(async (tx) => {
+      creada = await this.prisma.$transaction(async (tx) => {
         const usuario = await tx.usuario.create({
           data: { nombre: datos.nombre, correo: datos.correo, hashContrasena },
         });
@@ -99,7 +109,9 @@ export class AuthService {
             contexto,
           }),
         });
-        return this.abrirSesion(tx, usuario, contexto);
+        const codigo = await this.verificacion.emitirAlRegistrarse(tx, usuario);
+        const respuesta = await this.abrirSesion(tx, usuario, contexto);
+        return { respuesta, usuario, codigo };
       });
     } catch (error) {
       // El índice único de correo resuelve también dos registros simultáneos.
@@ -115,6 +127,10 @@ export class AuthService {
       }
       throw error;
     }
+    // Después del commit: si el correo no sale, la cuenta igual existe y la
+    // persona pide otro código desde "Revisa tu correo".
+    await this.verificacion.enviarCodigo(creada.usuario, creada.codigo);
+    return creada.respuesta;
   }
 
   /** B05: valida la contraseña y abre una sesión nueva. */
