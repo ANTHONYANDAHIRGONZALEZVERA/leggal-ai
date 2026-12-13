@@ -1,0 +1,148 @@
+import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  ApiBody,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import {
+  type SesionActual,
+  UsuarioActual,
+} from '../auth/guardia/sesion-actual';
+import {
+  Contexto,
+  type ContextoPeticion,
+} from '../comun/peticion/contexto-peticion';
+import { ESQUEMA_ERROR, esquemaOpenApi } from '../comun/validacion/openapi';
+import { ValidacionZodPipe } from '../comun/validacion/validacion-zod.pipe';
+import { RequierePermiso } from '../permisos/permisos.guard';
+import {
+  type DatosAnalizarDocumento,
+  type DatosConsultar,
+  type DatosRedactar,
+  esquemaAnalizarDocumento,
+  esquemaConsultar,
+  esquemaRedactar,
+  esquemaRespuestaAnalisis,
+  esquemaRespuestaConsulta,
+  esquemaRespuestaConsumo,
+  esquemaRespuestaRedaccion,
+  type RespuestaAnalisis,
+  type RespuestaConsulta,
+  type RespuestaConsumo,
+  type RespuestaRedaccion,
+} from './esquemas';
+import { IaService } from './ia.service';
+
+const error = (status: number, description: string) =>
+  ApiResponse({ status, description, schema: ESQUEMA_ERROR });
+
+/** Errores comunes de las tres operaciones del asistente. */
+const ERRORES_OPERACION = [
+  error(400, 'VALIDACION: campos faltantes, de más o demasiado largos'),
+  error(401, 'NO_AUTENTICADO, TOKEN_INVALIDO, TOKEN_EXPIRADO o SESION_REVOCADA'),
+  error(
+    403,
+    'USUARIO_INACTIVO, EMPRESA_NO_ELEGIDA, SIN_ACCESO_EMPRESA o SIN_PERMISO (Asistente IA en "editar")',
+  ),
+  error(429, 'DEMASIADOS_INTENTOS: límite por minuto de la persona o de la empresa (Retry-After)'),
+  error(502, 'IA_ERROR_PROVEEDOR: el proveedor falló o respondió algo inservible'),
+  error(503, 'IA_NO_DISPONIBLE (no respondió a tiempo) o IA_CUOTA_AGOTADA (Retry-After)'),
+];
+const conErrores = (...decoradores: MethodDecorator[]): MethodDecorator => (
+  objetivo,
+  clave,
+  descriptor,
+) => {
+  for (const decorador of [...decoradores, ...ERRORES_OPERACION]) {
+    decorador(objetivo, clave, descriptor);
+  }
+};
+
+// Asistente legal con IA (contrato: docs/api/ia.md). Las tres operaciones
+// piden el módulo "Asistente IA" en "editar" (Administrador, Abogado/a y
+// Asistente legal en los roles base); el consumo del mes, "Administración"
+// en "ver". POST responde 200 y no 201: no se crea nada que la app vaya a pedir después.
+@ApiTags('IA')
+@Controller('ia')
+export class IaController {
+  constructor(private readonly ia: IaService) {}
+
+  @Post('consultar')
+  @HttpCode(HttpStatus.OK)
+  @RequierePermiso('asistente_ia', 'editar')
+  @conErrores(
+    ApiOperation({ summary: 'Pregunta al asistente legal (chat)' }),
+    ApiBody({ schema: esquemaOpenApi(esquemaConsultar) }),
+    ApiResponse({
+      status: 200,
+      schema: esquemaOpenApi(esquemaRespuestaConsulta, 'salida'),
+    }),
+  )
+  consultar(
+    @Body(new ValidacionZodPipe(esquemaConsultar)) datos: DatosConsultar,
+    @UsuarioActual() sesion: SesionActual,
+    @Contexto() contexto: ContextoPeticion,
+  ): Promise<RespuestaConsulta> {
+    return this.ia.consultar(datos, sesion, contexto);
+  }
+
+  @Post('analizar-documento')
+  @HttpCode(HttpStatus.OK)
+  @RequierePermiso('asistente_ia', 'editar')
+  @conErrores(
+    ApiOperation({
+      summary: 'Analiza el texto de un documento: resumen, partes, fechas, riesgos y recomendaciones',
+    }),
+    ApiBody({ schema: esquemaOpenApi(esquemaAnalizarDocumento) }),
+    ApiResponse({
+      status: 200,
+      schema: esquemaOpenApi(esquemaRespuestaAnalisis, 'salida'),
+    }),
+  )
+  analizarDocumento(
+    @Body(new ValidacionZodPipe(esquemaAnalizarDocumento))
+    datos: DatosAnalizarDocumento,
+    @UsuarioActual() sesion: SesionActual,
+    @Contexto() contexto: ContextoPeticion,
+  ): Promise<RespuestaAnalisis> {
+    return this.ia.analizarDocumento(datos, sesion, contexto);
+  }
+
+  @Post('redactar')
+  @HttpCode(HttpStatus.OK)
+  @RequierePermiso('asistente_ia', 'editar')
+  @conErrores(
+    ApiOperation({ summary: 'Borrador de un escrito legal para revisar' }),
+    ApiBody({ schema: esquemaOpenApi(esquemaRedactar) }),
+    ApiResponse({
+      status: 200,
+      schema: esquemaOpenApi(esquemaRespuestaRedaccion, 'salida'),
+    }),
+  )
+  redactar(
+    @Body(new ValidacionZodPipe(esquemaRedactar)) datos: DatosRedactar,
+    @UsuarioActual() sesion: SesionActual,
+    @Contexto() contexto: ContextoPeticion,
+  ): Promise<RespuestaRedaccion> {
+    return this.ia.redactar(datos, sesion, contexto);
+  }
+
+  @Get('consumo')
+  @RequierePermiso('administracion', 'ver')
+  @ApiOperation({
+    summary: 'Tokens usados por la empresa activa en el mes en curso (hora de Ecuador)',
+  })
+  @ApiResponse({
+    status: 200,
+    schema: esquemaOpenApi(esquemaRespuestaConsumo, 'salida'),
+  })
+  @error(401, 'NO_AUTENTICADO, TOKEN_INVALIDO, TOKEN_EXPIRADO o SESION_REVOCADA')
+  @error(
+    403,
+    'USUARIO_INACTIVO, EMPRESA_NO_ELEGIDA, SIN_ACCESO_EMPRESA o SIN_PERMISO (Administración en "ver")',
+  )
+  consumo(@UsuarioActual() sesion: SesionActual): Promise<RespuestaConsumo> {
+    return this.ia.consumo(sesion);
+  }
+}

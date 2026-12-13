@@ -32,8 +32,9 @@ contraseña por empresa.
 | `tokens_push` | El teléfono es de la persona y recibe avisos de todas sus empresas | Siempre filtrado por el `sub` del JWT; al cerrar una sesión se desactivan los de su `sid` |
 | `modulos` | Catálogo fijo, igual para todas las empresas | Solo lectura desde la API; lo carga el seed |
 
-Llevan tenant_id: `roles`, `rol_permisos`, `membresias`, `invitaciones` y
-`auditoria` (nulo en eventos anteriores a elegir empresa, como registro y login).
+Llevan tenant_id: `roles`, `rol_permisos`, `membresias`, `invitaciones`,
+`auditoria` (nulo en eventos anteriores a elegir empresa, como registro y login)
+y `consumos_ia` (solo se agrega: sin UPDATE ni DELETE para la API).
 Reglas para esas tablas:
 - Sus índices empiezan por `tenant_id`, con dos excepciones. Las dos son
   búsquedas que ocurren **antes** de saber de qué empresa se trata, así que no
@@ -54,7 +55,7 @@ Reglas para esas tablas:
 ## Seguridad a nivel de fila (RLS, B36)
 - La API trabaja con el rol `leggal_api` (sin BYPASSRLS) y cada consulta copia
   a PostgreSQL la empresa (`tid`), la persona (`sub`) y, al canjear, el hash del
-  código. Sin contexto no se ve ninguna fila de esas cinco tablas.
+  código. Sin contexto no se ve ninguna fila de esas seis tablas.
 - Nada de lotes `$transaction([...])`: usar `$transaction(async (tx) => ...)`.
 - La bitácora se escribe con `createMany` (un `create` necesita leer la fila).
 - Excepciones de lectura: las membresías propias y sus roles, los eventos
