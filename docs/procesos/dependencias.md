@@ -81,6 +81,7 @@ Quitados en F04 (solo los usaba el ejemplo de la plantilla): expo-device, expo-g
 | 2026-12-08 | google-auth-library | 11.3.4 | Verificar el idToken de "Continuar con Google": firma, vencimiento, emisor y destinatario (B32). Se eligió la 11.3.4 y no la 11.4.0 porque esa tenía menos de dos semanas publicada; sin avisos de seguridad | Joel |
 | 2026-12-02 | ioredis | 6.0.0 | Cliente de Redis para la caché corta de permisos del guard (B43). Se eligió la 6.0.0 y no la 6.1.x porque esas tenían menos de dos semanas publicadas | Joel |
 | 2026-12-08 | nodemailer | 10.6.1 | Enviar los correos con código por SMTP (Brevo, `CORREO_TRANSPORTE=smtp`). Trae sus propios tipos. Se eligió la 10.6.1 y no la 10.6.2 a 10.6.5 porque esas tenían menos de dos semanas publicadas; sin avisos de seguridad (los de 2026 llegan hasta la 10.1.3) | Joel |
+| 2026-12-12 | openai | 7.65.0 | Cliente del asistente de IA (`src/ia/proveedores.ts`): habla con Gemini por su API compatible con OpenAI, y sirve igual para Groq u OpenRouter cambiando `IA_BASE_URL`. Se eligió 7.65.0 y no 7.66–7.74 porque esas tenían menos de dos semanas | Joel |
 | 2026-11-20 | pg | 8.23.1 | Controlador de PostgreSQL que usa el adaptador de Prisma (B05 infraestructura) | Joel |
 | 2026-11-08 | reflect-metadata | 0.2.2 | Metadatos de decoradores; lo exige NestJS | Tony |
 | 2026-11-08 | rxjs | 7.8.2 | Flujos reactivos; lo exige NestJS (interceptores y guards) | Tony |

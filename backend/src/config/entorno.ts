@@ -115,6 +115,32 @@ const esquemaEntorno = z.object({
   NOTIFICACIONES_TRANSPORTE: z.enum(['expo', 'consola', 'memoria']).optional(),
   // Solo si se activa "push security" en el proyecto de Expo.
   EXPO_ACCESS_TOKEN: z.string().trim().min(1).optional(),
+
+  // Inteligencia artificial (src/ia, docs/api/ia.md). Cualquier proveedor
+  // con la API de OpenAI: Google Gemini (por defecto, con capa gratuita),
+  // Groq u OpenRouter. Sin IA_API_KEY, o con IA_MOCK=true, se usa un
+  // proveedor simulado que responde siempre lo mismo: así las pruebas y el CI
+  // corren sin red y sin gastar cuota.
+  IA_API_KEY: z.string().trim().min(1).optional(),
+  IA_MOCK: z.stringbool().default(false),
+  IA_BASE_URL: z
+    .url({ protocol: /^https?$/ })
+    .default('https://generativelanguage.googleapis.com/v1beta/openai/'),
+  // Versión fija y estable (no un alias como gemini-flash-latest): el
+  // comportamiento no cambia solo. Google retira los modelos viejos (la
+  // familia 2.5 ya responde 404 a claves nuevas): al pasar, se sube aquí.
+  IA_MODELO: z.string().trim().min(1).max(100).default('gemini-3.5-flash'),
+  // Cuánto se espera al proveedor antes de responder 503 IA_NO_DISPONIBLE.
+  IA_TIEMPO_MAXIMO_MS: z.coerce
+    .number()
+    .int()
+    .min(1_000)
+    .max(300_000)
+    .default(60_000),
+  // Peticiones a la IA por minuto: cada persona y cada empresa (sumando a
+  // todos sus miembros). Cuidan la cuota del proveedor y el gasto.
+  IA_LIMITE_USUARIO_POR_MINUTO: z.coerce.number().int().positive().default(10),
+  IA_LIMITE_EMPRESA_POR_MINUTO: z.coerce.number().int().positive().default(60),
 });
 
 export type Entorno = z.infer<typeof esquemaEntorno>;
@@ -134,6 +160,10 @@ export const transporteNotificaciones = (
 ): TransporteNotificaciones =>
   entorno.NOTIFICACIONES_TRANSPORTE ??
   (entorno.NODE_ENV === 'production' ? 'expo' : 'consola');
+
+/** true si la IA responde con el proveedor simulado (sin red ni cuota). */
+export const iaSimulada = (entorno: Entorno): boolean =>
+  entorno.IA_MOCK || !entorno.IA_API_KEY;
 
 /**
  * Reglas entre variables, que el esquema de cada una no puede ver. Se revisan
@@ -174,6 +204,12 @@ function problemasDelEntorno(entorno: Entorno): string[] {
   if (entorno.NODE_ENV === 'production' && avisos !== 'expo') {
     problemas.push(
       `NOTIFICACIONES_TRANSPORTE: en producción tiene que ser expo (no ${avisos})`,
+    );
+  }
+  // En producción, respuestas simuladas se tomarían por consejo legal real.
+  if (entorno.NODE_ENV === 'production' && iaSimulada(entorno)) {
+    problemas.push(
+      'IA_API_KEY: hace falta en producción, y IA_MOCK no puede ser true',
     );
   }
   if (entorno.NODE_ENV === 'production' && !entorno.GOOGLE_CLIENT_ID) {

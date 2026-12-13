@@ -37,6 +37,11 @@ export type CodigoError =
   | 'GOOGLE_CORREO_NO_VERIFICADO'
   | 'GOOGLE_NO_DISPONIBLE'
   | 'TERMINOS_REQUERIDOS'
+  // IA (docs/api/ia.md): el proveedor no respondió a tiempo o no está (503),
+  // se le acabó la cuota (503) o respondió algo inservible (502).
+  | 'IA_NO_DISPONIBLE'
+  | 'IA_CUOTA_AGOTADA'
+  | 'IA_ERROR_PROVEEDOR'
   | 'ERROR_INTERNO';
 
 /** Errores por campo del formulario: nombre del campo → mensaje. */
