@@ -1,4 +1,4 @@
-# Contrato: roles y permisos (B08 y adelanto de B43)
+# Contrato: roles y permisos (B08, B43 y B44)
 
 > Formato de error y códigos: [`auth.md`](auth.md). Pruebas:
 > [`docs/pruebas/backend/permisos.md`](../pruebas/backend/permisos.md).
@@ -73,6 +73,93 @@ Cada caso tiene su propio `codigo` porque la app reacciona distinto; el
   "campos": null
 }
 ```
+
+## Caché de permisos (B43)
+
+Los permisos **no viajan en el JWT**: el guard los consulta en cada petición,
+para que quitar un permiso, cambiar un rol o suspender a alguien aplique **en
+la siguiente petición** y no cuando venza el token (15 minutos). Para no ir a
+la base cada vez, los guarda en Redis por poco tiempo:
+
+- Un hash por empresa (`permisos:{tenantId}`) con un campo por persona: su
+  rol y el nivel de cada módulo. Solo se guardan **membresías activas**.
+- Cada entrada vive **60 s** como máximo.
+- Cualquier cambio de una membresía activa (rol, suspender, quitar) o de la
+  matriz de un rol **sube la versión de la empresa** después de confirmarse, y
+  las entradas con la versión anterior se descartan. La versión se lee antes
+  de consultar la base, así que un cambio que se confirma "mientras tanto"
+  tampoco deja guardado el dato viejo.
+- **Redis es opcional.** Sin `REDIS_URL`, o si Redis no responde, el guard
+  consulta la base: más lento, nunca incorrecto. Los comandos fallan al
+  momento (sin cola ni reintentos), así que una caída de Redis no deja
+  peticiones colgadas.
+
+Para la app no cambia nada: mismas respuestas y mismos códigos.
+
+## Permisos por rol (B44)
+
+Rutas de la empresa activa, como las de
+[administración](empresas.md#administración-de-la-empresa-b38-a-b42): la
+empresa sale del `tid`, piden el permiso **Administración** (`ver` para leer,
+`editar` para cambiar) y responden `403 ESPACIO_PERSONAL` en el espacio
+personal.
+
+```ts
+PermisoModulo = { modulo: "casos" | "clientes" | ... | "auditoria",
+                  nombre: string,                     // "Casos"
+                  nivel: "ninguno" | "ver" | "editar",
+                  niveles: ("ninguno" | "ver" | "editar")[] }   // los que se pueden elegir
+RolConPermisos = { id: uuid, codigo: string | null, nombre: string,
+                   esSistema: boolean,                // uno de los cinco roles base
+                   miembros: number,                  // activos y suspendidos
+                   permisos: PermisoModulo[] }        // los 8, en el orden de la pantalla
+```
+
+`niveles` le dice a la app qué opciones mostrar: **si trae uno solo, el módulo
+va bloqueado** (por ejemplo "Aprobar respuestas IA" de Asistente legal, o
+Administración del Administrador).
+
+### GET /roles
+
+Los roles de la empresa: los cinco base primero, en su orden, y después los
+que cree la empresa, por nombre. Sirve también para el filtro por rol de
+"Miembros y roles".
+
+**200 OK** → `{ "roles": RolConPermisos[] }`
+
+### GET /roles/:id/permissions
+
+**200 OK** → `{ "rol": RolConPermisos }`
+
+### PATCH /roles/:id/permissions
+
+Cambia solo los módulos enviados.
+
+```json
+{ "permisos": { "casos": "editar", "clientes": "ninguno" } }
+```
+
+**200 OK** → `{ "rol": RolConPermisos }` con la matriz nueva. Aplica en la
+siguiente petición de cada miembro con ese rol.
+
+- Si un nivel rompe una regla, **no se guarda nada** (tampoco los demás
+  módulos del pedido) y responde **400 VALIDACION** con el módulo en
+  `campos`, por ejemplo `campos["permisos.aprobar_ia"]`:
+
+| Regla | Mensaje |
+|---|---|
+| Administrador en Administración | "El Administrador siempre puede editar la Administración" |
+| Aprobar respuestas IA en un rol que no es Administrador ni Abogado/a | "Solo Abogado/a y Administrador pueden aprobar respuestas de la IA" |
+| Auditoría en `editar` | "La bitácora es de solo lectura: elige Ver o Ninguno" |
+
+- Un módulo desconocido, un nivel desconocido o `permisos` vacío también
+  responden `400 VALIDACION`.
+- Si nada cambia, no escribe ni deja fila en la bitácora. Si cambia, deja
+  `rol.cambiar_permisos` con `antes` y `despues` de cada módulo
+  ([auditoria.md](auditoria.md)).
+
+**404 NO_ENCONTRADO**: el rol no existe, es de otra empresa o el id no es
+válido.
 
 ## Catálogo de módulos en el servidor
 

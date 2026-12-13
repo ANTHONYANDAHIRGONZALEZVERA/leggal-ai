@@ -125,3 +125,48 @@ export const alcanzaNivel = (
   tiene: NivelPermiso,
   exige: Exclude<NivelPermiso, 'ninguno'>,
 ): boolean => RANGO[tiene] >= RANGO[exige];
+
+const TODOS_LOS_NIVELES: readonly NivelPermiso[] = ['ninguno', 'ver', 'editar'];
+
+/**
+ * Niveles que se pueden elegir para un rol en un módulo de "Permisos por rol"
+ * (B44). Son las reglas que no se pueden romper desde la app:
+ *
+ * - Administrador siempre "editar" en Administración: si no, la empresa
+ *   podría quedarse sin nadie que la administre.
+ * - "Aprobar respuestas IA" solo para Administrador y Abogado/a (para los
+ *   demás, incluidos los roles que cree la empresa, queda en "ninguno").
+ * - Auditoría solo "ver" o "ninguno": la bitácora es de solo inserción.
+ *
+ * La app usa esta lista para mostrar las opciones bloqueadas, y el backend
+ * para rechazar lo demás.
+ */
+export function nivelesPermitidos(
+  claveRol: string | null,
+  modulo: ModuloClave,
+): readonly NivelPermiso[] {
+  if (modulo === 'administracion' && claveRol === 'administrador') {
+    return ['editar'];
+  }
+  if (modulo === 'aprobar_ia' && !puedeAprobarIa(claveRol)) {
+    return ['ninguno'];
+  }
+  if (modulo === 'auditoria') return ['ninguno', 'ver'];
+  return TODOS_LOS_NIVELES;
+}
+
+/** Por qué no se permite ese nivel, o null si se permite. */
+export function problemaPermiso(
+  claveRol: string | null,
+  modulo: ModuloClave,
+  nivel: NivelPermiso,
+): string | null {
+  if (nivelesPermitidos(claveRol, modulo).includes(nivel)) return null;
+  if (modulo === 'administracion') {
+    return 'El Administrador siempre puede editar la Administración';
+  }
+  if (modulo === 'aprobar_ia') {
+    return 'Solo Abogado/a y Administrador pueden aprobar respuestas de la IA';
+  }
+  return 'La bitácora es de solo lectura: elige Ver o Ninguno';
+}

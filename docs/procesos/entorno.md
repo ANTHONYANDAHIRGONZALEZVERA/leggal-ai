@@ -87,6 +87,10 @@ Notas de security-guidance:
 Los dos tienen healthcheck (`pg_isready` y `redis-cli ping`). Con
 `docker compose ps` se ve si están `healthy` antes de migrar o arrancar la API.
 
+Desde B43 la API usa Redis (`REDIS_URL` en `.env`) para la caché corta de
+permisos. Es opcional: sin él la API funciona igual, consultando la base. Las
+pruebas e2e sí lo necesitan.
+
 ## Cómo dejarlo andando (compañero nuevo)
 1. Instalar las herramientas de la tabla con esas versiones.
 2. `git clone` del repositorio.

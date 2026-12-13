@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { ErrorApi } from '../comun/errores/error-api';
+import { filaAuditoria } from '../auditoria/fila-auditoria';
 import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
 import { type Entorno, ENTORNO } from '../config/entorno';
 import { Prisma, type Sesion, type Usuario } from '../generated/prisma/client';
@@ -88,6 +89,16 @@ export class AuthService {
             ip: contexto.ip,
           })),
         });
+        // Antes de tener empresa: sin tenant (B46).
+        await tx.auditoria.create({
+          data: filaAuditoria({
+            tenantId: null,
+            actorId: usuario.id,
+            accion: 'auth.registro',
+            entidad: { tipo: 'usuario', id: usuario.id },
+            contexto,
+          }),
+        });
         return this.abrirSesion(tx, usuario, contexto);
       });
     } catch (error) {
@@ -119,11 +130,13 @@ export class AuthService {
     const hash = usuario?.hashContrasena ?? (await this.obtenerHashFalso());
     const coincide = await argon2.verify(hash, datos.contrasena);
     if (!usuario?.hashContrasena || !coincide) {
+      await this.loginFallido(usuario?.id ?? null, 'credenciales', contexto);
       throw credencialesInvalidas();
     }
     // Recién aquí, con la contraseña correcta: así "suspendida" no sirve para
     // averiguar qué correos existen.
     if (usuario.estado !== 'activo') {
+      await this.loginFallido(usuario.id, 'usuario_inactivo', contexto);
       throw new ErrorApi(
         HttpStatus.FORBIDDEN,
         'USUARIO_INACTIVO',
@@ -132,8 +145,43 @@ export class AuthService {
     }
     // Recupera la última empresa en la que trabajó, si su membresía sigue
     // activa (contrato del login). Si no, entra sin empresa (tid nulo).
-    return this.abrirSesion(this.prisma, usuario, contexto, {
-      empresaActivaId: usuario.ultimaEmpresaId,
+    return this.prisma.$transaction(async (tx) => {
+      const sesion = await this.abrirSesion(tx, usuario, contexto, {
+        empresaActivaId: usuario.ultimaEmpresaId,
+      });
+      await tx.auditoria.create({
+        data: filaAuditoria({
+          tenantId: null,
+          actorId: usuario.id,
+          accion: 'auth.login',
+          entidad: { tipo: 'usuario', id: usuario.id },
+          contexto,
+        }),
+      });
+      return sesion;
+    });
+  }
+
+  /**
+   * Un login fallido queda en la bitácora (B46) para poder ver intentos de
+   * fuerza bruta. Sin el correo escrito: si no es de una cuenta, es un dato
+   * de alguien más (o un error de tipeo) y no hace falta guardarlo; si lo es,
+   * ya está el actor. Nunca la contraseña.
+   */
+  private async loginFallido(
+    actorId: string | null,
+    motivo: 'credenciales' | 'usuario_inactivo',
+    contexto: ContextoPeticion,
+  ): Promise<void> {
+    await this.prisma.auditoria.create({
+      data: filaAuditoria({
+        tenantId: null,
+        actorId,
+        accion: 'auth.login_fallido',
+        ...(actorId && { entidad: { tipo: 'usuario', id: actorId } }),
+        contexto,
+        detalle: { motivo },
+      }),
     });
   }
 

@@ -11,6 +11,10 @@ const esquemaEntorno = z.object({
     .default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  // Caché corta de permisos del guard (B43). Opcional: sin ella (o si Redis
+  // se cae) el guard consulta la base en cada petición, que es correcto pero
+  // más lento. En el servidor debe estar definida.
+  REDIS_URL: z.url({ protocol: /^rediss?$/ }).optional(),
 
   // Firma de los tokens de acceso. 32 caracteres como mínimo: un secreto
   // corto se puede adivinar por fuerza bruta y con él se falsifica cualquier sesión.

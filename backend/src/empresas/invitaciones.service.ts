@@ -2,10 +2,8 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { AuthService } from '../auth/auth.service';
 import type { SesionActual } from '../auth/guardia/sesion-actual';
 import { ErrorApi } from '../comun/errores/error-api';
-import {
-  type ContextoPeticion,
-  detalleConDispositivo,
-} from '../comun/peticion/contexto-peticion';
+import { filaAuditoria } from '../auditoria/fila-auditoria';
+import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
 import { type Entorno, ENTORNO } from '../config/entorno';
 import {
   type Empresa,
@@ -142,6 +140,23 @@ export class InvitacionesService {
           });
         }
 
+        // El canje en la bitácora de la empresa (B46). El intento ya quedó
+        // aparte, sin empresa, para el límite por hora.
+        await tx.auditoria.create({
+          data: filaAuditoria({
+            tenantId: invitacion.tenantId,
+            actorId: sesion.usuarioId,
+            accion: 'invitacion.canjear',
+            entidad: { tipo: 'membresia', id: membresia.id },
+            contexto,
+            detalle: {
+              invitacionId: invitacion.id,
+              rolId: invitacion.rolId,
+              estado,
+            },
+          }),
+        });
+
         return {
           solicitud: aSolicitud({
             ...membresia,
@@ -244,12 +259,12 @@ export class InvitacionesService {
       }
       // Sin el código: la bitácora nunca guarda códigos (ni su hash).
       await tx.auditoria.create({
-        data: {
+        data: filaAuditoria({
+          tenantId: null,
           actorId: sesion.usuarioId,
           accion: ACCION_INTENTO,
-          detalle: detalleConDispositivo(contexto),
-          ip: contexto.ip,
-        },
+          contexto,
+        }),
       });
     });
   }

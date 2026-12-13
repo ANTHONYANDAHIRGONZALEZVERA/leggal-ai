@@ -76,6 +76,7 @@ Quitados en F04 (solo los usaba el ejemplo de la plantilla): expo-device, expo-g
 | 2026-11-20 | @prisma/adapter-pg | 7.10.1 | Conectar Prisma 7 a PostgreSQL mediante pg; misma versión que Prisma (B05 infraestructura) | Joel |
 | 2026-11-08 | @prisma/client | 7.10.1 | Cliente de Prisma para consultar PostgreSQL | Tony |
 | 2026-11-22 | argon2 | 0.45.2 | Cifrar y verificar contraseñas con argon2id; trae binarios precompilados para Windows y Linux (B05) | Joel |
+| 2026-12-02 | ioredis | 6.0.0 | Cliente de Redis para la caché corta de permisos del guard (B43). Se eligió la 6.0.0 y no la 6.1.x porque esas tenían menos de dos semanas publicadas | Joel |
 | 2026-11-20 | pg | 8.23.1 | Controlador de PostgreSQL que usa el adaptador de Prisma (B05 infraestructura) | Joel |
 | 2026-11-08 | reflect-metadata | 0.2.2 | Metadatos de decoradores; lo exige NestJS | Tony |
 | 2026-11-08 | rxjs | 7.8.2 | Flujos reactivos; lo exige NestJS (interceptores y guards) | Tony |
