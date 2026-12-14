@@ -19,6 +19,17 @@ export const colors = {
   exito: '#0B6F7E',
   error: '#C2334D',
   sobreOscuro: '#FFFFFF',
+  /**
+   * Tonos de íconos, insignias y estados (Más, Mis empresas…): fondo suave,
+   * color del ícono y texto, más oscuro para que se lea en letra chica.
+   */
+  tonos: {
+    violeta: { fondo: '#ECE7FF', color: '#4B2FE0', texto: '#4B2FE0' },
+    turquesa: { fondo: '#DDF4F6', color: '#0B7A8B', texto: '#0B7A8B' },
+    rosa: { fondo: '#FCE7F3', color: '#B0287A', texto: '#B0287A' },
+    azul: { fondo: '#E4ECFF', color: '#2B55C9', texto: '#2B55C9' },
+    ambar: { fondo: '#FFF1DC', color: '#A15C00', texto: '#7A4300' },
+  },
   splash: {
     fondo: '#120F26',
     texto: '#D3CDEE',

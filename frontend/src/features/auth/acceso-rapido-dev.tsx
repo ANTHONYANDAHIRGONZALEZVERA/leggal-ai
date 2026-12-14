@@ -6,7 +6,7 @@ import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { aplicarErrorApi } from '@/services/api/errores-formulario';
 import { configApi } from '@/services/api/config';
-import { USUARIO_DEMO, USUARIO_NUEVO } from '@/services/api/mock';
+import { USUARIO_DEMO, USUARIO_NUEVO, USUARIO_PERSONAL } from '@/services/api/mock';
 import { useSesion } from '@/services/sesion';
 import { colors, radius, spacing } from '@/theme';
 
@@ -19,7 +19,8 @@ import { iniciarSesion } from './api';
 export const mostrarAccesoRapido = __DEV__ && configApi.usarMock;
 
 const cuentas = [
-  { titulo: 'Demo · Inicio', cuenta: USUARIO_DEMO },
+  { titulo: 'Demo · Empresa', cuenta: USUARIO_DEMO },
+  { titulo: 'Personal · Inicio', cuenta: USUARIO_PERSONAL },
   { titulo: 'Cuenta nueva · Onboarding', cuenta: USUARIO_NUEVO },
 ] as const;
 
