@@ -72,6 +72,34 @@ describe('B30: POST /auth/logout-others (e2e)', () => {
     await renovar(telefono).expect(200);
   });
 
+  it('carrera con el refresh de otro teléfono: el otro siempre queda cerrado', async () => {
+    // El caso del robo: la app del ladrón renueva sola justo cuando la
+    // persona toca "Cerrar sesión en otros dispositivos". Sin el candado por
+    // persona, el UPDATE no veía la fila nueva del refresh (READ COMMITTED)
+    // y esa sesión seguía viva (~1 de cada 5 veces).
+    const duena = await ayudas.registrar();
+    for (let intento = 0; intento < 20; intento++) {
+      const ladron = await otraSesion(duena);
+      const [cierre, refresco] = await Promise.all([
+        cerrarOtras(duena),
+        renovar(ladron),
+      ]);
+      expect(cierre.status).toBe(200);
+      // Haya llegado antes o después, era una sola sesión abierta.
+      expect(cierre.body).toEqual({ sesionesCerradas: 1 });
+      expect([200, 401]).toContain(refresco.status);
+      // Lo último que tenga el otro teléfono ya no sirve.
+      const ultima: Sesion = refresco.status === 200 ? refresco.body : ladron;
+      expect((await yo(ultima).expect(401)).body.codigo).toBe(
+        'SESION_REVOCADA',
+      );
+      expect((await renovar(ultima).expect(401)).body.codigo).toBe(
+        'SESION_REVOCADA',
+      );
+    }
+    await yo(duena).expect(200);
+  });
+
   it('repetirlo no falla y cuenta 0', async () => {
     const ana = await ayudas.registrar();
     await otraSesion(ana);
