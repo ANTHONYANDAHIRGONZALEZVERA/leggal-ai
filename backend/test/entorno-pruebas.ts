@@ -25,3 +25,8 @@ for (const [nombre, valor] of Object.entries(valoresDePrueba)) {
 // pruebas mandarían correos de verdad. En memoria, además, se pueden leer
 // los códigos.
 process.env.CORREO_TRANSPORTE = 'memoria';
+
+// Lo mismo con los avisos push y los archivos: nada sale del proceso ni queda
+// en el disco.
+process.env.NOTIFICACIONES_TRANSPORTE = 'memoria';
+process.env.ALMACENAMIENTO_TRANSPORTE = 'memoria';

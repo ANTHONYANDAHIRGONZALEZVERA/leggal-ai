@@ -45,6 +45,23 @@ const esquemaEntorno = z.object({
     .trim()
     .min(3)
     .default('Leggal AI <no-responder@leggal.ai>'),
+
+  // Dónde se guardan los archivos subidos (foto de perfil):
+  //   local   → en ARCHIVOS_CARPETA, servidos por GET /archivos/... Para
+  //             desarrollo o un servidor con disco persistente.
+  //   memoria → solo pruebas: se pierden al reiniciar.
+  // Cuando se agregue R2/S3, será otra opción aquí.
+  ALMACENAMIENTO_TRANSPORTE: z.enum(['local', 'memoria']).default('local'),
+  ARCHIVOS_CARPETA: z.string().trim().min(1).default('uploads'),
+
+  // Avisos push (servicio de Expo):
+  //   expo    → https://exp.host. La de producción.
+  //   consola → no se envía nada: el aviso sale en el log (desarrollo).
+  //   memoria → se guardan en memoria para que las pruebas los lean.
+  // Sin definir: expo en producción, consola en lo demás.
+  NOTIFICACIONES_TRANSPORTE: z.enum(['expo', 'consola', 'memoria']).optional(),
+  // Solo si se activa "push security" en el proyecto de Expo.
+  EXPO_ACCESS_TOKEN: z.string().trim().min(1).optional(),
 });
 
 export type Entorno = z.infer<typeof esquemaEntorno>;
@@ -54,6 +71,16 @@ export type TransporteCorreo = NonNullable<Entorno['CORREO_TRANSPORTE']>;
 /** El transporte que se usa de verdad, con los valores por defecto aplicados. */
 export const transporteCorreo = (entorno: Entorno): TransporteCorreo =>
   entorno.CORREO_TRANSPORTE ?? (entorno.RESEND_API_KEY ? 'resend' : 'consola');
+
+export type TransporteNotificaciones = NonNullable<
+  Entorno['NOTIFICACIONES_TRANSPORTE']
+>;
+
+export const transporteNotificaciones = (
+  entorno: Entorno,
+): TransporteNotificaciones =>
+  entorno.NOTIFICACIONES_TRANSPORTE ??
+  (entorno.NODE_ENV === 'production' ? 'expo' : 'consola');
 
 /**
  * Reglas entre variables, que el esquema de cada una no puede ver. Se revisan
@@ -70,6 +97,19 @@ function problemasDelEntorno(entorno: Entorno): string[] {
     problemas.push(
       `CORREO_TRANSPORTE: en producción tiene que ser resend (no ${transporte})`,
     );
+  }
+  const avisos = transporteNotificaciones(entorno);
+  if (entorno.NODE_ENV === 'production' && avisos !== 'expo') {
+    problemas.push(
+      `NOTIFICACIONES_TRANSPORTE: en producción tiene que ser expo (no ${avisos})`,
+    );
+  }
+  // En memoria las fotos se perderían en cada reinicio.
+  if (
+    entorno.NODE_ENV === 'production' &&
+    entorno.ALMACENAMIENTO_TRANSPORTE === 'memoria'
+  ) {
+    problemas.push('ALMACENAMIENTO_TRANSPORTE: memoria no sirve en producción');
   }
   return problemas;
 }

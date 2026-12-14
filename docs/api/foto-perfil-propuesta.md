@@ -1,5 +1,9 @@
 # Foto de perfil: propuesta del frontend
 
+> **Ya implementada.** El contrato está en [`usuarios.md`](usuarios.md#foto-de-perfil),
+> que manda sobre esta propuesta. Se conserva porque el código de la app la
+> cita; se borra cuando la app pase a usar el contrato.
+
 > **Propuesta, no contrato.** La escribió el frontend al agregar la foto en el
 > onboarding 1/5. El plan de las semanas 1 y 2 no la incluye (el avatar es con
 > iniciales y la subida de imágenes a R2 queda para después). Cuando el backend
