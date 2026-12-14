@@ -46,7 +46,7 @@ workflow deja un comentario con el error.
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (495)
+## Pruebas actuales (523)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -240,6 +240,17 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 |---|---|
 | Plataforma y versión | `X-Dispositivo: android` y `X-Version-App: 1.0.0` por separado |
 | Sin versión | No envía `X-Version-App` |
+
+### Configuración de la API: `src/services/api/__tests__/config-test.ts` (6)
+`leerConfigApi` (recordatorio de Joel para la F17 en la #37).
+| Prueba | Qué asegura |
+|---|---|
+| Desarrollo sin URL | Usa la API simulada (la app funciona recién clonada) |
+| Desarrollo con URL | Backend real, salvo `EXPO_PUBLIC_API_MOCK=true` |
+| Publicada sin URL | Falla al arrancar con "Falta EXPO_PUBLIC_API_URL", también si la URL son solo espacios |
+| Publicada con simulada | `EXPO_PUBLIC_API_MOCK=true` no se acepta |
+| Publicada con http:// | Exige HTTPS: los tokens viajan en cada petición |
+| Publicada con HTTPS | Usa el backend real |
 
 ### API simulada: `src/services/api/__tests__/mock-test.ts` (31)
 `transporteSimulado` (F11). Debe comportarse como el backend según su contrato
@@ -869,6 +880,9 @@ Contra la API simulada con sesión real (F38, B45).
   anterior al cambiar de espacio (1). Luego se restauró.
 - 13 dic 2026 (revisión de Joel en la #36): no volver a pedir `/auth/me`
   cuando falla el cambio de espacio (falló 1). Luego se restauró.
+- 14 dic 2026 (recordatorio de Joel en la #37): quitar la protección de fuera
+  de desarrollo en `leerConfigApi` (fallaron 3: sin URL, con la simulada y con
+  http://). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la
