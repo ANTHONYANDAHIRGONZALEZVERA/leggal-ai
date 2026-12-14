@@ -25,9 +25,9 @@ const vidrio = {
   boxShadow: '0 6px 18px -10px rgba(60,40,140,0.35)',
 } as const;
 
-// Encabezado del Inicio (F12): a la izquierda el espacio activo (Elige tu
-// espacio llega en F38); a la derecha buscar, notificaciones y el avatar, que
-// lleva a "Más" (perfil y cuenta).
+// Encabezado del Inicio (F12): a la izquierda el espacio activo, que abre
+// "Elige tu espacio" (F38); a la derecha buscar, notificaciones y el avatar,
+// que lleva a "Más" (perfil y cuenta).
 export function EncabezadoInicio({ espacio, cargando, iniciales, onProximamente }: Props) {
   const nombreEspacio = espacio?.nombre ?? 'Sin espacio';
 
@@ -35,8 +35,7 @@ export function EncabezadoInicio({ espacio, cargando, iniciales, onProximamente 
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 20 }}>
       <Presionable
         accessibilityLabel={cargando ? 'Leggal AI, cargando tu espacio' : `Leggal AI, espacio ${conPunto(nombreEspacio)} Cambiar de espacio`}
-        accessibilityHint="Próximamente"
-        onPress={() => onProximamente('Cambiar de espacio llega pronto')}
+        onPress={() => router.push('/espacios')}
         style={{
           ...vidrio,
           flexShrink: 1,

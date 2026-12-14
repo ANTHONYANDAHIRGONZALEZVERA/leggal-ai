@@ -15,7 +15,7 @@ import { crearRutasEmpresas, empresasDe, reiniciarEmpresas } from './mock-empres
 type UsuarioSimulado = UsuarioApi & { contrasena: string };
 type Cuerpo = Record<string, unknown>;
 
-/** Cuenta lista para probar sin registrarse (ya hizo el onboarding). */
+/** Cuenta lista para probar sin registrarse (ya hizo el onboarding en modo Empresa). */
 export const USUARIO_DEMO = { nombre: 'Usuario Demo', correo: 'demo@leggal.ai', contrasena: 'Leggal2026!' } as const;
 
 /**
@@ -35,8 +35,10 @@ let usuarios = new Map<string, UsuarioSimulado>();
 /** Sesión (sid) → dueño y si ya se cerró. */
 let sesiones = new Map<string, { usuarioId: string; revocada: boolean; tid?: string }>();
 /** Token de refresco → su sesión y si ya se usó (rota en cada uso). */
-let refrescos = new Map<string, { sid: string; usado: boolean }>();
+let refrescos = new Map<string, { sid: string; usado: boolean; revocado?: boolean }>();
 let contador = 0;
+/** Última empresa en la que trabajó cada persona: el login la recupera (contrato B03). */
+let ultimaEmpresa = new Map<string, string>();
 /**
  * Marca de esta ejecución del mock. Va dentro de cada token de refresco para
  * reconocer los de una ejecución anterior (ver recordarRefresco).
@@ -45,19 +47,23 @@ let arranque = '';
 let reinicios = 0;
 
 // @usuarios ya tomados por otras personas (además de los reservados del sistema).
+/** Cuenta lista que eligió el modo Personal: solo tiene su espacio personal. */
+export const USUARIO_PERSONAL = { nombre: 'Luis Paredes', correo: 'personal@leggal.ai', contrasena: 'Leggal2026!' } as const;
+
 const USUARIOS_TOMADOS = ['admin', 'soporte', 'leggal', 'accons', 'usuario.demo', 'andrea.ruiz'];
 let usuariosTomados = new Set<string>();
 
 function cuentaDePrueba(
   id: string,
-  { nombre, correo, contrasena }: typeof USUARIO_DEMO | typeof USUARIO_NUEVO,
+  { nombre, correo, contrasena }: typeof USUARIO_DEMO | typeof USUARIO_NUEVO | typeof USUARIO_PERSONAL,
   onboardingCompleto: boolean,
+  nombreUsuario = 'usuario.demo',
 ): UsuarioSimulado {
   return {
     id,
     nombre,
     nombreVisible: onboardingCompleto ? nombre : null,
-    nombreUsuario: onboardingCompleto ? 'usuario.demo' : null,
+    nombreUsuario: onboardingCompleto ? nombreUsuario : null,
     correo,
     correoVerificado: true,
     onboardingCompleto,
@@ -71,10 +77,16 @@ export function reiniciarMock() {
   usuarios = new Map([
     [USUARIO_DEMO.correo, cuentaDePrueba('usr-demo', USUARIO_DEMO, true)],
     [USUARIO_NUEVO.correo, cuentaDePrueba('usr-nuevo', USUARIO_NUEVO, false)],
+    [USUARIO_PERSONAL.correo, cuentaDePrueba('usr-personal', USUARIO_PERSONAL, true, 'luis.paredes')],
   ]);
   sesiones = new Map();
   refrescos = new Map();
   contador = 0;
+  // Las cuentas listas ya trabajaron antes: la demo en ACCONS y la personal en su espacio.
+  ultimaEmpresa = new Map([
+    ['usr-demo', 'emp-accons'],
+    ['usr-personal', 'esp-personal'],
+  ]);
   reinicios += 1;
   arranque = `${Date.now().toString(36)}${reinicios}`;
   usuariosTomados = new Set(USUARIOS_TOMADOS);
@@ -121,7 +133,8 @@ function publico({ contrasena: _contrasena, ...usuario }: UsuarioSimulado): Usua
 /** Respuesta de sesión del contrato, con un refresco nuevo para esa sesión. */
 function respuestaSesion(usuario: UsuarioSimulado, sid: string) {
   contador += 1;
-  const tokenRefresco = `mock-refresco.${arranque}.${usuario.id}.${contador}`;
+  // Lleva el espacio (tid) para recordarlo si la app se recarga.
+  const tokenRefresco = `mock-refresco.${arranque}.${usuario.id}.${contador}.${sesiones.get(sid)?.tid ?? ''}`;
   refrescos.set(tokenRefresco, { sid, usado: false });
   return {
     tokenAcceso: tokenDeAcceso(usuario.id, sid, sesiones.get(sid)?.tid ?? null),
@@ -133,6 +146,7 @@ function respuestaSesion(usuario: UsuarioSimulado, sid: string) {
 
 /** Sesión nueva; con `tid`, su token ya está dentro de esa empresa. */
 function abrirSesion(usuario: UsuarioSimulado, tid?: string) {
+  if (tid) ultimaEmpresa.set(usuario.id, tid);
   const sid = `ses-${sesiones.size + 1}`;
   sesiones.set(sid, { usuarioId: usuario.id, revocada: false, tid });
   return respuestaSesion(usuario, sid);
@@ -147,11 +161,13 @@ const usuarioPorId = (id: string) => [...usuarios.values()].find((u) => u.id ===
  * existe (las cuentas creadas con el registro también se olvidan al recargar).
  */
 function recordarRefresco(token: string) {
-  const [prefijo, deArranque, usuarioId] = token.split('.');
+  const [prefijo, deArranque, usuarioId, , tid] = token.split('.');
   const usuario = usuarioPorId(usuarioId ?? '');
   if (prefijo !== 'mock-refresco' || deArranque === arranque || !usuario || refrescos.has(token)) return;
   const sid = `ses-${sesiones.size + 1}`;
-  sesiones.set(sid, { usuarioId: usuario.id, revocada: false });
+  // El espacio solo vuelve si la persona sigue siendo miembro activo.
+  const sigueActiva = empresasDe(usuario.id).some((e) => e.id === tid && e.estadoMembresia === 'activa');
+  sesiones.set(sid, { usuarioId: usuario.id, revocada: false, tid: sigueActiva ? tid : undefined });
   refrescos.set(token, { sid, usado: false });
 }
 
@@ -216,6 +232,20 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
     fallar,
     sesionEnEmpresa: (persona, empresaId) => abrirSesion(persona as UsuarioSimulado, empresaId),
   }),
+  // Elegir el espacio (B45, docs/api/auth.md): la misma sesión pasa a esa empresa y
+  // entrega tokens nuevos con su tid. Solo a un espacio donde es miembro activo.
+  [`POST ${RUTAS_AUTH.cambiarEspacio}`]: ({ empresaId }, persona, sid) => {
+    const id = texto(empresaId);
+    if (!id) return fallar(400, 'VALIDACION', 'Revisa los datos enviados.', { empresaId: 'Elige un espacio' });
+    const esMiembro = empresasDe(persona.id).some((e) => e.id === id && e.estadoMembresia === 'activa');
+    if (!esMiembro) return fallar(403, 'SIN_ACCESO_EMPRESA', 'No eres miembro activo de ese espacio.');
+    const sesion = sesiones.get(sid);
+    if (sesion) sesion.tid = id;
+    // El refresh vigente de esta sesión deja de servir (contrato B45).
+    for (const r of refrescos.values()) if (r.sid === sid && !r.usado) r.revocado = true;
+    ultimaEmpresa.set(persona.id, id);
+    return responder(200, respuestaSesion(persona as UsuarioSimulado, sid));
+  },
   // empresaActivaId es el tid de esta sesión (contrato B03).
   [`GET ${RUTAS_AUTH.yo}`]: (_cuerpo, persona, sid) =>
     responder(200, { usuario: publico(persona), empresaActivaId: sesiones.get(sid)?.tid ?? null, empresas: empresasDe(persona.id) }),
@@ -253,7 +283,10 @@ const rutas: Record<string, Manejador> = {
     if (!usuario || usuario.contrasena !== contrasena) {
       return fallar(401, 'CREDENCIALES_INVALIDAS', 'El correo o la contraseña no son correctos.');
     }
-    return responder(200, abrirSesion(usuario));
+    // Recupera la última empresa donde trabajó, si sigue siendo miembro activo (contrato B03).
+    const ultima = ultimaEmpresa.get(usuario.id);
+    const sigueActiva = empresasDe(usuario.id).some((e) => e.id === ultima && e.estadoMembresia === 'activa');
+    return responder(200, abrirSesion(usuario, sigueActiva ? ultima : undefined));
   },
 
   [`POST ${RUTAS_AUTH.registro}`]: ({ nombre, correo, contrasena, aceptaTerminos }) => {
@@ -289,6 +322,8 @@ const rutas: Record<string, Manejador> = {
     const sesion = refresco && sesiones.get(refresco.sid);
     const usuario = sesion && usuarioPorId(sesion.usuarioId);
     if (!refresco || !sesion || !usuario) return refrescoInvalido();
+    // Revocado al cambiar de espacio (contrato B45): 401 y nada más, no es robo.
+    if (refresco.revocado) return sesionRevocada();
     // Reusar un refresco ya usado es señal de robo: se cierran todas las
     // sesiones de esa persona, como en el backend.
     if (refresco.usado) {

@@ -12,6 +12,8 @@ type Borrador = {
   modo: Modo | null;
   /** 4/5: solicitud enviada con un código (puede seguir pendiente al terminar). */
   solicitud: SolicitudAcceso | null;
+  /** El código que escribió ("ACC-7K2"): el servidor no lo devuelve. */
+  codigoSolicitud: string | null;
   /** 4/5: empresa creada por la persona (ya existe en el servidor). */
   empresa: EmpresaResumen | null;
   preferencias: PreferenciasValidadas | null;
@@ -19,7 +21,8 @@ type Borrador = {
   guardarFoto: (foto: string | null) => void;
   guardarArea: (area: AreaValidada) => void;
   guardarModo: (modo: Modo) => void;
-  guardarSolicitud: (solicitud: SolicitudAcceso | null) => void;
+  /** Sin código, conserva el que ya tenía (la misma solicitud al día). */
+  guardarSolicitud: (solicitud: SolicitudAcceso | null, codigo?: string) => void;
   guardarEmpresa: (empresa: EmpresaResumen) => void;
   guardarPreferencias: (preferencias: PreferenciasValidadas) => void;
   vaciar: () => void;
@@ -34,15 +37,17 @@ export const useBorradorOnboarding = create<Borrador>()((set) => ({
   area: null,
   modo: null,
   solicitud: null,
+  codigoSolicitud: null,
   empresa: null,
   preferencias: null,
   guardarPerfil: (perfil) => set({ perfil }),
   guardarFoto: (foto) => set({ foto }),
   guardarArea: (area) => set({ area }),
   guardarModo: (modo) => set({ modo }),
-  guardarSolicitud: (solicitud) => set({ solicitud }),
+  guardarSolicitud: (solicitud, codigo) =>
+    set((antes) => ({ solicitud, codigoSolicitud: solicitud ? (codigo ?? antes.codigoSolicitud) : null })),
   guardarEmpresa: (empresa) => set({ empresa }),
   guardarPreferencias: (preferencias) => set({ preferencias }),
   vaciar: () =>
-    set({ perfil: null, foto: null, area: null, modo: null, solicitud: null, empresa: null, preferencias: null }),
+    set({ perfil: null, foto: null, area: null, modo: null, solicitud: null, codigoSolicitud: null, empresa: null, preferencias: null }),
 }));
