@@ -9,7 +9,8 @@ import { type Entorno, ENTORNO } from './../src/config/entorno';
 import { hashCodigo } from './../src/empresas/codigo-invitacion';
 import type { EstadoMembresia } from './../src/generated/prisma/enums';
 import type { ClaveRolBase } from './../src/permisos/catalogo';
-import { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
+import { bdAdmin } from './bd-admin';
 
 // B35 (empresas y espacio personal), B39 (códigos y solicitudes), B34
 // (onboarding) y B45 (switch-tenant y refresh con membresía) contra
@@ -26,7 +27,7 @@ interface Sesion {
 
 describe('Empresas, códigos, onboarding y switch-tenant (e2e)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let jwt: JwtService;
   let secreto: string;
 
@@ -125,7 +126,7 @@ describe('Empresas, códigos, onboarding y switch-tenant (e2e)', () => {
     }).compile();
     app = modulo.createNestApplication();
     await app.init();
-    prisma = app.get(PrismaService);
+    prisma = bdAdmin();
     jwt = app.get(JwtService);
     secreto = app.get<Entorno>(ENTORNO).JWT_SECRETO;
   });

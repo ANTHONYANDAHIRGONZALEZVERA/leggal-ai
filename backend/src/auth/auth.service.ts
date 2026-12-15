@@ -7,6 +7,7 @@ import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
 import { type Entorno, ENTORNO } from '../config/entorno';
 import { Prisma, type Sesion, type Usuario } from '../generated/prisma/client';
 import { desactivarTokensPush } from '../notificaciones/tokens-push';
+import { fijarContextoBd } from '../prisma/contexto-bd';
 import { PrismaService } from '../prisma/prisma.service';
 import { VerificacionCorreoService } from './codigos/verificacion.service';
 import type { SesionActual } from './guardia/sesion-actual';
@@ -112,7 +113,7 @@ export class AuthService {
           })),
         });
         // Antes de tener empresa: sin tenant (B46).
-        await tx.auditoria.create({
+        await tx.auditoria.createMany({
           data: filaAuditoria({
             tenantId: null,
             actorId: usuario.id,
@@ -172,12 +173,14 @@ export class AuthService {
       );
     }
     // Recupera la última empresa en la que trabajó, si su membresía sigue
-    // activa (contrato del login). Si no, entra sin empresa (tid nulo).
+    // activa (contrato del login). Si no, entra sin empresa (tid nulo). Para
+    // leer esa membresía, RLS necesita saber quién es (B36).
+    fijarContextoBd({ usuarioId: usuario.id });
     return this.prisma.$transaction(async (tx) => {
       const sesion = await this.abrirSesion(tx, usuario, contexto, {
         empresaActivaId: usuario.ultimaEmpresaId,
       });
-      await tx.auditoria.create({
+      await tx.auditoria.createMany({
         data: filaAuditoria({
           tenantId: null,
           actorId: usuario.id,
@@ -201,7 +204,7 @@ export class AuthService {
     motivo: 'credenciales' | 'usuario_inactivo',
     contexto: ContextoPeticion,
   ): Promise<void> {
-    await this.prisma.auditoria.create({
+    await this.prisma.auditoria.createMany({
       data: filaAuditoria({
         tenantId: null,
         actorId,
@@ -234,6 +237,9 @@ export class AuthService {
     if (sesion.revocadoEn) {
       throw sesionRevocada();
     }
+    // RLS (B36): la nueva sesión revisa la membresía de la persona en su
+    // empresa activa.
+    fijarContextoBd({ usuarioId: sesion.usuarioId });
     if (sesion.usadoEn) {
       return this.renovarReutilizado(sesion, contexto, ahora);
     }
@@ -287,14 +293,14 @@ export class AuthService {
     if (!dentroDeGracia) {
       // Robo: alguien tiene un refresh viejo. Se cierran todas las sesiones
       // de la persona, no solo esta familia.
-      await this.prisma.$transaction([
-        this.prisma.sesion.updateMany({
+      await this.prisma.$transaction(async (tx) => {
+        await tx.sesion.updateMany({
           where: { usuarioId: sesion.usuarioId, revocadoEn: null },
           data: { revocadoEn: ahora },
-        }),
+        });
         // Sin sesiones abiertas, ningún teléfono debe seguir recibiendo avisos.
-        desactivarTokensPush(this.prisma, sesion.usuarioId),
-      ]);
+        await desactivarTokensPush(tx, sesion.usuarioId);
+      });
       throw sesionRevocada();
     }
 
@@ -467,8 +473,8 @@ export class AuthService {
    * estaba cerrada, no cambia nada y la ruta responde 204 igual.
    */
   async cerrarSesion(sesion: SesionActual): Promise<void> {
-    await this.prisma.$transaction([
-      this.prisma.sesion.updateMany({
+    await this.prisma.$transaction(async (tx) => {
+      await tx.sesion.updateMany({
         // usuarioId además del sid: un sid ajeno no cierra nada.
         where: {
           familiaId: sesion.sesionId,
@@ -476,13 +482,13 @@ export class AuthService {
           revocadoEn: null,
         },
         data: { revocadoEn: new Date() },
-      }),
+      });
       // El teléfono deja de recibir avisos de esta cuenta, aunque la app no
       // alcance a llamar a DELETE /users/me/push-tokens.
-      desactivarTokensPush(this.prisma, sesion.usuarioId, {
+      await desactivarTokensPush(tx, sesion.usuarioId, {
         sesionId: sesion.sesionId,
-      }),
-    ]);
+      });
+    });
   }
 
   /**
@@ -520,7 +526,7 @@ export class AuthService {
       await desactivarTokensPush(tx, sesion.usuarioId, {
         exceptoSesionId: sesion.sesionId,
       });
-      await tx.auditoria.create({
+      await tx.auditoria.createMany({
         data: filaAuditoria({
           tenantId: null,
           actorId: sesion.usuarioId,
@@ -539,13 +545,13 @@ export class AuthService {
     familiaId: string,
     ahora: Date,
   ): Promise<void> {
-    await this.prisma.$transaction([
-      this.prisma.sesion.updateMany({
+    await this.prisma.$transaction(async (tx) => {
+      await tx.sesion.updateMany({
         where: { familiaId, revocadoEn: null },
         data: { revocadoEn: ahora },
-      }),
-      desactivarTokensPush(this.prisma, usuarioId, { sesionId: familiaId }),
-    ]);
+      });
+      await desactivarTokensPush(tx, usuarioId, { sesionId: familiaId });
+    });
   }
 
   private obtenerHashFalso(): Promise<string> {

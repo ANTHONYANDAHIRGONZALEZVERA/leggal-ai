@@ -12,6 +12,10 @@ import {
   Prisma,
   type Rol,
 } from '../generated/prisma/client';
+import {
+  fijarContextoBd,
+  usarEmpresaEnTransaccion,
+} from '../prisma/contexto-bd';
 import { PrismaService } from '../prisma/prisma.service';
 import { estadoCodigo, hashCodigo } from './codigo-invitacion';
 import type {
@@ -71,6 +75,7 @@ export class InvitacionesService {
     contexto: ContextoPeticion,
   ): Promise<VistaPrevia> {
     await this.contarIntento(sesion, contexto);
+    this.abrirCodigo(codigo);
     const invitacion = await this.buscarVigente(this.prisma, codigo);
     await this.revisarMembresia(
       this.prisma,
@@ -95,9 +100,18 @@ export class InvitacionesService {
     contexto: ContextoPeticion,
   ): Promise<RespuestaCanje> {
     await this.contarIntento(sesion, contexto);
+    this.abrirCodigo(codigo);
     try {
       return await this.prisma.$transaction(async (tx) => {
         const invitacion = await this.buscarVigente(tx, codigo);
+        // Cruce explícito de RLS (B36): el código es válido, así que en esta
+        // transacción se escribe en su empresa (membresía, uso del código y
+        // bitácora) aunque el token todavía no la tenga.
+        await usarEmpresaEnTransaccion(
+          tx,
+          invitacion.tenantId,
+          'canjear_codigo',
+        );
         const previa = await this.revisarMembresia(
           tx,
           invitacion.tenantId,
@@ -142,7 +156,7 @@ export class InvitacionesService {
 
         // El canje en la bitácora de la empresa (B46). El intento ya quedó
         // aparte, sin empresa, para el límite por hora.
-        await tx.auditoria.create({
+        await tx.auditoria.createMany({
           data: filaAuditoria({
             tenantId: invitacion.tenantId,
             actorId: sesion.usuarioId,
@@ -203,21 +217,32 @@ export class InvitacionesService {
    * (idempotente). Una membresía ya activa nunca se toca por aquí.
    */
   async cancelar(id: string, usuarioId: string): Promise<void> {
-    const membresia = await this.prisma.membresia.findFirst({
-      // usuarioId: la solicitud de otra persona responde 404, como si no existiera.
-      where: { id, usuarioId, origen: 'codigo' },
-      select: { id: true },
-    });
-    if (!membresia) {
-      throw new ErrorApi(
-        HttpStatus.NOT_FOUND,
-        'NO_ENCONTRADO',
-        'No encontramos esa solicitud.',
+    await this.prisma.$transaction(async (tx) => {
+      const membresia = await tx.membresia.findFirst({
+        // usuarioId: la solicitud de otra persona responde 404, como si no
+        // existiera. RLS tampoco la mostraría (solo las membresías propias).
+        where: { id, usuarioId, origen: 'codigo' },
+        select: { tenantId: true },
+      });
+      if (!membresia) {
+        throw new ErrorApi(
+          HttpStatus.NOT_FOUND,
+          'NO_ENCONTRADO',
+          'No encontramos esa solicitud.',
+        );
+      }
+      // Cruce explícito de RLS (B36): la persona solo **lee** sus membresías
+      // de otras empresas; para cancelar la suya se escribe en esa empresa,
+      // solo en esta transacción.
+      await usarEmpresaEnTransaccion(
+        tx,
+        membresia.tenantId,
+        'cancelar_solicitud',
       );
-    }
-    await this.prisma.membresia.updateMany({
-      where: { id, estado: 'en_espera' },
-      data: { estado: 'cancelada' },
+      await tx.membresia.updateMany({
+        where: { id, usuarioId, estado: 'en_espera' },
+        data: { estado: 'cancelada' },
+      });
     });
   }
 
@@ -258,7 +283,7 @@ export class InvitacionesService {
         );
       }
       // Sin el código: la bitácora nunca guarda códigos (ni su hash).
-      await tx.auditoria.create({
+      await tx.auditoria.createMany({
         data: filaAuditoria({
           tenantId: null,
           actorId: sesion.usuarioId,
@@ -266,6 +291,17 @@ export class InvitacionesService {
           contexto,
         }),
       });
+    });
+  }
+
+  /**
+   * RLS (B36): las consultas de la petición pueden leer la invitación de este
+   * código (y su rol), y ninguna otra. Va antes de abrir la transacción del
+   * canje, que copia el contexto al empezar.
+   */
+  private abrirCodigo(codigo: string): void {
+    fijarContextoBd({
+      hashInvitacion: hashCodigo(codigo, this.entorno.JWT_SECRETO),
     });
   }
 

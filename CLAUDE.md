@@ -44,11 +44,34 @@ Reglas para esas tablas:
     se busca primero el código y de ahí sale la empresa. Limitado a 5 intentos
     por hora por usuario.
 
-  Las políticas de seguridad a nivel de fila (B36) tienen que permitir estas
-  dos búsquedas sin abrir el resto de la tabla.
+  Las políticas de seguridad a nivel de fila (B36) permiten estas dos
+  búsquedas (solo leer) sin abrir el resto de la tabla.
 - Se referencian entre sí con llaves compuestas `(tenant_id, id)`, para que
   PostgreSQL rechace mezclar datos de dos empresas aunque el código falle.
-- La seguridad a nivel de fila (B36) solo se aplica a ellas.
+- La seguridad a nivel de fila (B36) solo se aplica a ellas. Arquitectura y
+  políticas: docs/api/rls.md.
+
+## Seguridad a nivel de fila (RLS, B36)
+- La API trabaja con el rol `leggal_api` (sin BYPASSRLS) y cada consulta copia
+  a PostgreSQL la empresa (`tid`), la persona (`sub`) y, al canjear, el hash del
+  código. Sin contexto no se ve ninguna fila de esas cinco tablas.
+- Nada de lotes `$transaction([...])`: usar `$transaction(async (tx) => ...)`.
+- La bitácora se escribe con `createMany` (un `create` necesita leer la fila).
+- Excepciones de lectura: las membresías propias y sus roles, los eventos
+  propios sin empresa, y la invitación del código que se canjea (con su rol).
+- Escribir en una empresa que no es la del JWT solo se permite con
+  `usarEmpresaEnTransaccion` y un cruce de la lista cerrada `CruceDeEmpresa`,
+  limitado a esa transacción:
+
+  | Cruce | Ruta | Por qué |
+  |---|---|---|
+  | `crear_empresa` | `POST /tenants` | La empresa recién creada recibe sus roles y su Administrador |
+  | `canjear_codigo` | `POST /invitations/redeem` | Con el código ya validado se crea la membresía y se gasta un uso |
+  | `cancelar_solicitud` | `DELETE /join-requests/me/:id` | La solicitud es de la persona (se buscó por su `sub`) |
+
+  Un cruce nuevo se agrega a ese tipo, a esta tabla y a docs/api/rls.md.
+- Las pruebas e2e preparan y revisan datos con `test/bd-admin.ts` (sin RLS);
+  lo que se prueba de la API va por HTTP o por `PrismaService`.
 
 ## Dependencias y entorno (obligatorio)
 - Toda dependencia o herramienta nueva se registra en docs/procesos/dependencias.md

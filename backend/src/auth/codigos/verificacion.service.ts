@@ -77,7 +77,7 @@ export class VerificacionCorreoService {
         where: { id: usuario.id },
         data: { correoVerificadoEn: new Date() },
       });
-      await tx.auditoria.create({
+      await tx.auditoria.createMany({
         data: filaAuditoria({
           tenantId: null,
           actorId: usuario.id,
@@ -138,7 +138,7 @@ export class VerificacionCorreoService {
           where: { id: usuario.id },
           data: { correo: nuevo },
         });
-        await tx.auditoria.create({
+        await tx.auditoria.createMany({
           data: filaAuditoria({
             tenantId: null,
             actorId: usuario.id,

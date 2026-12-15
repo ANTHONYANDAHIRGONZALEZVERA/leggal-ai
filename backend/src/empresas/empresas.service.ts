@@ -6,6 +6,7 @@ import { filaAuditoria } from '../auditoria/fila-auditoria';
 import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
 import { type Empresa, Prisma } from '../generated/prisma/client';
 import { aplicarRolesBase } from '../permisos/roles-base';
+import { usarEmpresaEnTransaccion } from '../prisma/contexto-bd';
 import { PrismaService } from '../prisma/prisma.service';
 import type { DatosNuevaEmpresa, RespuestaEmpresaCreada } from './esquemas';
 
@@ -135,6 +136,10 @@ export class EmpresasService {
     sesion: SesionActual,
     contexto: ContextoPeticion,
   ): Promise<RespuestaEmpresaCreada> {
+    // Cruce explícito de RLS (B36): el token todavía no tiene esta empresa,
+    // pero quien la acaba de crear tiene que poder llenarla. Solo dura esta
+    // transacción.
+    await usarEmpresaEnTransaccion(tx, empresa.id, 'crear_empresa');
     await aplicarRolesBase(tx, empresa.id);
     const administrador = await tx.rol.findUniqueOrThrow({
       where: {
@@ -151,7 +156,7 @@ export class EmpresasService {
         aprobadoEn: new Date(),
       },
     });
-    await tx.auditoria.create({
+    await tx.auditoria.createMany({
       data: filaAuditoria({
         tenantId: empresa.id,
         actorId: sesion.usuarioId,
