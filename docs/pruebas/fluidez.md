@@ -1,0 +1,42 @@
+# Fluidez pantalla por pantalla
+
+Registro de la revisión de fluidez (animaciones, transiciones y esperas)
+pensando en celulares de gama baja. El método está en la skill
+`.claude/skills/revisar-fluidez/SKILL.md`.
+
+## Hecho para toda la app
+- **Transiciones nativas configuradas** (las hace el sistema, sin costo de
+  JavaScript):
+  - Entre grupos (entrar a la app, cerrar sesión, onboarding): fundido.
+  - Dentro del acceso (Crear cuenta, ¿Olvidaste tu contraseña?) y pantallas
+    que se abren encima (Elige tu espacio, Mis empresas): deslizamiento lateral
+    `ios_from_right`.
+- **Esferas y ondas (Skia) se dibujan al terminar la transición**, con un
+  fundido de 300 ms dentro del propio dibujo (`DespuesDeTransicion` le pasa la
+  opacidad al `<Group>` del Canvas). Así la transición no compite con lo más
+  pesado. Nunca una vista con opacidad 0 alrededor del Canvas: en Android la
+  esfera a veces quedaba en blanco.
+- **Lo que queda detrás no se anima** (`useEnPausa`): en un Stack las
+  pantallas de atrás siguen montadas. Esfera, Ondas y Anillo se quedan quietos
+  solos cuando su pantalla no está al frente y siguen donde iban al volver.
+
+## Pantallas
+| Pantalla | Fecha | Estado | Qué se hizo | Pendiente |
+|---|---|---|---|---|
+| Splash | 28 nov 2026 | Revisada | Espera de Comenzar de 2,7 s a 0,7 s; logo y botón aparecen antes; fundido al login | Medir FPS de las esferas en gama baja |
+| Splash → Bienvenido de nuevo | 28 nov 2026 | Revisada | Fundido; la esfera y las ondas del login se dibujan al terminar el fundido | Sentirlo en el teléfono |
+| Bienvenido de nuevo → ¿Olvidaste tu contraseña? | 28 nov 2026 | Revisada | Deslizamiento lateral; la escena del candado se dibuja al terminar | Sentirlo en el teléfono |
+| Bienvenido de nuevo → Crear cuenta | 28 nov 2026 | Revisada | Deslizamiento lateral; esfera y ondas al terminar | Sentirlo en el teléfono |
+| Iniciar sesión → Inicio | 28 nov 2026 | Revisada | Fundido de entrada a la app | Revisar el Inicio por dentro |
+| Bienvenido de nuevo (por dentro) | — | Pendiente | | |
+| Crear cuenta (por dentro) | — | Pendiente | | |
+| ¿Olvidaste tu contraseña? (por dentro) | — | Pendiente | | |
+| Onboarding 1/5 a 5/5 (transiciones) | 28 nov 2026 | Revisada | Deslizamiento lateral entre pasos (antes, la de Android por defecto) | Sentirlo en el teléfono |
+| Onboarding: pasos de atrás | 28 nov 2026 | Revisada | En el 5/5 se animaban sin verse ~10 decoraciones de los pasos anteriores (esferas, aro del avatar, 7 dibujos del 3/5, ondas de Solicitud); ahora quedan quietas | Medir FPS en el 5/5 |
+| Onboarding 1/5 ¿Cómo te llamamos? | 28 nov 2026 | Revisada | El aro del avatar se dibuja al terminar la transición y se pausa detrás | |
+| Onboarding 3/5 ¿Cómo vas a trabajar? | 28 nov 2026 | Revisada | Líneas punteadas después de la transición y con pausa (reanudan sin salto). Las 4 esferas chicas del Colaborativo quietas (aprobado por Anthony). Elegir una tarjeta se veía trabado: borde, fondo y una sombra de 40 px cambiaban de golpe. 1er intento (transición de color) no sirvió: `Presionable` pisaba `transitionProperty` y el borde seguía saltando. Ahora la tarjeta nunca cambia de estilo: el aspecto de elegida es una capa fija y solo cambia su opacidad (180 ms); el check igual; las ilustraciones se crean una vez | Sentirlo en el teléfono |
+| Onboarding 2/5, 4/5, 5/5 y Solicitud | 28 nov 2026 | Revisada | Sin esperas artificiales; entradas de 0 a 300 ms | |
+| Entrar a la app (login o fin del onboarding) | 28 nov 2026 | Revisada | Antes el Inicio aparecía de golpe y a medio dibujar. Ahora una carga (insignia que respira y "Preparando tu espacio…") lo tapa mientras se arma detrás (transición, espacio activo, esferas) y se desvanece en 0,6 s mientras el contenido sube un poco. Una sola vez por entrada | Sentirlo en el teléfono |
+| Cambiar de pestaña | 28 nov 2026 | Revisada | 1er intento (fundido de 180 ms al volver a cada pestaña) empeoró: el contenido se apagaba y prendía, eran los "espasmos". Se quitó: Android cambia de pestaña sin animación y así debe quedar. Inicio ya no se redibuja entero al cambiar: cada animación se pausa sola | Sentirlo en el teléfono |
+| Esferas en blanco al entrar al Inicio | 28 nov 2026 | Revisada | A veces faltaban las dos esferas y las ondas (todo lo de Skia). Causa probable: el Canvas se creaba dentro de la vista del fundido, con opacidad 0, y en Android a veces no llegaba a dibujarse. Ahora el fundido va dentro del dibujo | Confirmar en el teléfono que no vuelve a pasar |
+| Inicio (por dentro) | — | Pendiente | | Medir FPS con el monitor |

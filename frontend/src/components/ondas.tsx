@@ -2,6 +2,9 @@ import { Canvas, Group, Path } from '@shopify/react-native-skia';
 import { useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
 
+import { DespuesDeTransicion } from './despues-de-transicion';
+import { useEnPausa } from './use-en-pausa';
+
 // Ondas del pie de Splash y Login. En el diseño el SVG mide 780 de ancho (dos
 // pantallas de 390) y se desplaza 390: al terminar el ciclo la onda coincide
 // consigo misma, así el bucle no tiene salto. Colores y velocidades van más
@@ -50,9 +53,11 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function Ondas({ juego, pausada, style }: Props) {
+export function Ondas({ juego, pausada: pausaPedida, style }: Props) {
   const { width } = useWindowDimensions();
   const reducido = useReducedMotion();
+  // Quietas si se pide o si su pantalla no está al frente (use-en-pausa).
+  const pausada = useEnPausa(pausaPedida);
   const { alto, capas } = juegos[juego];
   const escala = width / ANCHO_DISENO;
 
@@ -69,27 +74,36 @@ export function Ondas({ juego, pausada, style }: Props) {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[{ height: alto, overflow: 'hidden' }, style]}>
-      {capas.map((capa: Capa) => (
-        <Animated.View
-          key={capa.d}
-          style={[
-            { position: 'absolute', left: 0, top: 0, width: width * 2, height: alto },
-            !reducido && {
-              animationName: desplazar,
-              animationDuration: capa.duracion,
-              animationIterationCount: 'infinite',
-              animationTimingFunction: 'linear',
-              animationDirection: capa.inversa ? 'reverse' : 'normal',
-              animationPlayState: pausada ? 'paused' : 'running',
-            },
-          ]}>
-          <Canvas style={{ width: width * 2, height: alto }}>
-            <Group transform={[{ scaleX: escala }]}>
-              <Path path={capa.d} color={capa.color} />
-            </Group>
-          </Canvas>
-        </Animated.View>
-      ))}
+      {/* Se dibujan cuando la pantalla terminó de entrar (DespuesDeTransicion). */}
+      <DespuesDeTransicion style={{ height: alto }}>
+        {(aparicion) => (
+          <>
+            {capas.map((capa: Capa) => (
+              <Animated.View
+                key={capa.d}
+                style={[
+                  { position: 'absolute', left: 0, top: 0, width: width * 2, height: alto },
+                  !reducido && {
+                    animationName: desplazar,
+                    animationDuration: capa.duracion,
+                    animationIterationCount: 'infinite',
+                    animationTimingFunction: 'linear',
+                    animationDirection: capa.inversa ? 'reverse' : 'normal',
+                    animationPlayState: pausada ? 'paused' : 'running',
+                  },
+                ]}>
+                <Canvas style={{ width: width * 2, height: alto }}>
+                  <Group opacity={aparicion}>
+                    <Group transform={[{ scaleX: escala }]}>
+                      <Path path={capa.d} color={capa.color} />
+                    </Group>
+                  </Group>
+                </Canvas>
+              </Animated.View>
+            ))}
+          </>
+        )}
+      </DespuesDeTransicion>
     </View>
   );
 }
