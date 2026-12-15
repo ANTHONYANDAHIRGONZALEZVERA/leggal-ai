@@ -218,9 +218,10 @@ describe('Voz: lo que no debe pasar', () => {
 });
 
 describe('Reglas de la voz', () => {
-  test('mientras escucha la esfera no se deforma y solo late con la voz; en los demás estados vuelve a moverse', () => {
+  test('mientras escucha o responde la esfera no se deforma y solo late con la voz; en los demás estados vuelve a moverse', () => {
     expect(movimientoEsfera('escuchando')).toEqual({ quieta: true, crece: 0.12 });
-    for (const estado of ['preparando', 'pensando', 'respondiendo', 'listo'] as const) {
+    expect(movimientoEsfera('respondiendo')).toEqual({ quieta: true, crece: 0.12 });
+    for (const estado of ['preparando', 'pensando', 'listo'] as const) {
       expect(movimientoEsfera(estado)).toEqual({ quieta: false, crece: 0.06 });
     }
   });

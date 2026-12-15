@@ -262,7 +262,7 @@ export default function Voz() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [estado]);
 
-  // Mientras escucha la esfera no se deforma (es lo más caro) y solo late con
+  // Mientras escucha o responde la esfera no se deforma (es lo más caro) y solo late con
   // la voz. Con "reducir movimiento" quedan quietas: las barras ya muestran que hay voz.
   const { quieta, crece } = movimientoEsfera(estado);
   const latidoEsfera = useAnimatedStyle(() => ({

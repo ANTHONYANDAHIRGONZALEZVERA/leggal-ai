@@ -926,7 +926,7 @@ Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `je
 | Servidor sin `/ia/transcribir` (404) | Explica que la voz todavía no está lista en vez de un error genérico. Control 15 dic: sin el caso 404, falla |
 | Servidor simulado | `/ia/transcribir` valida base64, m4a, hasta un minuto y campos de más (tenantId) |
 | Reglas | Nivel del micrófono (dB → 0..1), pregunta partida en dos y texto sin marcas para leer |
-| Esfera mientras escucha | Quieta (sin deformarse) y late con la voz, más fuerte que en los demás estados, donde vuelve a moverse. Control 15 dic: sin dejarla quieta, falla |
+| Esfera mientras escucha o responde | Quieta (sin deformarse) y late con la voz, más fuerte que en los demás estados, donde vuelve a moverse. Control 15 dic: sin dejarla quieta al escuchar o al responder, falla |
 
 ### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (21)
 Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del historial es un doble en memoria de `expo-file-system`.
