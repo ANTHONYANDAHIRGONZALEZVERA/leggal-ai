@@ -43,3 +43,15 @@ export function textoParaLeer(respuesta: string, maximo = 3_900) {
     .trim()
     .slice(0, maximo);
 }
+
+/**
+ * Cómo se mueve la esfera en cada estado. Deformarla en cada cuadro es lo más
+ * caro de la pantalla (UI bajó a 45 cuadros por segundo en un celular de gama
+ * baja). Mientras escucha queda quieta y solo crece con la voz, como un latido:
+ * escalar una vista ya dibujada casi no cuesta. En los demás estados vuelve a
+ * flotar y deformarse, y crece menos porque ya se está moviendo.
+ */
+export function movimientoEsfera(estado: EstadoVoz) {
+  const quieta = estado === 'escuchando';
+  return { quieta, crece: quieta ? 0.12 : 0.06 };
+}

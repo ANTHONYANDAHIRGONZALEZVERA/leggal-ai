@@ -15,7 +15,7 @@ import { useSesion } from '@/services/sesion';
 import { transcribirConIa } from '../api';
 import { MAXIMOS_IA } from '../contrato';
 import { useHistorialAsistente } from '../historial-local';
-import { nivelDesdeDb, partirPregunta, textoParaLeer } from '../voz';
+import { movimientoEsfera, nivelDesdeDb, partirPregunta, textoParaLeer } from '../voz';
 
 jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
@@ -218,6 +218,13 @@ describe('Voz: lo que no debe pasar', () => {
 });
 
 describe('Reglas de la voz', () => {
+  test('mientras escucha la esfera no se deforma y solo late con la voz; en los demás estados vuelve a moverse', () => {
+    expect(movimientoEsfera('escuchando')).toEqual({ quieta: true, crece: 0.12 });
+    for (const estado of ['preparando', 'pensando', 'respondiendo', 'listo'] as const) {
+      expect(movimientoEsfera(estado)).toEqual({ quieta: false, crece: 0.06 });
+    }
+  });
+
   test('el servidor simulado valida el audio como el backend: base64, m4a, hasta un minuto y sin campos de más', async () => {
     const e400 = (p: Promise<unknown>) =>
       p.then(

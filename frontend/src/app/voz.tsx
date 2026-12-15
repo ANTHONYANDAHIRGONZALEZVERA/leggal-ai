@@ -31,6 +31,7 @@ import {
   AUDIO_MINIMO_MS,
   ETIQUETA_ESTADO,
   type EstadoVoz,
+  movimientoEsfera,
   nivelDesdeDb,
   partirPregunta,
   textoParaLeer,
@@ -261,10 +262,11 @@ export default function Voz() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [estado]);
 
-  // La esfera crece un poco con la voz y el aro un poco más. Con "reducir
-  // movimiento" quedan quietas: las barras ya muestran que hay voz.
+  // Mientras escucha la esfera no se deforma (es lo más caro) y solo late con
+  // la voz. Con "reducir movimiento" quedan quietas: las barras ya muestran que hay voz.
+  const { quieta, crece } = movimientoEsfera(estado);
   const latidoEsfera = useAnimatedStyle(() => ({
-    transform: [{ scale: reducido ? 1 : 1 + nivel.get() * 0.06 }],
+    transform: [{ scale: reducido ? 1 : 1 + nivel.get() * crece }],
   }));
   const latidoAro = useAnimatedStyle(() => ({
     opacity: 0.55 + nivel.get() * 0.45,
@@ -344,7 +346,7 @@ export default function Voz() {
             ]}
           />
           <Animated.View style={latidoEsfera}>
-            <Esfera ancho={esfera} alto={esfera} ciclo={11000} flotar />
+            <Esfera ancho={esfera} alto={esfera} ciclo={11000} flotar pausada={quieta} />
           </Animated.View>
         </View>
 
