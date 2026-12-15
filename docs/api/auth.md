@@ -24,6 +24,7 @@ en [`empresas.md`](empresas.md). Google se documenta aquí cuando llegue.
 | Dispositivo | El backend lo **detecta solo** con las cabeceras que ya envía cada cliente: Client Hints (`Sec-CH-UA`, `Sec-CH-UA-Platform`, `Sec-CH-UA-Mobile`) y `User-Agent`. `X-Dispositivo: android`, `ios` o `web` sigue aceptándose, pero **solo como respaldo** cuando las anteriores no dicen nada (la app puede seguir enviándola). Se guarda como objeto en `sesiones.dispositivo` y en `auditoria.detalle.dispositivo` ([ver abajo](#objeto-dispositivo)). Nada de esto rechaza la petición. |
 | Versión de la app | Cabecera **opcional** `X-Version-App` con la versión de la app (`1.0.0`). Sirve para saber desde qué versión se hizo una acción cuando hay que dar soporte o revisar la auditoría. Se guarda en los logs y en el `detalle` de `auditoria`. Si falta o no tiene la forma `número.número.número`, se ignora; no se rechaza la petición. |
 | Correo | El backend lo guarda recortado y en minúsculas, igual que el formulario de la app. |
+| Seguridad HTTP | Cabeceras de helmet, CORS cerrado y un **límite global por IP** (300 peticiones por minuto por defecto, `LIMITE_PETICIONES_POR_MINUTO`) que responde `429 DEMASIADOS_INTENTOS` con `Retry-After` ([seguridad-http.md](seguridad-http.md)). |
 
 ### Objeto dispositivo
 
