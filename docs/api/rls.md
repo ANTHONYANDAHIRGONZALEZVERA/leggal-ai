@@ -110,6 +110,32 @@ filas de estas tablas. El seed (`npm run db:seed`) y las migraciones se
 conectan con su propio cliente como dueño de las tablas, así que no pasan por
 RLS.
 
+### Migraciones de datos (cuidado)
+
+Las tablas tienen `FORCE ROW LEVEL SECURITY`: las políticas rigen **también
+para el dueño**. Solo un superusuario (o un rol con `BYPASSRLS`) se las salta.
+
+- En Docker funciona porque `leggal` es superusuario.
+- En producción el dueño **no** es superusuario: una migración que lea o
+  modifique filas de estas tablas (`UPDATE`, `INSERT ... SELECT`, `DELETE`)
+  ve **0 filas** y termina sin error. Probado con un dueño `NOSUPERUSER`:
+  `SELECT` devuelve 0 y `UPDATE` afecta 0; como superusuario, `UPDATE 2`.
+- Los cambios de estructura (`ALTER TABLE`, índices, políticas) no se ven
+  afectados.
+
+Una migración de datos sobre estas tablas tiene que, dentro de la misma
+migración, quitar y volver a poner el `FORCE`:
+
+```sql
+ALTER TABLE membresias NO FORCE ROW LEVEL SECURITY;
+UPDATE membresias SET ...;
+ALTER TABLE membresias FORCE ROW LEVEL SECURITY;
+```
+
+Prisma corre cada migración en una transacción, así que si algo falla el
+`FORCE` no queda apagado. Después de desplegarla, revisa el número de filas
+afectadas.
+
 ## Entornos
 
 ### Docker (desarrollo y pruebas)
