@@ -46,6 +46,17 @@ const sesionRevocada = () =>
     'Tu sesión se cerró por seguridad. Vuelve a iniciar sesión.',
   );
 
+/**
+ * Candado de las sesiones de una persona, hasta el fin de la transacción.
+ * Ordena la rotación del refresh y "Cerrar sesión en otros dispositivos":
+ * en READ COMMITTED, el UPDATE de logout-others no ve la fila nueva que un
+ * refresh simultáneo de otro teléfono confirma en ese instante, y esa sesión
+ * (la del ladrón, que renueva sola) seguiría viva. Con el candado, el que
+ * llega segundo espera y ve lo que hizo el primero.
+ */
+const bloquearSesiones = (tx: Prisma.TransactionClient, usuarioId: string) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sesiones:${usuarioId}`}::text))`;
+
 @Injectable()
 export class AuthService {
   /**
@@ -237,8 +248,9 @@ export class AuthService {
     }
 
     const respuesta = await this.prisma.$transaction(async (tx) => {
-      // Condicional: si otra petición lo usó en este mismo instante, no lo
-      // marca y se trata como reutilizado (abajo).
+      await bloquearSesiones(tx, sesion.usuarioId);
+      // Condicional: si otra petición lo usó (o logout-others lo revocó) en
+      // este mismo instante, no lo marca y se trata como reutilizado (abajo).
       const { count } = await tx.sesion.updateMany({
         where: { id: sesion.id, usadoEn: null, revocadoEn: null },
         data: { usadoEn: ahora },
@@ -290,6 +302,7 @@ export class AuthService {
     // app. Se deja sin efecto (marcado como usado) y se emite uno nuevo en la
     // misma familia, sin exigir el mismo X-Dispositivo.
     return this.prisma.$transaction(async (tx) => {
+      await bloquearSesiones(tx, sesion.usuarioId);
       // La empresa sale de la fila más nueva de la familia, no de la
       // reutilizada: si entre medio hubo un switch-tenant, la reutilizada
       // todavía apunta a la empresa anterior y la sesión volvería a ella.
@@ -297,6 +310,8 @@ export class AuthService {
         where: { familiaId: sesion.familiaId },
         orderBy: { creadoEn: 'desc' },
       });
+      // logout-others (o un logout) la cerró mientras esperaba el candado.
+      if (masNueva.revocadoEn) throw sesionRevocada();
       await tx.sesion.updateMany({
         where: {
           familiaId: sesion.familiaId,
@@ -464,8 +479,59 @@ export class AuthService {
       }),
       // El teléfono deja de recibir avisos de esta cuenta, aunque la app no
       // alcance a llamar a DELETE /users/me/push-tokens.
-      desactivarTokensPush(this.prisma, sesion.usuarioId, sesion.sesionId),
+      desactivarTokensPush(this.prisma, sesion.usuarioId, {
+        sesionId: sesion.sesionId,
+      }),
     ]);
+  }
+
+  /**
+   * B30, POST /auth/logout-others ("Cerrar sesión en otros dispositivos" en
+   * Seguridad): revoca todas las sesiones de la persona menos la del token, y
+   * esos teléfonos dejan de recibir avisos. Devuelve cuántas sesiones
+   * seguían abiertas (sin contar las que ya habían vencido), para que la app
+   * diga "Cerramos 2 sesiones".
+   */
+  async cerrarOtrasSesiones(
+    sesion: SesionActual,
+    contexto: ContextoPeticion,
+  ): Promise<{ sesionesCerradas: number }> {
+    const ahora = new Date();
+    return this.prisma.$transaction(async (tx) => {
+      // Espera a que termine un refresh en curso de otro teléfono: así revoca
+      // también la fila nueva que ese refresh acaba de crear.
+      await bloquearSesiones(tx, sesion.usuarioId);
+      const revocadas = await tx.sesion.updateManyAndReturn({
+        where: {
+          usuarioId: sesion.usuarioId,
+          familiaId: { not: sesion.sesionId },
+          revocadoEn: null,
+        },
+        data: { revocadoEn: ahora },
+        select: { familiaId: true, usadoEn: true, venceEn: true },
+      });
+      // Una sesión es una familia; está abierta si su refresh vigente (el
+      // que no se usó) no venció. Las filas ya rotadas no cuentan aparte.
+      const sesionesCerradas = new Set(
+        revocadas
+          .filter((f) => f.usadoEn === null && f.venceEn > ahora)
+          .map((f) => f.familiaId),
+      ).size;
+      await desactivarTokensPush(tx, sesion.usuarioId, {
+        exceptoSesionId: sesion.sesionId,
+      });
+      await tx.auditoria.create({
+        data: filaAuditoria({
+          tenantId: null,
+          actorId: sesion.usuarioId,
+          accion: 'auth.cerrar_otras_sesiones',
+          entidad: { tipo: 'usuario', id: sesion.usuarioId },
+          contexto,
+          detalle: { sesionesCerradas },
+        }),
+      });
+      return { sesionesCerradas };
+    });
   }
 
   private async revocarFamilia(
@@ -478,7 +544,7 @@ export class AuthService {
         where: { familiaId, revocadoEn: null },
         data: { revocadoEn: ahora },
       }),
-      desactivarTokensPush(this.prisma, usuarioId, familiaId),
+      desactivarTokensPush(this.prisma, usuarioId, { sesionId: familiaId }),
     ]);
   }
 

@@ -32,6 +32,7 @@ import {
   esquemaLogin,
   esquemaRefresco,
   esquemaRegistro,
+  esquemaRespuestaCerrarOtras,
   esquemaRespuestaSesion,
   esquemaRespuestaYo,
   type RespuestaSesion,
@@ -45,7 +46,8 @@ const error = (status: number, description: string) =>
   ApiResponse({ status, description, schema: ESQUEMA_ERROR });
 
 // Rutas de autenticación (contrato: docs/api/auth.md). register, login y
-// refresh son públicas; me y logout exigen el token de acceso (JwtAuthGuard).
+// refresh son públicas; me, logout y logout-others exigen el token de acceso
+// (JwtAuthGuard).
 @ApiTags('Autenticación')
 @ApiHeader({
   name: 'X-Dispositivo',
@@ -167,5 +169,31 @@ export class AuthController {
   @error(401, 'NO_AUTENTICADO, TOKEN_INVALIDO o TOKEN_EXPIRADO')
   async cerrarSesion(@UsuarioActual() sesion: SesionActual): Promise<void> {
     await this.auth.cerrarSesion(sesion);
+  }
+
+  @Post('logout-others')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth(ESQUEMA_JWT)
+  @ApiOperation({
+    summary: 'Cerrar sesión en los otros dispositivos (B30)',
+    description:
+      'Revoca todas las sesiones de la persona menos esta, y sus teléfonos dejan de recibir avisos push. Se puede repetir.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Cuántas sesiones abiertas se cerraron',
+    schema: esquemaOpenApi(esquemaRespuestaCerrarOtras, 'salida'),
+  })
+  @error(
+    401,
+    'NO_AUTENTICADO, TOKEN_INVALIDO, TOKEN_EXPIRADO o SESION_REVOCADA',
+  )
+  @error(403, 'USUARIO_INACTIVO')
+  cerrarOtrasSesiones(
+    @UsuarioActual() sesion: SesionActual,
+    @Contexto() contexto: ContextoPeticion,
+  ): Promise<{ sesionesCerradas: number }> {
+    return this.auth.cerrarOtrasSesiones(sesion, contexto);
   }
 }
