@@ -124,17 +124,22 @@ para el dueño**. Solo un superusuario (o un rol con `BYPASSRLS`) se las salta.
   afectados.
 
 Una migración de datos sobre estas tablas tiene que, dentro de la misma
-migración, quitar y volver a poner el `FORCE`:
+migración y dentro de una transacción explícita, quitar y volver a poner el
+`FORCE`:
 
 ```sql
+BEGIN;
 ALTER TABLE membresias NO FORCE ROW LEVEL SECURITY;
 UPDATE membresias SET ...;
 ALTER TABLE membresias FORCE ROW LEVEL SECURITY;
+COMMIT;
 ```
 
-Prisma corre cada migración en una transacción, así que si algo falla el
-`FORCE` no queda apagado. Después de desplegarla, revisa el número de filas
-afectadas.
+Prisma no envuelve la migración en una transacción: el `BEGIN`/`COMMIT`
+explícito hace que, si algo falla, el `FORCE` no quede apagado. Sin él,
+`prisma migrate deploy` falla (P3018) pero la tabla se queda con
+`relforcerowsecurity = false`. Después de desplegarla, revisa el número de
+filas afectadas.
 
 ## Entornos
 
