@@ -14,6 +14,28 @@ jest.mock('react-native-worklets', () => ({
   getUIRuntimeHolder: () => ({}),
 }));
 
+// Las decoraciones pesadas esperan a que termine la transición de pantalla
+// (components/use-tras-transicion.ts). En Jest no hay transiciones: se dibujan
+// enseguida. El hook se prueba aparte con su versión real.
+jest.mock('@/components/use-tras-transicion', () => ({
+  ...jest.requireActual('@/components/use-tras-transicion'),
+  useTrasTransicion: () => true,
+}));
+
+// Micrófono (expo-audio): en Jest no hay módulo nativo. Por defecto el permiso
+// todavía se puede pedir; cada prueba cambia la respuesta si necesita otra.
+jest.mock('expo-audio', () => ({
+  getRecordingPermissionsAsync: jest.fn(async () => ({ granted: false, canAskAgain: true, status: 'undetermined', expires: 'never' })),
+  requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true, status: 'granted', expires: 'never' })),
+}));
+
+// Las decoraciones se pausan cuando su pantalla no está al frente
+// (components/use-en-pausa.ts). En Jest se renderizan sin navegación: se toma
+// como pantalla al frente. El hook se prueba aparte con su versión real.
+jest.mock('@/components/use-en-pausa', () => ({
+  useEnPausa: (pausada = false) => pausada,
+}));
+
 // El almacén cifrado del teléfono no existe en Jest: se reemplaza por uno en
 // memoria con las mismas funciones. Las pruebas lo vacían con __vaciar().
 jest.mock('expo-secure-store', () => {

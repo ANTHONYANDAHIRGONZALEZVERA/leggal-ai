@@ -12,6 +12,7 @@ import Animated, {
 
 import { Icono, type NombreIcono } from '@/components/icono';
 import { Texto } from '@/components/texto';
+import { useEnPausa } from '@/components/use-en-pausa';
 import { colors, fontFamily } from '@/theme';
 import { bucleDesde } from '@/utils/animacion';
 
@@ -255,8 +256,10 @@ function FilaEnMovimiento({ sugerencias, duracion, haciaDerecha, pausada, indice
 // no existe: se muestran sin acción. Cada fila se mueve sola y se puede
 // arrastrar con el dedo; con "reducir movimiento" no se mueven solas y se
 // deslizan como una lista normal.
-export function SugerenciasAsistente({ pausada }: { pausada?: boolean }) {
+export function SugerenciasAsistente({ pausada: pausaPedida }: { pausada?: boolean }) {
   const reducido = useReducedMotion();
+  // Quietas si se pide o si el Inicio no está al frente (otra pestaña o pantalla encima).
+  const pausada = useEnPausa(pausaPedida);
 
   return (
     <View accessible accessibilityLabel={DESCRIPCION_SUGERENCIAS} style={{ gap: SEPARACION }}>

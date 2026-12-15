@@ -26,6 +26,7 @@
 | 2026-11-14 | @tanstack/react-query | 5.107.1 | Peticiones a la API con caché y reintentos (F04) | Tony |
 | 2026-11-14 | @types/react | 19.3.0 | Tipos de React para TypeScript | Tony |
 | 2026-11-14 | expo | 58.0.25 | SDK de Expo | Tony |
+| 2026-11-28 | expo-audio | 58.0.12 | Pedir el permiso de micrófono al tocar el micrófono del Inicio (la voz llega después). Sin reproducción en segundo plano: no agrega permisos de servicio en primer plano que Play pide justificar | Tony |
 | 2026-11-14 | expo-constants | 58.0.16 | Datos de configuración de la app | Tony |
 | 2026-11-14 | expo-font | 58.0.12 | Cargar las fuentes del diseño | Tony |
 | 2026-11-14 | expo-image | 58.0.18 | Imágenes con caché | Tony |

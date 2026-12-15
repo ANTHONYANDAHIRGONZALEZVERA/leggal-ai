@@ -24,6 +24,9 @@ import Animated, {
 import { motion } from '@/theme';
 import { bucleDesde } from '@/utils/animacion';
 
+import { DespuesDeTransicion } from './despues-de-transicion';
+import { useEnPausa } from './use-en-pausa';
+
 // Esfera cromada del diseño, dibujada con Skia en lugar de exportarla como
 // imagen: se ve nítida en cualquier pantalla y conserva su animación.
 
@@ -106,8 +109,10 @@ function trazarForma(p: SkPathBuilder, r: readonly number[], x: number, y: numbe
   p.close();
 }
 
-export function Esfera({ ancho: w, alto: h, tono = 'claro', ciclo = 9000, entrada, flotar, pausada, style }: Props) {
+export function Esfera({ ancho: w, alto: h, tono = 'claro', ciclo = 9000, entrada, flotar, pausada: pausaPedida, style }: Props) {
   const reducido = useReducedMotion();
+  // Quieta si se pide o si su pantalla no está al frente (use-en-pausa).
+  const pausada = useEnPausa(pausaPedida);
   const paleta = paletas[tono];
 
   // Margen alrededor para que el halo exterior no quede cortado.
@@ -174,48 +179,55 @@ export function Esfera({ ancho: w, alto: h, tono = 'claro', ciclo = 9000, entrad
             animationTimingFunction: motion.curvaEntrada,
           },
       ]}>
-      <Animated.View
-        style={
-          flotar &&
-          !reducido && {
-            animationName: flotacion,
-            animationDuration: 8000,
-            animationIterationCount: 'infinite',
-            animationTimingFunction: 'ease-in-out',
-            animationPlayState: pausada ? 'paused' : 'running',
-          }
-        }>
-        <Canvas style={{ width: w + m * 2, height: h + m * 2, margin: -m }}>
-          {/* Halo exterior bajo la esfera. */}
-          <Path path={forma} color="transparent">
-            <Shadow dx={0} dy={34 * s} blur={30 * s} color={paleta.halo} shadowOnly />
-          </Path>
+      {/* Se dibuja cuando la pantalla terminó de entrar (DespuesDeTransicion). */}
+      <DespuesDeTransicion>
+        {(aparicion) => (
+          <Animated.View
+            style={
+              flotar &&
+              !reducido && {
+                animationName: flotacion,
+                animationDuration: 8000,
+                animationIterationCount: 'infinite',
+                animationTimingFunction: 'ease-in-out',
+                animationPlayState: pausada ? 'paused' : 'running',
+              }
+            }>
+            <Canvas style={{ width: w + m * 2, height: h + m * 2, margin: -m }}>
+              <Group opacity={aparicion}>
+                {/* Halo exterior bajo la esfera. */}
+                <Path path={forma} color="transparent">
+                  <Shadow dx={0} dy={34 * s} blur={30 * s} color={paleta.halo} shadowOnly />
+                </Path>
 
-          {/* Cuerpo cromado con luz arriba a la izquierda y volumen por sombras internas. */}
-          <Path path={forma}>
-            <RadialGradient
-              c={vec(m + w * 0.3, m + h * 0.22)}
-              r={w * 1.2}
-              colors={[...paleta.colores]}
-              positions={[...paleta.posiciones]}
-              transform={[{ scaleY: (h * 0.9) / (w * 1.2) }]}
-              origin={vec(m + w * 0.3, m + h * 0.22)}
-            />
-            <Shadow dx={-26 * s} dy={-30 * s} blur={25 * s} color={paleta.sombra} inner />
-            <Shadow dx={22 * s} dy={18 * s} blur={15 * s} color={paleta.brillo} inner />
-          </Path>
+                {/* Cuerpo cromado con luz arriba a la izquierda y volumen por sombras internas. */}
+                <Path path={forma}>
+                  <RadialGradient
+                    c={vec(m + w * 0.3, m + h * 0.22)}
+                    r={w * 1.2}
+                    colors={[...paleta.colores]}
+                    positions={[...paleta.posiciones]}
+                    transform={[{ scaleY: (h * 0.9) / (w * 1.2) }]}
+                    origin={vec(m + w * 0.3, m + h * 0.22)}
+                  />
+                  <Shadow dx={-26 * s} dy={-30 * s} blur={25 * s} color={paleta.sombra} inner />
+                  <Shadow dx={22 * s} dy={18 * s} blur={15 * s} color={paleta.brillo} inner />
+                </Path>
 
-          {/* Reflejo tornasol: degradado cónico desenfocado que gira y tiñe la esfera. */}
-          <Group clip={forma} blendMode="color" opacity={paleta.iris}>
-            <Group transform={giroIris} origin={centroIris}>
-              <Oval x={m + w * 0.28} y={m + h * 0.12} width={w * 0.58} height={h * 0.6}>
-                <SweepGradient c={centroIris} colors={IRIS} />
-                <Blur blur={9 * s} />
-              </Oval>
-            </Group>
-          </Group>
-        </Canvas>
-      </Animated.View>
+                {/* Reflejo tornasol: degradado cónico desenfocado que gira y tiñe la esfera. */}
+                <Group clip={forma} blendMode="color" opacity={paleta.iris}>
+                  <Group transform={giroIris} origin={centroIris}>
+                    <Oval x={m + w * 0.28} y={m + h * 0.12} width={w * 0.58} height={h * 0.6}>
+                      <SweepGradient c={centroIris} colors={IRIS} />
+                      <Blur blur={9 * s} />
+                    </Oval>
+                  </Group>
+                </Group>
+              </Group>
+            </Canvas>
+          </Animated.View>
+        )}
+      </DespuesDeTransicion>
     </Animated.View>
   );
 }
