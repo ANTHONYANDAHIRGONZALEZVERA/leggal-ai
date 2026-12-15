@@ -164,49 +164,28 @@ en cada letra. Las búsquedas recientes se guardan solo en el teléfono (hasta
 
 ## Asistente jurídico (módulo `asistente_ia`)
 
-Cada persona ve **solo sus conversaciones** dentro de esa empresa. Con
-**ver** puede leer el historial; para preguntar necesita **editar**.
+**Reemplazado por el contrato de Joel** ([`docs/api/ia.md`](ia.md), PR #67):
+`POST /ia/consultar`, `POST /ia/analizar-documento` y `POST /ia/redactar`, con
+Asistente IA en `editar`. La propuesta anterior (`/assistant/conversations`,
+con el historial en el servidor) se descartó: el backend no guarda el texto de
+las consultas.
 
-### Tipos
-```ts
-TipoConversacion = 'texto' | 'documento' | 'voz' | 'redaccion'
-ConversacionResumen = { id, titulo, ultimo /* inicio de la última respuesta */, tipo, caso: CasoRef | null, actualizadaEn }
-RespuestaIa = {
-  titulo: string | null, texto,
-  datos: { titulo, valor }[],        // tarjetas con lo extraído
-  citas: string[],                   // "Cláusula 4 · pág. 3": de dónde sale
-  acciones: ('crear_actividad' | 'ver_riesgos' | 'redactar_notificacion' | 'comparar')[]
-}
-Mensaje = { id, rol: 'persona' | 'asistente', texto, creadoEn, respuesta: RespuestaIa | null }
-Conversacion = Omit<ConversacionResumen, 'ultimo'> & { documento: DocumentoResumen | null, mensajes: Mensaje[] }
-```
+Cómo lo usa la app:
+- **El historial vive en el teléfono** (`features/asistente/historial-local.ts`):
+  separado por persona y empresa (`usuario:tid`), como mucho 50 conversaciones
+  de 100 mensajes, en un archivo de la carpeta privada de la app. Se borra al
+  cerrar sesión. En cada consulta viajan los últimos 20 mensajes en `historial`.
+- **Contexto**: desde un caso o un documento, la app manda sus datos en
+  `contexto` (`features/asistente/contexto.ts`), hasta 20 000 caracteres.
+- **Redactar escrito** guarda el borrador (editable) en el mismo historial, con
+  tipo `redaccion`. **Analizar documento** no se guarda: llevaría el texto
+  completo del documento al teléfono.
+- Hoy el análisis recibe el texto pegado. Pasar un PDF o una foto a texto llega
+  con el backend de documentos.
+- Las peticiones de IA esperan hasta 75 s (el servidor corta a los 60 s) y
+  nunca se reintentan solas: cuentan para el límite por minuto.
+- La `advertenciaLegal` del servidor se muestra siempre.
 
-### Rutas
-| Ruta | Permiso | Respuesta |
-|---|---|---|
-| `GET /assistant/conversations` | ver | `{ conversaciones: ConversacionResumen[] }`, lo más nuevo primero. Sin las vacías |
-| `POST /assistant/conversations` | editar | **201** `Conversacion` vacía. Cuerpo `{ casoId, documentoId }`; si alguno no existe, `400` |
-| `GET /assistant/conversations/:id` | ver | `Conversacion`. Si no es de esa persona, `404` |
-| `POST /assistant/conversations/:id/messages` | editar | `{ mensajes: [pregunta, respuesta], conversacion: ConversacionResumen }` |
-
-Detalles:
-- Con `documentoId`, la conversación toma también el caso del documento y es
-  de tipo `documento`.
-- La primera pregunta pasa a ser el título (hasta 60 caracteres).
-- Si la respuesta es un borrador de escrito, el tipo pasa a `redaccion`.
-- La pregunta lleva de 1 a 2000 caracteres. Si no, responde `400`
-  (`campos.texto`).
-- La respuesta llega entera, sin streaming por ahora. Si luego se hace
-  streaming (SSE), se cambia esta ruta y la pantalla ya muestra "El asistente
-  está escribiendo…".
-- La app muestra siempre *"Respuesta de apoyo generada por IA. Requiere
-  revisión del abogado responsable."* debajo de cada respuesta.
-- Las acciones son botones. `crear_actividad` abre "Nueva actividad" con el
-  caso. Las demás envían una pregunta fija.
-
-### Lo que la API simulada no hace
-La API simulada no tiene modelo de IA: responde con reglas por palabras
-clave, usando los datos reales de la empresa. Por ejemplo, para "audiencias
-de esta semana" lista la agenda de los próximos 7 días. El backend decide
-qué modelo usar y cómo armar `datos` y `citas`. La app solo necesita esta
-forma de respuesta.
+La API simulada (`mock-asistente.ts`) sigue el mismo contrato: valida campos
+estrictos y topes, exige el permiso, responde siempre igual a la misma entrada
+y nunca repite lo recibido.

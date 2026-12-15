@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
@@ -10,28 +10,54 @@ import { BotonVolver } from '@/components/boton-volver';
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
-import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { avisarFallo } from '@/features/administracion/use-acciones';
-import { CLAVES_ASISTENTE, consultarConversacion, crearConversacion, enviarMensaje } from '@/features/asistente/api';
-import type { AccionSugerida, Conversacion, Mensaje } from '@/features/asistente/contrato';
-import { AVISO_VOZ, Burbuja, PREGUNTA_ACCION } from '@/features/asistente/piezas';
+import { consultarIa } from '@/features/asistente/api';
+import { armarContexto } from '@/features/asistente/contexto';
+import { MAXIMOS_IA, type Conversacion, type Mensaje } from '@/features/asistente/contrato';
+import {
+  historialParaEnviar,
+  idLocal,
+  tituloDe,
+  useConversaciones,
+  useCuentaAsistente,
+  useHistorialAsistente,
+} from '@/features/asistente/historial-local';
+import { AVISO_VOZ, Burbuja } from '@/features/asistente/piezas';
+import { CLAVES_CASOS, consultarCaso } from '@/features/casos/api';
+import { CLAVES_DOCUMENTOS, consultarDocumento } from '@/features/documentos/api';
 import { InsigniaArchivo } from '@/features/documentos/piezas';
 import { avisar } from '@/services/avisos';
 import { colors, fontFamily, gradients, spacing, type } from '@/theme';
 
-const volver = () => (router.canGoBack() ? router.back() : router.replace('/inicio'));
-
 /** Ideas para empezar, según de qué se está hablando. */
-function sugerencias(c: Conversacion | undefined) {
-  if (c?.documento) return ['Resume el documento y extrae las fechas clave', '¿Qué riesgos ves?', 'Redacta una notificación'];
-  if (c?.caso) return ['¿Qué plazos tiene este caso?', 'Resume el caso', 'Redacta una notificación'];
-  return ['¿Qué audiencias tengo esta semana?', 'Redacta una notificación', '¿Qué puedes hacer?'];
+function sugerencias(c: Conversacion) {
+  if (c.documento) return ['Resume el documento y sus fechas clave', '¿Qué riesgos ves?', '¿Qué debería revisar primero?'];
+  if (c.caso) return ['¿Qué plazos debo vigilar en este caso?', 'Resume el caso', '¿Qué pruebas conviene reunir?'];
+  return [
+    '¿Cuál es el plazo para apelar una sentencia civil?',
+    '¿Qué requisitos tiene una demanda de alimentos?',
+    '¿Qué puedes hacer?',
+  ];
 }
 
-// "Asistente jurídico" (diseño Chat). Con ?id= retoma una conversación del
-// historial; si no, crea una nueva con el contexto que llegue (?casoId=,
-// ?documentoId=) y, con ?pregunta=, la envía sola. La respuesta llega entera
-// (sin streaming por ahora) y siempre con el aviso de que requiere revisión.
+const nueva = (casoId?: string, documentoId?: string): Conversacion => ({
+  id: idLocal('chat'),
+  titulo: 'Nueva conversación',
+  tipo: documentoId ? 'documento' : 'texto',
+  caso: null,
+  documento: null,
+  actualizadaEn: new Date().toISOString(),
+  mensajes: [],
+  redaccion: null,
+  // Las referencias se completan cuando llegan el caso o el documento.
+  ...(casoId && { caso: { id: casoId, numero: '', titulo: '' } }),
+  ...(documentoId && { documento: { id: documentoId, nombre: '', tipo: 'pdf' as const, paginas: null } }),
+});
+
+// "Asistente jurídico" (diseño Chat), con /ia/consultar (docs/api/ia.md). El
+// servidor no guarda nada: la conversación vive en el teléfono y viaja en
+// `historial`. Con ?id= retoma una del historial; con ?casoId= o
+// ?documentoId= manda sus datos como `contexto`; con ?pregunta= la envía sola.
 export default function Chat() {
   const { id, casoId, documentoId, pregunta } = useLocalSearchParams<{
     id?: string;
@@ -39,104 +65,117 @@ export default function Chat() {
     documentoId?: string;
     pregunta?: string;
   }>();
-  const cliente = useQueryClient();
-  const crear = useMutation({
-    mutationFn: () => crearConversacion({ casoId: casoId ?? null, documentoId: documentoId ?? null }),
-    onSuccess: (c) => cliente.setQueryData(CLAVES_ASISTENTE.una(c.id), c),
-  });
-  useEffect(() => {
-    if (!id) crear.mutate();
-    // Una sola vez al abrir.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const conversacionId = id ?? crear.data?.id;
-  const consulta = useQuery({
-    queryKey: CLAVES_ASISTENTE.una(conversacionId ?? ''),
-    queryFn: () => consultarConversacion(conversacionId!),
-    enabled: !!conversacionId,
-  });
-  const estado = usePantallaDeEstado(
-    crear.isError
-      ? { data: undefined, isError: true, error: crear.error, isFetching: crear.isPending, refetch: () => crear.mutate() }
-      : consulta,
-    {
-      onVolver: volver,
-    },
-  );
-  if (estado) return estado;
-  return <Conversar conversacion={consulta.data} preguntaInicial={id ? undefined : pregunta} />;
+  const guardadas = useConversaciones();
+  // Se fija al abrir: lo que cambie después lo maneja la propia pantalla.
+  const [inicial] = useState(() => guardadas.find((c) => c.id === id) ?? nueva(casoId, documentoId));
+  return <Conversar inicial={inicial} preguntaInicial={id ? undefined : pregunta} />;
 }
 
-function Conversar({ conversacion, preguntaInicial }: { conversacion: Conversacion | undefined; preguntaInicial?: string }) {
+function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; preguntaInicial?: string }) {
   const { top, bottom } = useSafeAreaInsets();
-  const cliente = useQueryClient();
+  const cuenta = useCuentaAsistente();
+  const guardar = useHistorialAsistente((s) => s.guardar);
+  const [conversacion, setConversacion] = useState(inicial);
   const [texto, setTexto] = useState('');
   const lista = useRef<FlatList<Mensaje>>(null);
   const enviada = useRef(false);
 
+  // Los datos del caso o del documento van como contexto. Si no se pueden
+  // leer (sin permiso, sin red), se pregunta igual, sin ellos.
+  const casoId = conversacion.caso?.id;
+  const documentoId = conversacion.documento?.id;
+  const caso = useQuery({
+    queryKey: CLAVES_CASOS.uno(casoId ?? ''),
+    queryFn: () => consultarCaso(casoId!),
+    enabled: !!casoId,
+    meta: { accesoPropio: true },
+  });
+  const documento = useQuery({
+    queryKey: CLAVES_DOCUMENTOS.uno(documentoId ?? ''),
+    queryFn: () => consultarDocumento(documentoId!),
+    enabled: !!documentoId,
+    meta: { accesoPropio: true },
+  });
+  const cargandoContexto =
+    (!!casoId && caso.isPending && !caso.isError) || (!!documentoId && documento.isPending && !documento.isError);
+
+  // Cómo se llaman el caso y el documento, en cuanto llegan (se guardan así en el historial).
+  const c = caso.data;
+  const d = documento.data;
+  const refs = {
+    caso: c ? { id: c.id, numero: c.numero, titulo: c.titulo } : (d?.caso ?? conversacion.caso),
+    documento: d ? { id: d.id, nombre: d.nombre, tipo: d.tipo, paginas: d.paginas } : conversacion.documento,
+  };
+
   const enviar = useMutation({
-    mutationFn: (pregunta: string) => enviarMensaje(conversacion!.id, pregunta),
-    onMutate: (pregunta) => {
+    mutationFn: ({ pregunta, antes }: { pregunta: string; antes: Conversacion }) =>
+      consultarIa({
+        consulta: pregunta,
+        contexto: armarContexto(caso.data, documento.data),
+        ...(antes.mensajes.length > 0 && { historial: historialParaEnviar(antes) }),
+      }),
+    onMutate: ({ pregunta, antes }) => {
       // La pregunta aparece enseguida; la respuesta, cuando llega.
-      const provisional: Mensaje = {
-        id: `local-${Date.now()}`,
+      const mia: Mensaje = {
+        id: idLocal('msg'),
         rol: 'persona',
         texto: pregunta,
         creadoEn: new Date().toISOString(),
-        respuesta: null,
+        advertencia: null,
       };
-      cliente.setQueryData<Conversacion>(
-        CLAVES_ASISTENTE.una(conversacion!.id),
-        (c) => c && { ...c, mensajes: [...c.mensajes, provisional] },
-      );
+      setConversacion({ ...antes, mensajes: [...antes.mensajes, mia] });
       setTexto('');
-      return { provisional, pregunta };
+      return { mia };
     },
-    onSuccess: ({ mensajes, conversacion: resumen }, _p, ctx) => {
-      cliente.setQueryData<Conversacion>(
-        CLAVES_ASISTENTE.una(resumen.id),
-        (c) =>
-          c && {
-            ...c,
-            titulo: resumen.titulo,
-            tipo: resumen.tipo,
-            mensajes: [...c.mensajes.filter((m) => m.id !== ctx?.provisional.id), ...mensajes],
-          },
-      );
-      void cliente.invalidateQueries({ queryKey: CLAVES_ASISTENTE.lista });
+    onSuccess: (r, { pregunta, antes }, ctx) => {
+      const ahora = new Date().toISOString();
+      const respuesta: Mensaje = {
+        id: idLocal('msg'),
+        rol: 'asistente',
+        texto: r.respuesta,
+        creadoEn: ahora,
+        advertencia: r.advertenciaLegal,
+      };
+      const final: Conversacion = {
+        ...antes,
+        // TanStack Query llama al onSuccess del último render: refs ya trae lo que llegó.
+        ...refs,
+        titulo: antes.mensajes.length ? antes.titulo : tituloDe(pregunta),
+        actualizadaEn: ahora,
+        mensajes: [...antes.mensajes, ctx!.mia, respuesta],
+      };
+      setConversacion(final);
+      if (cuenta) guardar(cuenta, final);
     },
-    onError: (error, _p, ctx) => {
-      cliente.setQueryData<Conversacion>(
-        CLAVES_ASISTENTE.una(conversacion!.id),
-        (c) => c && { ...c, mensajes: c.mensajes.filter((m) => m.id !== ctx?.provisional.id) },
-      );
+    onError: (error, { pregunta, antes }) => {
+      setConversacion(antes);
       // Lo escrito no se pierde.
-      if (ctx) setTexto(ctx.pregunta);
+      setTexto(pregunta);
       avisarFallo(error);
     },
   });
 
-  useEffect(() => {
-    if (conversacion && preguntaInicial && !enviada.current) {
-      enviada.current = true;
-      enviar.mutate(preguntaInicial);
-    }
-  }, [conversacion, preguntaInicial, enviar]);
-
+  const listo = !cargandoContexto && !enviar.isPending;
   const preguntar = (t: string) => {
     const limpio = t.trim();
-    if (!limpio || !conversacion || enviar.isPending) return;
-    enviar.mutate(limpio);
-  };
-  const alAccion = (a: AccionSugerida) => {
-    if (a === 'crear_actividad')
-      router.push({ pathname: '/actividad/nueva', params: conversacion?.caso ? { casoId: conversacion.caso.id } : {} });
-    else preguntar(PREGUNTA_ACCION[a]);
+    if (!limpio || !listo) return;
+    enviar.mutate({ pregunta: limpio, antes: conversacion });
   };
 
-  const caso = conversacion?.caso;
-  const contexto = caso ? `Contexto: Proceso ${caso.numero} · ${caso.titulo}` : 'Contexto: general';
-  const mensajes = conversacion?.mensajes ?? [];
+  useEffect(() => {
+    if (preguntaInicial && !cargandoContexto && !enviada.current) {
+      enviada.current = true;
+      preguntar(preguntaInicial);
+    }
+  });
+
+  const { caso: ref, documento: doc } = refs;
+  const { mensajes } = conversacion;
+  const contexto = ref?.numero
+    ? `Contexto: Proceso ${ref.numero} · ${ref.titulo}`
+    : ref
+      ? 'Contexto: cargando el caso…'
+      : 'Contexto: general';
 
   return (
     <KeyboardAvoidingView
@@ -168,13 +207,13 @@ function Conversar({ conversacion, preguntaInicial }: { conversacion: Conversaci
         ref={lista}
         data={mensajes}
         keyExtractor={(m) => m.id}
-        renderItem={({ item }) => <Burbuja mensaje={item} onAccion={alAccion} />}
+        renderItem={({ item }) => <Burbuja mensaje={item} />}
         onContentSizeChange={() => mensajes.length > 0 && lista.current?.scrollToEnd({ animated: true })}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         contentContainerStyle={{ gap: 12, padding: spacing.md }}
         ListHeaderComponent={
-          conversacion?.documento ? (
+          doc?.nombre ? (
             <View
               style={{
                 flexDirection: 'row',
@@ -184,18 +223,18 @@ function Conversar({ conversacion, preguntaInicial }: { conversacion: Conversaci
                 borderRadius: 16,
                 backgroundColor: colors.superficie,
               }}>
-              <InsigniaArchivo tipo={conversacion.documento.tipo} tamano={36} />
+              <InsigniaArchivo tipo={doc.tipo} tamano={36} />
               <View style={{ flex: 1 }}>
                 <Texto variante="cuerpo" numberOfLines={1} style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
-                  {conversacion.documento.nombre}
+                  {doc.nombre}
                 </Texto>
-                {conversacion.documento.paginas && <Texto variante="nota">{conversacion.documento.paginas} páginas</Texto>}
+                {doc.paginas && <Texto variante="nota">{doc.paginas} páginas</Texto>}
               </View>
             </View>
           ) : undefined
         }
         ListEmptyComponent={
-          conversacion && !enviar.isPending ? (
+          !enviar.isPending ? (
             <View style={{ gap: 8, paddingTop: spacing.lg }}>
               <Texto variante="nota" style={{ textAlign: 'center', paddingBottom: 4 }}>
                 ¿En qué te ayudo?
@@ -203,6 +242,7 @@ function Conversar({ conversacion, preguntaInicial }: { conversacion: Conversaci
               {sugerencias(conversacion).map((s) => (
                 <Presionable
                   key={s}
+                  disabled={!listo}
                   onPress={() => preguntar(s)}
                   style={{ padding: 12, borderRadius: 14, backgroundColor: colors.superficie }}>
                   <Texto variante="cuerpo" style={{ fontSize: 14 }}>
@@ -210,6 +250,14 @@ function Conversar({ conversacion, preguntaInicial }: { conversacion: Conversaci
                   </Texto>
                 </Presionable>
               ))}
+              <View style={{ flexDirection: 'row', gap: 8, paddingTop: 4 }}>
+                <Herramienta
+                  titulo="Redactar un escrito"
+                  icono="lapiz"
+                  onPress={() => router.push({ pathname: '/redactar', params: ref ? { casoId: ref.id } : {} })}
+                />
+                <Herramienta titulo="Analizar un documento" icono="documento" onPress={() => router.push('/analizar')} />
+              </View>
             </View>
           ) : undefined
         }
@@ -245,20 +293,19 @@ function Conversar({ conversacion, preguntaInicial }: { conversacion: Conversaci
           }}>
           <TextInput
             accessibilityLabel="Mensaje"
-            placeholder="Mensaje"
+            placeholder={cargandoContexto ? 'Cargando el contexto…' : 'Mensaje'}
             placeholderTextColor={colors.textoSecundario}
             multiline
-            maxLength={2000}
+            maxLength={MAXIMOS_IA.consulta}
             value={texto}
             onChangeText={setTexto}
-            editable={!!conversacion}
             style={[type.cuerpo, { maxHeight: 120, padding: 0 }]}
           />
         </View>
         {texto.trim() ? (
           <Presionable
             accessibilityLabel="Enviar"
-            disabled={!conversacion || enviar.isPending}
+            disabled={!listo}
             onPress={() => preguntar(texto)}
             style={{
               width: 48,
@@ -267,6 +314,7 @@ function Conversar({ conversacion, preguntaInicial }: { conversacion: Conversaci
               alignItems: 'center',
               justifyContent: 'center',
               backgroundImage: gradients.botonMorado,
+              opacity: listo ? 1 : 0.5,
             }}>
             <Icono nombre="flecha" tamano={18} color={colors.sobreOscuro} />
           </Presionable>
@@ -287,5 +335,26 @@ function Conversar({ conversacion, preguntaInicial }: { conversacion: Conversaci
         )}
       </View>
     </KeyboardAvoidingView>
+  );
+}
+
+function Herramienta({ titulo, icono, onPress }: { titulo: string; icono: 'lapiz' | 'documento'; onPress: () => void }) {
+  return (
+    <Presionable
+      onPress={onPress}
+      style={{
+        flex: 1,
+        gap: 8,
+        padding: 12,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: colors.borde,
+        backgroundColor: colors.superficie,
+      }}>
+      <Icono nombre={icono} tamano={18} color={colors.tonos.violeta.color} />
+      <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 13 }}>
+        {titulo}
+      </Texto>
+    </Presionable>
   );
 }

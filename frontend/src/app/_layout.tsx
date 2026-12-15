@@ -115,6 +115,8 @@ function Navegacion() {
         <Stack.Screen name="busqueda" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="chat" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="historial-chats" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="redactar" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="analizar" options={{ animation: 'ios_from_right' }} />
       </Stack.Protected>
     </Stack>
   );

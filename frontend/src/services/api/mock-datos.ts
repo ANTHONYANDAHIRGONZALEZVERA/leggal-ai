@@ -1,11 +1,10 @@
 import type { ActividadResumen, PasoPreparacion, Recordatorio } from '@/features/agenda/contrato';
-import type { Mensaje, TipoConversacion } from '@/features/asistente/contrato';
 import type { Caso, PersonaRef } from '@/features/casos/contrato';
 import type { Cliente } from '@/features/clientes/contrato';
 import type { Documento } from '@/features/documentos/contrato';
 
 // Datos de trabajo de cada empresa en la API simulada: casos, clientes,
-// documentos, actividades y conversaciones con el asistente. Viven juntos
+// documentos y actividades (el historial del asistente vive en el teléfono). Juntos
 // porque se cruzan (el próximo plazo de un caso sale de su agenda; una
 // búsqueda mira todo). ACCONS arranca con los del diseño; las demás, vacías.
 
@@ -23,28 +22,15 @@ export type ActividadGuardada = Omit<ActividadResumen, 'caso'> & {
   documentoIds: string[];
   creadoEn: string;
 };
-export type ConversacionGuardada = {
-  id: string;
-  usuarioId: string;
-  titulo: string;
-  tipo: TipoConversacion;
-  casoId: string | null;
-  documentoId: string | null;
-  actualizadaEn: string;
-  mensajes: Mensaje[];
-};
-
 type Almacen = {
   casos: CasoGuardado[];
   clientes: ClienteGuardado[];
   documentos: DocumentoGuardado[];
   actividades: ActividadGuardada[];
-  conversaciones: ConversacionGuardada[];
 };
 
 export const ACCONS = 'emp-accons';
 const DIA = 24 * 60 * 60 * 1000;
-const MINUTO = 60_000;
 
 let empresas = new Map<string, Almacen>();
 let contador = 0;
@@ -53,7 +39,7 @@ let contador = 0;
 export function datosDe(empresaId: string): Almacen {
   let datos = empresas.get(empresaId);
   if (!datos) {
-    datos = { casos: [], clientes: [], documentos: [], actividades: [], conversaciones: [] };
+    datos = { casos: [], clientes: [], documentos: [], actividades: [] };
     empresas.set(empresaId, datos);
   }
   return datos;
@@ -426,62 +412,7 @@ function datosAccons(): Almacen {
     }),
   ];
 
-  const ia = (
-    id: string,
-    dias: number,
-    pregunta: string,
-    respuesta: string,
-    extra: Partial<ConversacionGuardada> = {},
-  ): ConversacionGuardada => {
-    const cuando = new Date(Date.now() - dias * DIA).toISOString();
-    return {
-      id,
-      usuarioId: 'usr-demo',
-      titulo: pregunta,
-      tipo: 'texto',
-      casoId: null,
-      documentoId: null,
-      actualizadaEn: cuando,
-      mensajes: [
-        { id: `${id}-1`, rol: 'persona', texto: pregunta, creadoEn: cuando, respuesta: null },
-        {
-          id: `${id}-2`,
-          rol: 'asistente',
-          texto: respuesta,
-          creadoEn: new Date(Date.parse(cuando) + MINUTO).toISOString(),
-          respuesta: { titulo: null, texto: respuesta, datos: [], citas: [], acciones: [] },
-        },
-      ],
-      ...extra,
-    };
-  };
-  const conversaciones = [
-    ia('con-1', 0.05, 'Resumen del contrato de arrendamiento', 'Fechas clave, plazo y aviso previo extraídos del contrato.', {
-      tipo: 'documento',
-      casoId: 'cas-0138',
-      documentoId: 'doc-7',
-    }),
-    ia('con-2', 0.2, '¿Qué audiencias tengo esta semana?', 'Tienes una audiencia y dos plazos pendientes esta semana.', {
-      tipo: 'voz',
-    }),
-    ia(
-      'con-3',
-      3,
-      'Riesgos en cláusulas de terminación',
-      'Se identificaron dos cláusulas a revisar: la penalidad y el aviso previo.',
-      { tipo: 'documento', casoId: 'cas-0138', documentoId: 'doc-7' },
-    ),
-    ia('con-4', 4, 'Borrador de contestación a la demanda', 'Borrador enviado a revisión del abogado responsable.', {
-      tipo: 'redaccion',
-      casoId: 'cas-0142',
-    }),
-    ia('con-5', 12, 'Partes del proceso laboral', 'Actor, demandado y terceros vinculados al proceso 0142.', {
-      tipo: 'voz',
-      casoId: 'cas-0142',
-    }),
-  ];
-
-  return { casos, clientes, documentos, actividades, conversaciones };
+  return { casos, clientes, documentos, actividades };
 }
 
 export function reiniciarDatos() {

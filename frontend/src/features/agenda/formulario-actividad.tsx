@@ -44,10 +44,16 @@ function fechaInicial(fecha?: string) {
   return d;
 }
 
-type Props = { actual?: Actividad; fecha?: string; casoInicial?: string };
+type Props = {
+  actual?: Actividad;
+  fecha?: string;
+  casoInicial?: string;
+  /** Para agendar algo que ya tiene nombre (una fecha clave del análisis con IA). */
+  tituloInicial?: string;
+};
 
 // "Nueva actividad" / "Editar actividad" (diseño ActividadForm).
-export function FormularioActividad({ actual, fecha, casoInicial }: Props) {
+export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial }: Props) {
   const { top, bottom } = useSafeAreaInsets();
   const cliente = useQueryClient();
   const yo = useSesion((s) => s.usuario?.id);
@@ -70,7 +76,7 @@ export function FormularioActividad({ actual, fecha, casoInicial }: Props) {
     resolver: zodResolver(esquemaActividad),
     defaultValues: {
       tipo: actual?.tipo ?? 'tarea',
-      titulo: actual?.titulo ?? '',
+      titulo: actual?.titulo ?? tituloInicial?.slice(0, 120) ?? '',
       fecha: actual ? new Date(actual.fecha) : fechaInicial(fecha),
       lugar: actual?.lugar ?? '',
       casoId: actual ? (actual.caso?.id ?? null) : (casoInicial ?? null),

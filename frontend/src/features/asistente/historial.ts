@@ -12,7 +12,7 @@ export const TIPOS_CONVERSACION: Record<TipoConversacion, string> = {
 export const FILTROS_HISTORIAL: { titulo: string; tipo: TipoConversacion | null }[] = [
   { titulo: 'Todos', tipo: null },
   { titulo: 'Con documentos', tipo: 'documento' },
-  { titulo: 'Por voz', tipo: 'voz' },
+  { titulo: 'Redacciones', tipo: 'redaccion' },
 ];
 
 const DIA = 24 * 60 * 60 * 1000;

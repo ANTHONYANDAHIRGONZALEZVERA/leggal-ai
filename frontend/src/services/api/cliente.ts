@@ -47,6 +47,8 @@ export type Peticion = {
    * guarda antes de terminar.
    */
   cambiaSesion?: (datos: unknown) => RespuestaSesionApi | null;
+  /** Espera máxima de esta petición, si no es la general (la IA tarda más). */
+  limiteMs?: number;
 };
 
 export const RUTA_REFRESH = RUTAS_AUTH.refresh;
@@ -62,9 +64,9 @@ export function crearClienteApi(o: OpcionesCliente) {
   /** Petición en curso que cambia la sesión (ver `cambiaSesion`). */
   let cambioEnCurso: Promise<unknown> | null = null;
 
-  async function enviar(ruta: string, { metodo = 'GET', cuerpo }: Peticion, token?: string): Promise<Resultado> {
+  async function enviar(ruta: string, { metodo = 'GET', cuerpo, limiteMs }: Peticion, token?: string): Promise<Resultado> {
     const control = new AbortController();
-    const reloj = setTimeout(() => control.abort(), o.limiteMs);
+    const reloj = setTimeout(() => control.abort(), limiteMs ?? o.limiteMs);
     try {
       const respuesta = await o.transporte(o.urlBase + ruta, {
         method: metodo,

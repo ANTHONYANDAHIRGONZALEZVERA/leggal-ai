@@ -48,7 +48,7 @@ workflow deja un comentario con el error.
 | `@expo/ui/community/datetime-picker` | En Android abre un diálogo nativo. `jest.setup.ts` lo cambia por un botón "Confirmar fecha/hora" que devuelve la fecha que la prueba deja en `globalThis.__fechaElegida`. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (523)
+## Pruebas actuales (680)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -202,7 +202,7 @@ Botones del Login que solo existen en desarrollo con la API simulada.
 | Más de 1 min | No vence pronto |
 | No se puede saber | Se usa tal cual |
 
-### Cliente de la API: `src/services/api/__tests__/cliente-test.ts` (34)
+### Cliente de la API: `src/services/api/__tests__/cliente-test.ts` (35)
 `crearClienteApi` (F09), con un transporte falso que registra cada petición.
 Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 `{ tokenRefresco }` y respuesta de sesión completa.
@@ -218,6 +218,7 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Error 500 sin cuerpo | "El servidor tuvo un problema" |
 | Sin red | Código `SIN_CONEXION` |
 | Sin respuesta a tiempo | Corta la espera y da `TIEMPO_AGOTADO` |
+| Espera propia | Una petición puede esperar más que la general (la IA, 75 s); las demás siguen cortando a tiempo |
 | Token vencido | Lo renueva una vez con `{ tokenRefresco }` (sin mandar el token viejo), lo guarda y repite la petición |
 | Vencidos a la vez | Tres peticiones comparten una sola renovación |
 | Renovación rechazada | Cierra la sesión, da `SESION_EXPIRADA` y no repite la petición |
@@ -898,7 +899,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Reglas de documentos | Tipo por MIME o extensión, tamaño legible, filtro |
 | Reglas de agenda | Semana de lunes a domingo, mes de la semana, vencidos y `porDia` (agrupa una vez, por hora y por día local) |
 
-### Búsqueda y Chat IA: `src/features/asistente/__tests__/busqueda-chat-test.tsx` (20)
+### Búsqueda: `src/features/busqueda/__tests__/busqueda-test.tsx` (10)
 | Prueba | Qué asegura |
 |---|---|
 | Buscar | Casos, clientes, documentos y actividades a la vez; resalta lo hallado; abre el resultado y lo guarda en Recientes |
@@ -910,15 +911,32 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | 1 letra | No pide nada al servidor |
 | Espera al escribir | Una sola petición por palabra (300 ms) |
 | Servidor (búsqueda) | Menos de 2 letras es 400; solo busca en lo que su rol puede ver |
-| Chat sin contexto | Ofrece ideas; la respuesta trae su aviso de revisión y queda en el historial |
-| Chat con documento | Lo muestra arriba, envía la pregunta una sola vez y cita sus páginas |
-| Acciones | "Ver riesgos" pregunta; "Crear actividad" abre el formulario con el caso |
-| Escribir | Enviar limpia la caja; el micrófono avisa que la voz llega pronto |
-| Error al enviar | Lo escrito vuelve a la caja |
-| Servidor (asistente) | Solo sus conversaciones; las vacías no salen; 400, 404 y 403 |
-| Historial | Hoy / Esta semana / Antes, filtro Por voz, búsqueda sin tildes, retomar y Nuevo chat |
-| Sin coincidencias | "Ninguna conversación coincide." |
-| Reglas | `resaltar`, `cuando`/`grupoDe` y `agruparHistorial` |
+| Resaltar | Sin importar tildes ni mayúsculas |
+
+### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (20)
+Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del historial es un doble en memoria de `expo-file-system`.
+| Prueba | Qué asegura |
+|---|---|
+| Chat sin contexto | Ideas; la respuesta trae la advertencia legal; se guarda en el teléfono (también en el archivo) con la primera pregunta como título |
+| Chat desde un caso | Manda los datos del caso en `contexto`; desde la segunda pregunta, el `historial` con roles `usuario`/`asistente` |
+| Chat desde un documento | Lo muestra arriba, manda sus datos y envía `?pregunta` una sola vez; queda de tipo documento |
+| Retomar | Una conversación guardada sigue con su historial |
+| Error al enviar | Lo escrito vuelve a la caja y no se guarda nada |
+| Micrófono y herramientas | La voz llega pronto; abre Redactar (con el caso) y Analizar |
+| Tus conversaciones | Hoy / Esta semana / Antes, filtro Redacciones, búsqueda sin tildes; cada una abre en el chat o en Redactar |
+| Separado y borrado | Vacío lo dice; no se ven las de otra empresa; cerrar sesión las borra (también del archivo) |
+| Redactar: formulario | Sin tipo ni instrucciones no gasta una petición; el borrador resalta los [MARCADORES], muestra notas y el aviso; las filas vacías no viajan |
+| Redactar: desde un caso | Llena las partes con el caso; "Más formal" agrega la indicación; editar, exportar (compartir) y retomar desde el historial con lo editado |
+| Analizar | Sin texto no gasta una petición; resumen, partes, riesgo alto, advertencia; "Agendar" abre Nueva actividad con fecha y título; "Analizar otro" |
+| Servidor: validación | Vacíos, largos, `tenantId` en el cuerpo y historial mal formado → 400 con `campos`; más de 20 datos o 50 000 caracteres → 400 |
+| Servidor: respuestas | Igual a la misma entrada, nunca repite lo recibido, siempre con advertencia; sin "editar" en Asistente IA → 403 |
+| Espera de la IA | Las peticiones de IA esperan 75 s |
+| Contexto | Sin caso ni documento no se manda; con caso, sus datos; nunca pasa de 20 000 caracteres |
+| Historial que viaja | Los últimos 20, con los roles del contrato, recortados a 4 000 |
+| Tope del teléfono | 50 conversaciones de 100 mensajes; lo más nuevo primero |
+| Reglas | Título, marcadores, fechas agendables y los formularios (qué viaja) |
+| Cuándo | Hoy, Esta semana (día corto) y Antes (fecha) |
+| Agrupar | Filtra por tipo y texto sin tildes, lo más nuevo primero, sin grupos vacíos |
 
 ### Cambio de cuenta: `src/services/__tests__/cambio-de-cuenta-test.tsx` (2)
 | Prueba | Qué asegura |
@@ -1144,6 +1162,11 @@ Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Ca
 
 - 10 dic 2026 (parpadeo al cambiar de pestaña): quitar `androidWarmup` de los
   íconos (falló 1) y de las ilustraciones (1). Luego se restauró.
+
+- 15 dic 2026 (asistente con el contrato de Joel, #67): no mandar el `historial`
+  (fallaron 2), no borrar el historial al cerrar sesión (1), guardarlo sin
+  separar por empresa (7) y que el servidor simulado acepte `tenantId` u otros
+  campos de más (1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

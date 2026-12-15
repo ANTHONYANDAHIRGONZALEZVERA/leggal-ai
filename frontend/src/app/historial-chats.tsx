@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useDeferredValue, useState } from 'react';
@@ -9,27 +8,22 @@ import { Boton } from '@/components/boton';
 import { CampoBusqueda } from '@/components/campo-busqueda';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
-import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { ChipFiltro, EncabezadoAdmin } from '@/features/administracion/piezas';
-import { CLAVES_ASISTENTE, consultarConversaciones } from '@/features/asistente/api';
 import type { ConversacionResumen, TipoConversacion } from '@/features/asistente/contrato';
 import { agruparHistorial, cuando, FILTROS_HISTORIAL, TIPOS_CONVERSACION } from '@/features/asistente/historial';
+import { resumir, useConversaciones } from '@/features/asistente/historial-local';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
 
-const volver = () => (router.canGoBack() ? router.back() : router.replace('/mas'));
-
 // "Tus conversaciones" (diseño HistorialIA): las de esta persona en esta
-// empresa, por día, con búsqueda y filtro. Tocar una la retoma en el chat.
+// empresa, guardadas en este teléfono (historial-local.ts), por día, con
+// búsqueda y filtro. Tocar una la retoma en el chat o en "Redactar escrito".
 export default function HistorialChats() {
   const { top, bottom } = useSafeAreaInsets();
   const [busqueda, setBusqueda] = useState('');
   const [tipo, setTipo] = useState<TipoConversacion | null>(null);
   const diferida = useDeferredValue(busqueda);
-  const consulta = useQuery({ queryKey: CLAVES_ASISTENTE.lista, queryFn: consultarConversaciones });
-  const estado = usePantallaDeEstado(consulta, { onVolver: volver });
-  if (estado) return estado;
-
-  const grupos = agruparHistorial(consulta.data ?? [], diferida, tipo);
+  const conversaciones = useConversaciones();
+  const grupos = agruparHistorial(conversaciones.map(resumir), diferida, tipo);
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
@@ -52,7 +46,7 @@ export default function HistorialChats() {
       </ScrollView>
 
       <SectionList
-        sections={consulta.data ? grupos : []}
+        sections={grupos}
         keyExtractor={(c) => c.id}
         stickySectionHeadersEnabled={false}
         keyboardShouldPersistTaps="handled"
@@ -67,11 +61,7 @@ export default function HistorialChats() {
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
         ListEmptyComponent={
           <Texto variante="nota" style={{ textAlign: 'center', paddingTop: spacing.xl }}>
-            {!consulta.data
-              ? 'Cargando…'
-              : consulta.data.length === 0
-                ? 'Aún no tienes conversaciones.'
-                : 'Ninguna conversación coincide.'}
+            {conversaciones.length === 0 ? 'Aún no tienes conversaciones.' : 'Ninguna conversación coincide.'}
           </Texto>
         }
       />
@@ -87,7 +77,7 @@ function FilaConversacion({ conversacion: c }: { conversacion: ConversacionResum
   return (
     <Presionable
       accessibilityLabel={`${c.titulo}, ${cuando(c.actualizadaEn)}, ${etiquetas.join(', ')}`}
-      onPress={() => router.push({ pathname: '/chat', params: { id: c.id } })}
+      onPress={() => router.push({ pathname: c.tipo === 'redaccion' ? '/redactar' : '/chat', params: { id: c.id } })}
       style={{ gap: 6, padding: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: colors.superficie }}>
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <Texto variante="cuerpo" numberOfLines={1} style={{ flex: 1, fontFamily: fontFamily.bold, fontSize: 14 }}>

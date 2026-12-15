@@ -1,6 +1,7 @@
 import { api } from '@/services/api';
 import { RUTAS_AUTH, type RespuestaSesionApi, type RespuestaYoApi, type UsuarioApi } from '@/services/api/contrato';
 import { useSesion } from '@/services/sesion';
+import { useHistorialAsistente } from '@/features/asistente/historial-local';
 import { usePreferencias } from '@/services/preferencias';
 
 import type { DatosInicioSesion, DatosRegistro } from './esquemas';
@@ -59,5 +60,7 @@ export async function cerrarSesion() {
     cerrar();
     // Lo buscado puede tener nombres de clientes: no queda para otra cuenta en este teléfono.
     usePreferencias.getState().olvidarBusquedas();
+    // Igual los chats y borradores del asistente: solo viven en este teléfono.
+    useHistorialAsistente.getState().olvidarTodo();
   }
 }

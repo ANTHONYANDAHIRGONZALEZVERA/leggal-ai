@@ -1,197 +1,230 @@
-import { fechaLarga, hora, tituloTipo } from '@/features/agenda/esquemas';
-import type { Conversacion, ConversacionResumen, Mensaje, RespuestaIa } from '@/features/asistente/contrato';
-import type { CasoRef, DocumentoResumen } from '@/features/documentos/contrato';
+import {
+  MAXIMOS_IA,
+  type NivelRiesgo,
+  type RespuestaAnalisis,
+  type RespuestaConsulta,
+  type RespuestaRedaccion,
+} from '@/features/asistente/contrato';
 import { quitarAcentos } from '@/utils/texto';
 
 import { exigirPermiso, negado } from './mock-administracion';
-import { datosDe, nuevoId, type ConversacionGuardada } from './mock-datos';
 import type { HerramientasTrabajo } from './mock-trabajo';
 
-// Asistente jurídico en la API simulada (docs/api/docs-agenda-asistente-borrador-frontend.md).
-// No hay modelo de IA: responde con reglas simples, pero con los datos reales
-// de la empresa (agenda, documentos y el caso), para ver las pantallas como
-// serán. Cada persona ve solo sus conversaciones.
+// Asistente de IA en la API simulada, con el contrato de Joel (docs/api/ia.md).
+// Como su ProveedorSimulado: sin modelo, responde siempre igual a la misma
+// entrada y nunca repite el texto recibido. Valida como el servidor (campos
+// estrictos y topes) para que las pantallas vean los mismos errores.
 
 type Cuerpo = Record<string, unknown>;
-type Persona = { id: string; nombre: string; nombreVisible: string | null };
+type Persona = { id: string };
 
-const DIA = 24 * 60 * 60 * 1000;
-const TODAS: RespuestaIa['acciones'] = ['crear_actividad', 'ver_riesgos', 'redactar_notificacion', 'comparar'];
+export const ADVERTENCIA_LEGAL =
+  'Respuesta generada por IA con fines orientativos. No reemplaza el criterio de un abogado: revísala antes de usarla con un cliente o ante una autoridad.';
 
-/** Lo que responde "la IA" según la pregunta y el contexto (caso y documento). */
-function responderIa(texto: string, empresaId: string, c: ConversacionGuardada): RespuestaIa {
-  const d = datosDe(empresaId);
-  const q = quitarAcentos(texto).toLowerCase();
-  const caso = d.casos.find((k) => k.id === c.casoId);
-  const doc = d.documentos.find((x) => x.id === c.documentoId);
-  const citasDoc = doc ? (doc.id === 'doc-7' ? ['Cláusula 4 · pág. 3', 'Cláusula 9 · pág. 7'] : [`${doc.nombre} · pág. 1`]) : [];
-  const vacia = { titulo: null, datos: [], citas: [], acciones: [] };
+/** Tokens aproximados (4 caracteres por token, como el servidor cuando el proveedor no informa). */
+const tokens = (...textos: string[]) => Math.ceil(textos.join('').length / 4);
 
-  if (/riesgo/.test(q)) {
-    return {
-      titulo: 'Riesgos a revisar',
-      texto: doc
-        ? `En "${doc.nombre}" hay dos puntos que conviene revisar antes de actuar.`
-        : 'Para revisar riesgos con precisión, adjunta el documento. Por ahora, estos son los puntos típicos:',
-      datos: [
-        { titulo: 'Penalidad', valor: 'Terminación anticipada con multa' },
-        { titulo: 'Aviso previo', valor: 'Debe ser por escrito y a tiempo' },
-      ],
-      citas: citasDoc,
-      acciones: ['redactar_notificacion', 'crear_actividad'],
-    };
+type Campo = { obligatorio: boolean; maximo: number };
+/** Valida un cuerpo estricto: campos de más (también tenantId), vacíos o largos → 400 con `campos`. */
+function validar(cuerpo: Cuerpo, campos: Record<string, Campo | 'libre'>) {
+  const errores: Record<string, string> = {};
+  for (const clave of Object.keys(cuerpo)) if (!(clave in campos)) errores[clave] = 'Campo no permitido';
+  for (const [clave, regla] of Object.entries(campos)) {
+    if (regla === 'libre') continue;
+    const valor = cuerpo[clave];
+    if (valor === undefined) {
+      if (regla.obligatorio) errores[clave] = 'Es obligatorio';
+      continue;
+    }
+    if (typeof valor !== 'string' || !valor.trim()) errores[clave] = 'Escribe algo';
+    else if (valor.trim().length > regla.maximo) errores[clave] = `Hasta ${regla.maximo} caracteres`;
   }
-  if (/notificac|redact|borrador|escrito/.test(q)) {
-    const destinatario = caso ? (d.clientes.find((k) => k.id === caso.clienteId)?.nombre ?? '[Destinatario]') : '[Destinatario]';
-    return {
-      ...vacia,
-      titulo: 'Borrador',
-      texto: `Señor/a ${destinatario}:\n\nPor medio de la presente le notificamos ${caso ? `respecto del caso N.º ${caso.numero} (${caso.titulo.toLowerCase()})` : 'el asunto indicado'}… [completar].\n\nAtentamente,\n[Abogado responsable]`,
-      acciones: ['crear_actividad'],
-    };
-  }
-  if (/audiencia|plazo|agenda|semana|vence|pendiente/.test(q)) {
-    const ahora = Date.now();
-    const proximas = d.actividades
-      .filter(
-        (a) =>
-          !a.completada &&
-          Date.parse(a.fecha) >= ahora - DIA &&
-          Date.parse(a.fecha) <= ahora + 7 * DIA &&
-          (!caso || a.casoId === caso.id),
-      )
-      .sort((a, b) => a.fecha.localeCompare(b.fecha));
-    const cuenta = (tipo: string) => proximas.filter((a) => a.tipo === tipo).length;
-    return {
-      ...vacia,
-      titulo: 'Tus próximos 7 días',
-      texto:
-        proximas.length === 0
-          ? 'No tienes audiencias ni plazos en los próximos 7 días.'
-          : `Tienes ${cuenta('audiencia')} audiencia(s), ${cuenta('plazo')} plazo(s) y ${proximas.length - cuenta('audiencia') - cuenta('plazo')} otra(s) actividad(es).`,
-      datos: proximas.map((a) => ({
-        titulo: `${tituloTipo(a.tipo)} · ${fechaLarga(a.fecha)} ${hora(a.fecha)}`,
-        valor: a.titulo,
-      })),
-      acciones: ['crear_actividad'],
-    };
-  }
-  if (doc && /resum|extrae|fecha|obligacion|clave|que dice/.test(q)) {
-    return {
-      titulo: 'Resumen generado',
-      texto: doc.resumen ?? `"${doc.nombre}" aún no fue analizado. Analízalo en Docs para que pueda resumirlo.`,
-      datos: doc.datos.map((x) => ({ titulo: x.titulo, valor: x.valor })),
-      citas: citasDoc,
-      acciones: TODAS,
-    };
-  }
-  if (/compar/.test(q)) {
-    return {
-      ...vacia,
-      texto:
-        'Para comparar, abre otro documento del caso y pregúntame desde ahí: te muestro las diferencias cláusula por cláusula.',
-    };
-  }
-  if (caso) {
-    return {
-      ...vacia,
-      titulo: `Caso N.º ${caso.numero}`,
-      texto: `${caso.titulo}. ${caso.descripcion ?? 'Sin descripción todavía.'} ¿Quieres que revise sus plazos, resuma un documento o redacte un escrito?`,
-      acciones: ['crear_actividad', 'redactar_notificacion'],
-    };
-  }
+  return errores;
+}
+
+const NIVELES: { patron: RegExp; descripcion: string; nivel: NivelRiesgo }[] = [
+  {
+    patron: /penalidad|multa|clausula penal/,
+    descripcion: 'Fija una penalidad: revisa su monto y cuándo se cobra.',
+    nivel: 'alto',
+  },
+  {
+    patron: /renovacion automatica|se renovara/,
+    descripcion: 'Se renueva solo: anota la fecha para avisar si no se quiere seguir.',
+    nivel: 'medio',
+  },
+  { patron: /garantia|deposito/, descripcion: 'Menciona una garantía: confirma el monto y cómo se devuelve.', nivel: 'bajo' },
+  {
+    patron: /despido|terminacion unilateral/,
+    descripcion: 'Prevé una terminación unilateral: revisa la indemnización.',
+    nivel: 'alto',
+  },
+];
+
+const ROLES = [
+  'arrendador',
+  'arrendataria',
+  'arrendatario',
+  'arrendadora',
+  'actor',
+  'actora',
+  'demandado',
+  'demandada',
+  'empleador',
+  'trabajador',
+  'trabajadora',
+  'vendedor',
+  'comprador',
+];
+
+function analizar(contenido: string): Omit<RespuestaAnalisis, 'advertenciaLegal' | 'tokensUsados'> {
+  const plano = quitarAcentos(contenido).toLowerCase();
+  const fechas = [...contenido.matchAll(/\b(\d{4})-(\d{2})-(\d{2})\b|\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/g)].map((m) =>
+    m[1] ? `${m[1]}-${m[2]}-${m[3]}` : `${m[6]}-${m[5].padStart(2, '0')}-${m[4].padStart(2, '0')}`,
+  );
+  const partes = ROLES.flatMap((rol) => {
+    const m = new RegExp(`${rol}[a-z]*:?\\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?: [A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){1,3})`, 'i').exec(
+      contenido.normalize('NFC'),
+    );
+    return m ? [{ nombre: m[1], rol }] : [];
+  }).filter((p, i, todas) => todas.findIndex((x) => x.nombre === p.nombre) === i);
+  const riesgos = NIVELES.filter((n) => n.patron.test(plano)).map(({ descripcion, nivel }) => ({ descripcion, nivel }));
+  const palabras = contenido.trim().split(/\s+/).length;
   return {
-    ...vacia,
-    texto:
-      'Puedo resumir documentos, revisar riesgos, decirte tus audiencias y plazos, o redactar un borrador. Pregúntame sobre un caso o adjunta un documento.',
+    resumen: `Documento de ${palabras} palabras${fechas.length ? ` con ${fechas.length} fecha(s)` : ''}${partes.length ? ` y ${partes.length} parte(s) identificada(s)` : ''}.`,
+    partes,
+    fechasClave: [...new Set(fechas)].map((fecha, i) => ({
+      fecha,
+      descripcion: i === 0 ? 'Primera fecha del documento' : 'Fecha mencionada',
+    })),
+    riesgos,
+    recomendaciones: riesgos.length
+      ? ['Revisa con el cliente los puntos marcados antes de firmar o responder.']
+      : ['No se encontraron cláusulas de riesgo típicas; igual revísalo completo.'],
   };
 }
 
-export function crearRutasAsistente(h: HerramientasTrabajo) {
-  const { responder, fallar } = h;
-  const exigir = (persona: Persona, sid: string, nivel: 'ver' | 'editar') =>
-    exigirPermiso(h, persona, sid, 'asistente_ia', nivel);
+function responder(consulta: string, conContexto: boolean, mensajesPrevios: number) {
+  const q = quitarAcentos(consulta).toLowerCase();
+  const base = conContexto ? 'Con los datos del caso que me diste: ' : '';
+  if (/plazo|apelar|apelacion|termino/.test(q))
+    return `${base}los plazos dependen del tipo de proceso. Revisa el COGEP y confirma la fecha de notificación: desde ahí se cuenta.`;
+  if (/riesgo|clausula/.test(q))
+    return `${base}conviene revisar penalidades, renovaciones automáticas y garantías. Analiza el documento para verlas una por una.`;
+  if (/redact|escrito|demanda|notificac/.test(q))
+    return `${base}puedo prepararte un borrador. Usa "Redactar escrito" con el tipo de escrito y los datos de las partes.`;
+  if (mensajesPrevios > 0) return `${base}sigo con lo que veníamos hablando. ¿Quieres que lo resuma o que prepare un borrador?`;
+  return `${base}puedo responder consultas legales, analizar documentos y redactar borradores. ¿Por dónde empezamos?`;
+}
 
-  const casoRef = (empresaId: string, id: string | null): CasoRef | null => {
-    const c = datosDe(empresaId).casos.find((k) => k.id === id);
-    return c ? { id: c.id, numero: c.numero, titulo: c.titulo } : null;
-  };
-  const docRef = (empresaId: string, id: string | null): DocumentoResumen | null => {
-    const x = datosDe(empresaId).documentos.find((k) => k.id === id);
-    if (!x) return null;
-    const { resumen: _r, datos: _d, revisadoPor: _p, revisadoEn: _e, casoId, ...resto } = x;
-    return { ...resto, caso: casoRef(empresaId, casoId) };
-  };
-  const resumen = (c: ConversacionGuardada, empresaId: string): ConversacionResumen => ({
-    id: c.id,
-    titulo: c.titulo,
-    ultimo: c.mensajes.at(-1)?.texto.slice(0, 90) ?? '',
-    tipo: c.tipo,
-    caso: casoRef(empresaId, c.casoId),
-    actualizadaEn: c.actualizadaEn,
-  });
-  const detalle = (c: ConversacionGuardada, empresaId: string): Conversacion => {
-    const { ultimo: _u, ...r } = resumen(c, empresaId);
-    return { ...r, documento: docRef(empresaId, c.documentoId), mensajes: c.mensajes };
-  };
-  const propia = (empresaId: string, persona: Persona, id: unknown) =>
-    datosDe(empresaId).conversaciones.find((c) => c.id === id && c.usuarioId === persona.id);
-  const noExiste = () => fallar(404, 'NO_ENCONTRADO', 'Esa conversación no existe.');
+export function crearRutasAsistente(h: HerramientasTrabajo) {
+  const { fallar } = h;
+  const exigir = (persona: Persona, sid: string) => exigirPermiso(h, persona, sid, 'asistente_ia', 'editar');
+  const invalido = (campos: Record<string, string>) => fallar(400, 'VALIDACION', 'Revisa los datos enviados.', campos);
+  const ok = (datos: unknown) => h.responder(200, datos);
 
   return {
-    'GET /assistant/conversations': (_c: Cuerpo, persona: Persona, sid: string) => {
-      const g = exigir(persona, sid, 'ver');
+    'POST /ia/consultar': (cuerpo: Cuerpo, persona: Persona, sid: string) => {
+      const g = exigir(persona, sid);
       if (negado(g)) return g;
-      const lista = datosDe(g.empresaId)
-        .conversaciones.filter((c) => c.usuarioId === persona.id && c.mensajes.length > 0)
-        .sort((a, b) => b.actualizadaEn.localeCompare(a.actualizadaEn));
-      return responder(200, { conversaciones: lista.map((c) => resumen(c, g.empresaId)) });
+      const errores = validar(cuerpo, {
+        consulta: { obligatorio: true, maximo: MAXIMOS_IA.consulta },
+        contexto: { obligatorio: false, maximo: MAXIMOS_IA.contexto },
+        historial: 'libre',
+      });
+      const historial = cuerpo.historial;
+      if (historial !== undefined) {
+        const valido =
+          Array.isArray(historial) &&
+          historial.length <= MAXIMOS_IA.mensajesHistorial &&
+          historial.every(
+            (m) =>
+              typeof m === 'object' &&
+              m !== null &&
+              Object.keys(m).every((k) => k === 'rol' || k === 'contenido') &&
+              ['usuario', 'asistente'].includes((m as Cuerpo).rol as string) &&
+              typeof (m as Cuerpo).contenido === 'string' &&
+              ((m as Cuerpo).contenido as string).trim().length > 0 &&
+              ((m as Cuerpo).contenido as string).length <= MAXIMOS_IA.mensajeHistorial,
+          );
+        if (!valido) errores.historial = `Hasta ${MAXIMOS_IA.mensajesHistorial} mensajes de usuario o asistente`;
+      }
+      if (Object.keys(errores).length) return invalido(errores);
+      const consulta = (cuerpo.consulta as string).trim();
+      const respuesta = responder(consulta, typeof cuerpo.contexto === 'string', Array.isArray(historial) ? historial.length : 0);
+      return ok({
+        respuesta,
+        advertenciaLegal: ADVERTENCIA_LEGAL,
+        tokensUsados: tokens(consulta, respuesta),
+      } satisfies RespuestaConsulta);
     },
-    'POST /assistant/conversations': ({ casoId, documentoId }: Cuerpo, persona: Persona, sid: string) => {
-      const g = exigir(persona, sid, 'editar');
+    'POST /ia/analizar-documento': (cuerpo: Cuerpo, persona: Persona, sid: string) => {
+      const g = exigir(persona, sid);
       if (negado(g)) return g;
-      const doc = typeof documentoId === 'string' ? datosDe(g.empresaId).documentos.find((x) => x.id === documentoId) : undefined;
-      if (documentoId && !doc) return fallar(400, 'VALIDACION', 'Revisa los datos.', { documentoId: 'Ese documento no existe' });
-      const caso = typeof casoId === 'string' ? casoRef(g.empresaId, casoId) : null;
-      if (casoId && !caso) return fallar(400, 'VALIDACION', 'Revisa los datos.', { casoId: 'Ese caso no existe' });
-      const nueva: ConversacionGuardada = {
-        id: nuevoId('con'),
-        usuarioId: persona.id,
-        titulo: 'Nueva conversación',
-        tipo: doc ? 'documento' : 'texto',
-        casoId: caso?.id ?? doc?.casoId ?? null,
-        documentoId: doc?.id ?? null,
-        actualizadaEn: new Date().toISOString(),
-        mensajes: [],
-      };
-      datosDe(g.empresaId).conversaciones.push(nueva);
-      return responder(201, detalle(nueva, g.empresaId));
+      const errores = validar(cuerpo, {
+        titulo: { obligatorio: false, maximo: MAXIMOS_IA.titulo },
+        tipoDocumento: { obligatorio: false, maximo: MAXIMOS_IA.tipo },
+        contenido: { obligatorio: true, maximo: MAXIMOS_IA.documento },
+      });
+      if (Object.keys(errores).length) return invalido(errores);
+      const contenido = cuerpo.contenido as string;
+      const resultado = analizar(contenido);
+      return ok({
+        ...resultado,
+        advertenciaLegal: ADVERTENCIA_LEGAL,
+        tokensUsados: tokens(contenido, resultado.resumen),
+      } satisfies RespuestaAnalisis);
     },
-    'GET /assistant/conversations/:id': ({ id }: Cuerpo, persona: Persona, sid: string) => {
-      const g = exigir(persona, sid, 'ver');
+    'POST /ia/redactar': (cuerpo: Cuerpo, persona: Persona, sid: string) => {
+      const g = exigir(persona, sid);
       if (negado(g)) return g;
-      const c = propia(g.empresaId, persona, id);
-      return c ? responder(200, detalle(c, g.empresaId)) : noExiste();
-    },
-    'POST /assistant/conversations/:id/messages': ({ id, texto }: Cuerpo, persona: Persona, sid: string) => {
-      const g = exigir(persona, sid, 'editar');
-      if (negado(g)) return g;
-      const c = propia(g.empresaId, persona, id);
-      if (!c) return noExiste();
-      const pregunta = typeof texto === 'string' ? texto.trim() : '';
-      if (!pregunta || pregunta.length > 2000)
-        return fallar(400, 'VALIDACION', 'Escribe tu pregunta.', { texto: 'Escribe tu pregunta (hasta 2000 caracteres)' });
-      const ahora = new Date().toISOString();
-      const respuesta = responderIa(pregunta, g.empresaId, c);
-      const mensajes: [Mensaje, Mensaje] = [
-        { id: nuevoId('msg'), rol: 'persona', texto: pregunta, creadoEn: ahora, respuesta: null },
-        { id: nuevoId('msg'), rol: 'asistente', texto: respuesta.texto, creadoEn: ahora, respuesta },
-      ];
-      if (c.mensajes.length === 0) c.titulo = pregunta.length > 60 ? `${pregunta.slice(0, 57)}…` : pregunta;
-      if (respuesta.titulo === 'Borrador') c.tipo = 'redaccion';
-      c.mensajes.push(...mensajes);
-      c.actualizadaEn = ahora;
-      return responder(200, { mensajes, conversacion: resumen(c, g.empresaId) });
+      const errores = validar(cuerpo, {
+        tipoEscrito: { obligatorio: true, maximo: MAXIMOS_IA.tipo },
+        jurisdiccion: { obligatorio: false, maximo: MAXIMOS_IA.tipo },
+        instrucciones: { obligatorio: true, maximo: MAXIMOS_IA.instrucciones },
+        datosPartes: 'libre',
+      });
+      const partes = cuerpo.datosPartes;
+      if (partes !== undefined) {
+        const valido =
+          typeof partes === 'object' &&
+          partes !== null &&
+          !Array.isArray(partes) &&
+          Object.keys(partes).length <= MAXIMOS_IA.datosPartes &&
+          Object.entries(partes).every(
+            ([k, v]) =>
+              k.trim().length > 0 &&
+              k.length <= MAXIMOS_IA.claveParte &&
+              typeof v === 'string' &&
+              v.length <= MAXIMOS_IA.valorParte,
+          );
+        if (!valido) errores.datosPartes = `Hasta ${MAXIMOS_IA.datosPartes} datos`;
+      }
+      if (Object.keys(errores).length) return invalido(errores);
+      const tipo = (cuerpo.tipoEscrito as string).trim();
+      const jurisdiccion = typeof cuerpo.jurisdiccion === 'string' ? cuerpo.jurisdiccion.trim() : 'Ecuador';
+      const datos = (partes ?? {}) as Record<string, string>;
+      const nombres = Object.entries(datos).filter(([, v]) => v.trim());
+      const comparece = nombres.length ? nombres.map(([k, v]) => `${v} (${k})`).join(', ') : '[NOMBRE DEL COMPARECIENTE]';
+      const borrador = [
+        `SEÑOR JUEZ DE LA UNIDAD JUDICIAL DE [CIUDAD] (${jurisdiccion.toUpperCase()})`,
+        '',
+        `${comparece}, dentro del proceso N.º [N.º DE PROCESO], comparezco y presento ${tipo.toLowerCase()} en los siguientes términos:`,
+        '',
+        'Primero. [HECHOS PRINCIPALES SEGÚN LAS INSTRUCCIONES].',
+        'Segundo. Fundamento mi pedido en las normas aplicables de la legislación ecuatoriana.',
+        '',
+        'Pido que se acepte este escrito y se dé el trámite correspondiente.',
+        '',
+        'Firma: [NOMBRE DEL ABOGADO], matrícula [N.º DE MATRÍCULA]',
+      ].join('\n');
+      const marcadores = [...new Set(borrador.match(/\[[^\]]+\]/g) ?? [])];
+      return ok({
+        borrador,
+        notasRevision: marcadores.map((m) => `Completar ${m}`),
+        advertenciaLegal: ADVERTENCIA_LEGAL,
+        tokensUsados: tokens(cuerpo.instrucciones as string, borrador),
+      } satisfies RespuestaRedaccion);
     },
   };
 }

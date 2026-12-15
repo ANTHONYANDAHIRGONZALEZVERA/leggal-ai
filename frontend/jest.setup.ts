@@ -65,6 +65,31 @@ jest.mock('expo-secure-store', () => {
   };
 });
 
+// Los archivos de la app (historial del asistente) no existen en Jest: cada
+// archivo es una entrada en memoria. Las pruebas los ven con __archivos.
+jest.mock('expo-file-system', () => {
+  const archivos = new Map<string, string>();
+  class File {
+    uri: string;
+    constructor(...partes: (string | { uri: string })[]) {
+      this.uri = partes.map((p) => (typeof p === 'string' ? p : p.uri)).join('/');
+    }
+    get exists() {
+      return archivos.has(this.uri);
+    }
+    async text() {
+      return archivos.get(this.uri) ?? '';
+    }
+    async write(contenido: string) {
+      archivos.set(this.uri, contenido);
+    }
+    delete() {
+      archivos.delete(this.uri);
+    }
+  }
+  return { File, Paths: { document: { uri: 'documentos' } }, __archivos: archivos };
+});
+
 // @expo/ui dibuja vistas nativas (SwiftUI / Compose) que en Jest quedan como
 // cajas vacías sin texto. Se reemplaza por equivalentes simples: la hoja
 // muestra su contenido solo si está abierta y los botones se pueden tocar.
