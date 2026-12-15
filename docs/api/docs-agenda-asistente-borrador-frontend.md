@@ -189,3 +189,50 @@ Cómo lo usa la app:
 La API simulada (`mock-asistente.ts`) sigue el mismo contrato: valida campos
 estrictos y topes, exige el permiso, responde siempre igual a la misma entrada
 y nunca repite lo recibido.
+
+### Pedidos al backend para el asistente (Joel)
+
+Dos cosas que la app ya necesita y que el contrato de `docs/api/ia.md` todavía
+no tiene. La API simulada ya sigue lo propuesto, así que la app funciona en
+desarrollo; con el servidor real, estas dos rutas responderán 404 hasta que
+existan. Se puede cambiar la forma: lo importante es lo que resuelven.
+
+#### 1. Consulta por voz: `POST /ia/transcribir` (lo usa la pantalla Voz)
+
+La persona habla, la app graba (m4a, como mucho 60 s) y necesita el texto
+para preguntar con `/ia/consultar`. La respuesta se lee en voz alta en el
+propio teléfono (`expo-speech`): eso no necesita nada del servidor.
+
+- Permiso: Asistente IA en `editar`, como las otras tres.
+- Cuerpo (JSON, estricto; campos de más → 400 como en las demás):
+
+  ```json
+  { "audio": "<m4a en base64>", "formato": "m4a", "duracionMs": 8200 }
+  ```
+
+  Un minuto de audio pesa ~0,5 MB (~0,7 MB en base64): el límite del cuerpo
+  de Nest tiene que subir solo para esta ruta. Si prefieres `multipart/form-data`
+  (campo `audio`), avisa y lo cambio en la app.
+- Respuesta 200: `{ "texto": "¿Qué audiencias tengo esta semana…?" }`.
+- Errores: 400 `VALIDACION` (audio vacío o que no es base64, formato distinto
+  de m4a, `duracionMs` mayor a 60 000); 429, 502 y 503 como el resto de `/ia`.
+- Igual que con las consultas: no guardar el audio ni el texto.
+
+#### 2. Adjuntar un archivo en el chat (el clip de la barra)
+
+El clip del chat debería dejar subir un PDF, una foto o un DOCX. Hoy abre
+"Analizar documento", donde hay que **pegar el texto**, porque
+`/ia/analizar-documento` solo recibe `contenido` en texto. Sacar el texto en el
+teléfono funciona mal con fotos y escaneos, por eso proponemos que lo haga el
+servidor. Dos caminos, a elección del backend:
+
+- **A. Reusar Documentos**: el archivo se sube con el flujo de 3 pasos del
+  módulo `documentos` y la IA recibe su id: `POST /ia/analizar-documento` con
+  `{ "documentoId": "..." }` en lugar de `contenido`. El servidor lee el texto
+  extraído (con permiso de ver ese documento, en la misma empresa).
+- **B. Ruta propia**: `POST /ia/extraer-texto` (multipart, un archivo de hasta
+  10 MB: pdf, jpg, png, docx) → `{ "texto": "...", "paginas": 3 }`, y la app
+  sigue usando `contenido`.
+
+La A evita subir dos veces el mismo archivo y deja el documento guardado en el
+caso; la B es más simple si el archivo no se quiere guardar.

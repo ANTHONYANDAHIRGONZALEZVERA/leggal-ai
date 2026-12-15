@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Modal, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,15 +10,14 @@ import { CargaEntrada, SALIDA_CARGA_MS, useListaUnaVez } from '@/components/carg
 import { Esfera } from '@/components/esfera';
 import { Icono } from '@/components/icono';
 import { Ondas } from '@/components/ondas';
-import { PantallaPermiso, type PuntoPermiso } from '@/components/pantalla-permiso';
 import { Texto } from '@/components/texto';
 import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 import { useTrasTransicion } from '@/components/use-tras-transicion';
-import { AVISO_VOZ } from '@/features/asistente/piezas';
 import { CajaPregunta } from '@/features/inicio/caja-pregunta';
 import { EncabezadoInicio } from '@/features/inicio/encabezado-inicio';
 import { useEspacioActivo } from '@/features/inicio/espacio';
 import { SugerenciasAsistente } from '@/features/inicio/sugerencias-asistente';
+import { ModalPermisoMicrofono } from '@/features/microfono/modal-permiso';
 import { useMicrofono } from '@/features/microfono/use-microfono';
 import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
@@ -26,13 +25,6 @@ import { colors, destacado, fontFamily, gradients, motion } from '@/theme';
 import { iniciales, primerNombre } from '@/utils/texto';
 
 const ALTO_ESCENA = 262;
-
-// Para qué se usa el micrófono, antes de pedir el permiso (diseño PermisoSistema).
-const PUNTOS_MICROFONO: PuntoPermiso[] = [
-  { icono: 'microfono', texto: 'Consultas por voz al asistente', fondo: '#ECE7FF', color: colors.acento },
-  { icono: 'documento', texto: 'Dictado de notas en cada caso', fondo: '#DDF4F6', color: colors.verdeAzuladoOscuro },
-  { icono: 'escudo', texto: 'Puedes desactivarlo en Ajustes', fondo: '#FFF1DC', color: '#A15C00' },
-];
 
 // Inicio (F12, diseño "Main"): encabezado con el espacio activo y el avatar,
 // la esfera, el saludo y el asistente (sugerencias y caja de pregunta, que se
@@ -43,9 +35,8 @@ export default function Inicio() {
   const x = width / 390;
   const usuario = useSesion((s) => s.usuario);
   const { espacio, cargando } = useEspacioActivo();
-  // Micrófono: la primera vez explica y pide el permiso; con permiso, como la
-  // voz todavía no existe, avisa que llega pronto.
-  const microfono = useMicrofono({ alTenerPermiso: () => avisar(AVISO_VOZ) });
+  // Micrófono: la primera vez explica y pide el permiso; con permiso abre la voz.
+  const microfono = useMicrofono({ alTenerPermiso: () => router.push('/voz') });
   const reducido = useMovimientoReducido();
   // Al entrar a la app (login o fin del onboarding) se ve una carga hasta que
   // lo de atrás esté listo: la transición terminó (las esferas ya se dibujan)
@@ -151,22 +142,7 @@ export default function Inicio() {
         </ScrollView>
       </Animated.View>
 
-      <Modal visible={microfono.aviso !== null} animationType="slide" statusBarTranslucent onRequestClose={microfono.ahoraNo}>
-        <PantallaPermiso
-          icono="microfono"
-          titulo="Activa el"
-          destacado="micrófono"
-          descripcion={
-            microfono.aviso === 'bloqueado'
-              ? 'El micrófono está desactivado para Leggal AI. Actívalo en los Ajustes del teléfono.'
-              : 'Lo usamos solo cuando tocas el botón de voz. No grabamos en segundo plano.'
-          }
-          puntos={PUNTOS_MICROFONO}
-          textoPermitir={microfono.aviso === 'bloqueado' ? 'Abrir Ajustes' : 'Permitir micrófono'}
-          onPermitir={() => void microfono.permitir()}
-          onAhoraNo={microfono.ahoraNo}
-        />
-      </Modal>
+      <ModalPermisoMicrofono microfono={microfono} />
       <CargaEntrada lista={lista} />
     </View>
   );

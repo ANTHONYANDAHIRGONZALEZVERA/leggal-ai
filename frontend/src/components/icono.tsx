@@ -54,6 +54,8 @@ const trazos = {
     grosor: 2,
   },
   // Estados (F26): sin conexión, algo salió mal y reintentar.
+  pausa: { d: 'M9 5v14M15 5v14', grosor: 2.6 },
+  teclado: { d: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10', grosor: 2 },
   sinRed: { d: 'M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18', grosor: 1.9 },
   alerta: { d: 'M12 3l9 16H3zM12 10v4M12 17h.01', grosor: 1.9 },
   reintentar: { d: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5', grosor: 2.2 },

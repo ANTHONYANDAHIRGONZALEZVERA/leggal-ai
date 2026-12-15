@@ -22,11 +22,12 @@ import {
   useCuentaAsistente,
   useHistorialAsistente,
 } from '@/features/asistente/historial-local';
-import { AVISO_VOZ, Burbuja } from '@/features/asistente/piezas';
+import { Burbuja } from '@/features/asistente/piezas';
 import { CLAVES_CASOS, consultarCaso } from '@/features/casos/api';
 import { CLAVES_DOCUMENTOS, consultarDocumento } from '@/features/documentos/api';
 import { InsigniaArchivo } from '@/features/documentos/piezas';
-import { avisar } from '@/services/avisos';
+import { ModalPermisoMicrofono } from '@/features/microfono/modal-permiso';
+import { useMicrofono } from '@/features/microfono/use-microfono';
 import { useSesion } from '@/services/sesion';
 import { colors, destacado, fontFamily, gradients, spacing, type } from '@/theme';
 import { primerNombre } from '@/utils/texto';
@@ -85,6 +86,8 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
   const [texto, setTexto] = useState('');
   const lista = useRef<FlatList<Mensaje>>(null);
   const enviada = useRef(false);
+  // Micrófono: la primera vez explica y pide el permiso; con permiso abre la voz.
+  const microfono = useMicrofono({ alTenerPermiso: () => router.push('/voz') });
 
   // Los datos del caso o del documento van como contexto. Si no se pueden
   // leer (sin permiso, sin red), se pregunta igual, sin ellos.
@@ -313,7 +316,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
             />
           </View>
           {/* El micrófono siempre está; enviar aparece solo cuando hay algo escrito. */}
-          <BotonBarra icono="microfono" accessibilityLabel="Hablar" onPress={() => avisar(AVISO_VOZ)} />
+          <BotonBarra icono="microfono" accessibilityLabel="Hablar" onPress={() => void microfono.tocar()} />
           {texto.trim() !== '' && (
             <Presionable
               accessibilityLabel="Enviar"
@@ -333,6 +336,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
           )}
         </View>
       </View>
+      <ModalPermisoMicrofono microfono={microfono} />
     </KeyboardAvoidingView>
   );
 }

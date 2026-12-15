@@ -1,4 +1,5 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
+import { getRecordingPermissionsAsync } from 'expo-audio';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Share } from 'react-native';
 
@@ -31,7 +32,7 @@ import {
   tituloDe,
   useHistorialAsistente,
 } from '../historial-local';
-import { AVISO_VOZ, partirMarcadores } from '../piezas';
+import { partirMarcadores } from '../piezas';
 
 jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
@@ -188,14 +189,17 @@ describe('Asistente jurídico (/ia/consultar)', () => {
     expect(useHistorialAsistente.getState().porCuenta[cuenta()]).toBeUndefined();
   });
 
-  test('el micrófono avisa que la voz llega pronto; las herramientas abren Redactar (con el caso) y Analizar', async () => {
+  test('el micrófono abre la voz (con permiso); las herramientas abren Redactar (con el caso) y Analizar', async () => {
     const user = userEvent.setup();
+    jest
+      .mocked(getRecordingPermissionsAsync)
+      .mockResolvedValueOnce({ granted: true, canAskAgain: true, status: 'granted' as never, expires: 'never' });
     conParametros({ casoId: 'cas-0138' });
     await renderizar(<Chat />);
     await screen.findByText('Contexto: Proceso 0138 · Terminación de arrendamiento');
 
     await user.press(screen.getByRole('button', { name: 'Hablar' }));
-    expect(await screen.findByText(AVISO_VOZ)).toBeOnTheScreen();
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/voz'));
     await user.press(screen.getByText('Redactar un escrito'));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/redactar', params: { casoId: 'cas-0138' } });
     await user.press(screen.getByText('Analizar un documento'));

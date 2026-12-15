@@ -48,7 +48,7 @@ workflow deja un comentario con el error.
 | `@expo/ui/community/datetime-picker` | En Android abre un diálogo nativo. `jest.setup.ts` lo cambia por un botón "Confirmar fecha/hora" que devuelve la fecha que la prueba deja en `globalThis.__fechaElegida`. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (681)
+## Pruebas actuales (686)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -589,8 +589,8 @@ Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión rea
 | Avatar | Lleva a Más |
 | Asistente | Se ven las sugerencias, la caja y el micrófono; las sugerencias todavía no se tocan; sin "Continuar chat" (no hay chats reales) |
 | Caja de pregunta | Tocarla abre el chat del asistente |
-| Micrófono, primera vez | Explica para qué es (diseño PermisoSistema) antes del aviso del sistema; al permitir pide el permiso y avisa "Las consultas por voz llegan pronto" |
-| Micrófono con permiso | No vuelve a preguntar: avisa directo |
+| Micrófono, primera vez | Explica para qué es (diseño PermisoSistema) antes del aviso del sistema; al permitir pide el permiso y abre la voz (`/voz`) |
+| Micrófono con permiso | No vuelve a preguntar: abre la voz directo |
 | Ahora no | Cierra sin pedir el permiso |
 | Negado para siempre (2) | Al negarlo o si ya estaba desactivado, ofrece "Abrir Ajustes" y lo abre |
 | Carga al entrar | Una carga tapa el Inicio mientras se arma detrás; cuando terminó la transición y llegó el espacio se desvanece y se quita sola. El contenido sube un poco al aparecer. Va dentro del contenido de pestaña |
@@ -913,6 +913,16 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Servidor (búsqueda) | Menos de 2 letras es 400; solo busca en lo que su rol puede ver |
 | Resaltar | Sin importar tildes ni mayúsculas |
 
+### Consulta por voz: `src/features/asistente/__tests__/voz-test.tsx` (5)
+Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `jest.setup.ts`; esfera, íconos y ondas (Skia) no se dibujan.
+| Prueba | Qué asegura |
+|---|---|
+| Preguntar por voz | Escucha al abrir; al terminar manda el audio a `/ia/transcribir` (base64, m4a, duración) y el texto a `/ia/consultar`; muestra pregunta, respuesta y advertencia; la lee en voz alta en español; la guarda como tipo `voz`; se puede volver a preguntar. Control 15 dic: sin guardar, falla |
+| Grabación muy corta | Menos de medio segundo avisa y no gasta una petición. Control 15 dic: sin el mínimo, falla |
+| Botones | Detener calla la respuesta; Cancelar suelta el micrófono y sale; Escribir lleva al chat |
+| Servidor simulado | `/ia/transcribir` valida base64, m4a, hasta un minuto y campos de más (tenantId) |
+| Reglas | Nivel del micrófono (dB → 0..1), pregunta partida en dos y texto sin marcas para leer |
+
 ### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (21)
 Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del historial es un doble en memoria de `expo-file-system`.
 | Prueba | Qué asegura |
@@ -923,7 +933,7 @@ Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del 
 | Chat desde un documento | Lo muestra arriba, manda sus datos y envía `?pregunta` una sola vez; queda de tipo documento |
 | Retomar | Una conversación guardada sigue con su historial |
 | Error al enviar | Lo escrito vuelve a la caja y no se guarda nada |
-| Micrófono y herramientas | La voz llega pronto; abre Redactar (con el caso) y Analizar |
+| Micrófono y herramientas | Con permiso abre la voz (`/voz`); abre Redactar (con el caso) y Analizar |
 | Tus conversaciones | Hoy / Esta semana / Antes, filtro Redacciones, búsqueda sin tildes; cada una abre en el chat o en Redactar |
 | Separado y borrado | Vacío lo dice; no se ven las de otra empresa; cerrar sesión las borra (también del archivo) |
 | Redactar: formulario | Sin tipo ni instrucciones no gasta una petición; el borrador resalta los [MARCADORES], muestra notas y el aviso; las filas vacías no viajan |

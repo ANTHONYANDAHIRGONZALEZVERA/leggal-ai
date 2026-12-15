@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { Linking } from 'react-native';
 
 import Inicio from '@/app/(tabs)/inicio';
-import { AVISO_VOZ } from '@/features/asistente/piezas';
 import { DURACION_AVISO_MS } from '@/components/aviso-flotante';
 import { iniciarSesion } from '@/features/auth/api';
 import { crearEmpresa, solicitarAcceso } from '@/features/empresas/api';
@@ -271,7 +270,7 @@ describe('Caja de pregunta y micrófono', () => {
 
     expect(requestRecordingPermissionsAsync).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Permitir micrófono')).not.toBeOnTheScreen();
-    expect(await screen.findByText(AVISO_VOZ)).toBeOnTheScreen();
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/voz'));
   });
 
   test('con el permiso ya dado no vuelve a preguntar', async () => {
@@ -282,7 +281,7 @@ describe('Caja de pregunta y micrófono', () => {
 
     await user.press(microfono());
 
-    expect(await screen.findByText(AVISO_VOZ)).toBeOnTheScreen();
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/voz'));
     expect(screen.queryByText('Permitir micrófono')).not.toBeOnTheScreen();
     expect(requestRecordingPermissionsAsync).not.toHaveBeenCalled();
   });
@@ -298,7 +297,7 @@ describe('Caja de pregunta y micrófono', () => {
 
     expect(screen.queryByText('Permitir micrófono')).not.toBeOnTheScreen();
     expect(requestRecordingPermissionsAsync).not.toHaveBeenCalled();
-    expect(screen.queryByText(AVISO_VOZ)).not.toBeOnTheScreen();
+    expect(router.push).not.toHaveBeenCalledWith('/voz');
   });
 
   test('si lo niega para siempre, ofrece abrir Ajustes', async () => {

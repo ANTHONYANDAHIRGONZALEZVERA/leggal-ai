@@ -4,6 +4,7 @@ import {
   type RespuestaAnalisis,
   type RespuestaConsulta,
   type RespuestaRedaccion,
+  type RespuestaTranscripcion,
 } from '@/features/asistente/contrato';
 import { quitarAcentos } from '@/utils/texto';
 
@@ -20,6 +21,9 @@ type Persona = { id: string };
 
 export const ADVERTENCIA_LEGAL =
   'Respuesta generada por IA con fines orientativos. No reemplaza el criterio de un abogado: revísala antes de usarla con un cliente o ante una autoridad.';
+
+/** Lo que "oye" la API simulada en cualquier audio. */
+export const TRANSCRIPCION_SIMULADA = '¿Qué audiencias tengo esta semana y quién es el responsable?';
 
 /** Tokens aproximados (4 caracteres por token, como el servidor cuando el proveedor no informa). */
 const tokens = (...textos: string[]) => Math.ceil(textos.join('').length / 4);
@@ -157,6 +161,22 @@ export function crearRutasAsistente(h: HerramientasTrabajo) {
         advertenciaLegal: ADVERTENCIA_LEGAL,
         tokensUsados: tokens(consulta, respuesta),
       } satisfies RespuestaConsulta);
+    },
+    // Propuesta del frontend (borrador): la API simulada no oye el audio, así
+    // que transcribe siempre la misma pregunta. Valida el cuerpo como lo haría
+    // el servidor: audio en base64, m4a y hasta un minuto.
+    'POST /ia/transcribir': (cuerpo: Cuerpo, persona: Persona, sid: string) => {
+      const g = exigir(persona, sid);
+      if (negado(g)) return g;
+      const errores: Record<string, string> = {};
+      for (const clave of Object.keys(cuerpo))
+        if (!['audio', 'formato', 'duracionMs'].includes(clave)) errores[clave] = 'Campo no permitido';
+      if (typeof cuerpo.audio !== 'string' || !/^[A-Za-z0-9+/]+=*$/.test(cuerpo.audio)) errores.audio = 'Audio en base64';
+      if (cuerpo.formato !== 'm4a') errores.formato = 'Solo m4a';
+      const ms = cuerpo.duracionMs;
+      if (typeof ms !== 'number' || ms <= 0 || ms > MAXIMOS_IA.audioMs) errores.duracionMs = 'Hasta un minuto';
+      if (Object.keys(errores).length) return invalido(errores);
+      return ok({ texto: TRANSCRIPCION_SIMULADA } satisfies RespuestaTranscripcion);
     },
     'POST /ia/analizar-documento': (cuerpo: Cuerpo, persona: Persona, sid: string) => {
       const g = exigir(persona, sid);

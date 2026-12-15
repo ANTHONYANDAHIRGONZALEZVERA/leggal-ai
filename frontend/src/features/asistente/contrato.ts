@@ -9,6 +9,8 @@ export const RUTAS_IA = {
   consultar: '/ia/consultar',
   analizar: '/ia/analizar-documento',
   redactar: '/ia/redactar',
+  // Propuesta del frontend, todavía no está en docs/api/ia.md (ver el borrador).
+  transcribir: '/ia/transcribir',
 } as const;
 
 /** Topes del servidor en caracteres (esquemas.ts del backend). */
@@ -24,10 +26,16 @@ export const MAXIMOS_IA = {
   valorParte: 500,
   tipo: 100,
   titulo: 200,
+  /** Voz: una pregunta dura como mucho un minuto. */
+  audioMs: 60_000,
 } as const;
 
 /** El modelo puede tardar: el servidor corta a los 60 s; la app espera un poco más. */
 export const LIMITE_IA_MS = 75_000;
+
+/** POST /ia/transcribir (propuesto): el audio grabado, en base64. */
+export type PedidoTranscripcion = { audio: string; formato: 'm4a'; duracionMs: number };
+export type RespuestaTranscripcion = { texto: string };
 
 export type MensajeHistorial = { rol: 'usuario' | 'asistente'; contenido: string };
 

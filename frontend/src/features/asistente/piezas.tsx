@@ -9,8 +9,6 @@ import { colors, fontFamily } from '@/theme';
 
 import type { Mensaje, NivelRiesgo } from './contrato';
 
-/** Voz (micrófono de Inicio y del chat): llega con su tarea. */
-export const AVISO_VOZ = 'Las consultas por voz llegan pronto';
 
 /** Marca lo que la IA no sabía y dejó para completar, como "[NOMBRE DEL JUEZ]". */
 const MARCADOR = /(\[[^\]\n]{1,80}\])/g;

@@ -27,20 +27,51 @@ jest.mock('@react-native-community/netinfo', () => require('@react-native-commun
 
 // Micrófono (expo-audio): en Jest no hay módulo nativo. Por defecto el permiso
 // todavía se puede pedir; cada prueba cambia la respuesta si necesita otra.
-jest.mock('expo-audio', () => ({
-  getRecordingPermissionsAsync: jest.fn(async () => ({
-    granted: false,
-    canAskAgain: true,
-    status: 'undetermined',
-    expires: 'never',
-  })),
-  requestRecordingPermissionsAsync: jest.fn(async () => ({
-    granted: true,
-    canAskAgain: true,
-    status: 'granted',
-    expires: 'never',
-  })),
-}));
+jest.mock('expo-audio', () => {
+  // Grabadora falsa: siempre la misma (como el hook real) y con lo que cada
+  // prueba necesite cambiar (duración, medidor).
+  type MockGrabadora = {
+    uri: string | null;
+    duracion: number;
+    metering: number;
+    prepareToRecordAsync: jest.Mock;
+    record: jest.Mock;
+    stop: jest.Mock;
+    getStatus: jest.Mock;
+  };
+  const grabadora: MockGrabadora = {
+    uri: null,
+    duracion: 3000,
+    metering: -20,
+    prepareToRecordAsync: jest.fn(async () => undefined),
+    record: jest.fn(() => {
+      grabadora.uri = 'grabacion.m4a';
+    }),
+    stop: jest.fn(async () => undefined),
+    getStatus: jest.fn(() => ({ durationMillis: grabadora.duracion, metering: grabadora.metering })),
+  };
+  return {
+    RecordingPresets: { HIGH_QUALITY: {} },
+    setAudioModeAsync: jest.fn(async () => undefined),
+    useAudioRecorder: () => grabadora,
+    __grabadora: grabadora,
+    getRecordingPermissionsAsync: jest.fn(async () => ({
+      granted: false,
+      canAskAgain: true,
+      status: 'undetermined',
+      expires: 'never',
+    })),
+    requestRecordingPermissionsAsync: jest.fn(async () => ({
+      granted: true,
+      canAskAgain: true,
+      status: 'granted',
+      expires: 'never',
+    })),
+  };
+});
+
+// Lectura en voz alta: no suena; cada prueba termina la lectura con onDone.
+jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn(async () => undefined) }));
 
 // Las decoraciones se pausan cuando su pantalla no está al frente
 // (components/use-en-pausa.ts). En Jest se renderizan sin navegación: se toma
@@ -79,6 +110,9 @@ jest.mock('expo-file-system', () => {
     }
     async text() {
       return archivos.get(this.uri) ?? '';
+    }
+    async base64() {
+      return 'QXVkaW8gZGUgcHJ1ZWJh';
     }
     async write(contenido: string) {
       archivos.set(this.uri, contenido);

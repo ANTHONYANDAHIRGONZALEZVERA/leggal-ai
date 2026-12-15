@@ -69,6 +69,28 @@ const juegos = {
       },
     ],
   },
+  // Voz: auras más llenas al pie, violeta y turquesa, que se cruzan.
+  voz: {
+    alto: 150,
+    capas: [
+      {
+        d: 'M0 70 C 65 35, 130 35, 195 70 S 325 105, 390 70 S 520 35, 585 70 S 715 105, 780 70 V150 H0Z',
+        color: 'rgba(124,92,255,0.18)',
+        duracion: 11000,
+      },
+      {
+        d: 'M0 85 C 65 115, 130 115, 195 85 S 325 55, 390 85 S 520 115, 585 85 S 715 55, 780 85 V150 H0Z',
+        color: 'rgba(14,143,163,0.16)',
+        duracion: 16000,
+        inversa: true,
+      },
+      {
+        d: 'M0 105 C 65 90, 130 90, 195 105 S 325 120, 390 105 S 520 90, 585 105 S 715 120, 780 105 V150 H0Z',
+        color: 'rgba(124,92,255,0.12)',
+        duracion: 21000,
+      },
+    ],
+  },
   // Registro: una sola onda tenue detrás del título.
   registro: {
     alto: 70,
