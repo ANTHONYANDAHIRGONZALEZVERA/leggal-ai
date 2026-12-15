@@ -1,12 +1,13 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
+import { AppState, type AppStateStatus, View } from 'react-native';
 
 import Voz from '@/app/voz';
 import { iniciarSesion } from '@/features/auth/api';
 import { renderizar } from '@/pruebas/renderizar';
 import { reiniciarAcceso } from '@/services/acceso';
-import { api } from '@/services/api';
+import { api, ErrorApi } from '@/services/api';
 import { reiniciarMock, USUARIO_DEMO } from '@/services/api/mock';
 import { ADVERTENCIA_LEGAL, TRANSCRIPCION_SIMULADA } from '@/services/api/mock-asistente';
 import { useSesion } from '@/services/sesion';
@@ -24,7 +25,19 @@ jest.mock('expo-router', () => ({
   router: { back: jest.fn(), replace: jest.fn(), push: jest.fn(), canGoBack: jest.fn(() => true) },
 }));
 
-type Grabadora = { uri: string | null; duracion: number; stop: jest.Mock; record: jest.Mock };
+/** AppState ya viene simulado por React Native: se guarda cómo responde para devolverlo. */
+const escuchaOriginal = jest.mocked(AppState.addEventListener).getMockImplementation()!;
+
+/** La petición de verdad (contra la API simulada), antes de espiarla. */
+const peticionReal = api.peticion.bind(api);
+
+type Grabadora = {
+  uri: string | null;
+  duracion: number;
+  stop: jest.Mock;
+  record: jest.Mock;
+  prepareToRecordAsync: jest.Mock;
+};
 const grabadora: Grabadora = jest.requireMock('expo-audio').__grabadora;
 
 /** Los cuerpos enviados a una ruta. */
@@ -36,10 +49,17 @@ const enviados = (ruta: string) =>
 
 /** Termina la lectura en voz alta como lo haría el teléfono (sola o detenida). */
 const terminarDeLeer = (como: 'onDone' | 'onStopped' = 'onDone') =>
-  act(() => {
+  act(async () => {
     const opciones = jest.mocked(Speech.speak).mock.calls.at(-1)?.[1];
     opciones?.[como]?.();
   });
+
+// Solo se restauran los espías de esta prueba: restoreAllMocks también
+// borraría la grabadora falsa de jest.setup.ts.
+afterEach(() => {
+  jest.mocked(api.peticion).mockRestore();
+  jest.mocked(AppState.addEventListener).mockImplementation(escuchaOriginal);
+});
 
 beforeEach(async () => {
   jest.clearAllMocks();
@@ -114,6 +134,86 @@ describe('Consulta por voz', () => {
     await waitFor(() => expect(grabadora.stop).toHaveBeenCalled());
     expect(router.back).toHaveBeenCalled();
     expect(enviados('/ia/transcribir')).toHaveLength(1);
+  });
+});
+
+describe('Voz: lo que no debe pasar', () => {
+  test('si sale mientras piensa, la respuesta que llega después no se lee', async () => {
+    const user = userEvent.setup();
+    let soltar: () => void = () => undefined;
+    let respondida = false;
+    jest.spyOn(api, 'peticion').mockImplementation(async (ruta, opciones) => {
+      // La consulta tarda hasta que la prueba la suelta.
+      if (ruta !== '/ia/consultar') return peticionReal(ruta, opciones);
+      await new Promise<void>((r) => (soltar = r));
+      const r = await peticionReal(ruta, opciones);
+      respondida = true;
+      return r;
+    });
+    const { rerender } = await renderizar(<Voz />);
+    await user.press(await screen.findByRole('button', { name: 'Terminar de hablar' }));
+    await screen.findByText(TRANSCRIPCION_SIMULADA);
+
+    // Sale de la pantalla. Se reemplaza en vez de unmount(): después de un
+    // unmount manual, la siguiente prueba queda sin nada en pantalla.
+    await rerender(<View />);
+    await act(async () => soltar());
+    // Espera a que la respuesta llegue de verdad (la API simulada tarda un poco).
+    await waitFor(() => expect(respondida).toBe(true));
+    await act(async () => undefined);
+    expect(Speech.speak).not.toHaveBeenCalled();
+  });
+
+  test('en segundo plano deja de grabar y queda lista para volver a preguntar', async () => {
+    // Otras partes de la app también escuchan AppState: se avisa a todas.
+    const oyentes: ((estado: AppStateStatus) => void)[] = [];
+    const avisarCambio = (estado: AppStateStatus) => oyentes.forEach((fn) => fn(estado));
+    jest.mocked(AppState.addEventListener).mockImplementation((tipo, fn) => {
+      if (tipo === 'change') oyentes.push(fn as (estado: AppStateStatus) => void);
+      return { remove: jest.fn() } as never;
+    });
+    await renderizar(<Voz />);
+    await screen.findByText('Escuchando');
+
+    await act(async () => avisarCambio('background'));
+
+    await waitFor(() => expect(grabadora.stop).toHaveBeenCalled());
+    expect(await screen.findByText('Listo')).toBeOnTheScreen();
+    expect(Speech.stop).toHaveBeenCalled();
+    expect(enviados('/ia/transcribir')).toEqual([]);
+  });
+
+  test('si pasa a segundo plano mientras el micrófono se prepara, ya no llega a grabar', async () => {
+    const oyentes: ((estado: AppStateStatus) => void)[] = [];
+    jest.mocked(AppState.addEventListener).mockImplementation((tipo, fn) => {
+      if (tipo === 'change') oyentes.push(fn as (estado: AppStateStatus) => void);
+      return { remove: jest.fn() } as never;
+    });
+    let listo: () => void = () => undefined;
+    grabadora.prepareToRecordAsync.mockImplementationOnce(() => new Promise<void>((r) => (listo = r)));
+    await renderizar(<Voz />);
+    await screen.findByText('Preparando…');
+
+    await act(async () => oyentes.forEach((fn) => fn('background')));
+    await act(async () => listo());
+
+    expect(grabadora.record).not.toHaveBeenCalled();
+    expect(await screen.findByText('Listo')).toBeOnTheScreen();
+  });
+
+  test('si el servidor todavía no tiene /ia/transcribir (404), lo explica en lugar de un error genérico', async () => {
+    const user = userEvent.setup();
+    jest.spyOn(api, 'peticion').mockImplementation(async (ruta, opciones) => {
+      if (ruta === '/ia/transcribir') throw new ErrorApi('NO_ENCONTRADO', 404);
+      return peticionReal(ruta, opciones);
+    });
+    await renderizar(<Voz />);
+    await user.press(await screen.findByRole('button', { name: 'Terminar de hablar' }));
+
+    expect(
+      await screen.findByText('La consulta por voz todavía no está lista en el servidor. Puedes escribir tu pregunta.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('Listo')).toBeOnTheScreen();
   });
 });
 

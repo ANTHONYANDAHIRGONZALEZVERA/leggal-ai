@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, type StyleProp, Text, View, type ViewStyle } from 'react-native';
+import { AppState, ScrollView, type StyleProp, Text, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
   useAnimatedStyle,
@@ -36,11 +36,13 @@ import {
   textoParaLeer,
 } from '@/features/asistente/voz';
 import { useEspacioActivo } from '@/features/inicio/espacio';
+import { ErrorApi } from '@/services/api';
 import { avisar } from '@/services/avisos';
 import { colors, destacado, gradients, spacing, type } from '@/theme';
 
-const ESFERA = 210;
-const ARO = ESFERA + 34;
+/** La esfera del diseño mide 210; en pantallas bajas o angostas se achica para que los botones no se salgan. */
+const ESFERA_MAX = 210;
+const MARGEN_ARO = 34;
 // Cada cuánto se lee el medidor del micrófono. 10 veces por segundo alcanza
 // para que las barras sigan la voz sin cargar el celular.
 const MEDIR_CADA_MS = 100;
@@ -59,6 +61,9 @@ const PUNTO: Record<EstadoVoz, string> = {
 // lee en voz alta y las barras se mueven con ella.
 export default function Voz() {
   const { top, bottom } = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const esfera = Math.round(Math.min(ESFERA_MAX, height * 0.26, width * 0.56));
+  const aro = esfera + MARGEN_ARO;
   const reducido = useMovimientoReducido();
   const { espacio } = useEspacioActivo();
   const cuenta = useCuentaAsistente();
@@ -69,6 +74,13 @@ export default function Voz() {
   const [respuesta, setRespuesta] = useState<{ texto: string; advertencia: string } | null>(null);
   const nivel = useSharedValue(0);
   const grabando = useRef(false);
+  // Si la persona sale mientras se piensa la respuesta, al llegar no se lee:
+  // sonaría en otra pantalla.
+  const abierta = useRef(true);
+  // Cada arranque del micrófono lleva un número: si mientras se prepara se
+  // cierra la pantalla, la app pasa a segundo plano o se pide otro, el
+  // arranque viejo no llega a grabar.
+  const arranque = useRef(0);
 
   const calmar = () => {
     cancelAnimation(nivel);
@@ -88,16 +100,20 @@ export default function Voz() {
 
   /** Prende el micrófono. El estado cambia recién cuando ya está grabando. */
   function grabar() {
+    const este = ++arranque.current;
+    const sigueVigente = () => este === arranque.current && abierta.current && AppState.currentState !== 'background';
     // En cadena de promesas: el estado cambia en la respuesta del sistema, no
     // al llamar (así también se puede arrancar desde el efecto de abrir).
     return setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true })
       .then(() => grabadora.prepareToRecordAsync())
       .then(() => {
+        if (!sigueVigente()) return;
         grabadora.record();
         grabando.current = true;
         setEstado('escuchando');
       })
       .catch(() => {
+        if (!sigueVigente()) return;
         avisar('No se pudo usar el micrófono. Inténtalo de nuevo.', 'error');
         router.back();
       });
@@ -133,6 +149,7 @@ export default function Voz() {
       return { texto, r: await consultarIa({ consulta: texto }) };
     },
     onSuccess: ({ texto, r }) => {
+      if (!abierta.current) return;
       setRespuesta({ texto: r.respuesta, advertencia: r.advertenciaLegal });
       // Se guarda como las del chat, de tipo "voz".
       if (cuenta) {
@@ -161,7 +178,11 @@ export default function Voz() {
       hablar(r.respuesta);
     },
     onError: (error) => {
-      avisarFallo(error);
+      if (!abierta.current) return;
+      // Con el servidor real, /ia/transcribir todavía no existe (pedido en el borrador).
+      if (error instanceof ErrorApi && error.estado === 404)
+        avisar('La consulta por voz todavía no está lista en el servidor. Puedes escribir tu pregunta.');
+      else avisarFallo(error);
       setEstado('listo');
     },
   });
@@ -196,11 +217,34 @@ export default function Voz() {
 
   // Al abrir, escucha. Al cerrar, suelta el micrófono y calla la respuesta.
   useEffect(() => {
+    abierta.current = true;
     void grabar();
     return () => {
+      abierta.current = false;
+      // Es un contador, no un nodo de la pantalla: tiene que ser el valor de ahora.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      arranque.current++;
       void Speech.stop();
       void soltarMicrofono();
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // En segundo plano no se graba ni se habla (lo promete el aviso del permiso):
+  // se corta lo que esté pasando y queda en "Listo" para volver a preguntar.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (estadoApp) => {
+      if (estadoApp === 'active') return;
+      void Speech.stop();
+      // Si el micrófono se estaba preparando, ese arranque ya no graba.
+      arranque.current++;
+      setEstado((antes) => (antes === 'preparando' ? 'listo' : antes));
+      if (!grabando.current) return;
+      void soltarMicrofono();
+      calmar();
+      setEstado('listo');
+    });
+    return () => sub.remove();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -217,11 +261,14 @@ export default function Voz() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [estado]);
 
-  // La esfera crece un poco con la voz y el aro un poco más.
-  const latidoEsfera = useAnimatedStyle(() => ({ transform: [{ scale: 1 + nivel.get() * 0.06 }] }));
+  // La esfera crece un poco con la voz y el aro un poco más. Con "reducir
+  // movimiento" quedan quietas: las barras ya muestran que hay voz.
+  const latidoEsfera = useAnimatedStyle(() => ({
+    transform: [{ scale: reducido ? 1 : 1 + nivel.get() * 0.06 }],
+  }));
   const latidoAro = useAnimatedStyle(() => ({
     opacity: 0.55 + nivel.get() * 0.45,
-    transform: [{ scale: 1 + nivel.get() * 0.1 }],
+    transform: [{ scale: reducido ? 1 : 1 + nivel.get() * 0.1 }],
   }));
 
   const botonCentral: Record<EstadoVoz, { icono: NombreIcono; etiqueta: string; accion?: () => void }> = {
@@ -282,14 +329,14 @@ export default function Voz() {
           gap: spacing.lg,
           paddingHorizontal: spacing.lg,
         }}>
-        <View style={{ width: ARO, height: ARO, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: aro, height: aro, alignItems: 'center', justifyContent: 'center' }}>
           <Animated.View
             style={[
               {
                 position: 'absolute',
-                width: ARO,
-                height: ARO,
-                borderRadius: ARO / 2,
+                width: aro,
+                height: aro,
+                borderRadius: aro / 2,
                 borderWidth: 1.5,
                 borderColor: '#8B7BFF',
               },
@@ -297,7 +344,7 @@ export default function Voz() {
             ]}
           />
           <Animated.View style={latidoEsfera}>
-            <Esfera ancho={ESFERA} alto={ESFERA} ciclo={11000} flotar />
+            <Esfera ancho={esfera} alto={esfera} ciclo={11000} flotar />
           </Animated.View>
         </View>
 
