@@ -2,11 +2,11 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BotonCircular } from '@/components/boton-circular';
 import { BotonVolver } from '@/components/boton-volver';
+import { Esfera } from '@/components/esfera';
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
@@ -27,11 +27,14 @@ import { CLAVES_CASOS, consultarCaso } from '@/features/casos/api';
 import { CLAVES_DOCUMENTOS, consultarDocumento } from '@/features/documentos/api';
 import { InsigniaArchivo } from '@/features/documentos/piezas';
 import { avisar } from '@/services/avisos';
-import { colors, fontFamily, gradients, spacing, type } from '@/theme';
+import { useSesion } from '@/services/sesion';
+import { colors, destacado, fontFamily, gradients, spacing, type } from '@/theme';
+import { primerNombre } from '@/utils/texto';
 
 /** Ideas para empezar, según de qué se está hablando. */
 function sugerencias(c: Conversacion) {
-  if (c.documento) return ['Resume el documento y sus fechas clave', '¿Qué riesgos ves?', '¿Qué debería revisar primero?'];
+  if (c.documento)
+    return ['Resume el documento y sus fechas clave', '¿Qué riesgos ves?', '¿Qué debería revisar primero?'];
   if (c.caso) return ['¿Qué plazos debo vigilar en este caso?', 'Resume el caso', '¿Qué pruebas conviene reunir?'];
   return [
     '¿Cuál es el plazo para apelar una sentencia civil?',
@@ -39,6 +42,9 @@ function sugerencias(c: Conversacion) {
     '¿Qué puedes hacer?',
   ];
 }
+
+/** Atajos sobre la barra cuando ya hay conversación: seguir sin escribir. */
+const SEGUIR = ['Resúmelo en puntos', '¿Qué plazos aplican?', '¿Qué base legal tiene?'];
 
 const nueva = (casoId?: string, documentoId?: string): Conversacion => ({
   id: idLocal('chat'),
@@ -171,6 +177,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
 
   const { caso: ref, documento: doc } = refs;
   const { mensajes } = conversacion;
+  const nombre = primerNombre(useSesion((s) => s.usuario?.nombreVisible ?? s.usuario?.nombre ?? ''));
   const contexto = ref?.numero
     ? `Contexto: Proceso ${ref.numero} · ${ref.titulo}`
     : ref
@@ -192,169 +199,322 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
           paddingBottom: spacing.sm,
         }}>
         <BotonVolver respaldo="/inicio" />
+        {/* Quieta: en la cabecera se ve todo el rato y no vale lo que cuesta animarla. */}
+        <Esfera ancho={34} alto={34} pausada />
         <View style={{ flex: 1 }}>
           <Texto variante="cuerpo" accessibilityRole="header" style={{ fontFamily: fontFamily.extrabold }}>
             Asistente jurídico
           </Texto>
-          <Texto variante="nota" numberOfLines={1}>
+          <Texto variante="nota" numberOfLines={1} style={{ color: colors.acento }}>
             {contexto}
           </Texto>
         </View>
-        <BotonCircular icono="reloj" accessibilityLabel="Historial de chats" onPress={() => router.push('/historial-chats')} />
+        {/* El historial de chats está oculto hasta nuevo aviso (la pantalla sigue en historial-chats.tsx). */}
       </View>
 
-      <FlatList
-        ref={lista}
-        data={mensajes}
-        keyExtractor={(m) => m.id}
-        renderItem={({ item }) => <Burbuja mensaje={item} />}
-        onContentSizeChange={() => mensajes.length > 0 && lista.current?.scrollToEnd({ animated: true })}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        contentContainerStyle={{ gap: 12, padding: spacing.md }}
-        ListHeaderComponent={
-          doc?.nombre ? (
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: 10,
-                padding: 10,
-                borderRadius: 16,
-                backgroundColor: colors.superficie,
-              }}>
-              <InsigniaArchivo tipo={doc.tipo} tamano={36} />
-              <View style={{ flex: 1 }}>
-                <Texto variante="cuerpo" numberOfLines={1} style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
-                  {doc.nombre}
-                </Texto>
-                {doc.paginas && <Texto variante="nota">{doc.paginas} páginas</Texto>}
-              </View>
-            </View>
-          ) : undefined
-        }
-        ListEmptyComponent={
-          !enviar.isPending ? (
-            <View style={{ gap: 8, paddingTop: spacing.lg }}>
-              <Texto variante="nota" style={{ textAlign: 'center', paddingBottom: 4 }}>
-                ¿En qué te ayudo?
-              </Texto>
-              {sugerencias(conversacion).map((s) => (
-                <Presionable
-                  key={s}
-                  disabled={!listo}
-                  onPress={() => preguntar(s)}
-                  style={{ padding: 12, borderRadius: 14, backgroundColor: colors.superficie }}>
-                  <Texto variante="cuerpo" style={{ fontSize: 14 }}>
-                    {s}
+      <View style={{ flex: 1 }}>
+        <MarcaDeAgua />
+        <FlatList
+          ref={lista}
+          data={mensajes}
+          keyExtractor={(m) => m.id}
+          renderItem={({ item }) => <Burbuja mensaje={item} />}
+          onContentSizeChange={() => mensajes.length > 0 && lista.current?.scrollToEnd({ animated: true })}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          contentContainerStyle={{ flexGrow: 1, gap: 12, padding: spacing.md }}
+          ListHeaderComponent={
+            doc?.nombre ? (
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: 10,
+                  borderRadius: 16,
+                  backgroundColor: colors.superficie,
+                }}>
+                <InsigniaArchivo tipo={doc.tipo} tamano={36} />
+                <View style={{ flex: 1 }}>
+                  <Texto variante="cuerpo" numberOfLines={1} style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
+                    {doc.nombre}
                   </Texto>
-                </Presionable>
-              ))}
-              <View style={{ flexDirection: 'row', gap: 8, paddingTop: 4 }}>
-                <Herramienta
-                  titulo="Redactar un escrito"
-                  icono="lapiz"
-                  onPress={() => router.push({ pathname: '/redactar', params: ref ? { casoId: ref.id } : {} })}
-                />
-                <Herramienta titulo="Analizar un documento" icono="documento" onPress={() => router.push('/analizar')} />
+                  {doc.paginas && <Texto variante="nota">{doc.paginas} páginas</Texto>}
+                </View>
               </View>
-            </View>
-          ) : undefined
-        }
-        ListFooterComponent={
-          enviar.isPending ? (
-            <Texto variante="nota" accessibilityLiveRegion="polite">
-              El asistente está escribiendo…
-            </Texto>
-          ) : undefined
-        }
-      />
+            ) : undefined
+          }
+          ListEmptyComponent={
+            !enviar.isPending ? (
+              <Bienvenida
+                nombre={nombre}
+                sugerencias={sugerencias(conversacion)}
+                listo={listo}
+                onPreguntar={preguntar}
+                onRedactar={() => router.push({ pathname: '/redactar', params: ref ? { casoId: ref.id } : {} })}
+                onAnalizar={() => router.push('/analizar')}
+              />
+            ) : undefined
+          }
+          ListFooterComponent={
+            enviar.isPending ? (
+              <Texto variante="nota" accessibilityLiveRegion="polite">
+                El asistente está escribiendo…
+              </Texto>
+            ) : undefined
+          }
+        />
+      </View>
 
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'flex-end',
-          gap: 8,
-          paddingHorizontal: spacing.md,
-          paddingTop: spacing.xs,
-          paddingBottom: bottom + spacing.sm,
-        }}>
+      {mensajes.length > 0 && !enviar.isPending && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={{ gap: 8, paddingHorizontal: spacing.md, paddingBottom: spacing.xs }}>
+          {SEGUIR.map((s) => (
+            <Atajo key={s} texto={s} onPress={() => preguntar(s)} />
+          ))}
+          <Atajo
+            texto="Redactar un escrito"
+            onPress={() => router.push({ pathname: '/redactar', params: ref ? { casoId: ref.id } : {} })}
+          />
+        </ScrollView>
+      )}
+
+      <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: bottom + spacing.sm }}>
         <View
           style={{
-            flex: 1,
-            minHeight: 48,
-            justifyContent: 'center',
-            paddingHorizontal: 14,
-            paddingVertical: 8,
-            borderRadius: 18,
-            borderWidth: 1.5,
-            borderColor: colors.borde,
+            flexDirection: 'row',
+            alignItems: 'flex-end',
+            gap: 6,
+            padding: 6,
+            borderRadius: 26,
+            borderCurve: 'continuous',
             backgroundColor: colors.superficie,
+            boxShadow: '0 6px 20px rgba(75, 47, 224, 0.10)',
           }}>
-          <TextInput
-            accessibilityLabel="Mensaje"
-            placeholder={cargandoContexto ? 'Cargando el contexto…' : 'Mensaje'}
-            placeholderTextColor={colors.textoSecundario}
-            multiline
-            maxLength={MAXIMOS_IA.consulta}
-            value={texto}
-            onChangeText={setTexto}
-            style={[type.cuerpo, { maxHeight: 120, padding: 0 }]}
+          <BotonBarra
+            icono="clip"
+            accessibilityLabel="Analizar un documento"
+            onPress={() => router.push('/analizar')}
           />
+          <View style={{ flex: 1, minHeight: 40, justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 8 }}>
+            <TextInput
+              accessibilityLabel="Mensaje"
+              placeholder={cargandoContexto ? 'Cargando el contexto…' : 'Escribe o pregunta…'}
+              placeholderTextColor={colors.textoSecundario}
+              multiline
+              maxLength={MAXIMOS_IA.consulta}
+              value={texto}
+              onChangeText={setTexto}
+              style={[type.cuerpo, { maxHeight: 120, padding: 0 }]}
+            />
+          </View>
+          {/* El micrófono siempre está; enviar aparece solo cuando hay algo escrito. */}
+          <BotonBarra icono="microfono" accessibilityLabel="Hablar" onPress={() => avisar(AVISO_VOZ)} />
+          {texto.trim() !== '' && (
+            <Presionable
+              accessibilityLabel="Enviar"
+              disabled={!listo}
+              onPress={() => preguntar(texto)}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 20,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundImage: gradients.botonMorado,
+                opacity: listo ? 1 : 0.5,
+              }}>
+              <Icono nombre="flecha" tamano={18} color={colors.sobreOscuro} />
+            </Presionable>
+          )}
         </View>
-        {texto.trim() ? (
-          <Presionable
-            accessibilityLabel="Enviar"
-            disabled={!listo}
-            onPress={() => preguntar(texto)}
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 16,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundImage: gradients.botonMorado,
-              opacity: listo ? 1 : 0.5,
-            }}>
-            <Icono nombre="flecha" tamano={18} color={colors.sobreOscuro} />
-          </Presionable>
-        ) : (
-          <Presionable
-            accessibilityLabel="Hablar"
-            onPress={() => avisar(AVISO_VOZ)}
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 16,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundColor: colors.texto,
-            }}>
-            <Icono nombre="microfono" tamano={18} color={colors.sobreOscuro} />
-          </Presionable>
-        )}
       </View>
     </KeyboardAvoidingView>
   );
 }
 
-function Herramienta({ titulo, icono, onPress }: { titulo: string; icono: 'lapiz' | 'documento'; onPress: () => void }) {
+// Marca de agua: "Leggal AI" tenue detrás de la conversación. Texto plano, sin
+// Skia, y sin recibir toques: no cuesta nada aunque esté siempre a la vista.
+function MarcaDeAgua() {
+  return (
+    <View
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', opacity: 0.06 }}>
+      <Text style={[type.marca, { fontSize: 56, color: colors.acento, transform: [{ rotate: '-18deg' }] }]}>
+        Leggal <Text style={[destacado, { fontSize: 64 }]}>AI</Text>
+      </Text>
+    </View>
+  );
+}
+
+type PropsBienvenida = {
+  nombre: string;
+  sugerencias: string[];
+  listo: boolean;
+  onPreguntar: (texto: string) => void;
+  onRedactar: () => void;
+  onAnalizar: () => void;
+};
+
+// Lo que se ve antes de la primera pregunta: saludo, ideas para empezar, las
+// herramientas y qué pasa con lo que se escribe.
+function Bienvenida({ nombre, sugerencias, listo, onPreguntar, onRedactar, onAnalizar }: PropsBienvenida) {
+  return (
+    <View style={{ flex: 1, gap: spacing.md, paddingTop: spacing.sm }}>
+      <View style={{ gap: 4 }}>
+        <Text style={[type.titulo, { fontSize: 26 }]}>
+          {nombre ? `Hola, ${nombre}` : 'Hola'}
+          {'\n'}
+          <Text style={[destacado, { fontSize: 30 }]}>¿en qué te ayudo?</Text>
+        </Text>
+        <Texto variante="subtitulo">
+          Pregunta sobre leyes, plazos o tus casos. Respondo con base en la normativa de Ecuador.
+        </Texto>
+      </View>
+
+      <View style={{ gap: 8 }}>
+        <Texto variante="seccion">Prueba con</Texto>
+        {sugerencias.map((s) => (
+          <Presionable
+            key={s}
+            disabled={!listo}
+            onPress={() => onPreguntar(s)}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              padding: 12,
+              borderRadius: 16,
+              borderCurve: 'continuous',
+              backgroundColor: colors.superficie,
+            }}>
+            <Icono nombre="chispa" tamano={14} color={colors.acento} />
+            <Texto variante="cuerpo" style={{ flex: 1, fontSize: 14 }}>
+              {s}
+            </Texto>
+          </Presionable>
+        ))}
+      </View>
+
+      <View style={{ gap: 8 }}>
+        <Texto variante="seccion">Herramientas</Texto>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Herramienta
+            titulo="Redactar un escrito"
+            detalle="Demandas, contratos, oficios"
+            icono="lapiz"
+            onPress={onRedactar}
+          />
+          <Herramienta
+            titulo="Analizar un documento"
+            detalle="Resumen, partes y riesgos"
+            icono="documento"
+            onPress={onAnalizar}
+          />
+        </View>
+      </View>
+
+      <View
+        style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 'auto', paddingTop: spacing.sm }}>
+        <Icono nombre="escudo" tamano={14} color={colors.textoSecundario} />
+        <Texto variante="nota" style={{ flex: 1 }}>
+          Las respuestas son de apoyo y no reemplazan la revisión de un abogado. Tus conversaciones se guardan solo en
+          este teléfono.
+        </Texto>
+      </View>
+    </View>
+  );
+}
+
+function Herramienta({
+  titulo,
+  detalle,
+  icono,
+  onPress,
+}: {
+  titulo: string;
+  detalle: string;
+  icono: 'lapiz' | 'documento';
+  onPress: () => void;
+}) {
   return (
     <Presionable
       onPress={onPress}
       style={{
         flex: 1,
-        gap: 8,
+        gap: 6,
         padding: 12,
-        borderRadius: 16,
+        borderRadius: 18,
+        borderCurve: 'continuous',
         borderWidth: 1,
         borderColor: colors.borde,
         backgroundColor: colors.superficie,
       }}>
-      <Icono nombre={icono} tamano={18} color={colors.tonos.violeta.color} />
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 10,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.tonos.violeta.fondo,
+        }}>
+        <Icono nombre={icono} tamano={16} color={colors.tonos.violeta.color} />
+      </View>
       <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 13 }}>
         {titulo}
       </Texto>
+      <Texto variante="nota">{detalle}</Texto>
+    </Presionable>
+  );
+}
+
+function Atajo({ texto, onPress }: { texto: string; onPress: () => void }) {
+  return (
+    <Presionable
+      onPress={onPress}
+      style={{
+        paddingHorizontal: 14,
+        paddingVertical: 9,
+        borderRadius: 16,
+        borderCurve: 'continuous',
+        backgroundColor: colors.superficie,
+      }}>
+      <Texto variante="chip" style={{ color: colors.texto }}>
+        {texto}
+      </Texto>
+    </Presionable>
+  );
+}
+
+function BotonBarra({
+  icono,
+  accessibilityLabel,
+  onPress,
+}: {
+  icono: 'clip' | 'microfono';
+  accessibilityLabel: string;
+  onPress: () => void;
+}) {
+  return (
+    <Presionable
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={{
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: colors.tonos.violeta.fondo,
+      }}>
+      <Icono nombre={icono} tamano={18} color={colors.texto} />
     </Presionable>
   );
 }

@@ -102,6 +102,22 @@ describe('Asistente jurídico (/ia/consultar)', () => {
     await waitFor(() => expect(archivos.get(`documentos/${CLAVE_HISTORIAL}.json`)).toContain('¿Qué puedes hacer?'));
   });
 
+  test('sin texto solo está el micrófono; al escribir aparece enviar junto a él', async () => {
+    const user = userEvent.setup();
+    conParametros({});
+    await renderizar(<Chat />);
+
+    expect(await screen.findByRole('button', { name: 'Hablar' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Enviar' })).not.toBeOnTheScreen();
+    await user.type(screen.getByLabelText('Mensaje'), 'Hola');
+    expect(screen.getByRole('button', { name: 'Enviar' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Hablar' })).toBeOnTheScreen();
+    // Solo espacios no cuenta como mensaje.
+    await user.clear(screen.getByLabelText('Mensaje'));
+    await user.type(screen.getByLabelText('Mensaje'), '   ');
+    expect(screen.queryByRole('button', { name: 'Enviar' })).not.toBeOnTheScreen();
+  });
+
   test('desde un caso: manda sus datos como contexto y, desde la segunda pregunta, el historial', async () => {
     const user = userEvent.setup();
     conParametros({ casoId: 'cas-0138' });
@@ -160,7 +176,7 @@ describe('Asistente jurídico (/ia/consultar)', () => {
   test('si no se pudo enviar, lo escrito vuelve a la caja y no se guarda nada', async () => {
     const user = userEvent.setup();
     await renderizar(<Chat />);
-    await screen.findByText('¿En qué te ayudo?');
+    await screen.findByText('Prueba con');
     // Le quitan "editar" del asistente con el chat abierto.
     await guardarPermisos('administrador', { ...PERMISOS_BASE.administrador, asistente_ia: 'ver' });
 

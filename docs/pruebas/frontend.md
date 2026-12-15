@@ -48,7 +48,7 @@ workflow deja un comentario con el error.
 | `@expo/ui/community/datetime-picker` | En Android abre un diálogo nativo. `jest.setup.ts` lo cambia por un botón "Confirmar fecha/hora" que devuelve la fecha que la prueba deja en `globalThis.__fechaElegida`. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (680)
+## Pruebas actuales (681)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -913,11 +913,12 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Servidor (búsqueda) | Menos de 2 letras es 400; solo busca en lo que su rol puede ver |
 | Resaltar | Sin importar tildes ni mayúsculas |
 
-### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (20)
+### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (21)
 Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del historial es un doble en memoria de `expo-file-system`.
 | Prueba | Qué asegura |
 |---|---|
 | Chat sin contexto | Ideas; la respuesta trae la advertencia legal; se guarda en el teléfono (también en el archivo) con la primera pregunta como título |
+| Botones de la barra | Sin texto solo está el micrófono; al escribir aparece enviar junto a él (solo espacios no cuenta). Control 15 dic: con enviar siempre visible, falla |
 | Chat desde un caso | Manda los datos del caso en `contexto`; desde la segunda pregunta, el `historial` con roles `usuario`/`asistente` |
 | Chat desde un documento | Lo muestra arriba, manda sus datos y envía `?pregunta` una sola vez; queda de tipo documento |
 | Retomar | Una conversación guardada sigue con su historial |

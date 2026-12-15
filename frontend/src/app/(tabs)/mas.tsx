@@ -153,7 +153,6 @@ export default function Mas() {
           titulo="Trabajo"
           opciones={[
             opcion('Clientes', 'personas', TURQUESA, { onPress: () => router.push('/clientes') }),
-            opcion('Historial de chats', 'chispa', VIOLETA, { onPress: () => router.push('/historial-chats') }),
             opcion('Notificaciones', 'campana', ROSA),
           ]}
         />
