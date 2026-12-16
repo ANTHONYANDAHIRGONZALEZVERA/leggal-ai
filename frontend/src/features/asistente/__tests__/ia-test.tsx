@@ -204,8 +204,14 @@ describe('Asistente jurídico (/ia/consultar)', () => {
     await waitFor(() => expect(router.push).toHaveBeenCalledWith('/voz'));
     await user.press(screen.getByText('Redactar un escrito'));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/redactar', params: { casoId: 'cas-0138' } });
+    // Analizar abre una hoja encima del chat; "Pegar el texto" lleva a la pantalla.
     await user.press(screen.getByText('Analizar un documento'));
+    await user.press(await screen.findByRole('button', { name: 'Pegar o escribir el texto' }));
     expect(router.push).toHaveBeenCalledWith('/analizar');
+    expect(screen.queryByRole('button', { name: 'Pegar o escribir el texto' })).not.toBeOnTheScreen();
+    // El clip de la barra abre la misma hoja.
+    await user.press(screen.getByRole('button', { name: 'Analizar un documento' }));
+    expect(await screen.findByRole('button', { name: 'Subir un archivo' })).toBeOnTheScreen();
   });
 });
 
@@ -367,23 +373,26 @@ describe('Análisis de documento (/ia/analizar-documento)', () => {
       canceled: false,
       assets: [{ uri: 'file:///cache/Contrato.pdf', name: 'Contrato.pdf', size: 120_000, lastModified: 0 }],
     });
-    await renderizar(<Analizar />);
+    await renderizar(<Chat />);
+    await user.press(await screen.findByText('Analizar un documento'));
 
     // Habilitado cuando llegan los permisos de la persona.
     await waitFor(() => expect(screen.getByRole('button', { name: 'Subir un archivo' })).toBeEnabled());
     await user.press(screen.getByRole('button', { name: 'Subir un archivo' }));
 
     await waitFor(() =>
-      expect(router.replace).toHaveBeenCalledWith({ pathname: '/documento/[id]', params: { id: expect.any(String) } }),
+      expect(router.push).toHaveBeenCalledWith({ pathname: '/documento/[id]', params: { id: expect.any(String) } }),
     );
-    const { id } = (jest.mocked(router.replace).mock.calls[0]![0] as unknown as { params: { id: string } }).params;
+    const { id } = (jest.mocked(router.push).mock.calls[0]![0] as unknown as { params: { id: string } }).params;
     // Ya analizado: queda pendiente de revisión, sin caso hasta aprobarlo.
     expect(await consultarDocumento(id)).toMatchObject({ nombre: 'Contrato.pdf', estado: 'pendiente', caso: null });
   });
 
   test('sin permiso para subir documentos, solo se puede pegar el texto', async () => {
+    const user = userEvent.setup();
     await guardarPermisos('administrador', { ...PERMISOS_BASE.administrador, documentos: 'ver' });
-    await renderizar(<Analizar />);
+    await renderizar(<Chat />);
+    await user.press(await screen.findByText('Analizar un documento'));
 
     await waitFor(() => expect(screen.getByRole('button', { name: 'Subir un archivo' })).toBeDisabled());
     expect(screen.getByText(/Tu rol no puede subir documentos/)).toBeOnTheScreen();
@@ -393,12 +402,6 @@ describe('Análisis de documento (/ia/analizar-documento)', () => {
   test('pide el texto; muestra resumen, partes, fechas para agendar, riesgos por nivel y la advertencia', async () => {
     const user = userEvent.setup();
     await renderizar(<Analizar />);
-
-    // Pegar el texto; volver regresa a las dos opciones, no al chat.
-    await user.press(await screen.findByRole('button', { name: 'Pegar o escribir el texto' }));
-    await user.press(screen.getByRole('button', { name: 'Volver' }));
-    expect(router.back).not.toHaveBeenCalled();
-    await user.press(screen.getByRole('button', { name: 'Pegar o escribir el texto' }));
 
     await user.press(await screen.findByRole('button', { name: 'Analizar con IA' }));
     expect(await screen.findByText('Pega el texto del documento')).toBeOnTheScreen();

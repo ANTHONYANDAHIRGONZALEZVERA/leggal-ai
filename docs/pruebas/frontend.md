@@ -939,15 +939,15 @@ Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del 
 | Chat desde un documento | Lo muestra arriba, manda sus datos y envía `?pregunta` una sola vez; queda de tipo documento |
 | Retomar | Una conversación guardada sigue con su historial |
 | Error al enviar | Lo escrito vuelve a la caja y no se guarda nada |
-| Micrófono y herramientas | Con permiso abre la voz (`/voz`); abre Redactar (con el caso) y Analizar |
+| Micrófono y herramientas | Con permiso abre la voz (`/voz`); abre Redactar (con el caso). "Analizar un documento" (herramienta y clip) abre una hoja encima del chat, sin cambiar de pantalla; "Pegar el texto" la cierra y abre Analizar. Control 16 dic: abriendo otra pantalla, falla |
 | Tus conversaciones | Hoy / Esta semana / Antes, filtro Redacciones, búsqueda sin tildes; cada una abre en el chat o en Redactar |
 | Separado y borrado | Vacío lo dice; no se ven las de otra empresa; cerrar sesión las borra (también del archivo) |
 | Redactar: formulario | Sin tipo ni instrucciones no gasta una petición; jurisdicción y partes van en "Más datos (opcional)", cerrado y con su resumen; el borrador resalta los [MARCADORES], muestra notas y el aviso; las filas vacías no viajan |
 | Redactar: "Otro" | Muestra "¿Cuál?" para escribir el tipo, viaja lo escrito y se conserva al volver; elegir una plantilla lo esconde. Control 16 dic: sin esconderlo, falla |
 | Redactar: desde un caso | Llena las partes con el caso y abre solo "Más datos" para que se vean (control 16 dic: sin abrirse solo, falla); "Más formal" agrega la indicación; editar, exportar (compartir) y retomar desde el historial con lo editado |
-| Analizar: subir un archivo | Sube sin caso por el módulo Documentos, lo analiza y abre el documento ya en "pendiente". Control 16 dic: sin analizar al subir, falla |
+| Analizar: subir un archivo | Desde la hoja del chat, sube sin caso por el módulo Documentos, lo analiza y abre el documento ya en "pendiente". Control 16 dic: sin analizar al subir, falla |
 | Analizar: sin permiso para subir | "Subir un archivo" desactivado con la explicación; pegar el texto sí se puede. Control 16 dic: sin revisar el permiso, falla |
-| Analizar: pegar el texto | Volver regresa a las dos opciones, no al chat (control 16 dic: sin eso, falla); sin texto no gasta una petición; resumen, partes, riesgo alto, advertencia; "Agendar" abre Nueva actividad con fecha y título; "Analizar otro" |
+| Analizar: pegar el texto | Sin texto no gasta una petición; resumen, partes, riesgo alto, advertencia; "Agendar" abre Nueva actividad con fecha y título; "Analizar otro" |
 | Servidor: validación | Vacíos, largos, `tenantId` en el cuerpo y historial mal formado → 400 con `campos`; más de 20 datos o 50 000 caracteres → 400 |
 | Servidor: respuestas | Igual a la misma entrada, nunca repite lo recibido, siempre con advertencia; sin "editar" en Asistente IA → 403 |
 | Espera de la IA | Las peticiones de IA esperan 75 s |

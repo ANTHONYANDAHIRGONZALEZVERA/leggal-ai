@@ -22,6 +22,7 @@ import {
   useCuentaAsistente,
   useHistorialAsistente,
 } from '@/features/asistente/historial-local';
+import { HojaAnalizar } from '@/features/asistente/hoja-analizar';
 import { Burbuja } from '@/features/asistente/piezas';
 import { CLAVES_CASOS, consultarCaso } from '@/features/casos/api';
 import { CLAVES_DOCUMENTOS, consultarDocumento } from '@/features/documentos/api';
@@ -88,6 +89,8 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
   const enviada = useRef(false);
   // Micrófono: la primera vez explica y pide el permiso; con permiso abre la voz.
   const microfono = useMicrofono({ alTenerPermiso: () => router.push('/voz') });
+  // Analizar un documento: hoja encima del chat (subir un archivo o pegar el texto).
+  const [hojaAnalizar, setHojaAnalizar] = useState(false);
 
   // Los datos del caso o del documento van como contexto. Si no se pueden
   // leer (sin permiso, sin red), se pregunta igual, sin ellos.
@@ -255,7 +258,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
                 listo={listo}
                 onPreguntar={preguntar}
                 onRedactar={() => router.push({ pathname: '/redactar', params: ref ? { casoId: ref.id } : {} })}
-                onAnalizar={() => router.push('/analizar')}
+                onAnalizar={() => setHojaAnalizar(true)}
               />
             ) : undefined
           }
@@ -301,7 +304,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
           <BotonBarra
             icono="clip"
             accessibilityLabel="Analizar un documento"
-            onPress={() => router.push('/analizar')}
+            onPress={() => setHojaAnalizar(true)}
           />
           <View style={{ flex: 1, minHeight: 40, justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 8 }}>
             <TextInput
@@ -337,6 +340,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
         </View>
       </View>
       <ModalPermisoMicrofono microfono={microfono} />
+      <HojaAnalizar visible={hojaAnalizar} onCerrar={() => setHojaAnalizar(false)} />
     </KeyboardAvoidingView>
   );
 }
