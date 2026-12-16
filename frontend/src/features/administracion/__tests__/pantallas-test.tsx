@@ -125,6 +125,9 @@ describe('Miembros y roles', () => {
     await user.press(screen.getByRole('radio', { name: 'Contador/a' }));
     await waitFor(() => expect(screen.getByRole('radio', { name: 'Contador/a' })).toBeChecked());
     expect(screen.getByRole('radio', { name: 'Asistente legal' })).not.toBeChecked();
+    // Mientras el rol se guarda ya se ve marcado, pero el interruptor está
+    // desactivado: hay que esperar a que termine (en el CI, más lento, se tocaba antes).
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Suspender acceso' })).toBeEnabled());
 
     await user.press(screen.getByRole('switch', { name: 'Suspender acceso' }));
     expect(Alert.alert).toHaveBeenCalledWith('¿Suspender a Daniela Torres?', expect.any(String), expect.any(Array));
