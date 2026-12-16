@@ -6,14 +6,20 @@ import { avisarFallo } from '@/features/administracion/use-acciones';
 import { avisar } from '@/services/avisos';
 
 import { subirDocumento, type ArchivoElegido } from './api';
+import type { Documento } from './contrato';
 import { MIME_PERMITIDOS, problemaArchivo } from './esquemas';
 
 /**
  * "Subir documento": abre el selector de archivos del teléfono y lo sube.
- * Si `casoId` viene (desde un caso), va a ese caso; si no, primero pregunta a
- * qué caso (`archivoSinCaso` queda esperando a `elegirCaso`).
+ * Si `casoId` viene (desde un caso), va a ese caso; con `null` se sube sin
+ * caso y sin preguntar (Analizar del asistente: se vincula al aprobarlo). Si
+ * no viene, primero pregunta a qué caso (`archivoSinCaso` queda esperando a
+ * `elegirCaso`). `alSubir` recibe el documento ya registrado.
  */
-export function useSubirDocumento({ casoId }: { casoId?: string } = {}) {
+export function useSubirDocumento({
+  casoId,
+  alSubir,
+}: { casoId?: string | null; alSubir?: (documento: Documento) => void } = {}) {
   const cliente = useQueryClient();
   const [archivoSinCaso, setArchivoSinCaso] = useState<ArchivoElegido | null>(null);
   const subir = useMutation({
@@ -22,7 +28,8 @@ export function useSubirDocumento({ casoId }: { casoId?: string } = {}) {
       void cliente.invalidateQueries({ queryKey: ['documentos'] });
       // La trazabilidad del caso suma "Se agregó …".
       void cliente.invalidateQueries({ queryKey: ['casos'] });
-      avisar(`"${doc.nombre}" se subió`, 'exito');
+      if (alSubir) alSubir(doc);
+      else avisar(`"${doc.nombre}" se subió`, 'exito');
     },
     onError: avisarFallo,
   });

@@ -236,3 +236,42 @@ servidor. Dos caminos, a elección del backend:
 
 La A evita subir dos veces el mismo archivo y deja el documento guardado en el
 caso; la B es más simple si el archivo no se quiere guardar.
+
+**Actualización (16 dic): la app ya eligió un camino parecido a la A.** En
+"Analizar un documento" del asistente (y el clip del chat, que abre esa misma
+pantalla) ahora hay dos opciones:
+
+- **Subir un archivo:** usa las rutas de Documentos que ya están en este
+  borrador, sin rutas nuevas. Sube con los 3 pasos y `casoId: null`, llama
+  `POST /documents/:id/analyze` y abre el documento. Ahí la persona corrige
+  lo extraído y lo vincula a un caso con `PATCH /documents/:id/review`.
+- **Pegar o escribir el texto:** sigue con `POST /ia/analizar-documento`
+  y `contenido`, como en `ia.md`.
+
+Lo que necesita el backend para que "Subir un archivo" funcione de verdad:
+
+1. Las rutas de Documentos de este borrador: subida con URL firmada, registrar
+   el documento, ver uno y revisar.
+2. Que `POST /documents/:id/analyze` **lea el archivo guardado**:
+   - PDF con texto: sacar el texto.
+   - Foto o PDF escaneado: OCR.
+   - DOCX: sacar el texto.
+
+   Con ese texto, la IA tiene que llenar `resumen`, `datos` (partes,
+   pretensión, fechas, cuantía…) y `paginas`. Debería reutilizar lo que ya
+   hace `/ia/analizar-documento`, que es la misma tarea con el texto ya listo.
+3. Las mismas reglas que el resto de `/ia`:
+   - consumo y cuota de la empresa;
+   - 429 si se pasa del límite;
+   - 502 o 503 si la IA falla;
+   - no guardar el texto en los registros.
+
+   Si el archivo no se puede leer (protegido con contraseña o vacío), proponemos
+   **422 `ARCHIVO_ILEGIBLE`**. Hoy, con cualquier error, la app igual abre el
+   documento en `sin_analizar`, donde se puede volver a intentar.
+4. Permisos: para subir, `documentos` en editar. Sin ese permiso, la app
+   muestra la opción desactivada y explica por qué; solo deja pegar el texto.
+
+Si haces la **A** (`documentoId` en `/ia/analizar-documento`), avisa:
+la app pasaría a mostrar ese resultado (riesgos y recomendaciones) en vez del
+de `/documents/:id/analyze`.

@@ -1,5 +1,6 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { getRecordingPermissionsAsync } from 'expo-audio';
+import * as DocumentPicker from 'expo-document-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Share } from 'react-native';
 
@@ -11,6 +12,7 @@ import { guardarPermisos } from '@/features/administracion/api';
 import { PERMISOS_BASE } from '@/features/administracion/catalogo';
 import { cerrarSesion, iniciarSesion } from '@/features/auth/api';
 import { consultarCaso } from '@/features/casos/api';
+import { consultarDocumento } from '@/features/documentos/api';
 import { renderizar } from '@/pruebas/renderizar';
 import { reiniciarAcceso } from '@/services/acceso';
 import { api } from '@/services/api';
@@ -359,9 +361,44 @@ describe('Redactar escrito (/ia/redactar)', () => {
 });
 
 describe('Análisis de documento (/ia/analizar-documento)', () => {
+  test('subir un archivo: lo sube sin caso, lo analiza y abre el documento para revisarlo', async () => {
+    const user = userEvent.setup();
+    jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
+      canceled: false,
+      assets: [{ uri: 'file:///cache/Contrato.pdf', name: 'Contrato.pdf', size: 120_000, lastModified: 0 }],
+    });
+    await renderizar(<Analizar />);
+
+    // Habilitado cuando llegan los permisos de la persona.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Subir un archivo' })).toBeEnabled());
+    await user.press(screen.getByRole('button', { name: 'Subir un archivo' }));
+
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith({ pathname: '/documento/[id]', params: { id: expect.any(String) } }),
+    );
+    const { id } = (jest.mocked(router.replace).mock.calls[0]![0] as unknown as { params: { id: string } }).params;
+    // Ya analizado: queda pendiente de revisión, sin caso hasta aprobarlo.
+    expect(await consultarDocumento(id)).toMatchObject({ nombre: 'Contrato.pdf', estado: 'pendiente', caso: null });
+  });
+
+  test('sin permiso para subir documentos, solo se puede pegar el texto', async () => {
+    await guardarPermisos('administrador', { ...PERMISOS_BASE.administrador, documentos: 'ver' });
+    await renderizar(<Analizar />);
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Subir un archivo' })).toBeDisabled());
+    expect(screen.getByText(/Tu rol no puede subir documentos/)).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Pegar o escribir el texto' })).toBeEnabled();
+  });
+
   test('pide el texto; muestra resumen, partes, fechas para agendar, riesgos por nivel y la advertencia', async () => {
     const user = userEvent.setup();
     await renderizar(<Analizar />);
+
+    // Pegar el texto; volver regresa a las dos opciones, no al chat.
+    await user.press(await screen.findByRole('button', { name: 'Pegar o escribir el texto' }));
+    await user.press(screen.getByRole('button', { name: 'Volver' }));
+    expect(router.back).not.toHaveBeenCalled();
+    await user.press(screen.getByRole('button', { name: 'Pegar o escribir el texto' }));
 
     await user.press(await screen.findByRole('button', { name: 'Analizar con IA' }));
     expect(await screen.findByText('Pega el texto del documento')).toBeOnTheScreen();
