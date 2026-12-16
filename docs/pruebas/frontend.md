@@ -48,7 +48,10 @@ workflow deja un comentario con el error.
 | `@expo/ui/community/datetime-picker` | En Android abre un diálogo nativo. `jest.setup.ts` lo cambia por un botón "Confirmar fecha/hora" que devuelve la fecha que la prueba deja en `globalThis.__fechaElegida`. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (695)
+## Pruebas actuales (696)
+
+> **Tiempos (16 dic):** `findBy`/`waitFor` esperan hasta 5 s y cada prueba hasta 20 s (`jest.setup.ts`). Con 1 s fallaban pruebas sueltas con la PC cargada (le pasó a Joel en la #73). También se arreglaron 4 pruebas que no esperaban: botones que salen al llegar los permisos (Documentos), el rol que vuelve tras un error (Miembros) y la cuenta regresiva "0:45", que corre con el reloj real. Las 66 suites pasaron 4 veces seguidas.
+
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -906,7 +909,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Buscar | Casos, clientes, documentos y actividades a la vez; resalta lo hallado; abre el resultado y lo guarda en Recientes |
 | Chips | Dejan un solo grupo |
 | Recientes | Sin texto se ven; tocar una la busca |
-| Recientes (reglas) | Sin repetir, lo último primero, máximo 5 y se borran al cerrar sesión |
+| Recientes (reglas) | Sin repetir, lo último primero, máximo 5 y se borran al terminar la sesión, aunque se venza o la revoquen |
 | Preguntar a la IA | Lleva la búsqueda al chat |
 | Sin resultados | Lo dice |
 | 1 letra | No pide nada al servidor |
@@ -958,11 +961,12 @@ Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del 
 | Cuándo | Hoy, Esta semana (día corto) y Antes (fecha) |
 | Agrupar | Filtra por tipo y texto sin tildes, lo más nuevo primero, sin grupos vacíos |
 
-### Cambio de cuenta: `src/services/__tests__/cambio-de-cuenta-test.tsx` (2)
+### Cambio de cuenta: `src/services/__tests__/cambio-de-cuenta-test.tsx` (3)
 | Prueba | Qué asegura |
 |---|---|
 | Demo → Personal | Con la misma caché, después de cerrar sesión y entrar como Personal, Casos y Docs salen vacíos (no los de la demo) |
 | Cuándo se vacía | Al cerrar sesión y al entrar con otra cuenta; renovar el token de la misma persona no la vacía |
+| Búsquedas y chats | Se borran con cualquier salida (vencida, revocada o cuenta eliminada), no solo con "Cerrar sesión"; renovar no los borra. Lo pidió Joel en la #73. Control 16 dic: sin borrarlos en `vaciarAlCambiarDeCuenta`, fallan 3 pruebas |
 
 ### Skia sin parpadeo: `src/components/__tests__/skia-sin-parpadeo-test.tsx` (2)
 Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Canvas.

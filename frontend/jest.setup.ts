@@ -1,5 +1,15 @@
 // Preparación común de todas las pruebas del frontend.
 import { setUpTests } from 'react-native-reanimated';
+import { configure } from '@testing-library/react-native';
+
+// findBy y waitFor esperan 1 s por defecto. Con la PC cargada (las 66 suites
+// en paralelo) a veces no alcanzaba y fallaban pruebas sueltas que solas
+// pasan (también le pasó a Joel en la #73). 5 s solo se usan si hace falta:
+// una prueba que pasa no tarda más.
+configure({ asyncUtilTimeout: 5000 });
+// Y cada prueba puede durar hasta 20 s (antes 5 s): una con varias esperas
+// no debe cortarse a la mitad por la misma lentitud.
+jest.setTimeout(20_000);
 
 // Reanimated corre sus animaciones en el hilo de UI del teléfono, que no existe
 // en Jest. Su resolver (en package.json) carga la versión en JavaScript y esto

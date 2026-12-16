@@ -147,7 +147,8 @@ describe('Análisis de documento', () => {
     await renderizar(<DetalleDocumento />);
 
     expect(await screen.findByText('Aún no fue analizado')).toBeOnTheScreen();
-    await user.press(screen.getByRole('button', { name: 'Analizar con IA' }));
+    // El botón aparece cuando llegan los permisos de la persona.
+    await user.press(await screen.findByRole('button', { name: 'Analizar con IA' }));
     expect(await screen.findByText('Pendiente de revisión')).toBeOnTheScreen();
     expect(screen.getByText('Partes')).toBeOnTheScreen();
     expect((await consultarDocumento('doc-4')).estado).toBe('pendiente');

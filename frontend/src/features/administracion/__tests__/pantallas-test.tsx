@@ -170,7 +170,8 @@ describe('Miembros y roles', () => {
     await responderAlerta('Cambiar mi rol');
 
     expect(await screen.findByText(/La empresa necesita al menos un Administrador activo/)).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'Administrador' })).toBeChecked();
+    // Vuelve a su rol cuando termina el intento fallido (mientras, se ve lo elegido).
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Administrador' })).toBeChecked());
   });
 });
 
