@@ -48,7 +48,7 @@ workflow deja un comentario con el error.
 | `@expo/ui/community/datetime-picker` | En Android abre un diálogo nativo. `jest.setup.ts` lo cambia por un botón "Confirmar fecha/hora" que devuelve la fecha que la prueba deja en `globalThis.__fechaElegida`. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (691)
+## Pruebas actuales (692)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -75,12 +75,13 @@ Esquemas de Zod de Login (F07) y Registro (F08).
 | Registro: contraseña larga | Más de 72 falla (límite de bcrypt en el backend) |
 | Registro: Términos | Sin aceptar Términos y Política no se puede crear la cuenta |
 
-### Campo de texto: `src/components/__tests__/campo-texto-test.tsx` (5)
+### Campo de texto: `src/components/__tests__/campo-texto-test.tsx` (6)
 Componente `CampoTexto` (F06, F08).
 | Prueba | Qué asegura |
 |---|---|
 | Etiqueta | Se ve la etiqueta y el lector de pantalla encuentra el campo por ella |
 | Error | El mensaje de error aparece debajo |
+| Varias líneas | Alto para unas 4 líneas, crece hasta un tope y se escribe desde arriba (antes quedaba con la altura de una línea y se cortaba: Redactar, Analizar, Casos, Clientes y Agenda). Control 16 dic: sin el arreglo, falla |
 | Campo normal | No muestra el botón del ojo |
 | Ojo de la contraseña | Empieza oculta; el ojo la muestra y la vuelve a ocultar, y su etiqueta cambia ("Mostrar"/"Ocultar contraseña") |
 | Escribir | Avisa a la pantalla con el texto escrito |
