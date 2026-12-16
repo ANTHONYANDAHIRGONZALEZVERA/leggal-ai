@@ -166,7 +166,8 @@ export default function Mas() {
                 onPress: () => router.push('/administrar-empresa'),
                 ...(espacio.rol === 'Administrador' && { insignia: 'Admin' }),
               }),
-              opcion('Validación de la IA', 'escudo', TURQUESA),
+              opcion('Validación de la IA', 'escudo', TURQUESA, { onPress: () => router.push('/revision') }),
+              opcion('Consumo de IA', 'grafico', ROSA, { onPress: () => router.push('/consumo-ia') }),
               opcion('Bitácora de auditoría', 'reloj', AZUL),
             ]}
           />
