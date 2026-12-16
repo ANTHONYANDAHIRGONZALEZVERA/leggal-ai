@@ -1,8 +1,6 @@
 import { api } from '@/services/api';
 import { RUTAS_AUTH, type RespuestaSesionApi, type RespuestaYoApi, type UsuarioApi } from '@/services/api/contrato';
 import { useSesion } from '@/services/sesion';
-import { useHistorialAsistente } from '@/features/asistente/historial-local';
-import { usePreferencias } from '@/services/preferencias';
 
 import type { DatosInicioSesion, DatosRegistro } from './esquemas';
 
@@ -57,10 +55,8 @@ export async function cerrarSesion() {
   } catch {
     // Ver arriba: el cierre local no depende del servidor.
   } finally {
+    // Al cerrarla, vaciarAlCambiarDeCuenta (services/consultas.ts) borra la
+    // caché, las búsquedas y el historial del asistente.
     cerrar();
-    // Lo buscado puede tener nombres de clientes: no queda para otra cuenta en este teléfono.
-    usePreferencias.getState().olvidarBusquedas();
-    // Igual los chats y borradores del asistente: solo viven en este teléfono.
-    useHistorialAsistente.getState().olvidarTodo();
   }
 }

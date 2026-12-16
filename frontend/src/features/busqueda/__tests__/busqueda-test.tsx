@@ -1,8 +1,8 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { act, screen, userEvent } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import Busqueda from '@/app/busqueda';
-import { cerrarSesion, iniciarSesion } from '@/features/auth/api';
+import { iniciarSesion } from '@/features/auth/api';
 import { guardarPermisos } from '@/features/administracion/api';
 import { PERMISOS_BASE } from '@/features/administracion/catalogo';
 import { buscar } from '@/features/busqueda/api';
@@ -76,13 +76,15 @@ describe('Buscar', () => {
   });
 
   test('recientes: sin repetir, lo último primero y como mucho 5; se borran al cerrar sesión', async () => {
+    await renderizar(<Busqueda />);
     const { recordarBusqueda } = usePreferencias.getState();
     ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'DOS'].forEach(recordarBusqueda);
     expect(usePreferencias.getState().busquedasRecientes).toEqual(['DOS', 'seis', 'cinco', 'cuatro', 'tres']);
     expect(usePreferencias.getState().busquedasRecientes).toHaveLength(MAXIMO_RECIENTES);
 
-    // Pueden tener nombres de clientes: no se quedan en el teléfono de otra persona.
-    await cerrarSesion();
+    // Pueden tener nombres de clientes: no se quedan en el teléfono de otra
+    // persona, tampoco si la sesión se vence o la revocan (sin tocar "Cerrar sesión").
+    await act(() => useSesion.getState().cerrar());
     expect(usePreferencias.getState().busquedasRecientes).toEqual([]);
   });
 

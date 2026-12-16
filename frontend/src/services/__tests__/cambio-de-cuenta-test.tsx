@@ -3,10 +3,12 @@ import { screen } from '@testing-library/react-native';
 import Casos from '@/app/(tabs)/casos';
 import Docs from '@/app/(tabs)/docs';
 import { cerrarSesion, iniciarSesion } from '@/features/auth/api';
+import { useHistorialAsistente } from '@/features/asistente/historial-local';
 import { renderizar } from '@/pruebas/renderizar';
 import { reiniciarAcceso } from '@/services/acceso';
 import { reiniciarMock, USUARIO_DEMO, USUARIO_PERSONAL } from '@/services/api/mock';
 import { crearClienteConsultas, vaciarAlCambiarDeCuenta } from '@/services/consultas';
+import { usePreferencias } from '@/services/preferencias';
 import { useSesion } from '@/services/sesion';
 
 jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
@@ -73,5 +75,33 @@ describe('Cambio de cuenta', () => {
     cliente.setQueryData(['casos', 'lista'], ['algo']);
     useSesion.getState().cerrar();
     expect(hayDatos()).toBe(false);
+  });
+
+  // Pedido de Joel en la #73: antes solo se borraban al tocar "Cerrar sesión".
+  test('las búsquedas y los chats del asistente se borran con cualquier salida (vencida, revocada o cuenta eliminada), no al renovar', async () => {
+    dejarDeEscuchar = vaciarAlCambiarDeCuenta(crearClienteConsultas());
+    const conversacion = {
+      id: 'c-1',
+      titulo: 'Plazos',
+      tipo: 'texto' as const,
+      caso: null,
+      documento: null,
+      actualizadaEn: new Date().toISOString(),
+      mensajes: [],
+      redaccion: null,
+    };
+    const hayChats = () => Object.keys(useHistorialAsistente.getState().porCuenta).length > 0;
+
+    await entrar(USUARIO_DEMO);
+    usePreferencias.getState().recordarBusqueda('Salinas');
+    useHistorialAsistente.getState().guardar('demo:emp', conversacion);
+    await entrar(USUARIO_DEMO); // renovar el token
+    expect(usePreferencias.getState().busquedasRecientes).toEqual(['Salinas']);
+    expect(hayChats()).toBe(true);
+
+    // Así termina la sesión cuando se vence, la revocan o se elimina la cuenta.
+    useSesion.getState().cerrar();
+    expect(usePreferencias.getState().busquedasRecientes).toEqual([]);
+    expect(hayChats()).toBe(false);
   });
 });

@@ -1,6 +1,9 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
+import { useHistorialAsistente } from '@/features/asistente/historial-local';
+
 import { reaccionarAlAcceso, valeReintentar } from './acceso';
+import { usePreferencias } from './preferencias';
 import { useSesion } from './sesion';
 
 // Caché de datos del servidor (TanStack Query) para toda la app.
@@ -34,18 +37,26 @@ export function crearClienteConsultas() {
 }
 
 /**
- * Vacía la caché cuando cambia la persona: al cerrar sesión (a mano, por
- * vencerse o porque la revocaron) o al entrar con otra cuenta. Sin esto, la
- * cuenta siguiente en el mismo teléfono veía hasta 5 minutos los casos,
- * documentos y empresas de la anterior. Renovar el token de la misma persona
- * no la vacía. Devuelve cómo dejar de escuchar.
+ * Borra lo de la cuenta anterior cuando cambia la persona: al cerrar sesión (a
+ * mano, por vencerse, porque la revocaron o al eliminar la cuenta) o al entrar
+ * con otra cuenta. Es el único lugar que lo hace, para que ningún camino de
+ * salida se lo salte (lo pidió Joel en la #73):
+ * - la caché: la cuenta siguiente veía hasta 5 minutos los casos, documentos y
+ *   empresas de la anterior;
+ * - las búsquedas recientes: pueden tener nombres de clientes;
+ * - los chats y borradores del asistente: solo viven en este teléfono.
+ * Renovar el token de la misma persona no borra nada. Devuelve cómo dejar de escuchar.
  */
 export function vaciarAlCambiarDeCuenta(cliente: QueryClient) {
   let anterior = useSesion.getState().usuario?.id ?? null;
   return useSesion.subscribe(({ usuario }) => {
     const actual = usuario?.id ?? null;
     if (actual === anterior) return;
-    if (anterior) cliente.clear();
+    if (anterior) {
+      cliente.clear();
+      usePreferencias.getState().olvidarBusquedas();
+      useHistorialAsistente.getState().olvidarTodo();
+    }
     anterior = actual;
   });
 }

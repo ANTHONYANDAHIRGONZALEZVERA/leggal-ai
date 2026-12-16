@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
@@ -20,7 +20,6 @@ import { PALABRA_ELIMINAR } from '@/features/cuenta/contrato';
 import { useGuardarConsentimientos } from '@/features/cuenta/use-cuenta';
 import { ErrorApi } from '@/services/api/errores';
 import { avisar } from '@/services/avisos';
-import { usePreferencias } from '@/services/preferencias';
 import { useSesion } from '@/services/sesion';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
 
@@ -32,7 +31,6 @@ const volver = () => (router.canGoBack() ? router.back() : router.replace('/mas'
 // deja si es el único Administrador de una empresa.
 export default function Privacidad() {
   const { top, bottom } = useSafeAreaInsets();
-  const cliente = useQueryClient();
   const consulta = useQuery({ queryKey: CLAVES_CUENTA.consentimientos, queryFn: consultarConsentimientos });
   const guardar = useGuardarConsentimientos();
   const exportar = useMutation({ mutationFn: exportarDatos, onError: avisarFallo });
@@ -41,10 +39,10 @@ export default function Privacidad() {
   const eliminar = useMutation({
     mutationFn: eliminarCuenta,
     onSuccess: () => {
-      // La cuenta ya no existe: se borra lo guardado y la app vuelve al inicio de sesión.
-      cliente.clear();
+      // La cuenta ya no existe: la app vuelve al inicio de sesión. Al cerrar la
+      // sesión, vaciarAlCambiarDeCuenta borra la caché, las búsquedas y el
+      // historial del asistente.
       useSesion.getState().cerrar();
-      usePreferencias.getState().olvidarBusquedas();
       avisar('Tu cuenta se eliminó', 'exito');
     },
   });
