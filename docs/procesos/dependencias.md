@@ -64,6 +64,7 @@ Solo para desarrollo (`devDependencies`, no van dentro de la app):
 | 2026-11-15 | eslint-config-expo | 58.0.4 | Reglas de ESLint recomendadas por Expo (F13) | Tony |
 | 2026-11-15 | jest | 30.5.2 | Correr las pruebas automáticas; jest-expo 58 exige Jest 30 (F13) | Tony |
 | 2026-11-15 | jest-expo | 58.0.14 | Configuración de Jest para Expo y React Native (F13) | Tony |
+| 2026-12-02 | expo-document-picker | 58.0.5 | Elegir un archivo del teléfono (PDF, Word o foto) para subirlo a Docs, a un caso o para analizarlo con la IA. Abre el selector del sistema; no pide permisos | Tony |
 | 2026-12-15 | expo-file-system | 58.0.13 | Guardar en el teléfono el historial del asistente de IA (el servidor no guarda las consultas y el almacén seguro tiene un límite de ~2 KB por valor). Ya venía con `expo`; ahora se importa directo | Tony |
 | 2026-12-15 | expo-speech | 58.0.4 | Leer en voz alta la respuesta del asistente en la consulta por voz. Usa la voz del propio teléfono: sin servidor ni costo, y funciona en Expo Go | Tony |
 
