@@ -185,8 +185,11 @@ describe('Nuevo y editar caso', () => {
     await user.press(screen.getByRole('button', { name: 'Guardar caso' }));
 
     expect(await screen.findByText('Caso N.º 0143 creado')).toBeOnTheScreen();
-    const id = jest.mocked(router.replace).mock.calls[0]?.[0] as { params: { id: string } };
-    const caso = await consultarCaso(id.params.id);
+    // Se lee el id sin forzar el tipo: sin las rutas tipadas (en el CI no se
+    // generan) el destino es un Href genérico.
+    const destino: unknown = jest.mocked(router.replace).mock.calls[0]?.[0];
+    expect(destino).toMatchObject({ params: { id: expect.any(String) } });
+    const caso = await consultarCaso((destino as { params: { id: string } }).params.id);
     expect(caso).toMatchObject({
       numero: '0143',
       titulo: 'Pensión alimenticia',
