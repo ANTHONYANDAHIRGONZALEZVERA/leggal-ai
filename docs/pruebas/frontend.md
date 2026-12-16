@@ -48,7 +48,7 @@ workflow deja un comentario con el error.
 | `@expo/ui/community/datetime-picker` | En Android abre un diálogo nativo. `jest.setup.ts` lo cambia por un botón "Confirmar fecha/hora" que devuelve la fecha que la prueba deja en `globalThis.__fechaElegida`. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (715)
+## Pruebas actuales (717)
 
 > **Tiempos (16 dic):** `findBy`/`waitFor` esperan hasta 5 s y cada prueba hasta 20 s (`jest.setup.ts`). Con 1 s fallaban pruebas sueltas con la PC cargada (le pasó a Joel en la #73). También se arreglaron 4 pruebas que no esperaban: botones que salen al llegar los permisos (Documentos), el rol que vuelve tras un error (Miembros) y la cuenta regresiva "0:45", que corre con el reloj real. Las 66 suites pasaron 4 veces seguidas.
 
@@ -991,6 +991,12 @@ Bandeja contra la propuesta `docs/api/revision-ia-borrador-frontend.md` (Joel a�
 | Cuándo se vacía | Al cerrar sesión y al entrar con otra cuenta; renovar el token de la misma persona no la vacía |
 | Búsquedas y chats | Se borran con cualquier salida (vencida, revocada o cuenta eliminada), no solo con "Cerrar sesión"; renovar no los borra. Lo pidió Joel en la #73. Control 16 dic: sin borrarlos en `vaciarAlCambiarDeCuenta`, fallan 3 pruebas |
 | Sesión vencida mientras se leen | Si la sesión termina antes de que el teléfono acabe de leer los chats y las búsquedas, se borran al terminar la lectura (si no, la lectura los traía de vuelta). Lo notó Joel al aprobar la #73. Control 16 dic: borrando sin esperar la lectura, falla |
+
+### Hoja inferior: `src/components/__tests__/hoja-inferior-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Con botones del teléfono | La última opción queda por encima de esos botones y con aire. El Modal mide los botones con su propio medidor: en Android es otra ventana y el de la pantalla de atrás llegaba en 0 (Anthony vio tapada "Pegar o escribir el texto"). Control 16 dic: con el margen anterior, fallan las 2 |
+| Con gestos (sin botones) | Tampoco queda pegada al borde |
 
 ### Skia sin parpadeo: `src/components/__tests__/skia-sin-parpadeo-test.tsx` (2)
 Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Canvas.
