@@ -270,6 +270,10 @@ describe('Redactar escrito (/ia/redactar)', () => {
 
     await user.press(screen.getByRole('button', { name: 'Demanda de alimentos' }));
     await user.type(screen.getByLabelText('Qué necesitas'), 'Para un niño de 5 años.');
+    // Jurisdicción y partes van dentro de "Más datos", cerrado si no hay nada.
+    expect(screen.getByText('Ecuador · sin datos de las partes')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Agregar dato' })).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Más datos (opcional)' }));
     await user.press(screen.getByRole('button', { name: 'Agregar dato' }));
     await user.type(screen.getByLabelText('Dato 1'), 'actora');
     await user.type(screen.getByLabelText('Valor del dato 1'), 'María Pérez');
@@ -292,6 +296,26 @@ describe('Redactar escrito (/ia/redactar)', () => {
       tipo: 'redaccion',
       titulo: 'Demanda de alimentos',
     });
+  });
+
+  test('"Otro" deja escribir el tipo de escrito; elegir una plantilla lo vuelve a esconder', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Redactar />);
+
+    expect(screen.queryByLabelText('¿Cuál?')).not.toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Otro' }));
+    await user.type(screen.getByLabelText('¿Cuál?'), 'Solicitud de medidas cautelares');
+    await user.type(screen.getByLabelText('Qué necesitas'), 'Embargo preventivo de una cuenta.');
+    await user.press(screen.getByRole('button', { name: 'Generar borrador' }));
+    await screen.findByText('Completar [CIUDAD]');
+    expect(enviados('/ia/redactar')[0]).toMatchObject({ tipoEscrito: 'Solicitud de medidas cautelares' });
+
+    // De vuelta al formulario sigue en "Otro" con lo escrito.
+    await user.press(screen.getByLabelText(/^Plantilla: Solicitud de medidas cautelares/));
+    expect(screen.getByLabelText('¿Cuál?')).toHaveDisplayValue('Solicitud de medidas cautelares');
+    await user.press(screen.getByRole('button', { name: 'Notificación' }));
+    expect(screen.queryByLabelText('¿Cuál?')).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Notificación' })).toBeSelected();
   });
 
   test('desde un caso llena las partes; se edita, se ajusta, se exporta y se retoma desde el historial', async () => {

@@ -48,7 +48,7 @@ workflow deja un comentario con el error.
 | `@expo/ui/community/datetime-picker` | En Android abre un diálogo nativo. `jest.setup.ts` lo cambia por un botón "Confirmar fecha/hora" que devuelve la fecha que la prueba deja en `globalThis.__fechaElegida`. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (692)
+## Pruebas actuales (693)
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -929,7 +929,7 @@ Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `je
 | Reglas | Nivel del micrófono (dB → 0..1), pregunta partida en dos y texto sin marcas para leer |
 | Esfera mientras escucha o responde | Quieta (sin deformarse) y late con la voz, más fuerte que en los demás estados, donde vuelve a moverse. Control 15 dic: sin dejarla quieta al escuchar o al responder, falla |
 
-### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (21)
+### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (22)
 Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del historial es un doble en memoria de `expo-file-system`.
 | Prueba | Qué asegura |
 |---|---|
@@ -942,8 +942,9 @@ Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del 
 | Micrófono y herramientas | Con permiso abre la voz (`/voz`); abre Redactar (con el caso) y Analizar |
 | Tus conversaciones | Hoy / Esta semana / Antes, filtro Redacciones, búsqueda sin tildes; cada una abre en el chat o en Redactar |
 | Separado y borrado | Vacío lo dice; no se ven las de otra empresa; cerrar sesión las borra (también del archivo) |
-| Redactar: formulario | Sin tipo ni instrucciones no gasta una petición; el borrador resalta los [MARCADORES], muestra notas y el aviso; las filas vacías no viajan |
-| Redactar: desde un caso | Llena las partes con el caso; "Más formal" agrega la indicación; editar, exportar (compartir) y retomar desde el historial con lo editado |
+| Redactar: formulario | Sin tipo ni instrucciones no gasta una petición; jurisdicción y partes van en "Más datos (opcional)", cerrado y con su resumen; el borrador resalta los [MARCADORES], muestra notas y el aviso; las filas vacías no viajan |
+| Redactar: "Otro" | Muestra "¿Cuál?" para escribir el tipo, viaja lo escrito y se conserva al volver; elegir una plantilla lo esconde. Control 16 dic: sin esconderlo, falla |
+| Redactar: desde un caso | Llena las partes con el caso y abre solo "Más datos" para que se vean (control 16 dic: sin abrirse solo, falla); "Más formal" agrega la indicación; editar, exportar (compartir) y retomar desde el historial con lo editado |
 | Analizar | Sin texto no gasta una petición; resumen, partes, riesgo alto, advertencia; "Agendar" abre Nueva actividad con fecha y título; "Analizar otro" |
 | Servidor: validación | Vacíos, largos, `tenantId` en el cuerpo y historial mal formado → 400 con `campos`; más de 20 datos o 50 000 caracteres → 400 |
 | Servidor: respuestas | Igual a la misma entrada, nunca repite lo recibido, siempre con advertencia; sin "editar" en Asistente IA → 403 |

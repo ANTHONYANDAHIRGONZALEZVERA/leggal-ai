@@ -11,6 +11,7 @@ import { CampoTexto } from '@/components/campo-texto';
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
+import { TituloDestacado } from '@/components/titulo-destacado';
 import { ChipFiltro } from '@/features/administracion/piezas';
 import { avisarFallo } from '@/features/administracion/use-acciones';
 import { redactarConIa } from '@/features/asistente/api';
@@ -57,6 +58,14 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [resultado, setResultado] = useState<Redaccion | null>(previa?.redaccion ?? null);
   const [editando, setEditando] = useState(false);
+  // "Otro": el tipo de escrito no es una de las plantillas (se escribe a mano).
+  const [otro, setOtro] = useState(
+    () => !!datos.tipoEscrito && !(PLANTILLAS_ESCRITO as readonly string[]).includes(datos.tipoEscrito),
+  );
+  // "Más datos" se abre solo si ya hay partes (vienen del caso) o un error
+  // adentro, para que no quede escondido; si no, la persona decide.
+  const [masDatos, setMasDatos] = useState<boolean | null>(null);
+  const verMas = masDatos ?? (datos.partes.length > 0 || !!errores.jurisdiccion || !!errores.partes);
 
   const caso = useQuery({
     queryKey: CLAVES_CASOS.uno(casoId ?? ''),
@@ -240,93 +249,158 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
           </>
         ) : (
           <>
-            <View style={{ gap: 8 }}>
-              <Texto variante="seccion" accessibilityRole="header">
-                Tipo de escrito
+            <View style={{ gap: 6 }}>
+              <TituloDestacado texto="¿Qué escrito" destacado="necesitas?" variante="tituloPaso" />
+              <Texto variante="nota">
+                Elige el escrito y cuéntame el caso. Te armo un borrador para que lo revises; lo que me falte lo dejo
+                marcado [ASÍ] para que lo completes.
               </Texto>
+            </View>
+
+            <View style={{ gap: 10 }}>
+              <Paso numero={1} titulo="Elige el escrito" />
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {PLANTILLAS_ESCRITO.map((p) => (
-                  <ChipFiltro key={p} texto={p} elegido={datos.tipoEscrito === p} onPress={() => cambiar('tipoEscrito', p)} />
+                  <ChipFiltro
+                    key={p}
+                    texto={p}
+                    elegido={!otro && datos.tipoEscrito === p}
+                    onPress={() => {
+                      setOtro(false);
+                      cambiar('tipoEscrito', p);
+                    }}
+                  />
                 ))}
+                <ChipFiltro
+                  texto="Otro"
+                  elegido={otro}
+                  onPress={() => {
+                    setOtro(true);
+                    cambiar('tipoEscrito', '');
+                  }}
+                />
               </View>
+              {otro ? (
+                <CampoTexto
+                  etiqueta="¿Cuál?"
+                  placeholder="Ej.: Solicitud de medidas cautelares"
+                  autoFocus
+                  value={datos.tipoEscrito}
+                  onChangeText={(t) => cambiar('tipoEscrito', t)}
+                  maxLength={MAXIMOS_IA.tipo}
+                  error={errores.tipoEscrito}
+                />
+              ) : (
+                errores.tipoEscrito && (
+                  <Texto variante="nota" style={{ color: colors.error }} accessibilityLiveRegion="polite">
+                    {errores.tipoEscrito}
+                  </Texto>
+                )
+              )}
+            </View>
+
+            <View style={{ gap: 10 }}>
+              <Paso numero={2} titulo="Cuéntame el caso" />
               <CampoTexto
-                etiqueta="U otro"
-                placeholder="Ej.: Solicitud de medidas cautelares"
-                value={datos.tipoEscrito}
-                onChangeText={(t) => cambiar('tipoEscrito', t)}
-                maxLength={MAXIMOS_IA.tipo}
-                error={errores.tipoEscrito}
+                etiqueta="Qué necesitas"
+                placeholder="Ej.: Pensión para un niño de 5 años. El padre gana 900 USD al mes y no paga desde enero."
+                multiline
+                value={datos.instrucciones}
+                onChangeText={(t) => cambiar('instrucciones', t)}
+                maxLength={MAXIMOS_IA.instrucciones}
+                error={errores.instrucciones}
               />
             </View>
-            <CampoTexto
-              etiqueta="Jurisdicción"
-              value={datos.jurisdiccion}
-              onChangeText={(t) => cambiar('jurisdiccion', t)}
-              maxLength={MAXIMOS_IA.tipo}
-              error={errores.jurisdiccion}
-            />
-            <CampoTexto
-              etiqueta="Qué necesitas"
-              placeholder="Ej.: Para un niño de 5 años; el padre gana 900 USD al mes."
-              multiline
-              value={datos.instrucciones}
-              onChangeText={(t) => cambiar('instrucciones', t)}
-              maxLength={MAXIMOS_IA.instrucciones}
-              error={errores.instrucciones}
-            />
 
-            <View style={{ gap: 8 }}>
-              <Texto variante="seccion" accessibilityRole="header">
-                Datos de las partes
-              </Texto>
-              <Texto variante="nota">Lo que la IA no sepa lo deja marcado [ASÍ] para que lo completes.</Texto>
-              {datos.partes.map((p, i) => (
-                <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                  <TextInput
-                    accessibilityLabel={`Dato ${i + 1}`}
-                    placeholder="Dato (ej.: actora)"
-                    placeholderTextColor={colors.textoSecundario}
-                    value={p.clave}
-                    maxLength={MAXIMOS_IA.claveParte}
-                    onChangeText={(t) => cambiarParte(i, 'clave', t)}
-                    style={[estiloFila, { flex: 1 }]}
-                  />
-                  <TextInput
-                    accessibilityLabel={`Valor del dato ${i + 1}`}
-                    placeholder="Valor"
-                    placeholderTextColor={colors.textoSecundario}
-                    value={p.valor}
-                    maxLength={MAXIMOS_IA.valorParte}
-                    onChangeText={(t) => cambiarParte(i, 'valor', t)}
-                    style={[estiloFila, { flex: 1.4 }]}
-                  />
-                  <Presionable
-                    accessibilityLabel={`Quitar el dato ${i + 1}`}
-                    hitSlop={8}
-                    onPress={() =>
-                      cambiar(
-                        'partes',
-                        datos.partes.filter((_, j) => j !== i),
-                      )
-                    }>
-                    <Icono nombre="cerrar" tamano={16} color={colors.textoSecundario} />
-                  </Presionable>
+            <View
+              style={{
+                borderRadius: 18,
+                borderCurve: 'continuous',
+                borderWidth: 1,
+                borderColor: colors.borde,
+                backgroundColor: colors.superficie,
+              }}>
+              <Presionable
+                accessibilityRole="button"
+                accessibilityLabel="Más datos (opcional)"
+                accessibilityState={{ expanded: verMas }}
+                onPress={() => setMasDatos(!verMas)}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 }}>
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
+                    Más datos (opcional)
+                  </Texto>
+                  <Texto variante="nota" numberOfLines={1}>
+                    {resumenMasDatos(datos)}
+                  </Texto>
                 </View>
-              ))}
-              {datos.partes.length < MAXIMOS_IA.datosPartes && (
-                <Boton
-                  titulo="Agregar dato"
-                  variante="texto"
-                  icono="mas"
-                  iconoAlInicio
-                  onPress={() => cambiar('partes', [...datos.partes, { clave: '', valor: '' }])}
-                  style={{ alignSelf: 'flex-start' }}
-                />
-              )}
-              {errores.partes && (
-                <Texto variante="nota" style={{ color: colors.error }}>
-                  {errores.partes}
-                </Texto>
+                <View style={{ transform: [{ rotate: verMas ? '180deg' : '0deg' }] }}>
+                  <Icono nombre="abajo" tamano={16} color={colors.textoSecundario} />
+                </View>
+              </Presionable>
+
+              {verMas && (
+                <View style={{ gap: spacing.md, paddingHorizontal: 14, paddingBottom: 14 }}>
+                  <CampoTexto
+                    etiqueta="Jurisdicción"
+                    value={datos.jurisdiccion}
+                    onChangeText={(t) => cambiar('jurisdiccion', t)}
+                    maxLength={MAXIMOS_IA.tipo}
+                    error={errores.jurisdiccion}
+                  />
+                  <View style={{ gap: 8 }}>
+                    <Texto variante="etiqueta">Datos de las partes</Texto>
+                    <Texto variante="nota">Por ejemplo: actora → María López, juzgado → Unidad Judicial de Quito.</Texto>
+                  {datos.partes.map((p, i) => (
+                    <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <TextInput
+                        accessibilityLabel={`Dato ${i + 1}`}
+                        placeholder="Dato (ej.: actora)"
+                        placeholderTextColor={colors.textoSecundario}
+                        value={p.clave}
+                        maxLength={MAXIMOS_IA.claveParte}
+                        onChangeText={(t) => cambiarParte(i, 'clave', t)}
+                        style={[estiloFila, { flex: 1 }]}
+                      />
+                      <TextInput
+                        accessibilityLabel={`Valor del dato ${i + 1}`}
+                        placeholder="Valor"
+                        placeholderTextColor={colors.textoSecundario}
+                        value={p.valor}
+                        maxLength={MAXIMOS_IA.valorParte}
+                        onChangeText={(t) => cambiarParte(i, 'valor', t)}
+                        style={[estiloFila, { flex: 1.4 }]}
+                      />
+                      <Presionable
+                        accessibilityLabel={`Quitar el dato ${i + 1}`}
+                        hitSlop={8}
+                        onPress={() =>
+                          cambiar(
+                            'partes',
+                            datos.partes.filter((_, j) => j !== i),
+                          )
+                        }>
+                        <Icono nombre="cerrar" tamano={16} color={colors.textoSecundario} />
+                      </Presionable>
+                    </View>
+                  ))}
+                  {datos.partes.length < MAXIMOS_IA.datosPartes && (
+                    <Boton
+                      titulo="Agregar dato"
+                      variante="texto"
+                      icono="mas"
+                      iconoAlInicio
+                      onPress={() => cambiar('partes', [...datos.partes, { clave: '', valor: '' }])}
+                      style={{ alignSelf: 'flex-start' }}
+                    />
+                  )}
+                  {errores.partes && (
+                    <Texto variante="nota" style={{ color: colors.error }}>
+                      {errores.partes}
+                    </Texto>
+                  )}
+                  </View>
+                </View>
               )}
             </View>
           </>
@@ -384,6 +458,38 @@ const estiloFila = {
   borderColor: colors.borde,
   backgroundColor: colors.superficie,
 };
+
+/** Lo que hay dentro de "Más datos", para verlo sin abrirlo. */
+function resumenMasDatos({ jurisdiccion, partes }: DatosRedaccion) {
+  const cuantos = partes.filter((p) => p.clave.trim() && p.valor.trim()).length;
+  const lugar = jurisdiccion.trim() || 'sin jurisdicción';
+  if (!cuantos) return `${lugar} · sin datos de las partes`;
+  return `${lugar} · ${cuantos} ${cuantos === 1 ? 'dato' : 'datos'} de las partes`;
+}
+
+/** Número del paso en un círculo y su título ("1 Elige el escrito"). */
+function Paso({ numero, titulo }: { numero: number; titulo: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View
+        style={{
+          width: 24,
+          height: 24,
+          borderRadius: 12,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.acento,
+        }}>
+        <Texto variante="nota" style={{ color: colors.sobreOscuro, fontFamily: fontFamily.extrabold }}>
+          {numero}
+        </Texto>
+      </View>
+      <Texto variante="seccion" accessibilityRole="header">
+        {titulo}
+      </Texto>
+    </View>
+  );
+}
 
 function aDatos(p: PedidoRedaccion): DatosRedaccion {
   return {
