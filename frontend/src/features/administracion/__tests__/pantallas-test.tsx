@@ -135,7 +135,9 @@ describe('Miembros y roles', () => {
     await waitFor(() => expect(screen.getByRole('switch', { name: 'Suspender acceso' })).toBeChecked());
     expect(screen.getByText('Suspendido')).toBeOnTheScreen();
 
-    // Devolver el acceso no pregunta.
+    // Devolver el acceso no pregunta. Antes, igual que con el rol, se espera a
+    // que termine de guardarse la suspensión (mientras, el interruptor está desactivado).
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Suspender acceso' })).toBeEnabled());
     await user.press(screen.getByRole('switch', { name: 'Suspender acceso' }));
     await waitFor(() => expect(screen.getByText('Activo')).toBeOnTheScreen());
     expect(Alert.alert).toHaveBeenCalledTimes(1);
