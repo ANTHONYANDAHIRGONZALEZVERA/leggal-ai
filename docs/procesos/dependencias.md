@@ -26,6 +26,7 @@
 | 2026-11-14 | @tanstack/react-query | 5.107.1 | Peticiones a la API con caché y reintentos (F04) | Tony |
 | 2026-11-14 | @types/react | 19.3.0 | Tipos de React para TypeScript | Tony |
 | 2026-11-14 | expo | 58.0.25 | SDK de Expo | Tony |
+| 2026-11-28 | @react-native-community/netinfo | 12.0.1 | Saber si hay red: pantalla "Sin conexión" y que las consultas esperen sin red y sigan solas al volver (F26) | Tony |
 | 2026-11-28 | expo-audio | 58.0.12 | Pedir el permiso de micrófono al tocar el micrófono del Inicio (la voz llega después). Sin reproducción en segundo plano: no agrega permisos de servicio en primer plano que Play pide justificar | Tony |
 | 2026-11-14 | expo-constants | 58.0.16 | Datos de configuración de la app | Tony |
 | 2026-11-14 | expo-font | 58.0.12 | Cargar las fuentes del diseño | Tony |
@@ -63,6 +64,9 @@ Solo para desarrollo (`devDependencies`, no van dentro de la app):
 | 2026-11-15 | eslint-config-expo | 58.0.4 | Reglas de ESLint recomendadas por Expo (F13) | Tony |
 | 2026-11-15 | jest | 30.5.2 | Correr las pruebas automáticas; jest-expo 58 exige Jest 30 (F13) | Tony |
 | 2026-11-15 | jest-expo | 58.0.14 | Configuración de Jest para Expo y React Native (F13) | Tony |
+| 2026-12-02 | expo-document-picker | 58.0.5 | Elegir un archivo del teléfono (PDF, Word o foto) para subirlo a Docs, a un caso o para analizarlo con la IA. Abre el selector del sistema; no pide permisos | Tony |
+| 2026-12-15 | expo-file-system | 58.0.13 | Guardar en el teléfono el historial del asistente de IA (el servidor no guarda las consultas y el almacén seguro tiene un límite de ~2 KB por valor). Ya venía con `expo`; ahora se importa directo | Tony |
+| 2026-12-15 | expo-speech | 58.0.4 | Leer en voz alta la respuesta del asistente en la consulta por voz. Usa la voz del propio teléfono: sin servidor ni costo, y funciona en Expo Go | Tony |
 
 Quitados en F04 (solo los usaba el ejemplo de la plantilla): expo-device, expo-glass-effect, expo-web-browser.
 

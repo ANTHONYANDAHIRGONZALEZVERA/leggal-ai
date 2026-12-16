@@ -55,6 +55,8 @@ export async function cerrarSesion() {
   } catch {
     // Ver arriba: el cierre local no depende del servidor.
   } finally {
+    // Al cerrarla, vaciarAlCambiarDeCuenta (services/consultas.ts) borra la
+    // caché, las búsquedas y el historial del asistente.
     cerrar();
   }
 }

@@ -5,7 +5,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { crearClienteConsultas } from '@/services/consultas';
+import { AvisosAnfitrion } from '@/components/aviso-flotante';
+import { conectarConsultasALaRed } from '@/services/conexion';
+import { crearClienteConsultas, vaciarAlCambiarDeCuenta } from '@/services/consultas';
 import { marcarAppAbierta } from '@/services/entrada';
 import { useAcceso, useSesionLeida } from '@/services/sesion';
 import { useSesionAlDia } from '@/services/sesion-al-abrir';
@@ -16,6 +18,8 @@ import { colors, fuentes } from '@/theme';
 // del sistema, ni el Login a quien ya había entrado, ni el Inicio a quien
 // tiene la sesión cerrada desde otro lado.
 SplashScreen.preventAutoHideAsync();
+// Las consultas saben cuándo no hay red (F26).
+conectarConsultasALaRed();
 
 export default function RootLayout() {
   const [fuentesCargadas, errorFuentes] = useFonts(fuentes);
@@ -23,6 +27,8 @@ export default function RootLayout() {
   const sesionAlDia = useSesionAlDia(sesionLeida);
   // Un solo cliente de consultas durante toda la vida de la app.
   const [clienteConsultas] = useState(crearClienteConsultas);
+  // Lo de una cuenta no queda a la vista de la siguiente en este teléfono.
+  useEffect(() => vaciarAlCambiarDeCuenta(clienteConsultas), [clienteConsultas]);
   // Si una fuente falla se sigue con la del sistema en vez de bloquear la app.
   const listo = (fuentesCargadas || errorFuentes !== null) && sesionAlDia;
 
@@ -38,6 +44,8 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={clienteConsultas}>
         <Navegacion />
+        {/* Avisos breves de toda la app (services/avisos.ts), encima de todo. */}
+        <AvisosAnfitrion />
       </QueryClientProvider>
     </GestureHandlerRootView>
   );
@@ -61,6 +69,8 @@ function Navegacion() {
     // espacio, Mis empresas) entran deslizando de lado.
     <Stack screenOptions={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: colors.fondo } }}>
       <Stack.Screen name="index" />
+      {/* Términos y privacidad: se leen con o sin sesión (Registro, Más, Privacidad). */}
+      <Stack.Screen name="terminos" options={{ animation: 'ios_from_right' }} />
       <Stack.Protected guard={acceso === 'invitado'}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
@@ -72,8 +82,43 @@ function Navegacion() {
       </Stack.Protected>
       <Stack.Protected guard={acceso === 'app'}>
         <Stack.Screen name="(tabs)" />
+        {/* Tour (F32): una vez, al terminar el onboarding. Sin gesto de volver: no hay a dónde. */}
+        <Stack.Screen name="tour" options={{ gestureEnabled: false }} />
         <Stack.Screen name="espacios" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="mis-empresas" options={{ animation: 'ios_from_right' }} />
+        {/* Administración de la empresa (F35-F37, F39) y "No tienes permiso" (F40). */}
+        <Stack.Screen name="administrar-empresa" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="miembros" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="miembro/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="solicitudes" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="permisos" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="sin-permiso" options={{ animation: 'fade' }} />
+        {/* Cuenta: Seguridad (F41), Editar perfil, Ajustes, Privacidad y Ayuda. */}
+        <Stack.Screen name="seguridad" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="editar-perfil" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="ajustes" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="privacidad" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="ayuda" options={{ animation: 'ios_from_right' }} />
+        {/* Trabajo: Clientes y el detalle y formulario de Casos (la lista es una pestaña). */}
+        <Stack.Screen name="clientes" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="cliente/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="cliente/nuevo" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="cliente/editar/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="caso/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="caso/nuevo" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="caso/editar/[id]" options={{ animation: 'ios_from_right' }} />
+        {/* Documentos, Agenda, Búsqueda y Asistente (las listas de Docs y Agenda son pestañas). */}
+        <Stack.Screen name="documento/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="actividad/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="actividad/nueva" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="actividad/editar/[id]" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="busqueda" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="chat" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="historial-chats" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="redactar" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="analizar" options={{ animation: 'ios_from_right' }} />
+        {/* Voz se abre como otro "modo" del asistente: fundido, no deslizamiento. */}
+        <Stack.Screen name="voz" options={{ animation: 'fade' }} />
       </Stack.Protected>
     </Stack>
   );

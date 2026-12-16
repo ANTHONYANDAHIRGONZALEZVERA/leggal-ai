@@ -4,9 +4,9 @@ import { router } from 'expo-router';
 import { iniciarSesion } from '@/features/auth/api';
 import { solicitarAcceso } from '@/features/empresas/api';
 import { renderizar } from '@/pruebas/renderizar';
+import { api } from '@/services/api';
 import { leerCarga } from '@/services/api/jwt';
 import { reiniciarMock, USUARIO_DEMO, USUARIO_NUEVO } from '@/services/api/mock';
-import { decidirSolicitud } from '@/services/api/mock-empresas';
 import { useSesion } from '@/services/sesion';
 
 import { useEmpresaEnElToken } from '../use-empresa-en-el-token';
@@ -32,10 +32,11 @@ beforeEach(() => {
 // El token siempre trae una empresa (revisión de Joel en la #34).
 describe('Empresa en el token', () => {
   test('con una sola empresa activa y el token sin empresa, entra a esa sola', async () => {
-    // La cuenta nueva pide entrar a ACCONS y su administrador la aprueba.
+    // La cuenta nueva pide entrar a ACCONS y la demo la aprueba.
     await entrar(USUARIO_NUEVO);
     const solicitud = await solicitarAcceso('ACC-7K2');
-    decidirSolicitud(solicitud.id, 'aprobada');
+    await entrar(USUARIO_DEMO);
+    await api.peticion(`/join-requests/${solicitud.id}/approve`, { metodo: 'POST', cuerpo: {} });
     // Vuelve a entrar: nunca trabajó en una empresa, el login no trae ninguna.
     await entrar(USUARIO_NUEVO);
     expect(tid()).toBeNull();

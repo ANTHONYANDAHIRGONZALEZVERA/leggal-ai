@@ -21,6 +21,8 @@ export function useCambiarEspacio({ alTerminar }: { alTerminar?: () => void } = 
   const clienteConsultas = useQueryClient();
   return useMutation({
     mutationFn: cambiarEspacio,
+    // "Elige tu espacio" muestra su propio error (SIN_ACCESO_EMPRESA): no hace falta llevarla ahí.
+    meta: { accesoPropio: true },
     onSuccess: async () => {
       await Promise.all([
         clienteConsultas.resetQueries({ predicate: (consulta) => consulta.queryKey[0] !== claveYo[0] }),

@@ -1,11 +1,12 @@
 import { View } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { useEnPausa } from '@/components/use-en-pausa';
 import { colors, gradients, sizes } from '@/theme';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
 // @keyframes "pulse" del diseño: un halo que crece y se apaga alrededor del
 // micrófono. Como anillo con scale y opacidad (no box-shadow animado).
@@ -15,20 +16,20 @@ const latir: CSSAnimationKeyframes = {
 };
 
 type Props = {
-  /** Tocar la caja: el asistente todavía no existe, se avisa que llega pronto. */
+  /** Tocar la caja: abre el chat del asistente. */
   onPreguntar: () => void;
   /** Tocar el micrófono: pide el permiso la primera vez (use-microfono). */
   onMicrofono: () => void;
   pausada?: boolean;
 };
 
-// Caja "Pregunta sobre tus casos…" con el micrófono, como en el diseño. El
-// asistente todavía no existe: la caja avisa que llega pronto y el micrófono
-// pide su permiso (la primera vez) antes de avisarlo.
+// Caja "Pregunta sobre tus casos…" con el micrófono, como en el diseño. La
+// caja abre el chat del asistente; el micrófono pide su permiso (la primera
+// vez) y avisa que la voz llega pronto.
 export function CajaPregunta({ onPreguntar, onMicrofono, pausada: pausaPedida }: Props) {
   // Quieta si se pide o si el Inicio no está al frente.
   const pausada = useEnPausa(pausaPedida);
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
 
   return (
     <View
