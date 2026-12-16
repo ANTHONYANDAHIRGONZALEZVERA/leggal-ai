@@ -115,17 +115,20 @@ RLS.
 Las tablas tienen `FORCE ROW LEVEL SECURITY`: las políticas rigen **también
 para el dueño**. Solo un superusuario (o un rol con `BYPASSRLS`) se las salta.
 
-- En Docker funciona porque `leggal` es superusuario.
-- En producción el dueño **no** es superusuario: una migración que lea o
-  modifique filas de estas tablas (`UPDATE`, `INSERT ... SELECT`, `DELETE`)
-  ve **0 filas** y termina sin error. Probado con un dueño `NOSUPERUSER`:
-  `SELECT` devuelve 0 y `UPDATE` afecta 0; como superusuario, `UPDATE 2`.
+- En Docker funciona porque `leggal` es superusuario. En el VPS
+  (`docker-compose.prod.yml`) también: las migraciones corren con
+  `POSTGRES_ADMIN_USUARIO`, el superusuario del contenedor.
+- Si el dueño **no** es superusuario (por ejemplo, si la base pasa a un
+  servicio administrado), una migración que lea o modifique filas de estas
+  tablas (`UPDATE`, `INSERT ... SELECT`, `DELETE`) ve **0 filas** y termina
+  sin error. Probado con un dueño `NOSUPERUSER`: `SELECT` devuelve 0 y
+  `UPDATE` afecta 0; como superusuario, `UPDATE 2`.
 - Los cambios de estructura (`ALTER TABLE`, índices, políticas) no se ven
   afectados.
 
-Una migración de datos sobre estas tablas tiene que, dentro de la misma
-migración y dentro de una transacción explícita, quitar y volver a poner el
-`FORCE`:
+Para que funcione igual con cualquier dueño, una migración de datos sobre
+estas tablas tiene que, dentro de la misma migración y dentro de una
+transacción explícita, quitar y volver a poner el `FORCE`:
 
 ```sql
 BEGIN;
