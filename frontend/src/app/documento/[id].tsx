@@ -18,6 +18,7 @@ import { usePuedeEditar } from '@/features/administracion/use-puede';
 import { CLAVES_CASOS, consultarCasos } from '@/features/casos/api';
 import { fechaCorta } from '@/features/casos/esquemas';
 import { analizarDocumento, CLAVES_DOCUMENTOS, consultarDocumento, revisarDocumento } from '@/features/documentos/api';
+import { CLAVES_REVISION } from '@/features/revision/api';
 import type { Documento } from '@/features/documentos/contrato';
 import { textoTamano } from '@/features/documentos/esquemas';
 import { EtiquetaEstadoDocumento, InsigniaArchivo } from '@/features/documentos/piezas';
@@ -59,6 +60,8 @@ function Contenido({ documento }: { documento: Documento }) {
     cliente.setQueryData(CLAVES_DOCUMENTOS.uno(doc.id), doc);
     void cliente.invalidateQueries({ queryKey: ['documentos'] });
     void cliente.invalidateQueries({ queryKey: ['casos'] });
+    // Analizarlo lo suma a la bandeja de revisión; aprobarlo lo saca de pendientes.
+    void cliente.invalidateQueries({ queryKey: CLAVES_REVISION.todas });
   };
   const analizar = useMutation({ mutationFn: () => analizarDocumento(documento.id), onSuccess: guardar, onError: avisarFallo });
   const aprobar = useMutation({
