@@ -104,4 +104,28 @@ describe('Cambio de cuenta', () => {
     expect(usePreferencias.getState().busquedasRecientes).toEqual([]);
     expect(hayChats()).toBe(false);
   });
+
+  test('si la sesión vence mientras el teléfono todavía lee los chats y búsquedas, igual quedan borrados', async () => {
+    dejarDeEscuchar = vaciarAlCambiarDeCuenta(crearClienteConsultas());
+    await entrar(USUARIO_DEMO);
+    usePreferencias.getState().recordarBusqueda('Salinas');
+    useHistorialAsistente.getState().guardar('demo:emp', {
+      id: 'c-1',
+      titulo: 'Plazos',
+      tipo: 'texto',
+      caso: null,
+      documento: null,
+      actualizadaEn: new Date().toISOString(),
+      mensajes: [],
+      redaccion: null,
+    });
+
+    // Como al abrir la app: empiezan a leer lo guardado y la sesión vence antes de que terminen.
+    const leyendo = Promise.all([useHistorialAsistente.persist.rehydrate(), usePreferencias.persist.rehydrate()]);
+    useSesion.getState().cerrar();
+    await leyendo;
+
+    expect(useHistorialAsistente.getState().porCuenta).toEqual({});
+    expect(usePreferencias.getState().busquedasRecientes).toEqual([]);
+  });
 });
