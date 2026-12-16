@@ -121,8 +121,11 @@ export function Icono({ nombre, tamano = 20, color = colors.texto }: Props) {
   }
 
   const { d, grosor } = trazos[nombre];
+  // Un lienzo nuevo por ícono: en Android, al cambiar el trazo en el mismo
+  // lienzo (pausa → micrófono en la voz) a veces quedaba el dibujo anterior
+  // debajo del nuevo. Cambiar de ícono es raro, así que rehacerlo no cuesta.
   return (
-    <Canvas androidWarmup style={{ width: tamano, height: tamano }}>
+    <Canvas key={nombre} androidWarmup style={{ width: tamano, height: tamano }}>
       <Group transform={[{ scale: tamano / 24 }]}>
         <Path path={d} color={color} style="stroke" strokeWidth={grosor} strokeCap="round" strokeJoin="round" />
       </Group>
