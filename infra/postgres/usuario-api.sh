@@ -50,10 +50,12 @@ SELECT format(
 SELECT format('GRANT leggal_api TO %I', :'usuario') \gexec
 
 -- Comprobación final: si algo quedó mal, el despliegue se detiene aquí.
-SELECT (rolsuper OR rolbypassrls) AS peligroso
-FROM pg_roles WHERE rolname = :'usuario' \gset
+-- Mira el usuario y todos los roles de los que es miembro (directo o
+-- heredado): con SET ROLE podría pasar a cualquiera de ellos.
+SELECT coalesce(bool_or(rolsuper OR rolbypassrls), false) AS peligroso
+FROM pg_roles WHERE pg_has_role(:'usuario', oid, 'MEMBER') \gset
 \if :peligroso
-  DO $$ BEGIN RAISE EXCEPTION 'El usuario de la API quedó como superusuario o con BYPASSRLS'; END $$;
+  DO $$ BEGIN RAISE EXCEPTION 'El usuario de la API (o un rol del que es miembro) es superusuario o tiene BYPASSRLS'; END $$;
 \endif
 SQL
 

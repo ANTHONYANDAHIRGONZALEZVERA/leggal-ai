@@ -71,6 +71,7 @@ unitaria nueva.
 | `leggal_app` intenta `SET ROLE leggal_admin` | ✅ `permission denied` |
 | `usuario-api.sh` dos veces seguidas | ✅ Idempotente |
 | Alguien le da `SUPERUSER` a mano y se vuelve a desplegar | ✅ El script se lo quita (`rolsuper = f`) |
+| Alguien hace `GRANT leggal_admin TO leggal_app` (directo o a través de otro rol) y se vuelve a desplegar | ✅ El script se detiene: `leggal_app` podría pasar al superusuario con `SET ROLE` |
 | `POSTGRES_API_USUARIO` igual al administrador | ✅ Se niega (código 1) y la API no arranca |
 
 ## Respaldo y restauración (B23)
