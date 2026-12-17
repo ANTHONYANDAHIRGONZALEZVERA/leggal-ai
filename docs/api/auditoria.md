@@ -38,8 +38,9 @@ Nunca se guardan contraseñas, tokens, códigos de invitación ni su huella.
 | `membresia.reactivar` | sí | Se reactiva a un miembro (B41) | `usuarioId`, `rolId` |
 | `membresia.quitar` | sí | Se quita a un miembro (B41) | `usuarioId`, `rolId`, `estado` |
 | `rol.cambiar_permisos` | sí | Cambia la matriz de un rol (B44) | `cambios`: `{ modulo: { antes, despues } }` |
-| `ia.consultar`, `ia.analizar_documento`, `ia.redactar` | sí | Respuesta correcta del asistente de IA ([ia.md](ia.md)). Entidad `consumo_ia` con el id de la fila de `consumos_ia`. **Nunca** guarda el texto de la consulta, del documento ni de la respuesta | `proveedor`, `modelo`, `tokensEntrada`, `tokensSalida`, `duracionMs`, `caracteresEntrada` |
+| `ia.consultar`, `ia.analizar_documento`, `ia.redactar` | sí | Respuesta correcta del asistente de IA ([ia.md](ia.md)). Entidad `consumo_ia` con el id de la fila de `consumos_ia`. **Nunca** guarda el texto de la consulta, del documento ni de la respuesta | `proveedor`, `modelo`, `tokensEntrada`, `tokensSalida`, `duracionMs`, `caracteresEntrada`; en `ia.consultar` también `modo` (`rag_interno` o `busqueda_actualizada`) y, en `rag_interno`, `fragmentos` (cuántos nodos del grafo, nunca sus etiquetas) |
 | `grafo.crear_nodo` | sí | Se crea un nodo del grafo ([grafos.md](grafos.md)); reutilizar uno que ya existía no deja fila. Entidad `nodo_grafo` | `tipo` (nunca la etiqueta: puede ser el nombre de un cliente) |
+| `tareas.rag_sincronizar` | sí | `POST /tasks/rag/sincronizar` ([tareas.md](tareas.md)). Sin entidad | `nodos`, `reindexados`, `duracionMs` (solo cifras) |
 | `grafo.crear_arista` | sí | Se crea una relación (no si ya existía). Entidad `arista_grafo` | `relacion`, `origenId`, `destinoId` |
 | `grafo.eliminar_nodo` | sí | Se borra un nodo con sus aristas. Entidad `nodo_grafo` | `tipo`, `aristasEliminadas` |
 | `grafo.generar_desde_analisis` | sí | Se arma el subgrafo de un documento desde el análisis de IA. Entidad `nodo_grafo` (el documento). Sin título, nombres ni riesgos | `partes`, `riesgos`, `fechasClave`, `nodosCreados`, `aristasCreadas`, `documentoId` (si llegó) |

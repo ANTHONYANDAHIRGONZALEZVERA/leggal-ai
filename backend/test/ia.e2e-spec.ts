@@ -10,6 +10,7 @@ import { PrismaService } from './../src/prisma/prisma.service';
 import { MAXIMOS_IA } from './../src/ia/esquemas';
 import { ADVERTENCIA_LEGAL } from './../src/ia/instrucciones';
 import { PROVEEDOR_IA, type ProveedorIa } from './../src/ia/proveedor-ia';
+import { ProveedorGemini } from './../src/ia/proveedor-gemini';
 import { ProveedorOpenAiCompatible } from './../src/ia/proveedores';
 import { AyudasEmpresa, type Empresa, type Sesion } from './ayudas-empresa';
 
@@ -123,10 +124,14 @@ describe('IA: asistente legal (e2e)', () => {
           { rol: 'asistente', contenido: '¿En qué te ayudo?' },
         ],
       }).expect(200);
+      // El contrato completo: los 3 campos de siempre y los 3 del RAG.
       expect(body).toEqual({
         respuesta: expect.any(String),
         advertenciaLegal: ADVERTENCIA_LEGAL,
         tokensUsados: expect.any(Number),
+        modo: 'rag_interno',
+        fuentes: expect.any(Array),
+        sugerirBusquedaActualizada: expect.any(Boolean),
       });
       expect(body.tokensUsados).toBeGreaterThan(0);
     });
@@ -258,11 +263,91 @@ describe('IA: asistente legal (e2e)', () => {
     });
   });
 
+  describe('RAG interno y búsqueda actualizada', () => {
+    const nodo = (token: string, tipo: string, etiqueta: string, descripcion: string) =>
+      a.con(a.http().post('/grafos/nodos'), token).send({ tipo, etiqueta, descripcion }).expect(201);
+
+    beforeAll(async () => {
+      // Una palabra rara que solo existe en el grafo de B.
+      await nodo(
+        empresaB.admin.tokenAcceso,
+        'clausula',
+        'Cláusula zarandajas',
+        'Penalidad por incumplimiento de la entrega de zarandajas',
+      );
+      await nodo(
+        empresaA.admin.tokenAcceso,
+        'norma',
+        'COGEP art. 256 apelación',
+        'Término para apelar sentencias en procesos civiles.',
+      );
+    });
+
+    it('cada empresa solo encuentra su grafo: A no ve el nodo de B aunque pregunte por él', async () => {
+      const deA = await post('/ia/consultar', abogadoA.tokenAcceso, {
+        consulta: '¿Qué dice la cláusula de zarandajas?',
+      }).expect(200);
+      expect(deA.body).toMatchObject({
+        modo: 'rag_interno',
+        fuentes: [],
+        sugerirBusquedaActualizada: true,
+      });
+      expect(JSON.stringify(deA.body)).not.toContain('zarandajas');
+
+      const deB = await post('/ia/consultar', empresaB.admin.tokenAcceso, {
+        consulta: '¿Qué dice la cláusula de zarandajas?',
+      }).expect(200);
+      expect(deB.body).toMatchObject({
+        modo: 'rag_interno',
+        fuentes: [{ titulo: 'Cláusula zarandajas (clausula)', url: null, origen: 'bd_interna' }],
+        sugerirBusquedaActualizada: false,
+      });
+    });
+
+    it('encuentra sin tildes lo que se guardó con tildes', async () => {
+      const { body } = await post('/ia/consultar', abogadoA.tokenAcceso, {
+        consulta: 'plazo de apelacion en el cogep',
+      }).expect(200);
+      expect(body.fuentes).toEqual([
+        { titulo: 'COGEP art. 256 apelación (norma)', url: null, origen: 'bd_interna' },
+      ]);
+    });
+
+    it('buscarActualizado: modo busqueda_actualizada con fuentes web, y el consumo y la bitácora siguen sin texto', async () => {
+      const persona = await a.miembroCon(empresaA, 'asistente_legal');
+      const { body } = await post('/ia/consultar', persona.tokenAcceso, {
+        consulta: CONSULTA_SENSIBLE,
+        buscarActualizado: true,
+      }).expect(200);
+      expect(body).toMatchObject({
+        respuesta: expect.any(String),
+        advertenciaLegal: ADVERTENCIA_LEGAL,
+        tokensUsados: expect.any(Number),
+        modo: 'busqueda_actualizada',
+        fuentes: [{ titulo: 'fuente-simulada.ec', url: 'https://fuente-simulada.ec/norma', origen: 'web' }],
+        sugerirBusquedaActualizada: false,
+      });
+      const evento = await a.prisma.auditoria.findFirstOrThrow({
+        where: { actorId: persona.usuario.id, accion: 'ia.consultar' },
+      });
+      expect(evento.detalle).toMatchObject({ modo: 'busqueda_actualizada' });
+      expect(JSON.stringify(evento)).not.toContain('1712345678');
+    });
+
+    it('buscarActualizado tiene que ser booleano', async () => {
+      const { body } = await post('/ia/consultar', abogadoA.tokenAcceso, {
+        consulta: 'x',
+        buscarActualizado: 'si',
+      }).expect(400);
+      expect(body.codigo).toBe('VALIDACION');
+    });
+  });
+
   describe('fallos del proveedor', () => {
     let servidor: Server;
     let url: string;
     /** Qué hace el proveedor falso en la próxima petición. */
-    let modo: 'lento' | 'cuota' | 'caido' = 'lento';
+    let modo: 'lento' | 'cuota' | 'saturado' | 'caido' = 'lento';
 
     beforeAll(async () => {
       servidor = createServer((peticion, respuesta) => {
@@ -273,6 +358,10 @@ describe('IA: asistente legal (e2e)', () => {
           respuesta
             .writeHead(429, { 'content-type': 'application/json', 'retry-after': '30' })
             .end('{"error":{"message":"quota"}}');
+        } else if (modo === 'saturado') {
+          respuesta
+            .writeHead(503, { 'content-type': 'application/json' })
+            .end('{"error":{"code":503,"message":"high demand","status":"UNAVAILABLE"}}');
         } else {
           respuesta
             .writeHead(500, { 'content-type': 'application/json' })
@@ -287,15 +376,20 @@ describe('IA: asistente legal (e2e)', () => {
       await new Promise((listo) => servidor.close(listo));
     });
 
-    /** La app sigue igual; solo el proveedor pasa a ser el real contra el servidor falso. */
-    async function conProveedorReal(fn: () => Promise<void>) {
+    /**
+     * La app sigue igual; solo el proveedor pasa a ser el real contra el
+     * servidor falso: el compatible con OpenAI o el nativo de Gemini.
+     */
+    async function conProveedorReal(tipo: 'openai' | 'gemini', fn: () => Promise<void>) {
       const proveedor = a.app.get<ProveedorIa>(PROVEEDOR_IA);
-      const real = new ProveedorOpenAiCompatible({
+      const opciones = {
         apiKey: 'clave-falsa',
         baseUrl: url,
         modelo: 'modelo-falso',
         tiempoMaximoMs: 1_000,
-      });
+      };
+      const real =
+        tipo === 'gemini' ? new ProveedorGemini(opciones) : new ProveedorOpenAiCompatible(opciones);
       const espia = jest
         .spyOn(proveedor, 'completar')
         .mockImplementation((p) => real.completar(p));
@@ -306,14 +400,18 @@ describe('IA: asistente legal (e2e)', () => {
       }
     }
 
-    it.each([
+    const CASOS = [
       ['no responde a tiempo', 'lento', 503, 'IA_NO_DISPONIBLE', undefined],
       ['cuota agotada (429)', 'cuota', 503, 'IA_CUOTA_AGOTADA', '30'],
+      ['modelo saturado (503)', 'saturado', 503, 'IA_NO_DISPONIBLE', '10'],
       ['error del proveedor (500)', 'caido', 502, 'IA_ERROR_PROVEEDOR', undefined],
-    ] as const)('%s → %s %s, sin registrar consumo', async (_caso, cual, estado, codigo, reintentar) => {
+    ] as const;
+    it.each(
+      (['openai', 'gemini'] as const).flatMap((tipo) => CASOS.map((caso) => [tipo, ...caso] as const)),
+    )('%s, %s → %s %s, sin registrar consumo', async (tipo, _caso, cual, estado, codigo, reintentar) => {
       modo = cual;
       const persona = await a.miembroCon(empresaA, 'asistente_legal');
-      await conProveedorReal(async () => {
+      await conProveedorReal(tipo, async () => {
         const respuesta = await post('/ia/consultar', persona.tokenAcceso, {
           consulta: CONSULTA_SENSIBLE,
         }).expect(estado);

@@ -554,6 +554,10 @@ model NodoGrafo {
   // Documento o caso de otro módulo al que corresponde (sin llave foránea:
   // esos módulos todavía no existen).
   referenciaId        String?       @map("referencia_id") @db.Uuid
+  // Texto para el RAG del asistente (src/ia/rag.service.ts): columna generada
+  // por PostgreSQL con la etiqueta (con y sin tildes) y la descripción. Se
+  // actualiza sola al cambiar el nodo; Prisma no la escribe nunca.
+  busqueda            Unsupported("tsvector")?
   creadoEn            DateTime      @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn       DateTime      @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
@@ -564,6 +568,9 @@ model NodoGrafo {
   @@unique([tenantId, id]) // destino de las llaves compuestas de las aristas
   @@unique([tenantId, tipo, etiquetaNormalizada]) // un nodo por (tipo, etiqueta) en cada empresa
   @@index([tenantId, referenciaId])
+  // Búsqueda del RAG dentro de la empresa. GIN con tenant_id gracias a la
+  // extensión btree_gin (migración rag_busqueda_grafo).
+  @@index([tenantId(ops: raw("uuid_ops")), busqueda], type: Gin)
   @@map("nodos_grafo")
 }
 

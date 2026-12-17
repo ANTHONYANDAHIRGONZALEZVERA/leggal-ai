@@ -47,7 +47,10 @@ const ERRORES_OPERACION = [
   ),
   error(429, 'DEMASIADOS_INTENTOS: límite por minuto de la persona o de la empresa (Retry-After)'),
   error(502, 'IA_ERROR_PROVEEDOR: el proveedor falló o respondió algo inservible'),
-  error(503, 'IA_NO_DISPONIBLE (no respondió a tiempo) o IA_CUOTA_AGOTADA (Retry-After)'),
+  error(
+    503,
+    'IA_NO_DISPONIBLE (no respondió a tiempo o está saturado), IA_CUOTA_AGOTADA (Retry-After) o, en /ia/consultar con buscarActualizado, IA_BUSQUEDA_NO_DISPONIBLE (el proveedor no busca en internet)',
+  ),
 ];
 const conErrores = (...decoradores: MethodDecorator[]): MethodDecorator => (
   objetivo,
@@ -72,7 +75,11 @@ export class IaController {
   @HttpCode(HttpStatus.OK)
   @RequierePermiso('asistente_ia', 'editar')
   @conErrores(
-    ApiOperation({ summary: 'Pregunta al asistente legal (chat)' }),
+    ApiOperation({
+      summary: 'Pregunta al asistente legal (chat)',
+      description:
+        'Por defecto responde solo con el grafo de conocimiento de la empresa (modo rag_interno). Con buscarActualizado busca en Google (modo busqueda_actualizada) y solo manda la consulta.',
+    }),
     ApiBody({ schema: esquemaOpenApi(esquemaConsultar) }),
     ApiResponse({
       status: 200,

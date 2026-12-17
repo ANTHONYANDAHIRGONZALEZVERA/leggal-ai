@@ -30,12 +30,14 @@ export interface OpcionesOpenAiCompatible {
 }
 
 /**
- * Cualquier proveedor con la API de chat de OpenAI. Google Gemini, Groq y
- * OpenRouter la ofrecen, así que basta cambiar IA_BASE_URL e IA_MODELO.
+ * Cualquier proveedor con la API de chat de OpenAI: Groq, OpenRouter, OpenAI
+ * o un servidor local. Gemini usa su API nativa (proveedor-gemini.ts), que es
+ * la que permite buscar en Google; esta API no tiene esa herramienta.
  */
 export class ProveedorOpenAiCompatible implements ProveedorIa {
   readonly nombre: string;
   readonly modelo: string;
+  readonly buscaEnWeb = false;
   private readonly cliente: OpenAI;
 
   constructor(opciones: OpcionesOpenAiCompatible) {
@@ -111,6 +113,7 @@ export function traducirError(error: unknown): FalloProveedorIa {
         Number.isFinite(segundos) && segundos > 0 ? segundos : undefined,
       );
     }
+    if (error.status === 503) return new FalloProveedorIa('saturado', 'HTTP 503');
     return new FalloProveedorIa('externo', `HTTP ${error.status ?? '?'}`);
   }
   return new FalloProveedorIa(
@@ -128,6 +131,7 @@ export function traducirError(error: unknown): FalloProveedorIa {
 export class ProveedorSimulado implements ProveedorIa {
   readonly nombre = 'simulado';
   readonly modelo = 'simulado-1';
+  readonly buscaEnWeb = true;
 
   completar(peticion: PeticionIa): Promise<RespuestaIa> {
     const entrada = peticion.mensajes.map((m) => m.contenido).join('\n');
@@ -137,6 +141,12 @@ export class ProveedorSimulado implements ProveedorIa {
       texto,
       tokensEntrada: estimarTokens(entrada),
       tokensSalida: estimarTokens(texto),
+      // Una fuente fija: las pruebas revisan que llegue al contrato.
+      ...(peticion.buscarEnWeb && {
+        fuentesWeb: [
+          { titulo: 'fuente-simulada.ec', url: 'https://fuente-simulada.ec/norma' },
+        ],
+      }),
     });
   }
 

@@ -35,6 +35,10 @@ export const esquemaConsultar = z.strictObject({
     .max(MAXIMOS_IA.mensajesHistorial)
     .optional()
     .meta({ description: 'Mensajes anteriores del chat, del más viejo al más nuevo' }),
+  buscarActualizado: z.boolean().default(false).meta({
+    description:
+      'true: busca en internet (Google) en vez de en la base interna. Solo se manda la consulta: ni el contexto, ni el historial, ni datos de la empresa',
+  }),
 });
 export type DatosConsultar = z.output<typeof esquemaConsultar>;
 
@@ -98,10 +102,25 @@ const tokensUsados = z
   .int()
   .meta({ description: 'Tokens de entrada + salida de esta petición' });
 
+export const esquemaFuente = z.object({
+  titulo: z.string(),
+  url: z.string().nullable(),
+  origen: z.enum(['bd_interna', 'web']),
+});
+export type Fuente = z.output<typeof esquemaFuente>;
+
 export const esquemaRespuestaConsulta = z.object({
   respuesta: z.string(),
   advertenciaLegal: z.string(),
   tokensUsados,
+  modo: z.enum(['rag_interno', 'busqueda_actualizada']),
+  fuentes: z.array(esquemaFuente).meta({
+    description:
+      'rag_interno: los nodos del grafo de la empresa que se le dieron al modelo (url null). busqueda_actualizada: las páginas que usó Google (url de Google que redirige a la página)',
+  }),
+  sugerirBusquedaActualizada: z.boolean().meta({
+    description: 'true si la base interna no alcanzó para responder: la app puede ofrecer buscar en internet',
+  }),
 });
 export type RespuestaConsulta = z.output<typeof esquemaRespuestaConsulta>;
 

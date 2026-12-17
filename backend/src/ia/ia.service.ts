@@ -12,6 +12,7 @@ import {
   type DatosConsultar,
   type DatosRedactar,
   esquemaAnalisisModelo,
+  type Fuente,
   esquemaRedaccionModelo,
   type RespuestaAnalisis,
   type RespuestaConsulta,
@@ -22,17 +23,21 @@ import {
   ADVERTENCIA_LEGAL,
   extraerJson,
   mensajesAnalisis,
+  mensajesBusquedaWeb,
   mensajesConsulta,
   mensajesRedaccion,
+  separarMarcaSinContexto,
 } from './instrucciones';
 import {
   FalloProveedorIa,
+  type FuenteWeb,
   type PeticionIa,
   PROVEEDOR_IA,
   type ProveedorIa,
   type RespuestaIa,
 } from './proveedor-ia';
 import { traducirError } from './proveedores';
+import { RagService } from './rag.service';
 
 const MINUTO_MS = 60_000;
 const OPERACIONES: readonly OperacionIa[] = [
@@ -51,6 +56,7 @@ const MAX_TOKENS_SALIDA: Record<OperacionIa, number> = {
 /**
  * Asistente legal (docs/api/ia.md). Cada petición:
  * 1. Cuenta contra el límite por minuto de la persona y de la empresa.
+ *    (/ia/consultar, antes: busca contexto en el grafo de la empresa, RAG.)
  * 2. Llama al proveedor (Gemini por defecto) con el tiempo máximo de IA_TIEMPO_MAXIMO_MS.
  * 3. Guarda en una transacción el consumo (consumos_ia) y el evento en la
  *    bitácora, sin el texto de la consulta ni la respuesta.
@@ -65,24 +71,83 @@ export class IaService {
     @Inject(PROVEEDOR_IA) private readonly proveedor: ProveedorIa,
     @Inject(ENTORNO) private readonly entorno: Entorno,
     private readonly limites: AlmacenLimites,
+    private readonly rag: RagService,
   ) {}
 
+  /**
+   * Dos modos (docs/api/ia.md):
+   * - rag_interno (por defecto): responde solo con los nodos del grafo de la
+   *   empresa que tienen que ver con la consulta. Si no alcanzan, lo dice y
+   *   marca sugerirBusquedaActualizada.
+   * - busqueda_actualizada (buscarActualizado): busca en Google. Solo se
+   *   manda la consulta, para que ningún dato del despacho llegue al buscador.
+   */
   async consultar(
     datos: DatosConsultar,
     sesion: SesionActual,
     contexto: ContextoPeticion,
   ): Promise<RespuestaConsulta> {
+    if (datos.buscarActualizado) {
+      // Antes de contar el límite: no se gasta cupo en algo que no se puede hacer.
+      if (!this.proveedor.buscaEnWeb) {
+        throw new ErrorApi(
+          HttpStatus.SERVICE_UNAVAILABLE,
+          'IA_BUSQUEDA_NO_DISPONIBLE',
+          'La búsqueda en internet no está disponible con el proveedor de IA configurado.',
+        );
+      }
+      const { texto, tokensUsados, fuentesWeb } = await this.ejecutar(
+        {
+          operacion: 'consultar',
+          mensajes: mensajesBusquedaWeb(datos.consulta),
+          formato: 'texto',
+          maxTokensSalida: MAX_TOKENS_SALIDA.consultar,
+          buscarEnWeb: true,
+        },
+        sesion,
+        contexto,
+        { modo: 'busqueda_actualizada' },
+      );
+      return {
+        respuesta: texto,
+        advertenciaLegal: ADVERTENCIA_LEGAL,
+        tokensUsados,
+        modo: 'busqueda_actualizada',
+        fuentes: (fuentesWeb ?? []).map((f) => ({ ...f, origen: 'web' as const })),
+        sugerirBusquedaActualizada: false,
+      };
+    }
+
+    const fragmentos = await this.rag.buscar(datos.consulta, empresaDe(sesion));
     const { texto, tokensUsados } = await this.ejecutar(
       {
         operacion: 'consultar',
-        mensajes: mensajesConsulta(datos),
+        mensajes: mensajesConsulta(datos, fragmentos),
         formato: 'texto',
         maxTokensSalida: MAX_TOKENS_SALIDA.consultar,
       },
       sesion,
       contexto,
+      // Solo cuántos nodos se usaron: sus etiquetas pueden ser nombres de clientes.
+      { modo: 'rag_interno', fragmentos: fragmentos.length },
     );
-    return { respuesta: texto, advertenciaLegal: ADVERTENCIA_LEGAL, tokensUsados };
+    const { texto: respuesta, sinContexto } = separarMarcaSinContexto(texto);
+    // Si el modelo dijo que no le alcanzaron, los nodos no respaldan la respuesta.
+    const fuentes: Fuente[] = sinContexto
+      ? []
+      : fragmentos.map((f) => ({
+          titulo: `${f.etiqueta} (${f.tipo})`,
+          url: null,
+          origen: 'bd_interna',
+        }));
+    return {
+      respuesta,
+      advertenciaLegal: ADVERTENCIA_LEGAL,
+      tokensUsados,
+      modo: 'rag_interno',
+      fuentes,
+      sugerirBusquedaActualizada: sinContexto || fragmentos.length === 0,
+    };
   }
 
   async analizarDocumento(
@@ -163,7 +228,9 @@ export class IaService {
     peticion: PeticionIa,
     sesion: SesionActual,
     contexto: ContextoPeticion,
-  ): Promise<{ texto: string; tokensUsados: number }> {
+    /** Cifras o etiquetas fijas para la bitácora; nunca texto del usuario. */
+    detalleExtra: Record<string, string | number> = {},
+  ): Promise<{ texto: string; tokensUsados: number; fuentesWeb?: FuenteWeb[] }> {
     const tenantId = empresaDe(sesion);
     await this.limitar(sesion.usuarioId, tenantId);
 
@@ -210,6 +277,7 @@ export class IaService {
                 (total, m) => total + m.contenido.length,
                 0,
               ),
+              ...detalleExtra,
             },
           }),
         ],
@@ -219,6 +287,7 @@ export class IaService {
     return {
       texto: respuesta.texto,
       tokensUsados: respuesta.tokensEntrada + respuesta.tokensSalida,
+      fuentesWeb: respuesta.fuentesWeb,
     };
   }
 
@@ -261,6 +330,14 @@ export class IaService {
           HttpStatus.SERVICE_UNAVAILABLE,
           'IA_NO_DISPONIBLE',
           'El asistente no respondió a tiempo. Intenta de nuevo en un momento.',
+        );
+      case 'saturado':
+        return new ErrorApi(
+          HttpStatus.SERVICE_UNAVAILABLE,
+          'IA_NO_DISPONIBLE',
+          'El asistente tiene mucha demanda en este momento. Intenta de nuevo en unos segundos.',
+          null,
+          10,
         );
       case 'cuota':
         return new ErrorApi(
