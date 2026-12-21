@@ -10,6 +10,8 @@ import { crearRutasCodigos, emitirVerificacion, reiniciarCodigos } from './mock-
 import { crearRutasAdministracion, olvidarMiembro, otrosAdministradores, reiniciarAdministracion } from './mock-administracion';
 import { crearRutasCuenta, olvidarCuenta, recordarAvisosOnboarding, reiniciarCuenta } from './mock-cuenta';
 import { crearRutasAsistente } from './mock-asistente';
+import { crearRutasAuditoria } from './mock-auditoria';
+import { reiniciarBitacora } from './mock-bitacora';
 import { crearRutasDocumentosAgenda, reiniciarSubidas } from './mock-documentos-agenda';
 import { crearRutasRevision } from './mock-revisiones';
 import { crearRutasTrabajo, reiniciarTrabajo } from './mock-trabajo';
@@ -115,6 +117,7 @@ export function reiniciarMock() {
   reiniciarEmpresas();
   reiniciarCodigos();
   reiniciarAdministracion();
+  reiniciarBitacora();
   reiniciarCuenta();
   reiniciarTrabajo();
   reiniciarSubidas();
@@ -294,6 +297,8 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
   ...crearRutasAsistente(trabajo),
   // Bandeja de revisión de la IA (propuesta: docs/api/revision-ia-borrador-frontend.md).
   ...crearRutasRevision(trabajo),
+  // Bitácora de la empresa (B47, docs/api/auditoria.md).
+  ...crearRutasAuditoria(trabajo),
   // Elegir el espacio (B45, docs/api/auth.md): la misma sesión pasa a esa empresa y
   // entrega tokens nuevos con su tid. Solo a un espacio donde es miembro activo.
   [`POST ${RUTAS_AUTH.cambiarEspacio}`]: ({ empresaId }, persona, sid) => {

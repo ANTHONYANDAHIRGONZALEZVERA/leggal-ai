@@ -32,6 +32,7 @@ const mensajes: Record<string, string> = {
   SIN_ACCESO_EMPRESA: 'Ya no tienes acceso a ese espacio. Elige otro.',
   // Permisos por rol (docs/api/permisos.md) y administración (B40-B44).
   EMPRESA_NO_ELEGIDA: 'Elige una empresa para continuar.',
+  ESPACIO_PERSONAL: 'Esto es de una empresa y estás en tu espacio personal. Cambia de espacio para verlo.',
   SIN_PERMISO: 'Tu rol no tiene permiso para hacer esto.',
   ULTIMO_ADMINISTRADOR: 'La empresa necesita al menos un Administrador activo. Nombra a otro antes de hacer este cambio.',
   SOLICITUD_DECIDIDA: 'Otra persona ya respondió esa solicitud.',

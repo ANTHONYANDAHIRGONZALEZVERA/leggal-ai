@@ -77,9 +77,11 @@ describe('Más', () => {
 
     await user.press(await screen.findByRole('button', { name: 'Validación de la IA' }));
     await user.press(screen.getByRole('button', { name: 'Consumo de IA' }));
+    await user.press(screen.getByRole('button', { name: 'Bitácora de auditoría' }));
 
     expect(router.push).toHaveBeenNthCalledWith(1, '/revision');
     expect(router.push).toHaveBeenNthCalledWith(2, '/consumo-ia');
+    expect(router.push).toHaveBeenNthCalledWith(3, '/auditoria');
   });
 
   test('lo que aún no existe avisa que llega pronto', async () => {

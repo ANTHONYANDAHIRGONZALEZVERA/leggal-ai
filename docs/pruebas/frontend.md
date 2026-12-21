@@ -836,6 +836,22 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Reglas | Materias en orden, matrícula en mayúsculas y solo para Abogado/a |
 | Servidor | La API simulada aplica las mismas reglas (400 con el campo) |
 
+### Bitácora de auditoría: `src/features/auditoria/__tests__/auditoria-test.tsx` (16)
+| Prueba | Qué asegura |
+|---|---|
+| Lista | Quién hizo qué, a quién (con su nombre, no un id), a qué hora y desde qué dispositivo |
+| Detalle | Muestra qué cambió (antes → después) y deja ver todo lo de esa persona |
+| Filtros | Tipo, fecha y persona se combinan y los aplica el servidor; se ofrece a todas las personas ya vistas |
+| Página siguiente | Se pide una sola vez aunque la lista avise dos veces seguidas, y para cuando no hay más |
+| Falla la página siguiente | Lo cargado sigue ahí, no insiste sola y deja reintentar |
+| Deslizar para actualizar | Pide solo la primera página y trae lo nuevo |
+| Sin permiso para ver miembros | La bitácora igual se lee, con "un miembro" y sin ids |
+| Sin Auditoría en "ver" | "No tienes permiso" |
+| Servidor: otra empresa | No ve la bitácora de ACCONS; el espacio personal responde `ESPACIO_PERSONAL` y una empresa nueva la ve vacía |
+| Servidor: cambios | Rechazar, aprobar, cambiar rol, quitar y cambiar permisos dejan su fila; lo que no cambia nada, no |
+| Servidor: 400 | Cursor alterado y filtro desconocido |
+| Reglas (5) | Reconoce a quien ya no está, lee acciones nuevas, no enseña ids, agrupa por día del teléfono y nombra el dispositivo |
+
 ### Permiso "IA con mis documentos": `src/features/cuenta/__tests__/ia-con-documentos-test.tsx` (8)
 | Prueba | Qué asegura |
 |---|---|
@@ -1239,6 +1255,15 @@ Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Ca
   documento, dejar subir en la hoja (1), no cerrarla al ir a Privacidad (1),
   tratar un fallo al comprobar como un sí (1), que el servidor simulado no lo
   revise (1) y no volver a pedir el permiso tras su 403 (1). Luego se restauró.
+
+- 21 dic 2026 (bitácora de auditoría): responder sin revisar el permiso, dar
+  las filas de otra empresa, no mandar la persona o la fecha, repetir la
+  página si la lista avisa dos veces seguidas (error real que apareció al
+  repetir las pruebas), insistir sola
+  tras un fallo, pedir todas las páginas al actualizar, enseñar ids, contar 24
+  horas en vez del día, no reconocer a quien ya no está, dejar fila sin cambio
+  real y aceptar un cursor alterado. Cada uno hizo fallar al menos una prueba.
+  Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

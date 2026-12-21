@@ -21,6 +21,7 @@ import { quitarAcentos } from '@/utils/texto';
 
 import type { RespuestaTransporte } from './cliente';
 import type { EmpresaApi } from './contrato';
+import { anotarAuditoria } from './mock-bitacora';
 
 // Administración de la empresa en la API simulada (B40-B44), según
 // docs/api/administracion-borrador-frontend.md. Cada ruta revisa el permiso
@@ -217,6 +218,23 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
   const exigir = (persona: Persona, sid: string, modulo: ClaveModulo, nivel: Exclude<Nivel, 'ninguno'>) =>
     exigirPermiso(h, persona, sid, modulo, nivel);
 
+  /** Deja la fila en la bitácora (B46), como hace el backend en la misma transacción. */
+  const anotar = (
+    empresaId: string,
+    quien: Persona,
+    accion: string,
+    entidad: 'membresia' | 'rol',
+    entidadId: string,
+    detalle: Record<string, unknown> = {},
+  ) =>
+    anotarAuditoria(empresaId, {
+      accion,
+      entidad,
+      entidadId,
+      actor: { id: quien.id, nombre: quien.nombreVisible ?? quien.nombre },
+      detalle,
+    });
+
   const publico = (m: MiembroSimulado, persona: Persona): Miembro => {
     const { usuarioId, rolClave, ...resto } = m;
     return { ...resto, rol: { clave: rolClave, nombre: nombreRol(rolClave) }, esYo: usuarioId === persona.id };
@@ -245,18 +263,24 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
     rolClave: string,
     admin: Persona,
     rolAdmin: string,
+    enLote = false,
   ) {
     const propias = recibidas.get(empresaId);
     if (propias?.includes(s)) propias.splice(propias.indexOf(s), 1);
     const real = h.pendientesReales(empresaId).find((r) => r.id === s.id);
     if (real) h.decidirReal(s.id, estado);
-    if (estado === 'rechazada') return;
+    if (estado === 'rechazada') {
+      anotar(empresaId, admin, 'membresia.rechazar', 'membresia', s.id);
+      return;
+    }
     const lista = equipo(empresaId, admin, rolAdmin);
     const quien = real && h.usuarioPorId(real.usuarioId);
     const usuarioId = real?.usuarioId ?? `usr-${s.id}`;
     quitados.get(empresaId)?.delete(usuarioId);
+    const id = `mie-${++contador}`;
+    anotar(empresaId, admin, 'membresia.aprobar', 'membresia', id, { rolId: rolClave, rolSolicitadoId: s.rolClave, enLote });
     lista.push({
-      id: `mie-${++contador}`,
+      id,
       usuarioId,
       nombre: s.persona.nombre,
       nombreUsuario: quien?.nombreUsuario ?? null,
@@ -327,6 +351,17 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
       const despues = adminsActivos(lista.map((m) => (m === miembro ? { ...m, rolClave, estado } : m)));
       if (despues.length === 0)
         return fallar(409, 'ULTIMO_ADMINISTRADOR', 'La empresa necesita al menos un Administrador activo.');
+      // Lo que no cambia nada no deja fila.
+      const base = { usuarioId: miembro.usuarioId, rolId: rolClave };
+      if (rolClave !== miembro.rolClave)
+        anotar(acceso.empresaId, persona, 'membresia.cambiar_rol', 'membresia', miembro.id, {
+          ...base,
+          rolAnteriorId: miembro.rolClave,
+        });
+      if (estado !== miembro.estado) {
+        const accion = estado === 'activa' ? 'membresia.reactivar' : 'membresia.suspender';
+        anotar(acceso.empresaId, persona, accion, 'membresia', miembro.id, base);
+      }
       Object.assign(miembro, { rolClave, estado });
       return responder(200, { miembro: publico(miembro, persona) });
     },
@@ -341,6 +376,11 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
         return fallar(409, 'ULTIMO_ADMINISTRADOR', 'La empresa necesita al menos un Administrador activo.');
       }
       lista.splice(lista.indexOf(miembro), 1);
+      anotar(acceso.empresaId, persona, 'membresia.quitar', 'membresia', miembro.id, {
+        usuarioId: miembro.usuarioId,
+        rolId: miembro.rolClave,
+        estado: miembro.estado,
+      });
       if (!quitados.has(acceso.empresaId)) quitados.set(acceso.empresaId, new Set());
       quitados.get(acceso.empresaId)!.add(miembro.usuarioId);
       return responder(204);
@@ -361,7 +401,7 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
       const acceso = exigir(persona, sid, 'administracion', 'editar');
       if (negado(acceso)) return acceso;
       const todas = pendientes(acceso.empresaId);
-      for (const s of todas) decidir(acceso.empresaId, s, 'aprobada', s.rolClave, persona, acceso.rolClave);
+      for (const s of todas) decidir(acceso.empresaId, s, 'aprobada', s.rolClave, persona, acceso.rolClave, true);
       return responder(200, { aprobadas: todas.length });
     },
 
@@ -407,6 +447,15 @@ export function crearRutasAdministracion(h: HerramientasAdministracion) {
         if (!nivel || !nivelesPermitidos(clave, modulo).includes(nivel)) campos[modulo] = 'Nivel no permitido';
       }
       if (Object.keys(campos).length > 0) return fallar(400, 'PERMISO_BLOQUEADO', 'Hay permisos que no se pueden dar.', campos);
+      const antes = mapa.get(clave)!;
+      const cambios = Object.fromEntries(
+        MODULOS.filter((m) => antes[m.clave] !== nuevos![m.clave]).map((m) => [
+          m.clave,
+          { antes: antes[m.clave], despues: nuevos![m.clave] },
+        ]),
+      );
+      if (Object.keys(cambios).length > 0)
+        anotar(acceso.empresaId, persona, 'rol.cambiar_permisos', 'rol', clave, { cambios });
       mapa.set(clave, { ...(nuevos as Permisos) });
       return responder(200, {
         rol: { clave, nombre: nombreRol(clave), permisos: { ...(nuevos as Permisos) } } satisfies RolConPermisos,
