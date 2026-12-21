@@ -122,8 +122,10 @@ describe('Privacidad y datos', () => {
     const user = userEvent.setup();
     await renderizar(<Privacidad />);
 
-    await user.press(await screen.findByRole('switch', { name: 'Métricas de uso' }));
-    await waitFor(async () => expect((await consultarConsentimientos()).metricasUso).toBe(true));
+    await user.press(await screen.findByRole('switch', { name: 'Novedades por correo' }));
+    await waitFor(async () => expect((await consultarConsentimientos()).novedadesCorreo).toBe(true));
+    // La app no recoge métricas: no se pide permiso para algo que no existe.
+    expect(screen.getAllByRole('switch')).toHaveLength(2);
   });
 
   test('"Descargar mis datos" avisa que el enlace llega al correo', async () => {

@@ -23,7 +23,7 @@ const AJUSTES_INICIALES: AjustesApi = {
   asistente: { voz: 'femenina', velocidad: 2, citarSiempre: true },
   notificaciones: { plazos: true, asignaciones: true, resumenDiario: false },
 };
-const CONSENTIMIENTOS_INICIALES: ConsentimientosApi = { iaConDocumentos: true, metricasUso: false, novedadesCorreo: false };
+const CONSENTIMIENTOS_INICIALES: ConsentimientosApi = { iaConDocumentos: true, novedadesCorreo: false };
 
 let ajustes = new Map<string, AjustesApi>();
 let consentimientos = new Map<string, ConsentimientosApi>();

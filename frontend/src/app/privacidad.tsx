@@ -104,13 +104,6 @@ export default function Privacidad() {
               />
               <FilaInterruptor
                 separada
-                titulo="Métricas de uso"
-                detalle="Datos anónimos para mejorar la app"
-                activo={c.metricasUso}
-                onCambiar={(metricasUso) => guardar.mutate({ metricasUso })}
-              />
-              <FilaInterruptor
-                separada
                 titulo="Novedades por correo"
                 detalle="Funciones nuevas, una vez al mes como máximo"
                 activo={c.novedadesCorreo}

@@ -845,7 +845,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Sistema | Si el teléfono pide menos movimiento, también cuenta |
 | Tema oscuro | Avisa "llega pronto" y sigue en Claro |
 | Servidor (ajustes) | La API simulada rechaza una velocidad fuera de 0 a 4 (400) |
-| Consentimientos | Se guardan al tocarlos |
+| Consentimientos | Se guardan al tocarlos; solo están los dos que existen (sin "Métricas de uso": la app no recoge métricas) |
 | Descargar mis datos | Avisa que el enlace llega al correo |
 | Ver política | Abre Términos en la pestaña Privacidad |
 | Eliminar (único admin) | Pide escribir ELIMINAR; la única Administradora de una empresa no puede |

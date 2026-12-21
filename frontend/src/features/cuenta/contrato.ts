@@ -32,7 +32,7 @@ export type CambioAjustes = {
 };
 
 /** GET y PATCH /users/me/consentimientos (LOPDP: la persona decide y puede retirarlos). */
-export type ConsentimientosApi = { iaConDocumentos: boolean; metricasUso: boolean; novedadesCorreo: boolean };
+export type ConsentimientosApi = { iaConDocumentos: boolean; novedadesCorreo: boolean };
 
 /** POST /users/me/exportar-datos → 202: el enlace llega al correo de la cuenta. */
 export type RespuestaExportar = { correo: string };
