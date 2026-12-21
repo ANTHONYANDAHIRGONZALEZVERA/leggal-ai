@@ -836,6 +836,18 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Reglas | Materias en orden, matrícula en mayúsculas y solo para Abogado/a |
 | Servidor | La API simulada aplica las mismas reglas (400 con el campo) |
 
+### Permiso "IA con mis documentos": `src/features/cuenta/__tests__/ia-con-documentos-test.tsx` (8)
+| Prueba | Qué asegura |
+|---|---|
+| Documento | Sin "Analizar con IA" ni "Preguntar"; explica por qué y lleva a Privacidad |
+| Documento ya analizado | Lo extraído antes se sigue viendo |
+| Hoja "Analizar un documento" | No deja subir, sí pegar el texto; ir a Privacidad cierra la hoja |
+| Chat sobre un documento | No envía nada, ni la pregunta con la que se abrió; al encenderlo, la envía |
+| Se apaga con el chat abierto | Desaparecen los atajos y "Enviar" queda desactivado |
+| Chat general | Sigue funcionando: no usa documentos |
+| No se pudo comprobar | Se trata como un no y deja reintentar |
+| Apagado en otro teléfono | El servidor simulado responde 403, no analiza y la pantalla lo explica |
+
 ### Ajustes, Privacidad, Términos y Ayuda: `src/features/cuenta/__tests__/cuenta-test.tsx` (18)
 | Prueba | Qué asegura |
 |---|---|
@@ -1221,6 +1233,12 @@ Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Ca
   (fallaron 2), no borrar el historial al cerrar sesión (1), guardarlo sin
   separar por empresa (7) y que el servidor simulado acepte `tenantId` u otros
   campos de más (1). Luego se restauró.
+
+- 20 dic 2026 ("IA con mis documentos"): que el chat no se bloquee (fallaron
+  2) o avise pero igual envíe (2), dejar "Analizar" (2) o "Preguntar" (1) en el
+  documento, dejar subir en la hoja (1), no cerrarla al ir a Privacidad (1),
+  tratar un fallo al comprobar como un sí (1), que el servidor simulado no lo
+  revise (1) y no volver a pedir el permiso tras su 403 (1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

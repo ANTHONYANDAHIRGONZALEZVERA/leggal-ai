@@ -8,6 +8,7 @@ import type { ClaveModulo } from '@/features/administracion/catalogo';
 import { quitarAcentos } from '@/utils/texto';
 
 import type { RespuestaTransporte } from './cliente';
+import { consentimientosDe } from './mock-cuenta';
 import { equipoActivo, exigirPermiso, negado } from './mock-administracion';
 import { datosDe, nuevoId, type ActividadGuardada, type DocumentoGuardado } from './mock-datos';
 import type { HerramientasTrabajo } from './mock-trabajo';
@@ -187,6 +188,8 @@ export function crearRutasDocumentosAgenda(h: HerramientasTrabajo) {
       if (negado(g)) return g;
       const doc = datosDe(g.empresaId).documentos.find((d) => d.id === id);
       if (!doc) return noExiste('documento');
+      if (!consentimientosDe(persona.id).iaConDocumentos)
+        return fallar(403, 'SIN_CONSENTIMIENTO_IA', 'La persona no autorizó usar la IA con sus documentos.');
       if (doc.estado !== 'sin_analizar') return fallar(409, 'YA_ANALIZADO', 'Este documento ya fue analizado.');
       Object.assign(doc, extraer(doc, g.empresaId), {
         estado: 'pendiente',

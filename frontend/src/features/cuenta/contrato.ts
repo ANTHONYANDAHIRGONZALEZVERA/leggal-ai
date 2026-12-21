@@ -39,3 +39,9 @@ export type RespuestaExportar = { correo: string };
 
 /** Lo que hay que escribir para eliminar la cuenta. */
 export const PALABRA_ELIMINAR = 'ELIMINAR';
+
+/** Claves de caché (TanStack Query) de lo que es de la persona. */
+export const CLAVES_CUENTA = {
+  ajustes: ['cuenta', 'ajustes'],
+  consentimientos: ['cuenta', 'consentimientos'],
+} as const;

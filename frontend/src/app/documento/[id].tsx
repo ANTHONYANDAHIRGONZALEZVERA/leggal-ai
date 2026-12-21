@@ -17,6 +17,8 @@ import { avisarFallo } from '@/features/administracion/use-acciones';
 import { usePuedeEditar } from '@/features/administracion/use-puede';
 import { CLAVES_CASOS, consultarCasos } from '@/features/casos/api';
 import { fechaCorta } from '@/features/casos/esquemas';
+import { AvisoIaDocumentos } from '@/features/cuenta/aviso-ia-documentos';
+import { useIaConDocumentos } from '@/features/cuenta/use-ia-con-documentos';
 import { analizarDocumento, CLAVES_DOCUMENTOS, consultarDocumento, revisarDocumento } from '@/features/documentos/api';
 import { CLAVES_REVISION } from '@/features/revision/api';
 import type { Documento } from '@/features/documentos/contrato';
@@ -45,6 +47,8 @@ function Contenido({ documento }: { documento: Documento }) {
   const cliente = useQueryClient();
   const puedeEditar = usePuedeEditar('documentos');
   const puedeAprobar = usePuedeEditar('aprobar_ia');
+  // Sin "IA con mis documentos" no se analiza ni se pregunta; lo ya extraído se sigue viendo.
+  const permisoIa = useIaConDocumentos();
   const [corrigiendo, setCorrigiendo] = useState(false);
   const [valores, setValores] = useState<Record<string, string>>({});
   const [casoId, setCasoId] = useState<string | null>(documento.caso?.id ?? null);
@@ -94,11 +98,13 @@ function Contenido({ documento }: { documento: Documento }) {
         style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md, paddingBottom: spacing.sm }}>
         <BotonVolver respaldo="/docs" />
         <View style={{ flex: 1 }} />
-        <BotonCircular
-          icono="chispa"
-          accessibilityLabel="Preguntar a la IA sobre este documento"
-          onPress={() => router.push({ pathname: '/chat', params: { documentoId: documento.id } })}
-        />
+        {!permisoIa.bloqueado && (
+          <BotonCircular
+            icono="chispa"
+            accessibilityLabel="Preguntar a la IA sobre este documento"
+            onPress={() => router.push({ pathname: '/chat', params: { documentoId: documento.id } })}
+          />
+        )}
       </View>
 
       <ScrollView
@@ -125,6 +131,8 @@ function Contenido({ documento }: { documento: Documento }) {
           onPress={() => avisar('El visor de documentos llega pronto')}
         />
 
+        <AvisoIaDocumentos permiso={permisoIa} />
+
         {documento.estado === 'sin_analizar' ? (
           <View style={{ gap: 10, padding: 16, borderRadius: 18, backgroundColor: colors.superficie }}>
             <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold }}>
@@ -133,7 +141,7 @@ function Contenido({ documento }: { documento: Documento }) {
             <Texto variante="nota">
               La IA lee el documento y extrae partes, fechas, pretensión y cuantía para que las revises.
             </Texto>
-            {puedeEditar && (
+            {puedeEditar && permisoIa.permitido && (
               <Boton
                 titulo="Analizar con IA"
                 variante="morado"

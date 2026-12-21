@@ -46,6 +46,7 @@ const mensajes: Record<string, string> = {
   ESPERA_REENVIO: 'Espera unos segundos antes de pedir otro código.',
   CORREO_YA_VERIFICADO: 'Tu correo ya está verificado.',
   // Asistente de IA (docs/api/ia.md).
+  SIN_CONSENTIMIENTO_IA: 'Apagaste "IA con mis documentos". Enciéndelo en Privacidad para usar la IA con ellos.',
   IA_NO_DISPONIBLE: 'El asistente no está disponible en este momento. Inténtalo de nuevo.',
   IA_CUOTA_AGOTADA: 'El asistente llegó a su límite de uso. Inténtalo en un minuto.',
   IA_ERROR_PROVEEDOR: 'No se pudo generar la respuesta. Inténtalo de nuevo.',

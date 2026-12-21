@@ -41,6 +41,22 @@ Parcial: solo lo que cambió (la app guarda al tocar cada opción).
 LOPDP: la persona los da y los retira cuando quiera. El backend debería
 guardar **cuándo** cambió cada uno (prueba del consentimiento).
 
+- **`iaConDocumentos` se respeta en la app** (20 dic). Apagado:
+  - no se puede subir un archivo para analizarlo ni usar "Analizar con IA";
+  - no se puede preguntar en el chat de un documento, así que su resumen y sus
+    datos no viajan en `contexto` ni en `historial`;
+  - se sigue pudiendo ver lo ya extraído, subir a Docs sin analizar y pegar un
+    texto a mano en "Analizar".
+
+  Si la app no puede leer este permiso (sin la ruta, con error), lo toma como
+  un **no**: hasta que exista `GET /users/me/consentimientos`, con el backend
+  real quedan bloqueadas esas funciones.
+- **Falta en el backend: exigirlo también en el servidor.** La app se puede
+  saltar. Proponemos **403 `SIN_CONSENTIMIENTO_IA`** en
+  `POST /documents/:id/analyze` cuando quien lo pide lo tiene apagado; la API
+  simulada ya responde así. `/ia/consultar` recibe el `contexto` como texto y
+  no puede saber si salió de un documento: para exigirlo ahí haría falta un
+  campo como `documentoId`. Joel decide.
 - `metricasUso` se quitó el 20 dic: la app no recoge métricas de uso y no se
   pide permiso para algo que no existe. Si algún día se agregan, vuelve.
 - **Falta en el backend:** el correo mensual de novedades. Hoy el interruptor

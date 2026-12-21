@@ -52,7 +52,7 @@ export function olvidarCuenta(usuarioId: string) {
 }
 
 const ajustesDe = (id: string) => ajustes.get(id) ?? structuredClone(AJUSTES_INICIALES);
-const consentimientosDe = (id: string) => consentimientos.get(id) ?? { ...CONSENTIMIENTOS_INICIALES };
+export const consentimientosDe = (id: string) => consentimientos.get(id) ?? { ...CONSENTIMIENTOS_INICIALES };
 
 /** Solo las claves conocidas y con el tipo correcto; si sobra o falla algo, devuelve el campo con el problema. */
 function mezclar<T extends Record<string, unknown>>(
