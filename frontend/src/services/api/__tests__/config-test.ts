@@ -1,4 +1,6 @@
-import { leerConfigApi } from '../config';
+import { ExecutionEnvironment } from 'expo-constants';
+
+import { leerConfigApi, permiteSimulada } from '../config';
 
 describe('leerConfigApi', () => {
   describe('en desarrollo', () => {
@@ -34,4 +36,11 @@ describe('leerConfigApi', () => {
       expect(config).toMatchObject({ urlBase: 'https://api.leggal.ai', usarMock: false, verificarCorreo: false });
     });
   });
+});
+
+test('la API simulada solo se permite en desarrollo o dentro de Expo Go, nunca en un APK', () => {
+  expect(permiteSimulada(true, ExecutionEnvironment.Bare)).toBe(true);
+  expect(permiteSimulada(false, ExecutionEnvironment.StoreClient)).toBe(true);
+  expect(permiteSimulada(false, ExecutionEnvironment.Standalone)).toBe(false);
+  expect(permiteSimulada(false, ExecutionEnvironment.Bare)).toBe(false);
 });

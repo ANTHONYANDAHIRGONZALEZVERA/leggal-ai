@@ -44,7 +44,9 @@ export const USUARIO_DEMO = { nombre: 'Usuario Demo', correo: 'demo@leggal.ai', 
 export const USUARIO_NUEVO = { nombre: 'Andrea Ruiz', correo: 'nuevo@leggal.ai', contrasena: 'Leggal2026!' } as const;
 
 // Pausa que imita la red real, para ver los estados de carga. En Jest es 0.
-const LATENCIA_MS = process.env.NODE_ENV === 'test' ? 0 : 600;
+// Como un servidor cercano. Con 600 ms cada botón que espera respuesta parecía
+// trabado, y no era el teléfono.
+const LATENCIA_MS = process.env.NODE_ENV === 'test' ? 0 : 150;
 
 /** Vida del token de acceso: 15 minutos, como en el contrato. */
 export const VIDA_TOKEN_MS = 15 * 60 * 1000;

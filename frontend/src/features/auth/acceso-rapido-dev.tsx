@@ -13,10 +13,10 @@ import { colors, radius, spacing } from '@/theme';
 import { iniciarSesion } from './api';
 
 /**
- * Solo mientras se desarrolla con la API simulada. En la app publicada
- * `__DEV__` es false y este bloque no existe.
+ * Solo con la API simulada, que únicamente existe en desarrollo o en Expo Go
+ * (services/api/config.ts). En la app publicada este bloque no se muestra.
  */
-export const mostrarAccesoRapido = __DEV__ && configApi.usarMock;
+export const mostrarAccesoRapido = configApi.usarMock;
 
 const cuentas = [
   { titulo: 'Demo · Empresa', cuenta: USUARIO_DEMO },

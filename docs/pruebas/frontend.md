@@ -249,7 +249,14 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Plataforma y versión | `X-Dispositivo: android` y `X-Version-App: 1.0.0` por separado |
 | Sin versión | No envía `X-Version-App` |
 
-### Configuración de la API: `src/services/api/__tests__/config-test.ts` (6)
+### Entrada de los bloques: `src/components/__tests__/aparecer-test.ts` (1)
+Conserva el orden y todo se ve antes de 0,4 s. Control: con el retraso completo
+del diseño, falla.
+
+### Configuración de la API: `src/services/api/__tests__/config-test.ts` (7)
+La séptima (21 dic 2026): fuera de desarrollo, la API simulada solo se permite
+en Expo Go, nunca en un APK. Control: permitirla en un APK, falla.
+
 `leerConfigApi` (recordatorio de Joel para la F17 en la #37).
 | Prueba | Qué asegura |
 |---|---|
@@ -1030,7 +1037,7 @@ Bandeja contra la propuesta `docs/api/revision-ia-borrador-frontend.md` (Joel a�
 Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Canvas.
 | Prueba | Qué asegura |
 |---|---|
-| Íconos | Todos piden `androidWarmup` (también el de Google): no quedan vacíos al volver a una pestaña en Android |
+| Íconos | No abren ningún lienzo de Skia (tampoco el de Google): son SVG desde el 21 dic 2026 |
 | Ilustraciones de estado vacío | Las tres (carpeta, agenda, documentos) piden `androidWarmup` |
 
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)

@@ -1,9 +1,10 @@
-import { Canvas, Group, Path } from '@shopify/react-native-skia';
+import { memo } from 'react';
+import { Path, Svg } from 'react-native-svg';
 
 import { colors } from '@/theme';
 
 // Trazos copiados tal cual de los SVG del diseño (viewBox 24×24, trazo
-// redondeado). Se dibujan con Skia para no sumar react-native-svg.
+// redondeado).
 const trazos = {
   flecha: { d: 'M5 12h14M13 6l6 6-6 6', grosor: 2.2 },
   volver: { d: 'M15 6l-6 6 6 6', grosor: 2 },
@@ -102,33 +103,25 @@ type Props = {
   color?: string;
 };
 
-// androidWarmup: al cambiar de pestaña Android destruye la superficie del
-// Canvas y la vuelve a crear; mientras Skia redibuja quedaba vacía unos
-// milisegundos (el parpadeo). Con esto, la vista pinta una copia del dibujo
-// detrás hasta que la superficie nueva está lista. Solo en dibujos que no se
-// mueven por dentro: en uno animado la copia quedaría como un "fantasma".
-export function Icono({ nombre, tamano = 20, color = colors.texto }: Props) {
+// Son vistas SVG y no lienzos de Skia: en Android cada Canvas es una superficie
+// gráfica aparte, y abrir muchos frena a JavaScript. Solo en íconos, Inicio
+// abría 31 y Más 25. Skia queda para lo que se anima (esferas y ondas). Al no
+// tener superficie propia, tampoco parpadean al cambiar de pestaña.
+export const Icono = memo(function Icono({ nombre, tamano = 20, color = colors.texto }: Props) {
   if (nombre === 'google') {
     return (
-      <Canvas androidWarmup style={{ width: tamano, height: tamano }}>
-        <Group transform={[{ scale: tamano / 48 }]}>
-          {google.map((parte) => (
-            <Path key={parte.color} path={parte.d} color={parte.color} />
-          ))}
-        </Group>
-      </Canvas>
+      <Svg width={tamano} height={tamano} viewBox="0 0 48 48">
+        {google.map((parte) => (
+          <Path key={parte.color} d={parte.d} fill={parte.color} />
+        ))}
+      </Svg>
     );
   }
 
   const { d, grosor } = trazos[nombre];
-  // Un lienzo nuevo por ícono: en Android, al cambiar el trazo en el mismo
-  // lienzo (pausa → micrófono en la voz) a veces quedaba el dibujo anterior
-  // debajo del nuevo. Cambiar de ícono es raro, así que rehacerlo no cuesta.
   return (
-    <Canvas key={nombre} androidWarmup style={{ width: tamano, height: tamano }}>
-      <Group transform={[{ scale: tamano / 24 }]}>
-        <Path path={d} color={color} style="stroke" strokeWidth={grosor} strokeCap="round" strokeJoin="round" />
-      </Group>
-    </Canvas>
+    <Svg width={tamano} height={tamano} viewBox="0 0 24 24">
+      <Path d={d} fill="none" stroke={color} strokeWidth={grosor} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
   );
-}
+});

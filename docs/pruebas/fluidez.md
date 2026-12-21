@@ -25,6 +25,21 @@ pensando en celulares de gama baja. El método está en la skill
   de este teléfono), no a `useReducedMotion` de Reanimated. Con el ajuste
   prendido, en un celular muy lento se puede apagar todo el movimiento.
 
+- **Lentitud general** (21 dic 2026): Anthony y otras personas sintieron los
+  botones y los cambios de pantalla lentos. Se encontró:
+  1. Siempre se probó en Expo Go en modo desarrollo, que es más lento. Para
+     medir: `npm run rapido` (JavaScript de producción) y cerrar y abrir Expo Go.
+  2. Cada ícono era un lienzo de Skia, una superficie gráfica aparte en
+     Android. Solo de íconos: Inicio 31, Más 25, Ayuda 11, Revisión de IA 10,
+     Chat 9, Administrar empresa y Solicitudes 8. Ahora son SVG
+     (`react-native-svg`): 0 lienzos.
+  3. La API simulada esperaba 600 ms por petición: ahora 150 ms.
+  4. `Aparecer` tardaba 600 ms más su retraso: ahora 250 ms y máximo 100 ms de
+     retraso.
+
+  Falta medir en el teléfono, antes y después. Sigue pendiente la escena de
+  Inicio (dos esferas, anillo, ondas y tres filas moviéndose a la vez).
+
 ## Pantallas
 | Pantalla | Fecha | Estado | Qué se hizo | Pendiente |
 |---|---|---|---|---|
