@@ -29,6 +29,10 @@ pensando en celulares de gama baja. El método está en la skill
   botones y los cambios de pantalla lentos. Se encontró:
   1. Siempre se probó en Expo Go en modo desarrollo, que es más lento. Para
      medir: `npm run rapido` (JavaScript de producción) y cerrar y abrir Expo Go.
+     La primera vez arma toda la app (67 s medidos) y Expo Go corta a los 60 s
+     sin respuesta: esperar a que la terminal diga "Android Bundled" y volver a
+     abrir. Por eso el comando no lleva `-c`, que borraría lo ya armado: un
+     arranque nuevo con caché tarda 12 s.
   2. Cada ícono era un lienzo de Skia, una superficie gráfica aparte en
      Android. Solo de íconos: Inicio 31, Más 25, Ayuda 11, Revisión de IA 10,
      Chat 9, Administrar empresa y Solicitudes 8. Ahora son SVG
