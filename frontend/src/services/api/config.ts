@@ -1,4 +1,4 @@
-import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { isRunningInExpoGo } from 'expo';
 
 // Configuración de la conexión con el backend. Las variables EXPO_PUBLIC_ se
 // copian dentro de la app al compilar: nunca deben llevar secretos.
@@ -49,9 +49,11 @@ export function leerConfigApi(entorno: Entorno, desarrollo: boolean) {
  * Expo Go nunca es la app publicada. Ahí también vale la API simulada con
  * `npm run rapido` (JavaScript de producción), para medir la velocidad real
  * sin backend. Un APK o la tienda siguen exigiendo la dirección del backend.
+ * Se pregunta al módulo nativo de Expo Go (`isRunningInExpoGo`): en el
+ * emulador, `Constants.executionEnvironment` no lo reconocía fuera de
+ * desarrollo y la app se cerraba al abrir.
  */
-export const permiteSimulada = (desarrollo: boolean, entorno: ExecutionEnvironment) =>
-  desarrollo || entorno === ExecutionEnvironment.StoreClient;
+export const permiteSimulada = (desarrollo: boolean, enExpoGo: boolean) => desarrollo || enExpoGo;
 
 // Cada variable se nombra completa: Expo solo copia en la app las que aparecen
 // escritas así (process.env.EXPO_PUBLIC_…), no un process.env recorrido.
@@ -61,5 +63,5 @@ export const configApi = leerConfigApi(
     EXPO_PUBLIC_API_MOCK: process.env.EXPO_PUBLIC_API_MOCK,
     EXPO_PUBLIC_VERIFICAR_CORREO: process.env.EXPO_PUBLIC_VERIFICAR_CORREO,
   },
-  permiteSimulada(__DEV__, Constants.executionEnvironment),
+  permiteSimulada(__DEV__, isRunningInExpoGo()),
 );
