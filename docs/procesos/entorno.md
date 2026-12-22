@@ -36,6 +36,22 @@ dejar que Claude Code las tome con adb para comprobar cambios en Android.
 Captura desde Git Bash, dentro de la carpeta de scrcpy:
 `./adb.exe exec-out screencap -p > captura.png`
 
+## Emulador Android (medir la fluidez sin celular)
+Opcional. Sirve para que Claude Code vea la app y mida los cuadros por segundo
+con las herramientas de Android, en un Android limitado como un celular barato.
+Todo queda en la carpeta del usuario; no cambia el PATH.
+
+| Herramienta | Versión | Dónde |
+|---|---|---|
+| Java (Temurin JDK) | 21.0.13.1+2 | `%LOCALAPPDATA%\Programs\jdk-21…` (lo pide el kit de Android) |
+| Android command-line tools | 17093898 | `%LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest` |
+| Android Emulator | 37.3.10 | `%LOCALAPPDATA%\Android\Sdk\emulator` |
+| Android platform-tools (adb) | 37.0.3 | `%LOCALAPPDATA%\Android\Sdk\platform-tools` |
+| Imagen de Android 14 | system-images;android-34;default;x86_64 (4.0.0) | `%LOCALAPPDATA%\Android\Sdk\system-images` |
+
+Requisito de Windows (una vez, como administrador, y reiniciar):
+`Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -All`
+
 ## Extensiones de VS Code recomendadas
 ESLint, Prettier, Prisma, Docker y Expo Tools.
 
