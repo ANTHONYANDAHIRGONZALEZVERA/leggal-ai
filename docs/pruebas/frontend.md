@@ -1040,6 +1040,15 @@ Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Ca
 | Íconos | No abren ningún lienzo de Skia (tampoco el de Google): son SVG desde el 21 dic 2026 |
 | Ilustraciones de estado vacío | Las tres (carpeta, agenda, documentos) piden `androidWarmup` |
 
+### Esfera como imagen: `src/components/__tests__/esfera-test.tsx` (4)
+Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
+| Prueba | Qué asegura |
+|---|---|
+| Imagen pintada | La esfera se muestra como imagen (PNG) y no queda ningún Canvas de Skia en pantalla; la imagen de Skia se suelta enseguida |
+| Una sola vez | Varias esferas del mismo tamaño y tono se pintan una vez (tres esferas, dos tonos: dos dibujos) |
+| Si Skia falla | No hay esfera, la pantalla sigue y la próxima vez se reintenta |
+| En pausa | La respiración queda en `paused` |
+
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
 | Prueba | Qué asegura |
@@ -1271,6 +1280,10 @@ Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Ca
   horas en vez del día, no reconocer a quien ya no está, dejar fila sin cambio
   real y aceptar un cursor alterado. Cada uno hizo fallar al menos una prueba.
   Luego se restauró.
+
+- 22 dic 2026 (esfera como imagen): pintar cada vez sin la memoria de
+  imágenes, dejar escapar el error de Skia y no pausar nunca la respiración.
+  Cada uno hizo fallar una prueba. Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la
