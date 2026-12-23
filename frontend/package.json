@@ -10,6 +10,8 @@
     "@expo-google-fonts/plus-jakarta-sans": "0.4.2",
     "@expo/ui": "58.0.28",
     "@hookform/resolvers": "7.0.6",
+    "@lingui/core": "6.13.0",
+    "@lingui/react": "6.13.0",
     "@react-native-community/netinfo": "12.0.1",
     "@shopify/react-native-skia": "2.14.0",
     "@tanstack/react-query": "5.107.1",
@@ -23,6 +25,7 @@
     "expo-image-manipulator": "58.0.16",
     "expo-image-picker": "58.0.10",
     "expo-linking": "58.0.17",
+    "expo-localization": "58.0.5",
     "expo-notifications": "58.1.9",
     "expo-router": "58.0.31",
     "expo-secure-store": "58.0.3",
@@ -46,6 +49,8 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
+    "@lingui/babel-plugin-lingui-macro": "6.13.0",
+    "@lingui/cli": "6.13.0",
     "@testing-library/react-native": "14.1.0",
     "@types/jest": "30.0.0",
     "@types/react": "19.3.0",
