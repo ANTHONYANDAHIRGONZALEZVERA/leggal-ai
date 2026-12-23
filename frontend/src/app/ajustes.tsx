@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
+import * as Speech from 'expo-speech';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,9 +13,10 @@ import { Presionable } from '@/components/presionable';
 import { SelectorPestanas } from '@/components/selector-pestanas';
 import { Texto } from '@/components/texto';
 import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
+import { opcionesDeVoz } from '@/features/asistente/voz';
 import { EncabezadoAdmin, GrupoFilas, Seccion, SEPARADOR_FILA } from '@/features/administracion/piezas';
 import { CLAVES_CUENTA, consultarAjustes } from '@/features/cuenta/api';
-import { VELOCIDADES, VOCES } from '@/features/cuenta/contrato';
+import { type AjustesApi, VELOCIDADES, VOCES } from '@/features/cuenta/contrato';
 import { useGuardarAjustes } from '@/features/cuenta/use-cuenta';
 import { avisar } from '@/services/avisos';
 import { usePreferencias } from '@/services/preferencias';
@@ -37,6 +40,8 @@ export default function Ajustes() {
   const guardar = useGuardarAjustes();
   const reducidas = usePreferencias((p) => p.animacionesReducidas);
   const cambiarReducidas = usePreferencias((p) => p.cambiarAnimacionesReducidas);
+  // La muestra de voz no sigue sonando al salir de Ajustes.
+  useEffect(() => () => void Speech.stop(), []);
   const estado = usePantallaDeEstado(consulta, { onVolver: volver });
   if (estado) return estado;
   const ajustes = consulta.data;
@@ -81,12 +86,18 @@ export default function Ajustes() {
                   accessibilityLabel="Voz del asistente"
                   opciones={VOCES}
                   valor={ajustes.asistente.voz}
-                  onCambiar={(voz) => guardar.mutate({ asistente: { voz } })}
+                  onCambiar={(voz) => {
+                    guardar.mutate({ asistente: { voz } });
+                    probarVoz({ ...ajustes.asistente, voz });
+                  }}
                 />
               </View>
               <Velocidad
                 valor={ajustes.asistente.velocidad}
-                onCambiar={(velocidad) => guardar.mutate({ asistente: { velocidad } })}
+                onCambiar={(velocidad) => {
+                  guardar.mutate({ asistente: { velocidad } });
+                  probarVoz({ ...ajustes.asistente, velocidad });
+                }}
               />
               <FilaInterruptor
                 separada
@@ -137,6 +148,15 @@ export default function Ajustes() {
       </ScrollView>
     </View>
   );
+}
+
+/**
+ * Al cambiar la voz o la velocidad se escucha una frase corta, como la leerá
+ * el asistente. Un toque nuevo corta la muestra anterior.
+ */
+function probarVoz(asistente: AjustesApi['asistente']) {
+  void Speech.stop();
+  Speech.speak('Así sonará tu asistente.', { language: 'es-ES', ...opcionesDeVoz(asistente) });
 }
 
 /** Velocidad de la voz: − y + con 5 pasos. La barra es fija (sin animación). */

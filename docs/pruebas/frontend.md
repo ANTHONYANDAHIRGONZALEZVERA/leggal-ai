@@ -872,10 +872,12 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | No se pudo comprobar | Se trata como un no y deja reintentar |
 | Apagado en otro teléfono | El servidor simulado responde 403, no analiza y la pantalla lo explica |
 
-### Ajustes, Privacidad, Términos y Ayuda: `src/features/cuenta/__tests__/cuenta-test.tsx` (18)
+### Ajustes, Privacidad, Términos y Ayuda: `src/features/cuenta/__tests__/cuenta-test.tsx` (20)
 | Prueba | Qué asegura |
 |---|---|
 | Ajustes guardan | Voz, velocidad, citar y los 3 avisos se guardan en la cuenta al tocarlos |
+| Muestra de voz | Al cambiar la voz o la velocidad dice "Así sonará tu asistente." con ese tono y ritmo; cada toque corta la muestra anterior y al salir se calla. Control 23 dic: sin callarla al salir, falla |
+| Toques seguidos | Si el servidor contesta en desorden, la respuesta tardía de un toque anterior no hace retroceder la velocidad. Control 23 dic: copiando toda respuesta, falla |
 | Falla al guardar | El interruptor vuelve a como estaba y avisa el error |
 | Animaciones reducidas | Es de este teléfono (no viaja al servidor) y `useMovimientoReducido` pasa a quieto en toda la app |
 | Sistema | Si el teléfono pide menos movimiento, también cuenta |
@@ -955,11 +957,12 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Servidor (búsqueda) | Menos de 2 letras es 400; solo busca en lo que su rol puede ver |
 | Resaltar | Sin importar tildes ni mayúsculas |
 
-### Consulta por voz: `src/features/asistente/__tests__/voz-test.tsx` (10)
+### Consulta por voz: `src/features/asistente/__tests__/voz-test.tsx` (12)
 Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `jest.setup.ts`; esfera, íconos y ondas (Skia) no se dibujan.
 | Prueba | Qué asegura |
 |---|---|
 | Preguntar por voz | Escucha al abrir; al terminar manda el audio a `/ia/transcribir` (base64, m4a, duración) y el texto a `/ia/consultar`; muestra pregunta, respuesta y advertencia; la lee en voz alta en español; la guarda como tipo `voz`; se puede volver a preguntar. Control 15 dic: sin guardar, falla |
+| Voz de Ajustes | Lee la respuesta con la voz y la velocidad elegidas (masculina y muy rápida: tono 0,75 y ritmo 1,4). Control 23 dic: sin pasarlas, falla |
 | Grabación muy corta | Menos de medio segundo avisa y no gasta una petición. Control 15 dic: sin el mínimo, falla |
 | Botones | Detener calla la respuesta; Cancelar suelta el micrófono y sale; Escribir lleva al chat |
 | Salir mientras piensa | La respuesta que llega después no se lee en voz alta (sonaría en otra pantalla). Control 15 dic: sin la guarda, falla |
@@ -967,7 +970,7 @@ Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `je
 | Segundo plano mientras se prepara | El arranque pendiente del micrófono ya no graba. Control 15 dic: sin el número de arranque, falla |
 | Servidor sin `/ia/transcribir` (404) | Explica que la voz todavía no está lista en vez de un error genérico. Control 15 dic: sin el caso 404, falla |
 | Servidor simulado | `/ia/transcribir` valida base64, m4a, hasta un minuto y campos de más (tenantId) |
-| Reglas | Nivel del micrófono (dB → 0..1), pregunta partida en dos y texto sin marcas para leer |
+| Reglas | Nivel del micrófono (dB → 0..1), pregunta partida en dos, texto sin marcas para leer, y ritmo y tono de cada voz y velocidad (sin ajustes, la voz del teléfono tal cual) |
 | Esfera mientras escucha o responde | Quieta (sin deformarse) y late con la voz, más fuerte que en los demás estados, donde vuelve a moverse. Control 15 dic: sin dejarla quieta al escuchar o al responder, falla |
 
 ### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (24)
@@ -1304,6 +1307,12 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
   Búsqueda. Cada uno hizo fallar su prueba. Luego se restauró. El brillo de
   Inicio no se puede probar en Jest: se comprobó leyendo los píxeles de la
   captura del emulador (sin saltos de color).
+
+- 23 dic 2026 (Ajustes): no pasar la voz y la velocidad al leer, no callar la
+  muestra al salir y copiar a la pantalla la respuesta de cualquier toque.
+  Cada uno hizo fallar su prueba. Luego se restauró. En el emulador se
+  comprobó que todo queda guardado al salir y volver; el emulador no tiene
+  motor de voz, así que el sonido se prueba en el teléfono.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

@@ -15,7 +15,7 @@ import { useSesion } from '@/services/sesion';
 import { transcribirConIa } from '../api';
 import { MAXIMOS_IA } from '../contrato';
 import { useHistorialAsistente } from '../historial-local';
-import { movimientoEsfera, nivelDesdeDb, partirPregunta, textoParaLeer } from '../voz';
+import { movimientoEsfera, nivelDesdeDb, opcionesDeVoz, partirPregunta, textoParaLeer } from '../voz';
 
 jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
@@ -73,6 +73,19 @@ beforeEach(async () => {
 });
 
 describe('Consulta por voz', () => {
+  test('lee la respuesta con la voz y la velocidad elegidas en Ajustes', async () => {
+    await peticionReal('/users/me/ajustes', { metodo: 'PATCH', cuerpo: { asistente: { voz: 'masculina', velocidad: 4 } } });
+    const user = userEvent.setup();
+    await renderizar(<Voz />);
+
+    await user.press(await screen.findByRole('button', { name: 'Terminar de hablar' }));
+    await screen.findByText('Respondiendo');
+    expect(Speech.speak).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ language: 'es-ES', rate: 1.4, pitch: 0.75 }),
+    );
+  });
+
   test('escucha al abrir; al terminar transcribe, pregunta, muestra y lee la respuesta, y la guarda como voz', async () => {
     const user = userEvent.setup();
     await renderizar(<Voz />);
@@ -218,6 +231,13 @@ describe('Voz: lo que no debe pasar', () => {
 });
 
 describe('Reglas de la voz', () => {
+  test('velocidad y tono según Ajustes; sin ajustes, la voz del teléfono tal cual', () => {
+    expect(opcionesDeVoz(undefined)).toEqual({ rate: 1, pitch: 1 });
+    expect(opcionesDeVoz({ voz: 'femenina', velocidad: 2, citarSiempre: true })).toEqual({ rate: 1, pitch: 1.1 });
+    expect(opcionesDeVoz({ voz: 'masculina', velocidad: 0, citarSiempre: true })).toEqual({ rate: 0.7, pitch: 0.75 });
+    expect(opcionesDeVoz({ voz: 'neutra', velocidad: 4, citarSiempre: true })).toEqual({ rate: 1.4, pitch: 0.95 });
+  });
+
   test('mientras escucha o responde la esfera no se deforma y solo late con la voz; en los demás estados vuelve a moverse', () => {
     expect(movimientoEsfera('escuchando')).toEqual({ quieta: true, crece: 0.12 });
     expect(movimientoEsfera('respondiendo')).toEqual({ quieta: true, crece: 0.12 });

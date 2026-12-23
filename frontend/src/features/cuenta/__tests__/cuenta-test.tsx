@@ -1,5 +1,6 @@
-import { renderHook, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { act, renderHook, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import * as Speech from 'expo-speech';
 import { Linking } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -61,6 +62,59 @@ describe('Ajustes', () => {
       }),
     );
     expect(screen.getByRole('radio', { name: 'Masculina' })).toBeChecked();
+  });
+
+  test('al cambiar la voz o la velocidad se escucha una muestra con ese tono y ritmo; al salir se calla', async () => {
+    const user = userEvent.setup();
+    const { unmount } = await renderizar(<Ajustes />);
+
+    await user.press(await screen.findByRole('radio', { name: 'Masculina' }));
+    expect(Speech.speak).toHaveBeenLastCalledWith('Así sonará tu asistente.', {
+      language: 'es-ES',
+      rate: 1,
+      pitch: 0.75,
+    });
+    await user.press(screen.getByRole('button', { name: 'Más rápida' }));
+    expect(Speech.speak).toHaveBeenLastCalledWith('Así sonará tu asistente.', {
+      language: 'es-ES',
+      rate: 1.2,
+      pitch: 0.75,
+    });
+    // Cada muestra corta la anterior.
+    expect(Speech.stop).toHaveBeenCalledTimes(2);
+
+    await unmount();
+    expect(Speech.stop).toHaveBeenCalledTimes(3);
+  });
+
+  test('con dos toques seguidos, la respuesta tardía del primero no hace retroceder la velocidad', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Ajustes />);
+    await screen.findByText('Normal');
+
+    // El servidor contesta al revés: primero el segundo toque, después el primero.
+    const respuestas: ((velocidad: number) => void)[] = [];
+    const original = api.peticion.bind(api);
+    jest.spyOn(api, 'peticion').mockImplementation((ruta, opciones) =>
+      opciones?.metodo === 'PATCH'
+        ? new Promise((resolver) =>
+            respuestas.push((velocidad) =>
+              resolver({
+                asistente: { voz: 'femenina', velocidad, citarSiempre: true },
+                notificaciones: { plazos: true, asignaciones: true, resumenDiario: false },
+              }),
+            ),
+          )
+        : original(ruta, opciones),
+    );
+    await user.press(screen.getByRole('button', { name: 'Más rápida' }));
+    await user.press(screen.getByRole('button', { name: 'Más rápida' }));
+    expect(screen.getByText('Muy rápida')).toBeOnTheScreen();
+
+    await waitFor(() => expect(respuestas).toHaveLength(2));
+    await act(async () => respuestas[1](4));
+    await act(async () => respuestas[0](3));
+    expect(screen.getByText('Muy rápida')).toBeOnTheScreen();
   });
 
   test('si el servidor falla, el interruptor vuelve a como estaba y avisa', async () => {

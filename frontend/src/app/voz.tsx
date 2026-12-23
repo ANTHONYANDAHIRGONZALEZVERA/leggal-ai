@@ -33,9 +33,11 @@ import {
   type EstadoVoz,
   movimientoEsfera,
   nivelDesdeDb,
+  opcionesDeVoz,
   partirPregunta,
   textoParaLeer,
 } from '@/features/asistente/voz';
+import { useAjustesAsistente } from '@/features/cuenta/use-cuenta';
 import { useEspacioActivo } from '@/features/inicio/espacio';
 import { ErrorApi } from '@/services/api';
 import { avisar } from '@/services/avisos';
@@ -68,6 +70,8 @@ export default function Voz() {
   const reducido = useMovimientoReducido();
   const { espacio } = useEspacioActivo();
   const cuenta = useCuentaAsistente();
+  // Voz y velocidad de Ajustes; se piden al abrir para tenerlas al responder.
+  const asistente = useAjustesAsistente();
   const guardar = useHistorialAsistente((s) => s.guardar);
   const grabadora = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true });
   const [estado, setEstado] = useState<EstadoVoz>('preparando');
@@ -140,7 +144,13 @@ export default function Voz() {
       calmar();
       setEstado('listo');
     };
-    Speech.speak(textoParaLeer(texto), { language: 'es-ES', onDone: fin, onStopped: fin, onError: fin });
+    Speech.speak(textoParaLeer(texto), {
+      language: 'es-ES',
+      ...opcionesDeVoz(asistente),
+      onDone: fin,
+      onStopped: fin,
+      onError: fin,
+    });
   }
 
   const preguntar = useMutation({

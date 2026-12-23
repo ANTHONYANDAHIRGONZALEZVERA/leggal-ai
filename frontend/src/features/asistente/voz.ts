@@ -2,6 +2,8 @@
 // (/ia/transcribir, propuesto), se pregunta como en el chat y la respuesta se
 // lee en voz alta en el propio teléfono (expo-speech, sin servidor).
 
+import type { AjustesApi } from '@/features/cuenta/contrato';
+
 export type EstadoVoz = 'preparando' | 'escuchando' | 'pensando' | 'respondiendo' | 'listo';
 
 export const ETIQUETA_ESTADO: Record<EstadoVoz, string> = {
@@ -55,4 +57,17 @@ export function textoParaLeer(respuesta: string, maximo = 3_900) {
 export function movimientoEsfera(estado: EstadoVoz) {
   const quieta = estado === 'escuchando' || estado === 'respondiendo';
   return { quieta, crece: quieta ? 0.12 : 0.06 };
+}
+
+// Velocidad de lectura para cada paso de Ajustes (0 muy lenta … 4 muy rápida).
+// 1 es la normal del teléfono; más de 1,4 ya cuesta entender un texto legal.
+const RITMOS = [0.7, 0.85, 1, 1.2, 1.4];
+// El sintetizador no dice qué voz es femenina o masculina (cambia según la
+// marca del celular): se aproxima con el tono sobre la voz en español.
+const TONOS: Record<AjustesApi['asistente']['voz'], number> = { femenina: 1.1, masculina: 0.75, neutra: 0.95 };
+
+/** Cómo lee el asistente según Ajustes. Sin ajustes cargados, la voz del teléfono tal cual. */
+export function opcionesDeVoz(asistente: AjustesApi['asistente'] | undefined) {
+  if (!asistente) return { rate: 1, pitch: 1 };
+  return { rate: RITMOS[asistente.velocidad] ?? 1, pitch: TONOS[asistente.voz] ?? 1 };
 }
