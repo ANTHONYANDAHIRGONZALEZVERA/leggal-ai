@@ -91,11 +91,36 @@ export function diasDeLaSemana(lunes: Date) {
 export const mismoDia = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-/** "diciembre 2026" para el encabezado (el mes del jueves, como en los calendarios). */
-export function mesDeLaSemana(lunes: Date) {
-  const jueves = new Date(lunes);
-  jueves.setDate(lunes.getDate() + 3);
-  return `${MESES[jueves.getMonth()]} ${jueves.getFullYear()}`;
+const mesCorto = (d: Date) => MESES[d.getMonth()].slice(0, 3);
+
+/**
+ * "21 – 27 dic" o, si la semana cruza de mes, "28 dic – 3 ene". El año solo
+ * aparece si no es el de `hoy`: así una semana entre diciembre y enero no se
+ * lee como "diciembre" a secas.
+ */
+export function rangoDeLaSemana(lunes: Date, hoy = new Date()) {
+  const domingo = new Date(lunes);
+  domingo.setDate(lunes.getDate() + 6);
+  const inicio = lunes.getMonth() === domingo.getMonth() ? `${lunes.getDate()}` : `${lunes.getDate()} ${mesCorto(lunes)}`;
+  const anio = domingo.getFullYear() === hoy.getFullYear() ? '' : ` ${domingo.getFullYear()}`;
+  return `${inicio} – ${domingo.getDate()} ${mesCorto(domingo)}${anio}`;
+}
+
+/** "Esta semana", "Próxima semana", "Semana pasada", "En 3 semanas" o "Hace 3 semanas". */
+export function semanaRelativa(lunes: Date, hoy = new Date()) {
+  // Redondeado: un cambio de horario deja la diferencia en 6,96 o 7,04 días.
+  const n = Math.round((lunes.getTime() - lunesDe(hoy).getTime()) / (7 * DIA));
+  if (n === 0) return 'Esta semana';
+  if (n === 1) return 'Próxima semana';
+  if (n === -1) return 'Semana pasada';
+  return n > 1 ? `En ${n} semanas` : `Hace ${-n} semanas`;
+}
+
+/** El mismo día de la semana, `semanas` más adelante (o atrás si es negativo). */
+export function moverSemanas(dia: Date, semanas: number) {
+  const d = new Date(dia);
+  d.setDate(dia.getDate() + semanas * 7);
+  return d;
 }
 
 /** "09:30". */

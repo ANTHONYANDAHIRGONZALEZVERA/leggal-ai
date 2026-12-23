@@ -21,21 +21,23 @@ import {
   DIAS_SEMANA,
   fechaLarga,
   lunesDe,
-  mesDeLaSemana,
   mismoDia,
+  moverSemanas,
   porDia,
+  rangoDeLaSemana,
+  semanaRelativa,
   vencidas,
 } from '@/features/agenda/esquemas';
 import { FilaActividad } from '@/features/agenda/piezas';
 import { BotonFlotante } from '@/features/casos/piezas';
 import { colors, fontFamily, gradients, motion, spacing } from '@/theme';
 
-const SEMANA = 7 * 24 * 60 * 60 * 1000;
-
 // "Tu agenda" (diseño Agenda): la semana de lunes a domingo, con un punto en
 // los días que tienen algo; abajo, lo del día elegido. Arriba avisa los
 // plazos y audiencias vencidos sin completar. Cambiar de semana o de día no
 // pide nada al servidor: filtra en el teléfono.
+// Las flechas mueven el día elegido una semana entera (jueves 17 → jueves 24),
+// así al volver queda el mismo día y no salta al lunes.
 export default function Agenda() {
   const { top } = useSafeAreaInsets();
   const reducido = useMovimientoReducido();
@@ -55,9 +57,14 @@ export default function Agenda() {
   const hoy = new Date();
   const lista = verVencidas ? atrasadas : (dias.get(claveDia(dia)) ?? []);
   const titulo = verVencidas ? 'Vencidas sin completar' : mismoDia(dia, hoy) ? `Hoy · ${fechaLarga(dia)}` : fechaLarga(dia);
+  const enHoy = !verVencidas && mismoDia(dia, hoy);
   const moverSemana = (sentido: 1 | -1) => {
     setVerVencidas(false);
-    setDia(new Date(lunes.getTime() + sentido * SEMANA));
+    setDia(moverSemanas(dia, sentido));
+  };
+  const irAHoy = () => {
+    setVerVencidas(false);
+    setDia(new Date());
   };
 
   return (
@@ -72,11 +79,26 @@ export default function Agenda() {
           paddingBottom: spacing.sm,
         }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Texto variante="nota" style={{ textTransform: 'capitalize' }}>
-            {mesDeLaSemana(lunes)}
+          <Texto variante="nota" numberOfLines={1}>
+            {`${semanaRelativa(lunes, hoy)} · ${rangoDeLaSemana(lunes, hoy)}`}
           </Texto>
           <TituloDestacado texto="Tu" destacado="agenda" variante="tituloBarra" />
         </View>
+        {!enHoy && (
+          <Presionable
+            accessibilityLabel="Volver a hoy"
+            onPress={irAHoy}
+            hitSlop={4}
+            style={{
+              height: 40,
+              paddingHorizontal: 14,
+              borderRadius: 14,
+              justifyContent: 'center',
+              backgroundColor: colors.superficie,
+            }}>
+            <Texto variante="enlace">Hoy</Texto>
+          </Presionable>
+        )}
         <Flecha etiqueta="Semana anterior" girada onPress={() => moverSemana(-1)} />
         <Flecha etiqueta="Semana siguiente" onPress={() => moverSemana(1)} />
       </View>
