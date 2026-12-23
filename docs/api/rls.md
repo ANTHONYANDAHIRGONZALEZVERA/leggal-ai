@@ -115,17 +115,20 @@ RLS.
 Las tablas tienen `FORCE ROW LEVEL SECURITY`: las políticas rigen **también
 para el dueño**. Solo un superusuario (o un rol con `BYPASSRLS`) se las salta.
 
-- En Docker funciona porque `leggal` es superusuario.
-- En producción el dueño **no** es superusuario: una migración que lea o
-  modifique filas de estas tablas (`UPDATE`, `INSERT ... SELECT`, `DELETE`)
-  ve **0 filas** y termina sin error. Probado con un dueño `NOSUPERUSER`:
-  `SELECT` devuelve 0 y `UPDATE` afecta 0; como superusuario, `UPDATE 2`.
+- En Docker funciona porque `leggal` es superusuario. En el VPS
+  (`docker-compose.prod.yml`) también: las migraciones corren con
+  `POSTGRES_ADMIN_USUARIO`, el superusuario del contenedor.
+- Si el dueño **no** es superusuario (por ejemplo, si la base pasa a un
+  servicio administrado), una migración que lea o modifique filas de estas
+  tablas (`UPDATE`, `INSERT ... SELECT`, `DELETE`) ve **0 filas** y termina
+  sin error. Probado con un dueño `NOSUPERUSER`: `SELECT` devuelve 0 y
+  `UPDATE` afecta 0; como superusuario, `UPDATE 2`.
 - Los cambios de estructura (`ALTER TABLE`, índices, políticas) no se ven
   afectados.
 
-Una migración de datos sobre estas tablas tiene que, dentro de la misma
-migración y dentro de una transacción explícita, quitar y volver a poner el
-`FORCE`:
+Para que funcione igual con cualquier dueño, una migración de datos sobre
+estas tablas tiene que, dentro de la misma migración y dentro de una
+transacción explícita, quitar y volver a poner el `FORCE`:
 
 ```sql
 BEGIN;
@@ -153,20 +156,21 @@ para preparar datos y revisar la base desde afuera.
 Límite conocido: un superusuario puede volver a su rol con `RESET ROLE`. Por
 eso, en producción la API no debe conectarse como superusuario.
 
-### Producción (pendiente, con el despliegue B15–B17)
+### Producción (B15–B17)
 
-1. Las migraciones corren con el **dueño** de las tablas (no superusuario),
-   que necesita `CREATEROLE` para crear `leggal_api` la primera vez. Si el
-   proveedor no lo permite, se crea el rol a mano antes de migrar.
-2. La API usa **otro** usuario, solo para ella:
-   ```sql
-   CREATE ROLE leggal_app LOGIN PASSWORD '…' NOSUPERUSER NOBYPASSRLS
-     NOCREATEDB NOCREATEROLE IN ROLE leggal_api;
-   ```
-   Su `DATABASE_URL` es la de la API; la de migraciones es otra variable del
-   pipeline de despliegue.
-3. Con ese usuario, `RESET ROLE` lo deja en `leggal_app`, que tampoco es dueño
-   ni se salta RLS.
+Lo arma `docker-compose.prod.yml`. La guía completa está en
+[docs/despliegue/produccion-vps.md](../despliegue/produccion-vps.md).
+
+1. Las migraciones (servicio `migrar`) corren con el **administrador**
+   (`POSTGRES_ADMIN_USUARIO`), dueño de las tablas. Es quien crea
+   `leggal_api` la primera vez.
+2. La API usa **otro** usuario, solo para ella (`POSTGRES_API_USUARIO`,
+   normalmente `leggal_app`): con login, `NOSUPERUSER NOBYPASSRLS` y miembro
+   de `leggal_api`. Lo crea y lo corrige en cada despliegue
+   `infra/postgres/usuario-api.sh`, que se detiene si el usuario terminó con
+   permisos de más.
+3. Con ese usuario, `RESET ROLE` lo deja en `leggal_app`, que tampoco es
+   dueño ni se salta RLS. La API nunca recibe la clave del administrador.
 
 ## Qué no cubre
 
