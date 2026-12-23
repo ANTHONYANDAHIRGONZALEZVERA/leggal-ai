@@ -21,6 +21,11 @@ import { colors, MARGEN_PANTALLA, spacing } from '@/theme';
 /** A dónde sigue cada modo: Personal se salta el 4/5 (no hay empresa a la que unirse). */
 const SIGUIENTE = { personal: '/preferencias', colaborativo: '/empresa' } as const satisfies Record<ModoTrabajo, string>;
 
+// Las ilustraciones (7 dibujos Skia) se crean una sola vez: elegir una tarjeta
+// redibuja el formulario y así no las vuelve a armar en cada toque.
+const ILUSTRACION_PERSONAL = <IlustracionPersonal />;
+const ILUSTRACION_EQUIPO = <IlustracionEquipo />;
+
 // Onboarding 3/5 "¿Cómo vas a trabajar?" (F31): Personal (un espacio privado,
 // que el backend crea como una empresa de un solo miembro) o Colaborativo
 // (unirse o crear una empresa en el 4/5).
@@ -81,7 +86,7 @@ export default function Modo() {
                   <TarjetaModo
                     titulo="Personal"
                     descripcion="Un espacio privado para tus propios casos y documentos."
-                    ilustracion={<IlustracionPersonal />}
+                    ilustracion={ILUSTRACION_PERSONAL}
                     seleccionada={value === 'personal'}
                     onPress={() => onChange('personal')}
                   />
@@ -90,7 +95,7 @@ export default function Modo() {
                   <TarjetaModo
                     titulo="Colaborativo · Empresa"
                     descripcion="Trabaja con tu equipo: casos compartidos, roles y permisos."
-                    ilustracion={<IlustracionEquipo />}
+                    ilustracion={ILUSTRACION_EQUIPO}
                     etiquetas={['Multiempresa', 'Trazabilidad', 'Roles']}
                     seleccionada={value === 'colaborativo'}
                     onPress={() => onChange('colaborativo')}

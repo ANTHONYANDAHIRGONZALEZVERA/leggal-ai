@@ -1,15 +1,18 @@
-import { Canvas, Circle, SweepGradient, vec } from '@shopify/react-native-skia';
+import { Canvas, Group, Circle, SweepGradient, vec } from '@shopify/react-native-skia';
 import { Image } from 'expo-image';
 import { View } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { colors, fontFamily, sizes } from '@/theme';
 import { iniciales } from '@/utils/texto';
 
+import { DespuesDeTransicion } from './despues-de-transicion';
 import { Esfera } from './esfera';
 import { Icono } from './icono';
 import { Presionable } from './presionable';
 import { Texto } from './texto';
+import { useEnPausa } from './use-en-pausa';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 const LADO = 118;
 // El aro tornasol rodea la esfera con 8 px de separación y 8 de grosor.
@@ -34,20 +37,14 @@ type Props = {
 // gira y el botón de cámara. Las iniciales cambian mientras se escribe el
 // nombre; si la persona elige una foto, la foto ocupa el lugar de la esfera.
 export function AvatarEsfera({ nombre, foto, onSubirFoto }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
+  // El aro deja de girar cuando el 1/5 queda detrás de los pasos siguientes.
+  const pausada = useEnPausa();
   const letras = iniciales(nombre);
-  const descripcion = foto
-    ? 'Tu foto de perfil'
-    : letras
-      ? `Avatar con las iniciales ${letras.split('').join(' ')}`
-      : 'Avatar';
+  const descripcion = foto ? 'Tu foto de perfil' : letras ? `Avatar con las iniciales ${letras.split('').join(' ')}` : 'Avatar';
 
   return (
-    <View
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel={descripcion}
-      style={{ width: LADO, height: LADO }}>
+    <View accessible accessibilityRole="image" accessibilityLabel={descripcion} style={{ width: LADO, height: LADO }}>
       <Animated.View
         pointerEvents="none"
         style={[
@@ -57,13 +54,22 @@ export function AvatarEsfera({ nombre, foto, onSubirFoto }: Props) {
             animationDuration: 6000,
             animationIterationCount: 'infinite',
             animationTimingFunction: 'linear',
+            animationPlayState: pausada ? 'paused' : 'running',
           },
         ]}>
-        <Canvas style={{ width: ARO, height: ARO }}>
-          <Circle cx={ARO / 2} cy={ARO / 2} r={(ARO - GROSOR_ARO) / 2} style="stroke" strokeWidth={GROSOR_ARO}>
-            <SweepGradient c={vec(ARO / 2, ARO / 2)} colors={IRIS} />
-          </Circle>
-        </Canvas>
+        {/* Skia: se dibuja cuando la pantalla terminó de entrar. androidWarmup: el aro gira
+            por fuera (la vista) y su dibujo no cambia; ver Icono. */}
+        <DespuesDeTransicion>
+          {(aparicion) => (
+            <Canvas androidWarmup style={{ width: ARO, height: ARO }}>
+              <Group opacity={aparicion}>
+                <Circle cx={ARO / 2} cy={ARO / 2} r={(ARO - GROSOR_ARO) / 2} style="stroke" strokeWidth={GROSOR_ARO}>
+                  <SweepGradient c={vec(ARO / 2, ARO / 2)} colors={IRIS} />
+                </Circle>
+              </Group>
+            </Canvas>
+          )}
+        </DespuesDeTransicion>
       </Animated.View>
 
       {foto ? (
@@ -77,7 +83,9 @@ export function AvatarEsfera({ nombre, foto, onSubirFoto }: Props) {
         <>
           <Esfera ancho={LADO} alto={LADO} ciclo={8000} />
           <View pointerEvents="none" style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>
-            <Texto variante="titulo" style={{ fontSize: 34, lineHeight: 40, fontFamily: fontFamily.extrabold, color: colors.etiqueta }}>
+            <Texto
+              variante="titulo"
+              style={{ fontSize: 34, lineHeight: 40, fontFamily: fontFamily.extrabold, color: colors.etiqueta }}>
               {letras}
             </Texto>
           </View>

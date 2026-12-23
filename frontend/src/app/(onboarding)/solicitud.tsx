@@ -3,7 +3,7 @@ import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { Aparecer } from '@/components/aparecer';
 import { AvisoError } from '@/components/aviso-error';
@@ -15,12 +15,14 @@ import { PantallaConEsfera } from '@/components/pantalla-con-esfera';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
+import { useEnPausa } from '@/components/use-en-pausa';
 import { cancelarSolicitud, claveMisSolicitudes, consultarMisSolicitudes } from '@/features/empresas/api';
 import type { EstadoSolicitud } from '@/features/empresas/contrato';
 import { usePermisoNotificaciones } from '@/features/notificaciones/use-permiso-notificaciones';
 import { useBorradorOnboarding } from '@/features/onboarding/borrador';
 import { colors, fontFamily, spacing } from '@/theme';
 import { conPunto } from '@/utils/texto';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
 /** Cada cuánto se revisa si el administrador ya respondió, mientras se ve esta pantalla. */
 export const REVISAR_CADA_MS = 30_000;
@@ -89,8 +91,10 @@ function pasos(estado: EstadoSolicitud, codigo: string): Paso[] {
 // "Solicitud enviada" (F33): la línea de estado de la solicitud, seguir en
 // modo personal mientras el administrador responde, o cancelarla.
 export default function Solicitud() {
-  const reducido = useReducedMotion();
-  const { perfil, solicitud, guardarSolicitud } = useBorradorOnboarding();
+  const reducido = useMovimientoReducido();
+  // Ondas y reloj quietos cuando esta pantalla queda detrás del 5/5.
+  const pausada = useEnPausa();
+  const { perfil, solicitud, codigoSolicitud, guardarSolicitud } = useBorradorOnboarding();
   const avisos = usePermisoNotificaciones();
 
   // Estado al día desde el servidor (B39), revisado cada 30 s mientras espera.
@@ -119,7 +123,8 @@ export default function Solicitud() {
   if (!perfil) return <Redirect href="/perfil" />;
   if (!solicitud) return <Redirect href="/empresa" />;
 
-  const { empresa, rol, codigo } = solicitud;
+  const { empresa, rol } = solicitud;
+  const codigo = codigoSolicitud ?? '';
   const estado = alDia?.estado ?? solicitud.estado;
   // Sin permiso, "te avisaremos" sería falso: se ofrece activarlos.
   const sinAvisos = avisos.estado === 'preguntar' || avisos.estado === 'bloqueado';
@@ -171,6 +176,7 @@ export default function Solicitud() {
                       animationDelay: retraso,
                       animationIterationCount: 'infinite',
                       animationTimingFunction: 'ease-out',
+                      animationPlayState: pausada ? 'paused' : 'running',
                     },
               ]}
             />
@@ -183,6 +189,7 @@ export default function Solicitud() {
                 animationDuration: 2800,
                 animationIterationCount: 'infinite',
                 animationTimingFunction: 'ease-in-out',
+                animationPlayState: pausada ? 'paused' : 'running',
               }
             }>
             <Icono nombre="relojArena" tamano={44} color={colors.acento} />

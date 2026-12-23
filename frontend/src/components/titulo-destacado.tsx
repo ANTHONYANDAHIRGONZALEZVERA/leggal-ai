@@ -7,7 +7,7 @@ import { Texto } from './texto';
 type Props = {
   texto: string;
   destacado: string;
-  variante?: 'titulo' | 'tituloPaso';
+  variante?: 'titulo' | 'tituloPaso' | 'tituloBarra';
   /** Para ajustar su posición en una pantalla (márgenes o desplazamiento). */
   style?: StyleProp<ViewStyle>;
 };

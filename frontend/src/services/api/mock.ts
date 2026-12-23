@@ -1,11 +1,26 @@
 import { esquemaUsuario } from '@/features/onboarding/usuario';
+import type { PerfilApi } from '@/features/perfil/contrato';
+import { esquemaEditarPerfil } from '@/features/perfil/esquemas';
 import { quitarAcentos } from '@/utils/texto';
 
 import type { RespuestaTransporte, Transporte } from './cliente';
 import { RUTAS_AUTH, type UsuarioApi } from './contrato';
 import { leerCarga, leerVencimiento } from './jwt';
 import { crearRutasCodigos, emitirVerificacion, reiniciarCodigos } from './mock-codigos';
-import { crearRutasEmpresas, empresasDe, reiniciarEmpresas } from './mock-empresas';
+import { crearRutasAdministracion, olvidarMiembro, otrosAdministradores, reiniciarAdministracion } from './mock-administracion';
+import { crearRutasCuenta, olvidarCuenta, recordarAvisosOnboarding, reiniciarCuenta } from './mock-cuenta';
+import { crearRutasAsistente } from './mock-asistente';
+import { crearRutasDocumentosAgenda, reiniciarSubidas } from './mock-documentos-agenda';
+import { crearRutasTrabajo, reiniciarTrabajo } from './mock-trabajo';
+import {
+  crearRutasEmpresas,
+  datosEmpresaCreada,
+  decidirSolicitud,
+  empresasDe,
+  olvidarEmpresasDe,
+  pendientesDeEmpresa,
+  reiniciarEmpresas,
+} from './mock-empresas';
 
 // API simulada (F11): responde dentro de la app como el backend según su
 // contrato (B03, docs/api/auth.md), para avanzar sin servidor. Se activa con
@@ -15,7 +30,7 @@ import { crearRutasEmpresas, empresasDe, reiniciarEmpresas } from './mock-empres
 type UsuarioSimulado = UsuarioApi & { contrasena: string };
 type Cuerpo = Record<string, unknown>;
 
-/** Cuenta lista para probar sin registrarse (ya hizo el onboarding). */
+/** Cuenta lista para probar sin registrarse (ya hizo el onboarding en modo Empresa). */
 export const USUARIO_DEMO = { nombre: 'Usuario Demo', correo: 'demo@leggal.ai', contrasena: 'Leggal2026!' } as const;
 
 /**
@@ -35,8 +50,10 @@ let usuarios = new Map<string, UsuarioSimulado>();
 /** Sesión (sid) → dueño y si ya se cerró. */
 let sesiones = new Map<string, { usuarioId: string; revocada: boolean; tid?: string }>();
 /** Token de refresco → su sesión y si ya se usó (rota en cada uso). */
-let refrescos = new Map<string, { sid: string; usado: boolean }>();
+let refrescos = new Map<string, { sid: string; usado: boolean; revocado?: boolean }>();
 let contador = 0;
+/** Última empresa en la que trabajó cada persona: el login la recupera (contrato B03). */
+let ultimaEmpresa = new Map<string, string>();
 /**
  * Marca de esta ejecución del mock. Va dentro de cada token de refresco para
  * reconocer los de una ejecución anterior (ver recordarRefresco).
@@ -45,19 +62,25 @@ let arranque = '';
 let reinicios = 0;
 
 // @usuarios ya tomados por otras personas (además de los reservados del sistema).
+/** Cuenta lista que eligió el modo Personal: solo tiene su espacio personal. */
+export const USUARIO_PERSONAL = { nombre: 'Luis Paredes', correo: 'personal@leggal.ai', contrasena: 'Leggal2026!' } as const;
+
 const USUARIOS_TOMADOS = ['admin', 'soporte', 'leggal', 'accons', 'usuario.demo', 'andrea.ruiz'];
 let usuariosTomados = new Set<string>();
+/** Teléfono y perfil profesional de cada persona (onboarding 2/5 y "Editar perfil"). */
+let perfiles = new Map<string, PerfilApi>();
 
 function cuentaDePrueba(
   id: string,
-  { nombre, correo, contrasena }: typeof USUARIO_DEMO | typeof USUARIO_NUEVO,
+  { nombre, correo, contrasena }: typeof USUARIO_DEMO | typeof USUARIO_NUEVO | typeof USUARIO_PERSONAL,
   onboardingCompleto: boolean,
+  nombreUsuario = 'usuario.demo',
 ): UsuarioSimulado {
   return {
     id,
     nombre,
     nombreVisible: onboardingCompleto ? nombre : null,
-    nombreUsuario: onboardingCompleto ? 'usuario.demo' : null,
+    nombreUsuario: onboardingCompleto ? nombreUsuario : null,
     correo,
     correoVerificado: true,
     onboardingCompleto,
@@ -71,17 +94,48 @@ export function reiniciarMock() {
   usuarios = new Map([
     [USUARIO_DEMO.correo, cuentaDePrueba('usr-demo', USUARIO_DEMO, true)],
     [USUARIO_NUEVO.correo, cuentaDePrueba('usr-nuevo', USUARIO_NUEVO, false)],
+    [USUARIO_PERSONAL.correo, cuentaDePrueba('usr-personal', USUARIO_PERSONAL, true, 'luis.paredes')],
   ]);
   sesiones = new Map();
   refrescos = new Map();
   contador = 0;
+  // Las cuentas listas ya trabajaron antes: la demo en ACCONS y la personal en su espacio.
+  ultimaEmpresa = new Map([
+    ['usr-demo', 'emp-accons'],
+    ['usr-personal', 'esp-personal'],
+  ]);
   reinicios += 1;
   arranque = `${Date.now().toString(36)}${reinicios}`;
   usuariosTomados = new Set(USUARIOS_TOMADOS);
+  // Lo que la demo eligió en su onboarding.
+  perfiles = new Map([
+    ['usr-demo', { telefono: null, perfilProfesional: { rol: 'abogado', materias: ['laboral', 'civil'], matricula: null } }],
+  ]);
   reiniciarEmpresas();
   reiniciarCodigos();
+  reiniciarAdministracion();
+  reiniciarCuenta();
+  reiniciarTrabajo();
+  reiniciarSubidas();
 }
 reiniciarMock();
+
+/**
+ * Deja la cuenta nueva como recién creada (onboarding pendiente), sin tocar
+ * las demás. Al terminar el onboarding la API simulada la recuerda como
+ * completa hasta recargar la app; así el acceso rápido la puede repetir.
+ */
+export function reiniciarCuentaNueva() {
+  const anterior = usuarios.get(USUARIO_NUEVO.correo);
+  if (anterior?.nombreUsuario && !USUARIOS_TOMADOS.includes(anterior.nombreUsuario))
+    usuariosTomados.delete(anterior.nombreUsuario);
+  usuarios.set(USUARIO_NUEVO.correo, cuentaDePrueba('usr-nuevo', USUARIO_NUEVO, false));
+  for (const [sid, sesion] of sesiones) if (sesion.usuarioId === 'usr-nuevo') sesiones.delete(sid);
+  ultimaEmpresa.delete('usr-nuevo');
+  olvidarEmpresasDe('usr-nuevo');
+  olvidarMiembro('usr-nuevo');
+  olvidarCuenta('usr-nuevo');
+}
 
 function responder(estado: number, cuerpo?: unknown): RespuestaTransporte {
   return {
@@ -97,8 +151,7 @@ function fallar(estado: number, codigo: string, mensaje: string, campos: Record<
 }
 
 const noAutenticado = () => fallar(401, 'NO_AUTENTICADO', 'Inicia sesión para continuar.');
-const sesionRevocada = () =>
-  fallar(401, 'SESION_REVOCADA', 'Tu sesión se cerró por seguridad. Vuelve a iniciar sesión.');
+const sesionRevocada = () => fallar(401, 'SESION_REVOCADA', 'Tu sesión se cerró por seguridad. Vuelve a iniciar sesión.');
 const refrescoInvalido = () => fallar(401, 'REFRESCO_INVALIDO', 'Tu sesión expiró. Vuelve a iniciar sesión.');
 
 const texto = (valor: unknown) => (typeof valor === 'string' ? valor : '');
@@ -106,8 +159,7 @@ const texto = (valor: unknown) => (typeof valor === 'string' ? valor : '');
 // Token con forma de JWT (cabecera.carga.firma) y la carga del contrato: sub,
 // tid, sid, iat y exp. La firma es de mentira.
 function tokenDeAcceso(usuarioId: string, sid: string, tid: string | null) {
-  const base64url = (datos: object) =>
-    btoa(JSON.stringify(datos)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const base64url = (datos: object) => btoa(JSON.stringify(datos)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
   const iat = Math.floor(Date.now() / 1000);
   const carga = { sub: usuarioId, tid, sid, iat, exp: iat + VIDA_TOKEN_MS / 1000, n: contador };
   return `${base64url({ alg: 'none', typ: 'JWT' })}.${base64url(carga)}.simulada`;
@@ -121,7 +173,8 @@ function publico({ contrasena: _contrasena, ...usuario }: UsuarioSimulado): Usua
 /** Respuesta de sesión del contrato, con un refresco nuevo para esa sesión. */
 function respuestaSesion(usuario: UsuarioSimulado, sid: string) {
   contador += 1;
-  const tokenRefresco = `mock-refresco.${arranque}.${usuario.id}.${contador}`;
+  // Lleva el espacio (tid) para recordarlo si la app se recarga.
+  const tokenRefresco = `mock-refresco.${arranque}.${usuario.id}.${contador}.${sesiones.get(sid)?.tid ?? ''}`;
   refrescos.set(tokenRefresco, { sid, usado: false });
   return {
     tokenAcceso: tokenDeAcceso(usuario.id, sid, sesiones.get(sid)?.tid ?? null),
@@ -133,6 +186,7 @@ function respuestaSesion(usuario: UsuarioSimulado, sid: string) {
 
 /** Sesión nueva; con `tid`, su token ya está dentro de esa empresa. */
 function abrirSesion(usuario: UsuarioSimulado, tid?: string) {
+  if (tid) ultimaEmpresa.set(usuario.id, tid);
   const sid = `ses-${sesiones.size + 1}`;
   sesiones.set(sid, { usuarioId: usuario.id, revocada: false, tid });
   return respuestaSesion(usuario, sid);
@@ -147,11 +201,13 @@ const usuarioPorId = (id: string) => [...usuarios.values()].find((u) => u.id ===
  * existe (las cuentas creadas con el registro también se olvidan al recargar).
  */
 function recordarRefresco(token: string) {
-  const [prefijo, deArranque, usuarioId] = token.split('.');
+  const [prefijo, deArranque, usuarioId, , tid] = token.split('.');
   const usuario = usuarioPorId(usuarioId ?? '');
   if (prefijo !== 'mock-refresco' || deArranque === arranque || !usuario || refrescos.has(token)) return;
   const sid = `ses-${sesiones.size + 1}`;
-  sesiones.set(sid, { usuarioId: usuario.id, revocada: false });
+  // El espacio solo vuelve si la persona sigue siendo miembro activo.
+  const sigueActiva = empresasDe(usuario.id).some((e) => e.id === tid && e.estadoMembresia === 'activa');
+  sesiones.set(sid, { usuarioId: usuario.id, revocada: false, tid: sigueActiva ? tid : undefined });
   refrescos.set(token, { sid, usado: false });
 }
 
@@ -184,9 +240,7 @@ function sugerenciasPara(nombre: string) {
     ? [`${n}.${a}`, `${n[0]}${a}.legal`, `${n}${a}`, `${a}.${n}`, `${n}.${a[0]}`, `${n}_${a}`, `${n}.${a}.legal`]
     : [n, `${n}.legal`, `${n}.abogado`, `${n}_legal`, `${n}.juridico`];
   // Set: sin repetidos. Tomados: fuera. Así ninguna sugerencia falla al elegirla.
-  return [...new Set(candidatos.map((c) => c.slice(0, 30)))]
-    .filter((c) => c.length >= 3 && !usuariosTomados.has(c))
-    .slice(0, 3);
+  return [...new Set(candidatos.map((c) => c.slice(0, 30)))].filter((c) => c.length >= 3 && !usuariosTomados.has(c)).slice(0, 3);
 }
 
 type Manejador = (cuerpo: Cuerpo, cabeceras: Record<string, string>) => RespuestaTransporte;
@@ -209,6 +263,9 @@ const codigos = crearRutasCodigos({
   },
 });
 
+/** Lo que necesitan las rutas de datos de trabajo (casos, documentos, agenda, asistente). */
+const trabajo = { responder, fallar, empresaDeSesion: (sid: string) => sesiones.get(sid)?.tid, empresasDe };
+
 const rutasPrivadas: Record<string, ManejadorPrivado> = {
   ...codigos.privadas,
   ...crearRutasEmpresas({
@@ -216,18 +273,54 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
     fallar,
     sesionEnEmpresa: (persona, empresaId) => abrirSesion(persona as UsuarioSimulado, empresaId),
   }),
+  // Administrar la empresa, miembros, solicitudes y permisos (B40-B44).
+  ...crearRutasAdministracion({
+    responder,
+    fallar,
+    empresaDeSesion: (sid) => sesiones.get(sid)?.tid,
+    empresasDe,
+    usuarioPorId,
+    pendientesReales: pendientesDeEmpresa,
+    decidirReal: decidirSolicitud,
+    datosCreada: datosEmpresaCreada,
+  }),
+  // Ajustes y Privacidad y datos (propuesta: docs/api/ajustes-privacidad-borrador-frontend.md).
+  ...crearRutasCuenta({ responder, fallar, empresasDe, otrosAdministradores, borrarPersona }),
+  // Casos y Clientes (propuesta: docs/api/casos-clientes-borrador-frontend.md).
+  ...crearRutasTrabajo(trabajo),
+  // Documentos, Agenda, Búsqueda y Asistente (propuesta: docs/api/docs-agenda-asistente-borrador-frontend.md).
+  ...crearRutasDocumentosAgenda(trabajo),
+  ...crearRutasAsistente(trabajo),
+  // Elegir el espacio (B45, docs/api/auth.md): la misma sesión pasa a esa empresa y
+  // entrega tokens nuevos con su tid. Solo a un espacio donde es miembro activo.
+  [`POST ${RUTAS_AUTH.cambiarEspacio}`]: ({ empresaId }, persona, sid) => {
+    const id = texto(empresaId);
+    if (!id) return fallar(400, 'VALIDACION', 'Revisa los datos enviados.', { empresaId: 'Elige un espacio' });
+    const esMiembro = empresasDe(persona.id).some((e) => e.id === id && e.estadoMembresia === 'activa');
+    if (!esMiembro) return fallar(403, 'SIN_ACCESO_EMPRESA', 'No eres miembro activo de ese espacio.');
+    const sesion = sesiones.get(sid);
+    if (sesion) sesion.tid = id;
+    // El refresh vigente de esta sesión deja de servir (contrato B45).
+    for (const r of refrescos.values()) if (r.sid === sid && !r.usado) r.revocado = true;
+    ultimaEmpresa.set(persona.id, id);
+    return responder(200, respuestaSesion(persona as UsuarioSimulado, sid));
+  },
   // empresaActivaId es el tid de esta sesión (contrato B03).
   [`GET ${RUTAS_AUTH.yo}`]: (_cuerpo, persona, sid) =>
-    responder(200, { usuario: publico(persona), empresaActivaId: sesiones.get(sid)?.tid ?? null, empresas: empresasDe(persona.id) }),
-  'GET /usuarios/disponible': ({ usuario }) =>
-    responder(200, { usuario, disponible: !usuariosTomados.has(texto(usuario)) }),
+    responder(200, {
+      usuario: publico(persona),
+      empresaActivaId: sesiones.get(sid)?.tid ?? null,
+      empresas: empresasDe(persona.id),
+    }),
+  'GET /usuarios/disponible': ({ usuario }) => responder(200, { usuario, disponible: !usuariosTomados.has(texto(usuario)) }),
   'GET /usuarios/sugerencias': ({ nombre }) => responder(200, { sugerencias: sugerenciasPara(texto(nombre)) }),
   // Envío final del onboarding (B34): datos de los 5 pasos; queda completo.
   'PATCH /users/me/onboarding': (cuerpo, persona) => {
     const nombreVisible = texto(cuerpo.nombreVisible).trim();
     const nombreUsuario = texto(cuerpo.nombreUsuario);
     const perfil = cuerpo.perfilProfesional as { rol?: unknown } | undefined;
-    const preferencias = cuerpo.preferencias as { usos?: unknown[] } | undefined;
+    const preferencias = cuerpo.preferencias as
+      { usos?: unknown[]; notificaciones?: { plazos?: unknown; resumenDiario?: unknown } } | undefined;
     const campos: Record<string, string> = {};
     if (nombreVisible.length < 3) campos.nombreVisible = 'Ingresa tu nombre';
     if (!esquemaUsuario.safeParse(nombreUsuario).success) campos.nombreUsuario = 'Nombre de usuario inválido';
@@ -240,9 +333,74 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
     }
     usuariosTomados.add(nombreUsuario);
     Object.assign(persona, { nombreVisible, nombreUsuario, onboardingCompleto: true });
+    const { rol, materias, matricula } = cuerpo.perfilProfesional as PerfilApi['perfilProfesional'];
+    perfiles.set(persona.id, {
+      telefono: perfiles.get(persona.id)?.telefono ?? null,
+      perfilProfesional: { rol, materias: materias ?? [], matricula: matricula ?? null },
+    });
+    recordarAvisosOnboarding(persona.id, preferencias?.notificaciones);
     return responder(200, { usuario: publico(persona) });
   },
+
+  // "Editar perfil" (propuesta: docs/api/perfil-seguridad-borrador-frontend.md).
+  'GET /users/me/perfil': (_cuerpo, persona) => responder(200, { usuario: publico(persona), perfil: perfilDe(persona.id) }),
+  'PATCH /users/me/perfil': (cuerpo, persona) => {
+    const p = cuerpo.perfilProfesional as Partial<PerfilApi['perfilProfesional']> | undefined;
+    // Las mismas reglas que la app (no se confía solo en ella).
+    const revisado = esquemaEditarPerfil.safeParse({
+      nombre: texto(cuerpo.nombreVisible),
+      usuario: texto(cuerpo.nombreUsuario),
+      telefono: texto(cuerpo.telefono),
+      rol: p?.rol,
+      materias: p?.materias ?? [],
+      matricula: texto(p?.matricula),
+    });
+    if (!revisado.success) {
+      const nombres: Record<string, string> = { nombre: 'nombreVisible', usuario: 'nombreUsuario' };
+      const campos = Object.fromEntries(
+        revisado.error.issues.map((i) => [nombres[String(i.path[0])] ?? String(i.path[0]), i.message]),
+      );
+      return fallar(400, 'VALIDACION', 'Revisa los datos.', campos);
+    }
+    const { nombreVisible, nombreUsuario, ...perfil } = revisado.data;
+    if (usuariosTomados.has(nombreUsuario) && persona.nombreUsuario !== nombreUsuario) {
+      return fallar(409, 'USUARIO_EN_USO', 'Ese nombre de usuario ya está en uso.', { nombreUsuario: 'Ya está en uso' });
+    }
+    // El @usuario anterior queda libre para otra persona.
+    if (persona.nombreUsuario && persona.nombreUsuario !== nombreUsuario && !USUARIOS_TOMADOS.includes(persona.nombreUsuario)) {
+      usuariosTomados.delete(persona.nombreUsuario);
+    }
+    usuariosTomados.add(nombreUsuario);
+    Object.assign(persona, { nombreVisible, nombreUsuario });
+    perfiles.set(persona.id, perfil);
+    return responder(200, { usuario: publico(persona), perfil });
+  },
+
+  // "Seguridad" (F41): cierra todas las demás sesiones de la persona; esta sigue.
+  'POST /auth/logout-others': (_cuerpo, persona, sid) => {
+    for (const [otro, sesion] of sesiones) if (sesion.usuarioId === persona.id && otro !== sid) sesion.revocada = true;
+    return responder(204);
+  },
 };
+
+/** Elimina la cuenta: sus sesiones dejan de servir y su @usuario queda libre. */
+function borrarPersona(usuarioId: string) {
+  const persona = usuarioPorId(usuarioId);
+  if (!persona) return;
+  usuarios.delete(persona.correo);
+  for (const sesion of sesiones.values()) if (sesion.usuarioId === usuarioId) sesion.revocada = true;
+  if (persona.nombreUsuario && !USUARIOS_TOMADOS.includes(persona.nombreUsuario)) usuariosTomados.delete(persona.nombreUsuario);
+  perfiles.delete(usuarioId);
+  ultimaEmpresa.delete(usuarioId);
+  olvidarEmpresasDe(usuarioId);
+  olvidarMiembro(usuarioId);
+  olvidarCuenta(usuarioId);
+}
+
+/** Perfil guardado, o uno vacío si aún no terminó el onboarding. */
+function perfilDe(usuarioId: string): PerfilApi {
+  return perfiles.get(usuarioId) ?? { telefono: null, perfilProfesional: { rol: 'otro', materias: [], matricula: null } };
+}
 
 const rutas: Record<string, Manejador> = {
   ...codigos.publicas,
@@ -253,7 +411,10 @@ const rutas: Record<string, Manejador> = {
     if (!usuario || usuario.contrasena !== contrasena) {
       return fallar(401, 'CREDENCIALES_INVALIDAS', 'El correo o la contraseña no son correctos.');
     }
-    return responder(200, abrirSesion(usuario));
+    // Recupera la última empresa donde trabajó, si sigue siendo miembro activo (contrato B03).
+    const ultima = ultimaEmpresa.get(usuario.id);
+    const sigueActiva = empresasDe(usuario.id).some((e) => e.id === ultima && e.estadoMembresia === 'activa');
+    return responder(200, abrirSesion(usuario, sigueActiva ? ultima : undefined));
   },
 
   [`POST ${RUTAS_AUTH.registro}`]: ({ nombre, correo, contrasena, aceptaTerminos }) => {
@@ -289,6 +450,8 @@ const rutas: Record<string, Manejador> = {
     const sesion = refresco && sesiones.get(refresco.sid);
     const usuario = sesion && usuarioPorId(sesion.usuarioId);
     if (!refresco || !sesion || !usuario) return refrescoInvalido();
+    // Revocado al cambiar de espacio (contrato B45): 401 y nada más, no es robo.
+    if (refresco.revocado) return sesionRevocada();
     // Reusar un refresco ya usado es señal de robo: se cierran todas las
     // sesiones de esa persona, como en el backend.
     if (refresco.usado) {
@@ -297,6 +460,10 @@ const rutas: Record<string, Manejador> = {
     }
     if (sesion.revocada) return sesionRevocada();
     refresco.usado = true;
+    // La empresa se conserva solo si sigue siendo miembro activo (contrato B03):
+    // si la suspendieron o la sacaron, el token nuevo sale sin empresa.
+    if (sesion.tid && !empresasDe(usuario.id).some((e) => e.id === sesion.tid && e.estadoMembresia === 'activa'))
+      sesion.tid = undefined;
     return responder(200, respuestaSesion(usuario, refresco.sid));
   },
 
@@ -316,11 +483,18 @@ export const transporteSimulado: Transporte = async (url, { method, headers, bod
   const [ruta, consulta = ''] = url.replace(/^https?:\/\/[^/]+/, '').split('?');
   const cuerpo: Cuerpo = { ...leerConsulta(consulta), ...(body ? (JSON.parse(body) as Cuerpo) : {}) };
   let clave = `${method} ${ruta}`;
-  // Rutas con un id al final (DELETE /join-requests/me/sol-1): el id va al cuerpo.
-  const conId = clave.match(/^(.*\/)([^/]+)$/);
-  if (!rutasPrivadas[clave] && !rutas[clave] && conId && rutasPrivadas[`${conId[1]}:id`]) {
-    clave = `${conId[1]}:id`;
-    cuerpo.id = decodeURIComponent(conId[2]);
+  // Rutas con un id (DELETE /join-requests/me/sol-1, POST /join-requests/sol-1/approve):
+  // se busca la plantilla con ":id" en ese lugar y el id va al cuerpo.
+  if (!rutasPrivadas[clave] && !rutas[clave]) {
+    const partes = clave.split('/');
+    for (let i = partes.length - 1; i > 0; i -= 1) {
+      const plantilla = [...partes.slice(0, i), ':id', ...partes.slice(i + 1)].join('/');
+      if (rutasPrivadas[plantilla]) {
+        clave = plantilla;
+        cuerpo.id = decodeURIComponent(partes[i]);
+        break;
+      }
+    }
   }
 
   const privada = rutasPrivadas[clave];

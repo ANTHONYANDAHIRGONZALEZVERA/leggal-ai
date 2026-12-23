@@ -47,6 +47,17 @@ const sesionRevocada = () =>
     'Tu sesión se cerró por seguridad. Vuelve a iniciar sesión.',
   );
 
+/**
+ * Candado de las sesiones de una persona, hasta el fin de la transacción.
+ * Ordena la rotación del refresh y "Cerrar sesión en otros dispositivos":
+ * en READ COMMITTED, el UPDATE de logout-others no ve la fila nueva que un
+ * refresh simultáneo de otro teléfono confirma en ese instante, y esa sesión
+ * (la del ladrón, que renueva sola) seguiría viva. Con el candado, el que
+ * llega segundo espera y ve lo que hizo el primero.
+ */
+const bloquearSesiones = (tx: Prisma.TransactionClient, usuarioId: string) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sesiones:${usuarioId}`}::text))`;
+
 @Injectable()
 export class AuthService {
   /**
@@ -261,8 +272,9 @@ export class AuthService {
     }
 
     const respuesta = await this.prisma.$transaction(async (tx) => {
-      // Condicional: si otra petición lo usó en este mismo instante, no lo
-      // marca y se trata como reutilizado (abajo).
+      await bloquearSesiones(tx, sesion.usuarioId);
+      // Condicional: si otra petición lo usó (o logout-others lo revocó) en
+      // este mismo instante, no lo marca y se trata como reutilizado (abajo).
       const { count } = await tx.sesion.updateMany({
         where: { id: sesion.id, usadoEn: null, revocadoEn: null },
         data: { usadoEn: ahora },
@@ -314,6 +326,7 @@ export class AuthService {
     // app. Se deja sin efecto (marcado como usado) y se emite uno nuevo en la
     // misma familia, sin exigir el mismo X-Dispositivo.
     return this.prisma.$transaction(async (tx) => {
+      await bloquearSesiones(tx, sesion.usuarioId);
       // La empresa sale de la fila más nueva de la familia, no de la
       // reutilizada: si entre medio hubo un switch-tenant, la reutilizada
       // todavía apunta a la empresa anterior y la sesión volvería a ella.
@@ -321,6 +334,8 @@ export class AuthService {
         where: { familiaId: sesion.familiaId },
         orderBy: { creadoEn: 'desc' },
       });
+      // logout-others (o un logout) la cerró mientras esperaba el candado.
+      if (masNueva.revocadoEn) throw sesionRevocada();
       await tx.sesion.updateMany({
         where: {
           familiaId: sesion.familiaId,
@@ -507,6 +522,9 @@ export class AuthService {
   ): Promise<{ sesionesCerradas: number }> {
     const ahora = new Date();
     return this.prisma.$transaction(async (tx) => {
+      // Espera a que termine un refresh en curso de otro teléfono: así revoca
+      // también la fila nueva que ese refresh acaba de crear.
+      await bloquearSesiones(tx, sesion.usuarioId);
       const revocadas = await tx.sesion.updateManyAndReturn({
         where: {
           usuarioId: sesion.usuarioId,

@@ -48,7 +48,7 @@ export const LARGO_MAX_MATRICULA = 30;
  * Foro de Abogados varía por provincia y año, así que no se exige uno exacto:
  * letras, números, espacios, puntos, guiones o barras, y al menos un número.
  */
-function problemaMatricula(matricula: string): string | null {
+export function problemaMatricula(matricula: string): string | null {
   if (!matricula) return null;
   if (matricula.length > LARGO_MAX_MATRICULA) return `Máximo ${LARGO_MAX_MATRICULA} caracteres`;
   if (!/^[A-Za-z0-9 ./-]+$/.test(matricula)) return 'Usa solo letras, números, puntos, guiones o barras';

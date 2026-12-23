@@ -110,6 +110,40 @@ filas de estas tablas. El seed (`npm run db:seed`) y las migraciones se
 conectan con su propio cliente como dueño de las tablas, así que no pasan por
 RLS.
 
+### Migraciones de datos (cuidado)
+
+Las tablas tienen `FORCE ROW LEVEL SECURITY`: las políticas rigen **también
+para el dueño**. Solo un superusuario (o un rol con `BYPASSRLS`) se las salta.
+
+- En Docker funciona porque `leggal` es superusuario. En el VPS
+  (`docker-compose.prod.yml`) también: las migraciones corren con
+  `POSTGRES_ADMIN_USUARIO`, el superusuario del contenedor.
+- Si el dueño **no** es superusuario (por ejemplo, si la base pasa a un
+  servicio administrado), una migración que lea o modifique filas de estas
+  tablas (`UPDATE`, `INSERT ... SELECT`, `DELETE`) ve **0 filas** y termina
+  sin error. Probado con un dueño `NOSUPERUSER`: `SELECT` devuelve 0 y
+  `UPDATE` afecta 0; como superusuario, `UPDATE 2`.
+- Los cambios de estructura (`ALTER TABLE`, índices, políticas) no se ven
+  afectados.
+
+Para que funcione igual con cualquier dueño, una migración de datos sobre
+estas tablas tiene que, dentro de la misma migración y dentro de una
+transacción explícita, quitar y volver a poner el `FORCE`:
+
+```sql
+BEGIN;
+ALTER TABLE membresias NO FORCE ROW LEVEL SECURITY;
+UPDATE membresias SET ...;
+ALTER TABLE membresias FORCE ROW LEVEL SECURITY;
+COMMIT;
+```
+
+Prisma no envuelve la migración en una transacción: el `BEGIN`/`COMMIT`
+explícito hace que, si algo falla, el `FORCE` no quede apagado. Sin él,
+`prisma migrate deploy` falla (P3018) pero la tabla se queda con
+`relforcerowsecurity = false`. Después de desplegarla, revisa el número de
+filas afectadas.
+
 ## Entornos
 
 ### Docker (desarrollo y pruebas)

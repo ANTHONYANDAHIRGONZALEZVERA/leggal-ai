@@ -15,6 +15,7 @@ import {
   TransporteMemoria,
   TransporteResend,
   TransporteSmtp,
+  ESPERA_SMTP_MS,
 } from './transportes';
 
 // Sin red: se revisa con qué opciones se arma Nodemailer y qué se le pasa.
@@ -184,6 +185,51 @@ describe('Transportes y CorreoService (B29)', () => {
     const fallo = transporte.enviar({ para: 'ana@x.ec', ...correo });
     await expect(fallo).rejects.toThrow('SMTP falló: EAUTH (535)');
     await expect(fallo).rejects.not.toThrow('ana@x.ec');
+  });
+
+  it('smtp: el envío completo tiene un tope, aunque cada paso responda a tiempo', async () => {
+    jest.useFakeTimers();
+    try {
+      // Un servidor lento que nunca termina: las esperas por paso de
+      // Nodemailer no lo cortarían.
+      crearNodemailer.mockReturnValueOnce({
+        sendMail: jest.fn().mockReturnValue(new Promise(() => undefined)),
+      } as never);
+      const transporte = new TransporteSmtp({
+        host: 'h',
+        puerto: 587,
+        usuario: 'u',
+        clave: 'c',
+        remitente: 'a <a@b.c>',
+      });
+      const fallo = transporte.enviar({ para: 'ana@x.ec', ...correo });
+      const resultado = expect(fallo).rejects.toThrow('SMTP falló: ETIMEDOUT');
+      await jest.advanceTimersByTimeAsync(ESPERA_SMTP_MS);
+      await resultado;
+      expect(jest.getTimerCount()).toBe(0);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('smtp: un envío que termina a tiempo no deja el tope corriendo', async () => {
+    jest.useFakeTimers();
+    try {
+      crearNodemailer.mockReturnValueOnce({
+        sendMail: jest.fn().mockResolvedValue({ messageId: '1' }),
+      } as never);
+      const transporte = new TransporteSmtp({
+        host: 'h',
+        puerto: 587,
+        usuario: 'u',
+        clave: 'c',
+        remitente: 'a <a@b.c>',
+      });
+      await transporte.enviar({ para: 'ana@x.ec', ...correo });
+      expect(jest.getTimerCount()).toBe(0);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('un envío que falla no rompe a quien envía y el log no muestra el código', async () => {

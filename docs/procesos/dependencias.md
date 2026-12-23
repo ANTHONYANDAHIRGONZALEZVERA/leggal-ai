@@ -26,6 +26,8 @@
 | 2026-11-14 | @tanstack/react-query | 5.107.1 | Peticiones a la API con caché y reintentos (F04) | Tony |
 | 2026-11-14 | @types/react | 19.3.0 | Tipos de React para TypeScript | Tony |
 | 2026-11-14 | expo | 58.0.25 | SDK de Expo | Tony |
+| 2026-11-28 | @react-native-community/netinfo | 12.0.1 | Saber si hay red: pantalla "Sin conexión" y que las consultas esperen sin red y sigan solas al volver (F26) | Tony |
+| 2026-11-28 | expo-audio | 58.0.12 | Pedir el permiso de micrófono al tocar el micrófono del Inicio (la voz llega después). Sin reproducción en segundo plano: no agrega permisos de servicio en primer plano que Play pide justificar | Tony |
 | 2026-11-14 | expo-constants | 58.0.16 | Datos de configuración de la app | Tony |
 | 2026-11-14 | expo-font | 58.0.12 | Cargar las fuentes del diseño | Tony |
 | 2026-11-14 | expo-image | 58.0.18 | Imágenes con caché | Tony |
@@ -62,6 +64,9 @@ Solo para desarrollo (`devDependencies`, no van dentro de la app):
 | 2026-11-15 | eslint-config-expo | 58.0.4 | Reglas de ESLint recomendadas por Expo (F13) | Tony |
 | 2026-11-15 | jest | 30.5.2 | Correr las pruebas automáticas; jest-expo 58 exige Jest 30 (F13) | Tony |
 | 2026-11-15 | jest-expo | 58.0.14 | Configuración de Jest para Expo y React Native (F13) | Tony |
+| 2026-12-02 | expo-document-picker | 58.0.5 | Elegir un archivo del teléfono (PDF, Word o foto) para subirlo a Docs, a un caso o para analizarlo con la IA. Abre el selector del sistema; no pide permisos | Tony |
+| 2026-12-15 | expo-file-system | 58.0.13 | Guardar en el teléfono el historial del asistente de IA (el servidor no guarda las consultas y el almacén seguro tiene un límite de ~2 KB por valor). Ya venía con `expo`; ahora se importa directo | Tony |
+| 2026-12-15 | expo-speech | 58.0.4 | Leer en voz alta la respuesta del asistente en la consulta por voz. Usa la voz del propio teléfono: sin servidor ni costo, y funciona en Expo Go | Tony |
 
 Quitados en F04 (solo los usaba el ejemplo de la plantilla): expo-device, expo-glass-effect, expo-web-browser.
 
@@ -109,6 +114,15 @@ Solo para desarrollo (`devDependencies`, no van al servidor en producción):
 | 2026-11-08 | ts-node | 10.9.2 | Ejecutar TypeScript sin compilar (depuración de pruebas; desde B08 también corre el seed de Prisma) | Tony |
 | 2026-11-08 | tsconfig-paths | 4.2.0 | Resolver los alias de rutas de `tsconfig.json` | Tony |
 | 2026-11-08 | typescript | 6.0.3 | Tipado estático | Tony |
+
+### Versiones forzadas (`overrides` en `backend/package.json`)
+Dependencias transitivas que se fijan a mano por seguridad. Cada una se quita
+cuando el paquete que la trae ya use una versión corregida.
+
+| Fecha | Paquete | Versión | Lo trae | Por qué | Quitar cuando | Quién |
+|---|---|---|---|---|---|---|
+| 2026-12-08 | effect | 3.22.5 | `prisma` 7.10.1 → `@prisma/config` 7.10.1 (fija `3.20.0`) | [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw): ReDoS en `Schema.TemplateLiteral` (alta, `<=3.22.0`). Issue #27. Es la última versión con más de dos semanas publicada | Salga un Prisma 7.x cuyo `@prisma/config` traiga `effect` > 3.22.0 (`npm view @prisma/config dependencies.effect`) | Joel |
+| 2026-12-12 | cross-spawn | 7.1.1 | `argon2` 0.45.2 → `cross-env` 10.1.0 (producción); también `jest` → `execa` y `@prisma/dev` → `foreground-child` (desarrollo) | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh) y [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f): inyección de comandos y argumentos en Windows (crítica, `7.0.0 - 7.1.0`). Publicada el 28 de noviembre: cumple los 14 días | El lock resuelva `cross-spawn` >= 7.1.1 sin el override (`npm ls cross-spawn --all` después de quitarlo) | Joel |
 
 Quitado en B01: `@nestjs/observe` (lo agregó la plantilla de Nest, nunca se
 instaló y enviaba telemetría a un servicio externo). La observabilidad se

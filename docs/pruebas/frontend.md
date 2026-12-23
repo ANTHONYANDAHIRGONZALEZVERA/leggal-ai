@@ -44,9 +44,14 @@ workflow deja un comentario con el error.
 | `Alert.alert` | El diálogo nativo no existe en Jest: las pruebas lo espían y "tocan" el botón que corresponde (por ejemplo, "Sí, cancelar"). |
 | `expo-notifications` y el permiso del 5/5 | El aviso del sistema no existe en Jest. `permiso-test` reemplaza el módulo; la pantalla reemplaza `features/notificaciones/permiso` (ya probado aparte). El `Switch` se mueve con `fireEvent(…, 'valueChange')`: con un toque simulado no cambia y la prueba pasaría sin probar nada. |
 | `expo-image-picker`, `expo-image-manipulator` | La galería, la cámara y el recorte son del sistema. Se reemplazan por dobles que devuelven una foto o registran qué se les pidió. |
+| `expo-document-picker` | El selector de archivos es del sistema: `jest.setup.ts` lo reemplaza por uno que cancela; cada prueba dice qué archivo "eligió". |
+| `@expo/ui/community/datetime-picker` | En Android abre un diálogo nativo. `jest.setup.ts` lo cambia por un botón "Confirmar fecha/hora" que devuelve la fecha que la prueba deja en `globalThis.__fechaElegida`. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (439)
+## Pruebas actuales (696)
+
+> **Tiempos (16 dic):** `findBy`/`waitFor` esperan hasta 5 s y cada prueba hasta 20 s (`jest.setup.ts`). Con 1 s fallaban pruebas sueltas con la PC cargada (le pasó a Joel en la #73). También se arreglaron 4 pruebas que no esperaban: botones que salen al llegar los permisos (Documentos), el rol que vuelve tras un error (Miembros) y la cuenta regresiva "0:45", que corre con el reloj real. Las 66 suites pasaron 4 veces seguidas.
+
 
 ### Medidor de seguridad: `src/features/auth/__tests__/seguridad-contrasena-test.ts` (6)
 Función `medirContrasena` del Registro (F08).
@@ -73,12 +78,13 @@ Esquemas de Zod de Login (F07) y Registro (F08).
 | Registro: contraseña larga | Más de 72 falla (límite de bcrypt en el backend) |
 | Registro: Términos | Sin aceptar Términos y Política no se puede crear la cuenta |
 
-### Campo de texto: `src/components/__tests__/campo-texto-test.tsx` (5)
+### Campo de texto: `src/components/__tests__/campo-texto-test.tsx` (6)
 Componente `CampoTexto` (F06, F08).
 | Prueba | Qué asegura |
 |---|---|
 | Etiqueta | Se ve la etiqueta y el lector de pantalla encuentra el campo por ella |
 | Error | El mensaje de error aparece debajo |
+| Varias líneas | Alto para unas 4 líneas, crece hasta un tope y se escribe desde arriba (antes quedaba con la altura de una línea y se cortaba: Redactar, Analizar, Casos, Clientes y Agenda). Control 16 dic: sin el arreglo, falla |
 | Campo normal | No muestra el botón del ojo |
 | Ojo de la contraseña | Empieza oculta; el ojo la muestra y la vuelve a ocultar, y su etiqueta cambia ("Mostrar"/"Ocultar contraseña") |
 | Escribir | Avisa a la pantalla con el texto escrito |
@@ -123,12 +129,13 @@ Desde F10 la pantalla no navega: guarda la sesión y la navegación (probada en
 | Reintento | El aviso desaparece al volver a intentar con la cuenta correcta |
 | Crear cuenta | El enlace lleva a `/registro` |
 
-### Navegación según la sesión: `src/features/auth/__tests__/navegacion-test.tsx` (17)
+### Navegación según la sesión: `src/features/auth/__tests__/navegacion-test.tsx` (18)
 `app/_layout.tsx` y `app/index.tsx` reales (F10) con el enrutador de Expo Router
 (`renderRouter`); las pantallas son textos con su nombre.
 | Prueba | Qué asegura |
 |---|---|
 | Sin sesión | La app abre en el Splash |
+| Tour (F32) | Al terminar el onboarding en este teléfono, primero el Tour y no el Inicio |
 | Sesión guardada | Abre directo en Inicio, sin pasar por el Login |
 | Onboarding pendiente | Abre en el paso 1/5 |
 | Iniciar sesión | Desde el Login lleva sola a Inicio |
@@ -145,13 +152,15 @@ Desde F10 la pantalla no navega: guarda la sesión y la navegación (probada en
 | Onboarding hecho en otro dispositivo | El usuario al día del refresh lleva a Inicio, no al paso 1/5 |
 | Sin red al abrir | Entra igual con la sesión guardada |
 
-### Acceso rápido de desarrollo: `src/features/auth/__tests__/acceso-rapido-dev-test.tsx` (3)
+### Acceso rápido de desarrollo: `src/features/auth/__tests__/acceso-rapido-dev-test.tsx` (5)
 Botones del Login que solo existen en desarrollo con la API simulada.
 | Prueba | Qué asegura |
 |---|---|
 | Visible | Aparece con `__DEV__` y la API simulada |
-| Demo · Inicio | Entra con `demo@leggal.ai` (onboarding hecho) |
+| Demo · Empresa | Entra con `demo@leggal.ai` (onboarding hecho, en empresas) |
+| Personal · Inicio | Entra con `personal@leggal.ai` (modo Personal): onboarding hecho y solo su espacio personal |
 | Cuenta nueva · Onboarding | Entra con `nuevo@leggal.ai` (onboarding pendiente, "Andrea Ruiz") |
+| Cuenta nueva otra vez | Aunque ya terminó el onboarding, el botón la deja como recién creada: sin la empresa de antes, con su @usuario y su RUC libres; las demás cuentas no se tocan |
 
 ### Cerrar sesión: `src/features/auth/__tests__/cerrar-sesion-test.ts` (3)
 `cerrarSesion` (F10), según el contrato B03.
@@ -197,7 +206,7 @@ Botones del Login que solo existen en desarrollo con la API simulada.
 | Más de 1 min | No vence pronto |
 | No se puede saber | Se usa tal cual |
 
-### Cliente de la API: `src/services/api/__tests__/cliente-test.ts` (31)
+### Cliente de la API: `src/services/api/__tests__/cliente-test.ts` (35)
 `crearClienteApi` (F09), con un transporte falso que registra cada petición.
 Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 `{ tokenRefresco }` y respuesta de sesión completa.
@@ -213,6 +222,7 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Error 500 sin cuerpo | "El servidor tuvo un problema" |
 | Sin red | Código `SIN_CONEXION` |
 | Sin respuesta a tiempo | Corta la espera y da `TIEMPO_AGOTADO` |
+| Espera propia | Una petición puede esperar más que la general (la IA, 75 s); las demás siguen cortando a tiempo |
 | Token vencido | Lo renueva una vez con `{ tokenRefresco }` (sin mandar el token viejo), lo guarda y repite la petición |
 | Vencidos a la vez | Tres peticiones comparten una sola renovación |
 | Renovación rechazada | Cierra la sesión, da `SESION_EXPIRADA` y no repite la petición |
@@ -239,7 +249,19 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Plataforma y versión | `X-Dispositivo: android` y `X-Version-App: 1.0.0` por separado |
 | Sin versión | No envía `X-Version-App` |
 
-### API simulada: `src/services/api/__tests__/mock-test.ts` (25)
+### Configuración de la API: `src/services/api/__tests__/config-test.ts` (6)
+`leerConfigApi` (recordatorio de Joel para la F17 en la #37).
+| Prueba | Qué asegura |
+|---|---|
+| Desarrollo sin URL | Usa la API simulada (la app funciona recién clonada) |
+| Desarrollo con URL | Backend real, salvo `EXPO_PUBLIC_API_MOCK=true` |
+| Publicada sin URL | Falla al arrancar con "Falta EXPO_PUBLIC_API_URL", también si la URL son solo espacios |
+| Publicada con simulada | `EXPO_PUBLIC_API_MOCK=true` no se acepta |
+| Publicada con http:// | Exige HTTPS: los tokens viajan en cada petición |
+| Publicada con HTTPS | Usa el backend real |
+
+### API simulada: `src/services/api/__tests__/mock-test.ts` (31)
+### API simulada: `src/services/api/__tests__/mock-test.ts` (30)
 `transporteSimulado` (F11). Debe comportarse como el backend según su contrato
 (B03, `docs/api/auth.md`).
 | Prueba | Qué asegura |
@@ -257,7 +279,7 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Refresh reusado | Se toma como robo: 401 `SESION_REVOCADA` y se cierran todas las sesiones de la persona |
 | Logout | 204 con `Bearer`; cierra solo esa sesión, la otra sigue |
 | Logout repetido / sin token | Idempotente (204); sin token 401 `NO_AUTENTICADO` |
-| Me | Usuario y sus empresas (la demo ya es Administrador de ACCONS) |
+| Me | Usuario y sus espacios (la demo: ACCONS como Administrador, Bufete Andrade como Abogado/a, su espacio personal y una solicitud pendiente) |
 | Me con sesión cerrada | 401 `SESION_REVOCADA` |
 | Ruta desconocida | 404 que dice qué ruta falta |
 | Recargar la app | Un refresh de antes de recargar sirve una vez (el backend real no olvida sesiones); reusarlo da `SESION_REVOCADA` |
@@ -269,6 +291,10 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Sin repetidos (F30) | Nunca repite una sugerencia |
 | Reglas (F30) | Todas las sugerencias cumplen las reglas del @usuario |
 | Sin nombre (F30) | No sugiere nada |
+| Cambiar de espacio (B45) | `POST /auth/switch-tenant` a un espacio donde es miembro activo: tokens nuevos con ese `tid`, en la misma sesión, y `/auth/me` lo da como activo |
+| El espacio se mantiene | Al renovar el token, el `tid` sigue siendo el elegido |
+| Sin acceso | A una empresa con la solicitud pendiente o ajena: 403 `SIN_ACCESO_EMPRESA` y no cambia |
+| Datos inválidos | Sin espacio: 400 `VALIDACION`; sin sesión: 401 |
 
 ### Errores en formularios: `src/services/api/__tests__/errores-formulario-test.ts` (5)
 `aplicarErrorApi` (F09).
@@ -372,12 +398,13 @@ Pantalla "¿Para qué usarás Leggal AI?" (F31) y `esquemaPreferencias`.
 | Pasos anteriores (2) | Sin el 1/5 vuelve al 1/5; Colaborativo sin empresa ni solicitud vuelve al 4/5 |
 | Usos | Sin repetir y en el orden de la lista; rechaza usos o canales inventados |
 
-### Envío del onboarding: `src/features/onboarding/__tests__/envio-test.ts` (10)
+### Envío del onboarding: `src/features/onboarding/__tests__/envio-test.ts` (11)
 `enviarOnboarding` y `necesitaEspacioPersonal` (F31, B34 y B35), contra la API simulada.
 | Prueba | Qué asegura |
 |---|---|
 | ¿Espacio personal? (4) | Sí en Personal y en Colaborativo esperando aprobación; no si creó empresa o ya lo aprobaron |
-| Personal | Crea el espacio personal, envía todo, deja el onboarding completo y vacía el borrador |
+| Personal | Crea el espacio personal, envía todo, deja el onboarding completo, vacía el borrador y deja el Tour pendiente |
+| Si falla, sin Tour | Un envío que falla no marca el Tour |
 | Colaborativo pendiente | También recibe su espacio personal |
 | Colaborativo con empresa | No recibe espacio personal |
 | @usuario tomado | Falla con su mensaje y no pierde el borrador |
@@ -439,7 +466,7 @@ Pantalla "Conéctate a tu empresa" (F33), contra la API simulada con sesión rea
 | Cédula (7) | Acepta cédulas reales del módulo 10; rechaza verificador cambiado, 9 dígitos o letras; a las sociedades no se les aplica |
 | Empresa (6) | Acepta datos completos; rechaza sin razón social, solo símbolos, RUC inválido o tamaño faltante o inventado |
 
-### API simulada de empresas: `src/services/api/__tests__/mock-empresas-test.ts` (26)
+### API simulada de empresas: `src/services/api/__tests__/mock-empresas-test.ts` (28)
 Según la propuesta de `docs/api/empresas-borrador-frontend.md` (B35 y B39).
 | Prueba | Qué asegura |
 |---|---|
@@ -550,7 +577,7 @@ Según `docs/api/codigos-borrador-frontend.md` (B27 y B28).
 | Errores | Sin código pedido 410, incorrecto 400, contraseña corta 400 |
 | Cuenta inexistente | Nunca puede restablecer |
 
-### Inicio: `src/features/inicio/__tests__/inicio-test.tsx` (18)
+### Inicio: `src/features/inicio/__tests__/inicio-test.tsx` (23)
 Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión real.
 | Prueba | Qué asegura |
 |---|---|
@@ -560,11 +587,17 @@ Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión rea
 | Empresa creada | Su empresa y "Personalizado para tu despacho" |
 | Solicitud pendiente | Trabaja en su espacio personal, no en la empresa |
 | Acceso inmediato | La empresa a la que entró con `DIR-8M3` |
-| Próximamente (3) | Selector de espacio, lupa y campana avisan que llegan pronto |
+| Selector de espacio | Abre "Elige tu espacio" (F38) |
+| Lupa y campana (2) | La lupa abre la búsqueda; la campana avisa que llega pronto |
 | El aviso se va solo | A los 2,2 s desaparece |
 | Avatar | Lleva a Más |
-| Pausa (2) | A la vista, esferas, anillo y ondas se animan; en otra pestaña se pausan (las pestañas nativas dejan Inicio montado) |
-| Asistente | Se ve (sugerencias y caja) pero no se puede tocar; sin "Continuar chat" (no hay chats reales) |
+| Asistente | Se ven las sugerencias, la caja y el micrófono; las sugerencias todavía no se tocan; sin "Continuar chat" (no hay chats reales) |
+| Caja de pregunta | Tocarla abre el chat del asistente |
+| Micrófono, primera vez | Explica para qué es (diseño PermisoSistema) antes del aviso del sistema; al permitir pide el permiso y abre la voz (`/voz`) |
+| Micrófono con permiso | No vuelve a preguntar: abre la voz directo |
+| Ahora no | Cierra sin pedir el permiso |
+| Negado para siempre (2) | Al negarlo o si ya estaba desactivado, ofrece "Abrir Ajustes" y lo abre |
+| Carga al entrar | Una carga tapa el Inicio mientras se arma detrás; cuando terminó la transición y llegó el espacio se desvanece y se quita sola. El contenido sube un poco al aparecer. Va dentro del contenido de pestaña |
 | Sugerencias en movimiento (4) | La 1 y la 3 hacia la derecha y la 2 hacia la izquierda; cada ciclo corre exactamente una copia (sin salto). En Jest la animación no corre: se prueba `desplazamiento`. Que en el teléfono se mueva sola se revisa a mano |
 
 ### Reanudar sin salto: `src/utils/__tests__/animacion-test.ts` (5)
@@ -589,14 +622,358 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
 | Soltar despacio | A 300 pt/s sigue deslizándose y frena suave, sin cortarse de golpe |
 | Al soltar | Frena y vuelve a moverse sola desde donde quedó (sin saltar) |
 
-### Espacio activo: `src/features/inicio/__tests__/espacio-test.ts` (5)
+### Espacio activo: `src/features/inicio/__tests__/espacio-test.ts` (8)
 | Prueba | Qué asegura |
 |---|---|
 | De la sesión | Usa `empresaActivaId` (el `tid` del token) |
-| Token sin empresa | La primera empresa donde ya es miembro activo |
-| Sin empresas | Su espacio personal |
+| Token sin empresa | Ninguno: el servidor respondería EMPRESA_NO_ELEGIDA (revisión de la #34) |
 | Solicitud en espera | Nunca es el espacio activo |
 | Sin nada | Ninguno |
+| Qué hacer (4) | Con empresa, nada; una activa, entrar; varias, elegir; ninguna, crear el personal; suspendida en la del token, como sin empresa |
+
+### Después de la transición: `src/components/__tests__/use-tras-transicion-test.tsx` (4) y `despues-de-transicion-test.tsx` (3)
+Las esferas y ondas (Skia) se dibujan cuando la pantalla terminó de entrar,
+para que la transición no se trabe en celulares de gama baja. En el resto de
+pruebas `jest.setup.ts` hace que se dibujen enseguida.
+| Prueba | Qué asegura |
+|---|---|
+| Espera la entrada | No está lista hasta el aviso `transitionEnd` de la pantalla |
+| La salida no cuenta | El fin de la transición de salida no la marca lista |
+| Respaldo | Sin aviso (primera pantalla, pestañas), igual se dibuja a los 400 ms |
+| Limpieza | Al terminar deja de escuchar y apaga su reloj |
+| Mientras entra | `DespuesDeTransicion` no dibuja nada |
+| Ya entró | Lo dibuja y le pasa la opacidad de aparición, para el fundido dentro del Canvas |
+| Sin vista con opacidad | No envuelve el Canvas en una vista con opacidad: en Android un Canvas creado dentro de una vista invisible a veces no se dibujaba (esferas y ondas en blanco) |
+
+### Pausa fuera de foco: `src/components/__tests__/use-en-pausa-test.tsx` (3)
+En un Stack las pantallas de atrás siguen montadas (en el 5/5 siguen vivas la
+1/5 a la 4/5). Esferas, ondas, anillo, aro del avatar, líneas del 3/5 y ondas
+de Solicitud se quedan quietas cuando su pantalla no está al frente. En el
+resto de pruebas `jest.setup.ts` las toma como pantalla al frente.
+| Prueba | Qué asegura |
+|---|---|
+| Al frente | Se anima |
+| Detrás de otra pantalla | Queda quieta |
+| Pausa pedida | Quien la usa (Inicio al cambiar de pestaña) la puede pausar igual |
+
+### Transiciones: `src/components/__tests__/transiciones-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Onboarding | Los pasos 1/5 a 5/5 avanzan y vuelven deslizando de lado (`ios_from_right`) |
+| Acceso | Crear cuenta y ¿Olvidaste tu contraseña? deslizan de lado |
+
+### Tarjeta de modo (3/5): `src/components/__tests__/tarjeta-modo-test.tsx` (3)
+Elegir Personal o Colaborativo debe verse fluido en gama baja: lo único que
+se anima es la opacidad de capas ya dibujadas.
+| Prueba | Qué asegura |
+|---|---|
+| La tarjeta no cambia | Su borde y fondo son los mismos elegida o no (antes saltaban de golpe) |
+| Capa de elegida fija | Borde morado, halo y sombra siempre están dibujados; al elegir solo aparecen |
+| Check montado | El check ya existe y solo aparece; tocar no monta nada nuevo |
+
+### Carga una sola vez: `src/components/__tests__/carga-entrada-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Sin estar listo | La carga sigue |
+| Ya estuvo lista | Sigue lista aunque la pantalla vuelva a cargar (otro espacio): no la tapa otra vez |
+
+### Avisos breves (F25): `src/components/__tests__/avisos-test.tsx` (5)
+`avisar()` desde cualquier lado y el anfitrión de la raíz. Se decidió no usar
+sonner-native ni react-native-toast-message (ver `services/avisos.ts`).
+| Prueba | Qué asegura |
+|---|---|
+| Desde cualquier lado | Se muestra y se va solo a los 2,2 s |
+| Marca | Éxito y error llevan su marca; el informativo no |
+| Error | Se queda 3,5 s |
+| Uno nuevo | Reemplaza al anterior con su tiempo completo (el reloj viejo no lo quita) |
+| Mismo texto | Dos veces seguidas se vuelve a mostrar |
+
+### Estados (F26): `src/components/__tests__/estados-test.tsx` (12)
+| Prueba | Qué asegura |
+|---|---|
+| Conexión (4) | Sin red o wifi sin internet = sin conexión; si aún no se sabe, se intenta |
+| Error de red | Sin red y tiempo agotado cuentan como red; un 500 no |
+| Consultas y red | Sin red las consultas esperan; al volver siguen solas (NetInfo → TanStack Query) |
+| Con datos | Lo ya cargado se sigue viendo aunque se corte la red |
+| Cargando con red | La pantalla muestra su propio "cargando" |
+| Sin red y sin datos | "Sin conexión" y Reintentar vuelve a pedirlos |
+| Tiempo agotado | También es "Sin conexión" |
+| Otro error | "Algo salió mal" con su código; "Ir al inicio"; "Reportar problema" abre el correo a soporte con el código |
+| Confirmación | Resumen de lo hecho y sus dos acciones |
+
+### Tour (F32): `src/features/tour/__tests__/tour-test.tsx` (4)
+| Prueba | Qué asegura |
+|---|---|
+| Siguiente y Empezar | Las tres diapositivas en orden; Empezar lleva al Inicio y no se vuelve a mostrar |
+| Omitir | Lleva al Inicio y no se vuelve a mostrar |
+| Atrás del teléfono | Vuelve a la diapositiva anterior; en la primera, omite |
+| Escenas | Cada diapositiva con la suya; la misma esfera se achica y luego se va arriba a la derecha |
+
+### Splash: `src/features/auth/__tests__/splash-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Sin esperar | Comenzar lleva a "Bienvenido de nuevo" en menos de 1 s (antes esperaba 2,7 s sin cargar nada) |
+| Un solo toque cuenta | Tocar Comenzar varias veces navega una sola vez |
+
+### Espacios: `src/features/espacios/__tests__/espacios-test.ts` (11)
+Qué espacios se ven y cómo (F38).
+| Prueba | Qué asegura |
+|---|---|
+| Modo Personal | Solo su espacio personal |
+| Modo Empresa | Sus empresas primero y el espacio personal al final |
+| Solicitud pendiente | No se puede elegir, pero sí aparece en Mis empresas |
+| Estado | En uso, Activa o Solicitud pendiente |
+| Descripción | El rol, o "Solo tú · privado" en el personal |
+| Iniciales (6) | Sin sufijos legales ni conectores: "ACCONS S.A.S." → AC, "Bufete Andrade & Asociados" → BA |
+
+### Cola de la sesión y empresa en el token (revisión de Joel en la #36)
+Contrato B03 (`docs/api/auth.md`, notas del refresh) y revisión de Joel en la #34/#36.
+| Prueba | Qué asegura |
+|---|---|
+| Cambio espera al refresh (`cliente-test`) | `switch-tenant`, `POST /tenants` y el canje esperan al refresh en curso, salen con el token nuevo y el cliente guarda la sesión que traen |
+| Refresh espera al cambio (`cliente-test`) | Un refresh que llega durante un cambio lo espera y usa el refresh nuevo, no el revocado (si no, `401 SESION_REVOCADA` cerraría la sesión) |
+| Sin sesión en la respuesta (`cliente-test`) | Un canje que espera aprobación no cambia nada |
+| Cambiar de espacio revoca el refresh (`mock-test`) | El refresh anterior responde `401 SESION_REVOCADA` sin cerrar las demás sesiones; el nuevo y los de otras sesiones siguen sirviendo |
+| Login con la última empresa (`mock-test`) | El login vuelve a la última empresa donde trabajó si sigue activa; la cuenta nueva entra sin empresa |
+| Una sola empresa activa (`empresa-en-el-token-test`, 3) | Token sin empresa: entra sola a la única activa con `switch-tenant` |
+| Ninguna activa | Crea (o recupera) su espacio personal y entra |
+| Con empresa en el token | No hace nada |
+
+### Elige tu espacio: `src/features/espacios/__tests__/elegir-espacio-test.tsx` (7)
+Contra la API simulada con sesión real (F38, B45).
+| Prueba | Qué asegura |
+|---|---|
+| Modo Empresa | Sus empresas y su espacio personal, con la que está en uso elegida; la solicitud pendiente no aparece |
+| Modo Personal | Solo su espacio personal, con la explicación para trabajar con un equipo |
+| Entrar a otra empresa | Token con su `tid`, la caché de la empresa anterior vacía y, **en el instante en que vuelve al Inicio**, `/auth/me` ya trae la empresa nueva |
+| No puede entrar | Si `switch-tenant` falla (por ejemplo `SIN_ACCESO_EMPRESA`), vuelve a pedir `/auth/me` y sigue en la empresa en la que estaba (revisión de Joel en la #36) |
+| Al espacio personal | También se puede pasar a él |
+| La que ya está en uso | Vuelve sin pedir nada al servidor |
+| Registrar nueva empresa | Avisa que llega pronto |
+| Sin red | Sin sus espacios cargados muestra "Sin conexión" (no "Cargando…" para siempre) y deja volver |
+
+### Más y Mis empresas: `src/features/mas/__tests__/mas-test.tsx` (10)
+| Prueba | Qué asegura |
+|---|---|
+| En una empresa | Perfil, "Rol · Empresa", empresa activa y sección Empresa con "Admin" si es Administrador |
+| Otro rol | Sin "Admin" |
+| Espacio personal | Sin sección Empresa |
+| Navegación | "Cambiar" abre Elige tu espacio y "Mis empresas" su pantalla |
+| Próximamente | Lo que aún no existe (Notificaciones) lo avisa |
+| Abren su pantalla | Editar perfil, Clientes, Ajustes, Seguridad, Privacidad, Ayuda y Términos |
+| Cerrar sesión | Pide confirmación: con Cancelar sigue dentro, con Cerrar sesión sale |
+| Mis empresas | Todas con su estado y el espacio personal al final |
+| "En uso" | Sigue al espacio elegido |
+| Unirse o crear | Avisan que llegan pronto |
+
+### Administración: reglas `src/features/administracion/__tests__/reglas-test.ts` (10)
+| Prueba | Qué asegura |
+|---|---|
+| Roles base | Los 5 roles nacen con los niveles de la tabla del backend (docs/api/permisos.md) |
+| Aprobar respuestas IA | Bloqueado fuera de Administrador y Abogado/a, también en roles propios |
+| Administración y Auditoría | El Administrador no baja de Editar en Administración; Auditoría no tiene Editar |
+| Lo que sí puede | "No tienes permiso" lo dice en palabras ("Ver y editar casos", "Usar el asistente IA") |
+| Buscar (2) | Por nombre sin tildes ni mayúsculas o por @usuario; se combina con el filtro de rol |
+| Textos de solicitudes (2) | "Hace 5 min", "Ayer"; "Código ACC-7K2", "Dominio @accons.ec"; "Todo al día" |
+
+### Manejo global de los 403 (F40): `src/services/__tests__/acceso-test.ts` (6)
+| Prueba | Qué asegura |
+|---|---|
+| Empresa no elegida | Lleva a "Elige tu espacio" |
+| Sin acceso a la empresa | Vuelve a pedir /auth/me, avisa y lleva a elegir otra |
+| Sin permiso | Una acción abre "No tienes permiso"; una consulta lo deja a su pantalla |
+| Cuenta suspendida | Avisa |
+| Varias a la vez | Reacciona una sola vez; otros errores no hacen nada |
+| Reintentos | Un 4xx no se reintenta (daría lo mismo); la red o un 5xx sí, hasta 2 veces |
+
+### API simulada de administración: `src/services/api/__tests__/mock-administracion-test.ts` (10)
+Responde como el guard de Joel (docs/api/permisos.md) y la propuesta
+docs/api/administracion-borrador-frontend.md.
+| Prueba | Qué asegura |
+|---|---|
+| Resumen | Datos, contadores y código de invitación de ACCONS |
+| Rol sin Administración | 403 SIN_PERMISO en las rutas de administración; sus propios permisos sí |
+| Sin empresa | 403 EMPRESA_NO_ELEGIDA |
+| Cambiar rol | Se ve en Miembros y en su /auth/me |
+| Suspender y quitar | Desaparece de su /auth/me y el guard responde SIN_ACCESO_EMPRESA; devolver el acceso lo arregla |
+| Último Administrador | No se puede bajar, suspender ni quitar (409); con otra Administradora sí |
+| Aprobar con otro rol | Entra con ese rol; responderla otra vez da 409 |
+| Rechazar y aprobar todas | Rechazada no entra; todas suman al equipo y al contador |
+| Permisos aplican enseguida | Dar "Ver" en Administración al Abogado/a lo deja ver, pero no cambiar |
+| Reglas fijas | 400 PERMISO_BLOQUEADO y no se guarda nada |
+
+### Pantallas de administración: `src/features/administracion/__tests__/pantallas-test.tsx` (10)
+| Prueba | Qué asegura |
+|---|---|
+| Administrar empresa (F35) | Datos, código con Compartir y la cuadrícula con contadores y a dónde lleva |
+| No tienes permiso (F40) | Con un rol sin Administración: su rol, lo que sí puede y lo que no, y Volver |
+| Miembros (F36) | Buscar por nombre, filtrar por rol y abrir el detalle |
+| Detalle | Cambiar el rol; suspender pregunta antes; devolver el acceso no pregunta |
+| Quitar | Pregunta, avisa y vuelve a la lista |
+| Última Administradora | Explica por qué no y su rol no cambia; a sí misma no se suspende ni quita |
+| Solicitudes (F37) | Aprobar con otro rol y rechazar; cada tarjeta queda con su sello |
+| Aprobar todas | Pregunta y aprueba también la de una persona real (la cuenta nueva) |
+| Permisos bloqueados (F39) | Aprobar IA, Administración del Administrador y Editar en Auditoría no se pueden tocar |
+| Guardar | Los cambios de varios roles se guardan juntos y avisa |
+
+### Empresa en el token: `src/features/espacios/__tests__/empresa-en-el-token-test.tsx` (3)
+Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
+| Prueba | Qué asegura |
+|---|---|
+| Una sola activa | Sin empresa en el token, entra sola a esa (`switch-tenant`) |
+| Ninguna activa | Crea su espacio personal y entra |
+| Con empresa | No hace nada |
+
+### Seguridad y Editar perfil: `src/features/perfil/__tests__/perfil-test.tsx` (7)
+| Prueba | Qué asegura |
+|---|---|
+| Cerrar otras sesiones (F41) | Pregunta, el otro teléfono queda fuera (401) y este sigue dentro |
+| Pronto | Dos pasos y cambiar contraseña avisan que llegan pronto |
+| Editar perfil | Arranca con lo guardado y guarda nombre, @usuario (revisando que esté libre), teléfono y materias |
+| @usuario tomado | No se guarda; la matrícula solo aparece si el cargo es Abogado/a |
+| Teléfono | Opcional, de 7 a 15 dígitos |
+| Reglas | Materias en orden, matrícula en mayúsculas y solo para Abogado/a |
+| Servidor | La API simulada aplica las mismas reglas (400 con el campo) |
+
+### Ajustes, Privacidad, Términos y Ayuda: `src/features/cuenta/__tests__/cuenta-test.tsx` (18)
+| Prueba | Qué asegura |
+|---|---|
+| Ajustes guardan | Voz, velocidad, citar y los 3 avisos se guardan en la cuenta al tocarlos |
+| Falla al guardar | El interruptor vuelve a como estaba y avisa el error |
+| Animaciones reducidas | Es de este teléfono (no viaja al servidor) y `useMovimientoReducido` pasa a quieto en toda la app |
+| Sistema | Si el teléfono pide menos movimiento, también cuenta |
+| Tema oscuro | Avisa "llega pronto" y sigue en Claro |
+| Servidor (ajustes) | La API simulada rechaza una velocidad fuera de 0 a 4 (400) |
+| Consentimientos | Se guardan al tocarlos |
+| Descargar mis datos | Avisa que el enlace llega al correo |
+| Ver política | Abre Términos en la pestaña Privacidad |
+| Eliminar (único admin) | Pide escribir ELIMINAR; la única Administradora de una empresa no puede |
+| Eliminar (sin empresas) | La cuenta se borra, sale y ya no puede entrar |
+| Servidor (eliminar) | Exige la palabra aunque la app la salte (400) |
+| Términos | Las dos pestañas cambian el texto; Aceptar vuelve |
+| ?pestana=privacidad | Abre directo en Privacidad |
+| Ayuda: buscar | Sin importar tildes, por tema, una respuesta abierta a la vez |
+| Ayuda: sin resultados | Invita a escribir a soporte |
+| Escribir a soporte | Abre el correo; si no hay app, dice a dónde escribir |
+| Buscar en la respuesta | La búsqueda mira pregunta y respuesta |
+
+### Casos y Clientes: `src/features/casos/__tests__/casos-clientes-test.tsx` (20)
+| Prueba | Qué asegura |
+|---|---|
+| Tus casos | Lista los de la empresa; busca por "N.º 0138"; filtra Cerrados; abre el detalle |
+| Ordenar | "Plazo más cercano" pone primero el que vence antes (el plazo sale de la agenda) |
+| Nuevo caso y permisos | El botón abre el formulario; con solo "Ver" casos no aparece y el servidor responde 403 |
+| Aislamiento | El espacio personal no ve los casos de ACCONS; su lista vacía muestra "Aún no tienes casos" y "Crear primer caso" |
+| Filtros sin casos | Ilustración, "Ningún caso coincide", dice qué filtro lo dejó vacío y "Quitar filtros" limpia búsqueda y estado |
+| Detalle | Cabecera, resumen, trazabilidad, Ver grafo "pronto", Preguntar a la IA abre el chat del caso, Editar y el enlace al cliente |
+| No existe | "Algo salió mal" con `NO_ENCONTRADO` |
+| Nuevo caso | Revisa lo obligatorio y crea el N.º 0143 con cliente y responsable; el cliente suma 1 caso |
+| Desde el cliente | Llega con el cliente ya elegido |
+| Editar estado | Se guarda y queda en la trazabilidad ("Pendiente → Cerrado") |
+| Servidor (casos) | Mismas reglas, cliente y responsable deben existir (400 con los campos) |
+| Tus clientes | Personas y empresas por separado; busca por RUC; "Nuevo cliente" en la pestaña elegida |
+| Ficha | Datos, WhatsApp y Llamar con las apps del teléfono, contactos y "Nuevo caso para este cliente" |
+| Sin el dato | La acción rápida dice qué falta |
+| Nuevo cliente | Revisa la cédula, avisa si ya existe (409) y lo crea |
+| Empresa | Pide RUC de 13 dígitos y muestra "Contacto principal" |
+| Plazos | Hoy, Mañana, En N días, Venció ayer, Venció hace N días |
+| Buscar casos | Sin tildes ni "N.º"; orden por número |
+| Reglas de cliente | Cédula o RUC según el tipo; correo y teléfono opcionales; contacto solo en empresa |
+| WhatsApp y letras | Número con 593; grupos por letra sin tilde |
+
+### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (18)
+| Prueba | Qué asegura |
+|---|---|
+| Tus documentos | Lista, filtra Pendientes, busca "contrato", cambia a Cuadrícula y abre el detalle |
+| Sin documentos | Ilustración, "Aún no hay documentos" y "Toca + para subir el primero." |
+| Búsqueda sin resultados | "Ningún documento coincide" y "Quitar filtros" limpia búsqueda y estado |
+| Subir | Elige el archivo, pregunta a qué caso va y queda en el caso (con su evento en la trazabilidad) |
+| Archivo no válido | No sube un .exe ni uno de más de 20 MB, y dice por qué |
+| Servidor (subida) | No da URL para otros tipos y no registra un archivo con una clave que no emitió |
+| Analizar | Uno sin analizar pasa a "Pendiente de revisión" con sus datos |
+| Corregir y aprobar | Guarda lo corregido, lo deja analizado y vinculado al caso |
+| Sin Aprobar IA | No aparece "Aprobar y vincular" y el servidor responde 403 |
+| Preguntar | Abre el chat con el documento |
+| Tu agenda | Lo de hoy, el aviso de vencidos y "Ver" |
+| Otro día | Muestra lo de ese día por hora, también en la semana siguiente |
+| Día libre | Un día sin nada muestra la ilustración del calendario, "Día libre" y cómo agendar |
+| Completar | Marca un paso, la completa y el caso pasa a su siguiente plazo |
+| Nueva actividad | Revisa el título y guarda con caso, fecha y recordatorios |
+| Servidor (actividades) | Mismas reglas (400 VALIDACION) |
+| Reglas de documentos | Tipo por MIME o extensión, tamaño legible, filtro |
+| Reglas de agenda | Semana de lunes a domingo, mes de la semana, vencidos y `porDia` (agrupa una vez, por hora y por día local) |
+
+### Búsqueda: `src/features/busqueda/__tests__/busqueda-test.tsx` (10)
+| Prueba | Qué asegura |
+|---|---|
+| Buscar | Casos, clientes, documentos y actividades a la vez; resalta lo hallado; abre el resultado y lo guarda en Recientes |
+| Chips | Dejan un solo grupo |
+| Recientes | Sin texto se ven; tocar una la busca |
+| Recientes (reglas) | Sin repetir, lo último primero, máximo 5 y se borran al terminar la sesión, aunque se venza o la revoquen |
+| Preguntar a la IA | Lleva la búsqueda al chat |
+| Sin resultados | Lo dice |
+| 1 letra | No pide nada al servidor |
+| Espera al escribir | Una sola petición por palabra (300 ms) |
+| Servidor (búsqueda) | Menos de 2 letras es 400; solo busca en lo que su rol puede ver |
+| Resaltar | Sin importar tildes ni mayúsculas |
+
+### Consulta por voz: `src/features/asistente/__tests__/voz-test.tsx` (10)
+Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `jest.setup.ts`; esfera, íconos y ondas (Skia) no se dibujan.
+| Prueba | Qué asegura |
+|---|---|
+| Preguntar por voz | Escucha al abrir; al terminar manda el audio a `/ia/transcribir` (base64, m4a, duración) y el texto a `/ia/consultar`; muestra pregunta, respuesta y advertencia; la lee en voz alta en español; la guarda como tipo `voz`; se puede volver a preguntar. Control 15 dic: sin guardar, falla |
+| Grabación muy corta | Menos de medio segundo avisa y no gasta una petición. Control 15 dic: sin el mínimo, falla |
+| Botones | Detener calla la respuesta; Cancelar suelta el micrófono y sale; Escribir lleva al chat |
+| Salir mientras piensa | La respuesta que llega después no se lee en voz alta (sonaría en otra pantalla). Control 15 dic: sin la guarda, falla |
+| Segundo plano | Deja de grabar y de hablar y queda en "Listo" (el aviso del permiso promete que no grabamos en segundo plano). Control 15 dic: sin escuchar AppState, falla |
+| Segundo plano mientras se prepara | El arranque pendiente del micrófono ya no graba. Control 15 dic: sin el número de arranque, falla |
+| Servidor sin `/ia/transcribir` (404) | Explica que la voz todavía no está lista en vez de un error genérico. Control 15 dic: sin el caso 404, falla |
+| Servidor simulado | `/ia/transcribir` valida base64, m4a, hasta un minuto y campos de más (tenantId) |
+| Reglas | Nivel del micrófono (dB → 0..1), pregunta partida en dos y texto sin marcas para leer |
+| Esfera mientras escucha o responde | Quieta (sin deformarse) y late con la voz, más fuerte que en los demás estados, donde vuelve a moverse. Control 15 dic: sin dejarla quieta al escuchar o al responder, falla |
+
+### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (24)
+Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del historial es un doble en memoria de `expo-file-system`.
+| Prueba | Qué asegura |
+|---|---|
+| Chat sin contexto | Ideas; la respuesta trae la advertencia legal; se guarda en el teléfono (también en el archivo) con la primera pregunta como título |
+| Botones de la barra | Sin texto solo está el micrófono; al escribir aparece enviar junto a él (solo espacios no cuenta). Control 15 dic: con enviar siempre visible, falla |
+| Chat desde un caso | Manda los datos del caso en `contexto`; desde la segunda pregunta, el `historial` con roles `usuario`/`asistente` |
+| Chat desde un documento | Lo muestra arriba, manda sus datos y envía `?pregunta` una sola vez; queda de tipo documento |
+| Retomar | Una conversación guardada sigue con su historial |
+| Error al enviar | Lo escrito vuelve a la caja y no se guarda nada |
+| Micrófono y herramientas | Con permiso abre la voz (`/voz`); abre Redactar (con el caso). "Analizar un documento" (herramienta y clip) abre una hoja encima del chat, sin cambiar de pantalla; "Pegar el texto" la cierra y abre Analizar. Control 16 dic: abriendo otra pantalla, falla |
+| Tus conversaciones | Hoy / Esta semana / Antes, filtro Redacciones, búsqueda sin tildes; cada una abre en el chat o en Redactar |
+| Separado y borrado | Vacío lo dice; no se ven las de otra empresa; cerrar sesión las borra (también del archivo) |
+| Redactar: formulario | Sin tipo ni instrucciones no gasta una petición; jurisdicción y partes van en "Más datos (opcional)", cerrado y con su resumen; el borrador resalta los [MARCADORES], muestra notas y el aviso; las filas vacías no viajan |
+| Redactar: "Otro" | Muestra "¿Cuál?" para escribir el tipo, viaja lo escrito y se conserva al volver; elegir una plantilla lo esconde. Control 16 dic: sin esconderlo, falla |
+| Redactar: desde un caso | Llena las partes con el caso y abre solo "Más datos" para que se vean (control 16 dic: sin abrirse solo, falla); "Más formal" agrega la indicación; editar, exportar (compartir) y retomar desde el historial con lo editado |
+| Analizar: subir un archivo | Desde la hoja del chat, sube sin caso por el módulo Documentos, lo analiza y abre el documento ya en "pendiente". Control 16 dic: sin analizar al subir, falla |
+| Analizar: sin permiso para subir | "Subir un archivo" desactivado con la explicación; pegar el texto sí se puede. Control 16 dic: sin revisar el permiso, falla |
+| Analizar: pegar el texto | Sin texto no gasta una petición; resumen, partes, riesgo alto, advertencia; "Agendar" abre Nueva actividad con fecha y título; "Analizar otro" |
+| Servidor: validación | Vacíos, largos, `tenantId` en el cuerpo y historial mal formado → 400 con `campos`; más de 20 datos o 50 000 caracteres → 400 |
+| Servidor: respuestas | Igual a la misma entrada, nunca repite lo recibido, siempre con advertencia; sin "editar" en Asistente IA → 403 |
+| Espera de la IA | Las peticiones de IA esperan 75 s |
+| Contexto | Sin caso ni documento no se manda; con caso, sus datos; nunca pasa de 20 000 caracteres |
+| Historial que viaja | Los últimos 20, con los roles del contrato, recortados a 4 000 |
+| Tope del teléfono | 50 conversaciones de 100 mensajes; lo más nuevo primero |
+| Reglas | Título, marcadores, fechas agendables y los formularios (qué viaja) |
+| Cuándo | Hoy, Esta semana (día corto) y Antes (fecha) |
+| Agrupar | Filtra por tipo y texto sin tildes, lo más nuevo primero, sin grupos vacíos |
+
+### Cambio de cuenta: `src/services/__tests__/cambio-de-cuenta-test.tsx` (3)
+| Prueba | Qué asegura |
+|---|---|
+| Demo → Personal | Con la misma caché, después de cerrar sesión y entrar como Personal, Casos y Docs salen vacíos (no los de la demo) |
+| Cuándo se vacía | Al cerrar sesión y al entrar con otra cuenta; renovar el token de la misma persona no la vacía |
+| Búsquedas y chats | Se borran con cualquier salida (vencida, revocada o cuenta eliminada), no solo con "Cerrar sesión"; renovar no los borra. Lo pidió Joel en la #73. Control 16 dic: sin borrarlos en `vaciarAlCambiarDeCuenta`, fallan 3 pruebas |
+
+### Skia sin parpadeo: `src/components/__tests__/skia-sin-parpadeo-test.tsx` (2)
+Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Canvas.
+| Prueba | Qué asegura |
+|---|---|
+| Íconos | Todos piden `androidWarmup` (también el de Google): no quedan vacíos al volver a una pestaña en Android |
+| Ilustraciones de estado vacío | Las tres (carpeta, agenda, documentos) piden `androidWarmup` |
 
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
@@ -683,6 +1060,64 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
   brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
   a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
   pasar por React, así que el contador del control anterior ya no existe.
+- 28 nov 2026 (Tour, F32): que Omitir no lo marque como visto (fallaron 2),
+  que el atrás en la 2 salga en vez de volver (1), que la esfera no se mueva
+  (1), que el onboarding no lo marque (1) y que la entrada lo ignore (2). Luego
+  se restauró.
+- 28 nov 2026 (estados, F26): tapar lo ya cargado si se corta la red (falló
+  1), tiempo agotado como error común (2), wifi sin internet como conectado
+  (1), no avisar a las consultas (1) y "Elige tu espacio" sin usar los estados
+  (1). Luego se restauró.
+- 28 nov 2026 (avisos, F25): que un error dure lo mismo (falló 1), sin marca
+  de tipo (1) y no cancelar el reloj del aviso anterior (1). Al principio
+  "quitar solo el aviso que terminó" no lo detectaba ninguna prueba: era
+  código de más (el reloj anterior ya se cancela) y se quitó.
+- 28 nov 2026 (esferas en blanco y parpadeo al cambiar de pestaña): volver a
+  envolver el Canvas en una vista con opacidad (falló 1) y dibujar sin esperar
+  la transición (1). Luego se restauró. Se quitó el fundido de pestañas
+  (`ContenidoPestana` y sus 2 pruebas): era el parpadeo.
+- 28 nov 2026 (micrófono del Inicio): pedir el permiso al sistema sin
+  explicarlo antes (fallaron 4), mostrar la pantalla aunque ya tenga permiso
+  (2), no abrir Ajustes si está bloqueado (1), que la carga no quede fija (1)
+  y que la caja no avise (1). Luego se restauró. La prueba anterior de
+  "cambiar de espacio" usaba relojes falsos y dejaba rotas las siguientes
+  pruebas del archivo; se reemplazó por la prueba de `useListaUnaVez`.
+- 28 nov 2026 (repetir el onboarding): que el botón no reinicie la cuenta
+  (falló 1), que el @usuario quede tomado (1), que la empresa de antes siga
+  (1) y que el RUC quede tomado (1). Luego se restauró.
+- 28 nov 2026 (3/5 todavía trabado, Inicio y pestañas): que la tarjeta cambie
+  su borde al elegir (falló 1; así estaba en la versión anterior: Presionable
+  pisaba la transición del borde y el fondo, por eso saltaban), prender y
+  apagar la sombra (1), que la carga del Inicio nunca se vaya (3), que no
+  quede fija y vuelva a tapar al cambiar de espacio (1; al principio no
+  fallaba ninguna porque el espacio llegaba antes de mirar, por eso la prueba
+  ahora mira con relojes falsos mientras carga), que la pestaña no se
+  desvanezca (1) e Inicio sin el contenido de pestaña (1). Luego se restauró.
+- 28 nov 2026 (selección del 3/5): volver a prender y apagar la sombra al
+  elegir (falló 1) y montar el check al tocar (1). Luego se restauró.
+- 28 nov 2026 (fluidez del onboarding): dejar el onboarding con la
+  transición de Android por defecto (falló 1), que la pausa ignore si la
+  pantalla está al frente (1) y que ignore la pausa pedida (1). Que cada
+  decoración use la pausa no se puede ver en Jest (Reanimated quita las
+  propiedades de animación CSS y Skia no corre): se verifica en el teléfono.
+  Luego se restauró.
+- 28 nov 2026 (transiciones): contar también la transición de salida
+  (falló 1), quitar el respaldo de 400 ms (1), no apagar el reloj (1) y que
+  `DespuesDeTransicion` dibuje sin esperar (1; al principio no fallaba
+  ninguna, por eso se agregó su prueba propia). Que la esfera no use
+  `DespuesDeTransicion` no se puede probar en Jest (Skia no corre ahí): se
+  verifica en el teléfono. Luego se restauró.
+- 28 nov 2026 (Splash más rápido): volver a la espera de 2,5 s (fallaron 2).
+  Luego se restauró.
+- 28 nov 2026 (cuenta personal de prueba): darle las empresas de la demo
+  (falló 1). Luego se restauró.
+- 28 nov 2026 (espacios, F38): no borrar los datos de la empresa anterior
+  (falló 1), volver al Inicio sin esperar la empresa nueva (1; al principio
+  no fallaba ninguna, por eso la prueba ahora mira la caché en el instante en
+  que vuelve), dejar elegir una solicitud pendiente (2), que el servidor
+  simulado deje entrar con la solicitud pendiente (1), sección Empresa en el
+  espacio personal (6), cerrar sesión sin confirmar (1) y el espacio personal
+  primero (2). Luego se restauró.
 - 27 nov 2026 (curva de las cajas del código): con la curva como texto
   `"cubic-bezier(...)"`, que en Android rompe la pantalla, `npm run tipos`
   marca el error (1). Antes no lo marcaba porque `expo-env.d.ts` traía los
@@ -703,6 +1138,59 @@ movimiento se lee con `getAnimatedStyle` de Reanimated.
   también con el backend real sin B27 (falló 1), no escuchar el "atrás" del
   teléfono en el paso del código (1), no mostrar el error de "Reenviar código"
   en el paso 2 (1) y no borrar los dígitos al reenviar (1). Luego se restauró.
+- 9 dic 2026 (revisión de Joel en la #36): cambiar de espacio sin esperar al
+  refresh (falló 1), `switch-tenant` fuera de la cola de la sesión (3), no
+  entrar sola a la única empresa activa cuando el token no trae empresa (1) y
+  un login que no recupera la última empresa (4) y no revocar el refresh
+  anterior al cambiar de espacio (1). Luego se restauró.
+- 13 dic 2026 (revisión de Joel en la #36): no volver a pedir `/auth/me`
+  cuando falla el cambio de espacio (falló 1). Luego se restauró.
+- 14 dic 2026 (recordatorio de Joel en la #37): quitar la protección de fuera
+  de desarrollo en `leerConfigApi` (fallaron 3: sin URL, con la simulada y con
+  http://). Luego se restauró.
+- 29 nov 2026 (administración, F35-F37, F39 y F40): quitar la regla de
+  Aprobar IA (fallaron 3), dejar sin Administrador a la empresa (2), mostrar
+  "No tienes permiso" también por consultas (1), ignorar el filtro de rol (3),
+  aprobar sin el rol elegido (1), que el login no recupere la última empresa
+  (4) y reintentar los 4xx (1). Luego se restauró.
+- 30 nov 2026 (contrato de la #38, revisión de la #34, F41 y Editar perfil):
+  un cambio de sesión que no espera al refresh (falló 1) o un refresh que no
+  espera al cambio (1), mandar a elegir con una sola empresa (3), volver a
+  mostrar una empresa que el token no trae (5), no guardar la sesión de un
+  canje directo (1), cerrar también esta sesión (1), no revisar el @usuario al
+  editar (2) y no avisar YA_ES_MIEMBRO en la vista previa (1). Luego se restauró.
+
+- 1 dic 2026 (Ajustes, Privacidad, Términos, Ayuda, Casos y Clientes): que
+  "Animaciones reducidas" no cuente (falló 1), eliminar la cuenta sin revisar
+  si es la única Administradora (1), no deshacer el ajuste al fallar (1),
+  mostrar "Nuevo caso" a todos (1), aceptar una cédula sin dígito verificador
+  (1), ignorar `?pestana=` en Términos (1), que el servidor deje crear casos con
+  solo "Ver" (1), mezclar los casos de otra empresa (1) y no registrar el
+  cambio de estado en la trazabilidad (1). Luego se restauró.
+- 2 dic 2026 (estado vacío de Casos): "Quitar filtros" sin limpiar la búsqueda
+  (falló 1), no mostrar el estado vacío (2) y volver a mostrar "Crear primer
+  caso" (1; el primer intento cayó en el título de la pantalla y no probaba
+  nada, se repitió en el lugar correcto). Agenda: no ordenar por hora al
+  agrupar (1), clave del día en UTC en vez de hora local (1) y no mostrar
+  "Día libre" (1). Docs: "Quitar filtros" sin limpiar el estado (1) y no
+  mostrar el estado vacío (1). Cambio de cuenta: no vaciar la caché (fallaron
+  2; Personal veía los casos de la demo) y vaciarla también al renovar el
+  token (1). Luego se restauró.
+
+- 2 dic 2026 (Docs, Agenda, Búsqueda y Chat IA): buscar sin esperar (falló 1),
+  que el servidor busque documentos sin permiso (1) o acepte 1 letra (1), no
+  borrar las recientes al cerrar sesión (1), perder lo escrito si el envío
+  falla (1), enviar la pregunta inicial sin guardia (se reenviaba sin parar y
+  Jest se quedó sin memoria), aprobar datos sin "Aprobar IA" (1) y contar
+  actividades completadas como próximo plazo (1). Luego se restauró.
+
+- 10 dic 2026 (parpadeo al cambiar de pestaña): quitar `androidWarmup` de los
+  íconos (falló 1) y de las ilustraciones (1). Luego se restauró.
+
+- 15 dic 2026 (asistente con el contrato de Joel, #67): no mandar el `historial`
+  (fallaron 2), no borrar el historial al cerrar sesión (1), guardarlo sin
+  separar por empresa (7) y que el servidor simulado acepte `tenantId` u otros
+  campos de más (1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

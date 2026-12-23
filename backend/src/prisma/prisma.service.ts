@@ -11,6 +11,9 @@ import { aplicarContextoBd } from './contexto-bd';
  */
 export const ROL_API = 'leggal_api';
 
+/** Cuánto espera una transacción por una conexión libre del pool. */
+export const ESPERA_MAXIMA_CONEXION_MS = 10_000;
+
 // Cliente de Prisma compartido por toda la API. Prisma 7 se conecta a
 // PostgreSQL a través de un adaptador (pg).
 //
@@ -35,6 +38,11 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
         connectionString: entorno.DATABASE_URL,
         options: `-c role=${ROL_API}`,
       }),
+      // Cada consulta es una transacción (punto 2), y Prisma solo espera 2 s
+      // por una conexión libre para empezarla. Bajo carga eso devolvía 500
+      // ("Unable to start a transaction in the given time") donde antes la
+      // consulta simplemente esperaba su turno en el pool.
+      transactionOptions: { maxWait: ESPERA_MAXIMA_CONEXION_MS },
     });
     // Nest guarda (e inyecta) lo que devuelve el constructor: el cliente con
     // el contexto en cada consulta.

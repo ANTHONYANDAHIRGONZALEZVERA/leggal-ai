@@ -6,8 +6,11 @@ import RootLayout from '@/app/_layout';
 import Entrada from '@/app/index';
 import { sesionDePrueba } from '@/pruebas/sesion';
 import { api } from '@/services/api';
-import { reiniciarEntrada } from '@/services/entrada';
+import { marcarTourPendiente, reiniciarEntrada } from '@/services/entrada';
 import { useSesion } from '@/services/sesion';
+
+// La raíz monta los avisos breves, que usan íconos de Skia (no corre en Jest).
+jest.mock('@/components/icono', () => ({ Icono: () => null }));
 
 // Navegación según la sesión (F10), con el enrutador real de Expo Router y el
 // _layout e index reales de la app. Las pantallas se reemplazan por un texto
@@ -36,6 +39,7 @@ const rutas = {
   '(verificacion)/verificar-correo': pantalla('Revisa tu correo'),
   '(onboarding)/perfil': pantalla('Perfil'),
   '(tabs)/inicio': pantalla('Inicio'),
+  tour: pantalla('Tour'),
 };
 
 const sesion = (onboardingCompleto: boolean) => sesionDePrueba({ usuario: { onboardingCompleto } });
@@ -93,6 +97,18 @@ describe('Navegación según la sesión', () => {
 
     await act(() => useSesion.getState().completarOnboarding());
     expect(await screen.findByText('Inicio')).toBeOnTheScreen();
+  });
+
+  test('al terminar el onboarding en este teléfono, primero ve el Tour (F32)', async () => {
+    await renderRouter(rutas, { initialUrl: '/iniciar-sesion' });
+    await act(() => useSesion.getState().iniciar(sesion(false)));
+    await screen.findByText('Perfil');
+
+    // Lo marca el envío del onboarding (features/onboarding/envio.ts).
+    marcarTourPendiente();
+    await act(() => useSesion.getState().completarOnboarding());
+
+    expect(await screen.findByText('Tour')).toBeOnTheScreen();
   });
 
   test('con el correo sin verificar va a "Revisa tu correo" y, al verificarlo, al paso 1/5', async () => {

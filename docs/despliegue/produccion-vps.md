@@ -51,7 +51,8 @@ sujetas a RLS. Además, como su usuario de login tampoco es superusuario, un
 `usuario-api.sh` corre en **cada** despliegue: crea el usuario si no existe,
 le pone la clave de `.env.prod` (así se rota) y le **quita** cualquier
 permiso extra que alguien le haya dado a mano. Si al final el usuario quedó
-como superusuario o con BYPASSRLS, el despliegue se detiene.
+como superusuario o con BYPASSRLS, o es miembro de un rol que lo sea
+(podría pasar a él con `SET ROLE`), el despliegue se detiene.
 
 ## B16: preparar el VPS (una sola vez)
 
