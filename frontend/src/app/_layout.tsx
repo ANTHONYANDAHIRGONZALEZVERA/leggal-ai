@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
+import { NavigationBar } from 'expo-navigation-bar';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
@@ -54,6 +55,10 @@ export default function RootLayout() {
   // Inicio) no se reconocen.
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* Barra de botones de Android (atrás, inicio): íconos claros en el tema oscuro.
+          En Expo Go no se ve el cambio porque Expo Go vuelve a poner su estilo;
+          en la app instalada (APK) sí aplica. */}
+      <NavigationBar style={modo === 'oscuro' ? 'light' : 'dark'} />
       <QueryClientProvider client={clienteConsultas}>
         <Navegacion key={modo} />
         {/* Avisos breves de toda la app (services/avisos.ts), encima de todo. */}

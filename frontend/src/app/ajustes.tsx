@@ -28,7 +28,6 @@ const volver = () => (router.canGoBack() ? router.back() : router.replace('/mas'
 const TEMAS = [
   { valor: 'claro', titulo: 'Claro' },
   { valor: 'oscuro', titulo: 'Oscuro' },
-  { valor: 'sistema', titulo: 'Sistema' },
 ] as const;
 
 // "Ajustes" (diseño Ajustes). La voz, la velocidad, citar documentos y los

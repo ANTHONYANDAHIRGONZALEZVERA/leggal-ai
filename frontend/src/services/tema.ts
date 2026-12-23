@@ -1,26 +1,22 @@
 import { useSyncExternalStore } from 'react';
-import { Appearance, useColorScheme } from 'react-native';
+import { Appearance } from 'react-native';
 
 import { type ModoTema } from '@/theme';
 
-import { type PreferenciaTema, usePreferencias } from './preferencias';
+import { usePreferencias } from './preferencias';
 
 /** Lo que se le dice al sistema: así el teclado, los avisos y las hojas nativas también cambian. */
-const AL_SISTEMA = { claro: 'light', oscuro: 'dark', sistema: 'unspecified' } as const;
+const AL_SISTEMA = { claro: 'light', oscuro: 'dark' } as const;
 
-/**
- * Cambia el tema desde Ajustes. Primero se avisa al sistema y después se
- * guarda: si fuera al revés, al pasar de "Oscuro" a "Sistema" el celular
- * seguiría diciendo "oscuro" un instante y las pantallas se armarían dos veces.
- */
-export function elegirTema(tema: PreferenciaTema) {
+/** Cambia el tema desde Ajustes. Primero se avisa al sistema y después se guarda. */
+export function elegirTema(tema: ModoTema) {
   Appearance.setColorScheme(AL_SISTEMA[tema]);
   usePreferencias.getState().cambiarTema(tema);
 }
 
 /** Al abrir la app: el sistema se entera del tema guardado. */
 export function avisarTemaAlSistema() {
-  Appearance.setColorScheme(AL_SISTEMA[usePreferencias.getState().tema]);
+  Appearance.setColorScheme(AL_SISTEMA[temaGuardado(usePreferencias.getState().tema)]);
 }
 
 /** Ya se leyeron las preferencias guardadas (el tema hace falta antes de dibujar nada). */
@@ -31,15 +27,10 @@ export function usePreferenciasLeidas() {
   );
 }
 
-/** Calcula el tema a partir de lo elegido y de cómo está el celular. */
-export function modoDeTema(tema: PreferenciaTema, celular: string | null | undefined): ModoTema {
-  if (tema !== 'sistema') return tema;
-  return celular === 'dark' ? 'oscuro' : 'claro';
-}
+/** Solo hay Claro y Oscuro. Cualquier otro valor guardado (de una versión anterior) es Claro. */
+export const temaGuardado = (tema: unknown): ModoTema => (tema === 'oscuro' ? 'oscuro' : 'claro');
 
-/** El tema que se ve ahora: lo elegido en Ajustes o, con "Sistema", el del celular. */
+/** El tema elegido en Ajustes (Claro por defecto, aunque el celular esté en oscuro). */
 export function useModoTema(): ModoTema {
-  const tema = usePreferencias((p) => p.tema);
-  const celular = useColorScheme();
-  return modoDeTema(tema, celular);
+  return temaGuardado(usePreferencias((p) => p.tema));
 }

@@ -154,7 +154,7 @@ describe('Ajustes', () => {
     jest.mocked(useReducedMotion).mockReturnValue(false);
   });
 
-  test('el tema empieza en Claro; Oscuro y Sistema se guardan en el teléfono y avisan al sistema', async () => {
+  test('el tema empieza en Claro; solo hay Claro y Oscuro, se guarda en el teléfono y avisa al sistema', async () => {
     const sistema = jest.spyOn(Appearance, 'setColorScheme');
     const user = userEvent.setup();
     await renderizar(<Ajustes />);
@@ -165,9 +165,11 @@ describe('Ajustes', () => {
     expect(usePreferencias.getState().tema).toBe('oscuro');
     expect(sistema).toHaveBeenLastCalledWith('dark');
 
-    await user.press(screen.getByRole('radio', { name: 'Sistema' }));
-    expect(usePreferencias.getState().tema).toBe('sistema');
-    expect(sistema).toHaveBeenLastCalledWith('unspecified');
+    expect(screen.queryByRole('radio', { name: 'Sistema' })).toBeNull();
+
+    await user.press(screen.getByRole('radio', { name: 'Claro' }));
+    expect(usePreferencias.getState().tema).toBe('claro');
+    expect(sistema).toHaveBeenLastCalledWith('light');
     // No viaja al servidor.
     expect(await consultarAjustes()).not.toHaveProperty('tema');
   });

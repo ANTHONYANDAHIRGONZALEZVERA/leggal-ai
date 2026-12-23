@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { join, relative } from 'path';
 import ts from 'typescript';
 
-import { modoDeTema } from '@/services/tema';
+import { temaGuardado } from '@/services/tema';
 
 import { aplicarTema, colors, destacado, gradients, temaActual, type } from '..';
 
@@ -38,12 +38,11 @@ describe('Tema claro y oscuro', () => {
     expect(claves(colors)).toEqual(claro);
   });
 
-  test('"Sistema" sigue al celular; Claro y Oscuro no', () => {
-    expect(modoDeTema('sistema', 'dark')).toBe('oscuro');
-    expect(modoDeTema('sistema', 'light')).toBe('claro');
-    expect(modoDeTema('sistema', null)).toBe('claro');
-    expect(modoDeTema('claro', 'dark')).toBe('claro');
-    expect(modoDeTema('oscuro', 'light')).toBe('oscuro');
+  test('solo hay Claro y Oscuro: lo guardado por una versión anterior ("sistema") queda en Claro', () => {
+    expect(temaGuardado('oscuro')).toBe('oscuro');
+    expect(temaGuardado('claro')).toBe('claro');
+    expect(temaGuardado('sistema')).toBe('claro');
+    expect(temaGuardado(undefined)).toBe('claro');
   });
 });
 

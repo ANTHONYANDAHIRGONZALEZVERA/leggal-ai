@@ -73,6 +73,7 @@ Solo para desarrollo (`devDependencies`, no van dentro de la app):
 | 2026-12-23 | expo-localization | 58.0.5 | Saber el idioma del celular para abrir la app en ese idioma la primera vez. Es de Expo y funciona en Expo Go | Tony |
 | 2026-12-23 | @lingui/cli (desarrollo) | 6.13.0 | Junta todos los textos de la app en un archivo para traducirlos al inglés (`lingui extract`). Solo en la computadora; su dependencia `@parcel/watcher` no corre su script de instalación (solo sirve para el modo "watch", que no usamos) | Tony |
 | 2026-12-23 | @lingui/babel-plugin-lingui-macro (desarrollo) | 6.13.0 | Permite escribir los textos en español tal cual (`` t`Guardar` ``) sin inventar claves | Tony |
+| 2026-12-23 | expo-navigation-bar | 58.0.4 | Poner claros los íconos de la barra de botones de Android (atrás, inicio) en el tema oscuro. Es de Expo y funciona en Expo Go | Tony |
 
 Quitados en F04 (solo los usaba el ejemplo de la plantilla): expo-device, expo-glass-effect, expo-web-browser.
 

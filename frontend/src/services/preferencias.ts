@@ -1,10 +1,12 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { ModoTema } from '@/theme';
+
 import { almacenSeguro } from './almacen-seguro';
 
-/** Tema de Ajustes. "sistema" sigue al celular (claro u oscuro). */
-export type PreferenciaTema = 'claro' | 'oscuro' | 'sistema';
+/** Tema de Ajustes: solo Claro u Oscuro (no sigue al celular). */
+export type PreferenciaTema = ModoTema;
 
 type EstadoPreferencias = {
   tema: PreferenciaTema;
