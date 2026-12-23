@@ -898,7 +898,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Prueba | Qué asegura |
 |---|---|
 | Tus casos | Lista los de la empresa; busca por "N.º 0138"; filtra Cerrados; abre el detalle |
-| Ordenar | "Plazo más cercano" pone primero el que vence antes (el plazo sale de la agenda) |
+| Ordenar | "Plazo más cercano" pone primero el que vence antes (el plazo sale de la agenda); al reabrir, la hoja dice "Ordenar casos" y marca con ✓ el orden puesto |
 | Nuevo caso y permisos | El botón abre el formulario; con solo "Ver" casos no aparece y el servidor responde 403 |
 | Aislamiento | El espacio personal no ve los casos de ACCONS; su lista vacía muestra "Aún no tienes casos" y "Crear primer caso" |
 | Filtros sin casos | Ilustración, "Ningún caso coincide", dice qué filtro lo dejó vacío y "Quitar filtros" limpia búsqueda y estado |
@@ -918,7 +918,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Reglas de cliente | Cédula o RUC según el tipo; correo y teléfono opcionales; contacto solo en empresa |
 | WhatsApp y letras | Número con 593; grupos por letra sin tilde |
 
-### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (18)
+### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (19)
 | Prueba | Qué asegura |
 |---|---|
 | Tus documentos | Lista, filtra Pendientes, busca "contrato", cambia a Cuadrícula y abre el detalle |
@@ -933,12 +933,13 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Preguntar | Abre el chat con el documento |
 | Tu agenda | Lo de hoy, el aviso de vencidos y "Ver" |
 | Otro día | Muestra lo de ese día por hora, también en la semana siguiente |
-| Día libre | Un día sin nada muestra la ilustración del calendario, "Día libre" y cómo agendar |
+| Día libre | Un día sin nada muestra la ilustración del calendario, "Día libre" y cómo agendar; dos semanas adelante dice "En 2 semanas" y sigue en el mismo día de la semana |
+| Ir y volver de semana | Las flechas conservan el día elegido (ida y vuelta queda en el mismo); dice "Esta semana", "Próxima semana" o "Semana pasada"; "Hoy" aparece fuera de hoy y regresa |
 | Completar | Marca un paso, la completa y el caso pasa a su siguiente plazo |
 | Nueva actividad | Revisa el título y guarda con caso, fecha y recordatorios |
 | Servidor (actividades) | Mismas reglas (400 VALIDACION) |
 | Reglas de documentos | Tipo por MIME o extensión, tamaño legible, filtro |
-| Reglas de agenda | Semana de lunes a domingo, mes de la semana, vencidos y `porDia` (agrupa una vez, por hora y por día local) |
+| Reglas de agenda | Semana de lunes a domingo, rango ("28 dic – 3 ene 2027" al cruzar de año), semana relativa, mover semanas sin perder el día, vencidos y `porDia` (agrupa una vez, por hora y por día local) |
 
 ### Búsqueda: `src/features/busqueda/__tests__/busqueda-test.tsx` (10)
 | Prueba | Qué asegura |
@@ -949,7 +950,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Recientes (reglas) | Sin repetir, lo último primero, máximo 5 y se borran al terminar la sesión, aunque se venza o la revoquen |
 | Preguntar a la IA | Lleva la búsqueda al chat |
 | Sin resultados | Lo dice |
-| 1 letra | No pide nada al servidor |
+| Pista y 1 letra | Recién abierta explica qué se puede buscar; con 1 letra no pide nada y dice "Escribe al menos 2 letras" |
 | Espera al escribir | Una sola petición por palabra (300 ms) |
 | Servidor (búsqueda) | Menos de 2 letras es 400; solo busca en lo que su rol puede ver |
 | Resaltar | Sin importar tildes ni mayúsculas |
@@ -1297,6 +1298,12 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 - 23 dic 2026 (modal sobre Inicio y respuesta del chat): ignorar `PausaDeFondo`
   en `useEnPausa` y quitar la mayúscula inicial de la respuesta simulada.
   Cada uno hizo fallar una prueba. Luego se restauró.
+
+- 23 dic 2026 (Agenda, Ordenar y Búsqueda): mover la semana desde el lunes en
+  vez del día elegido, quitar la marca del orden puesto y cambiar la pista de
+  Búsqueda. Cada uno hizo fallar su prueba. Luego se restauró. El brillo de
+  Inicio no se puede probar en Jest: se comprobó leyendo los píxeles de la
+  captura del emulador (sin saltos de color).
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la
