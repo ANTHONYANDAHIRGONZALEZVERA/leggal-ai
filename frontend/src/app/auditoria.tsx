@@ -13,7 +13,7 @@ import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { CLAVES, consultarMiembros, consultarRoles } from '@/features/administracion/api';
-import { ChipFiltro, EncabezadoAdmin } from '@/features/administracion/piezas';
+import { ChipFiltro, EncabezadoAdmin, FilaFiltros } from '@/features/administracion/piezas';
 import { hora } from '@/features/agenda/esquemas';
 import { CLAVES_AUDITORIA, consultarAuditoria } from '@/features/auditoria/api';
 import type { EventoAuditoria, FiltroAuditoria, PaginaAuditoria } from '@/features/auditoria/contrato';
@@ -113,15 +113,11 @@ export default function Auditoria() {
       <StatusBar style="dark" />
       <EncabezadoAdmin texto="Bitácora" destacado="de auditoría" respaldo="/administrar-empresa" />
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md, paddingVertical: 4 }}>
+      <FilaFiltros style={{ paddingVertical: 4 }}>
         {TIPOS_EVENTO.map((t) => (
           <ChipFiltro key={t.titulo} texto={t.titulo} elegido={accion === t.accion} onPress={() => setAccion(t.accion)} />
         ))}
-      </ScrollView>
+      </FilaFiltros>
       <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: spacing.md, paddingTop: 6 }}>
         <Selector icono="calendario" titulo="Fecha" valor={periodo.titulo} onPress={elegirPeriodo} />
         <Selector icono="personas" titulo="Persona" valor={persona?.nombre ?? 'Todas'} onPress={elegirPersona} />

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useDeferredValue, useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CampoBusqueda } from '@/components/campo-busqueda';
@@ -13,7 +13,7 @@ import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
 import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
-import { ChipFiltro } from '@/features/administracion/piezas';
+import { ChipFiltro, FilaFiltros } from '@/features/administracion/piezas';
 import { usePuedeEditar } from '@/features/administracion/use-puede';
 import { CLAVES_CASOS, consultarCasos } from '@/features/casos/api';
 import type { EstadoCaso } from '@/features/casos/contrato';
@@ -80,15 +80,11 @@ export default function Casos() {
         </Presionable>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
+      <FilaFiltros style={{ paddingTop: spacing.sm }}>
         {FILTROS_ESTADO.map((f) => (
           <ChipFiltro key={f.titulo} texto={f.titulo} elegido={estado === f.estado} onPress={() => setEstado(f.estado)} />
         ))}
-      </ScrollView>
+      </FilaFiltros>
 
       <FlatList
         data={casos.data ? lista : []}

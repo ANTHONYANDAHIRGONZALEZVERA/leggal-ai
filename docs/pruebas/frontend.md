@@ -1049,6 +1049,11 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 | Si Skia falla | No hay esfera, la pantalla sigue y la próxima vez se reintenta |
 | En pausa | La respiración queda en `paused` |
 
+### Fila de filtros: `src/features/administracion/__tests__/fila-filtros-test.tsx` (1)
+| Prueba | Qué asegura |
+|---|---|
+| No se encoge | `flexGrow: 0` y `flexShrink: 0`: los filtros no salen cortados por abajo cuando la lista de abajo ocupa todo el alto |
+
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
 | Prueba | Qué asegura |
@@ -1284,6 +1289,9 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 - 22 dic 2026 (esfera como imagen): pintar cada vez sin la memoria de
   imágenes, dejar escapar el error de Skia y no pausar nunca la respiración.
   Cada uno hizo fallar una prueba. Luego se restauró.
+
+- 23 dic 2026 (fila de filtros): quitar `flexShrink: 0` hizo fallar su prueba.
+  Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

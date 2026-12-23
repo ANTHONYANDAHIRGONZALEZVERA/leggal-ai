@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useDeferredValue, useState } from 'react';
-import { ScrollView, SectionList, View } from 'react-native';
+import { SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '@/components/boton';
 import { CampoBusqueda } from '@/components/campo-busqueda';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
-import { ChipFiltro, EncabezadoAdmin } from '@/features/administracion/piezas';
+import { ChipFiltro, EncabezadoAdmin, FilaFiltros } from '@/features/administracion/piezas';
 import type { ConversacionResumen, TipoConversacion } from '@/features/asistente/contrato';
 import { agruparHistorial, cuando, FILTROS_HISTORIAL, TIPOS_CONVERSACION } from '@/features/asistente/historial';
 import { resumir, useConversaciones } from '@/features/asistente/historial-local';
@@ -35,15 +35,11 @@ export default function HistorialChats() {
         placeholder="Buscar en el historial"
         accessibilityLabel="Buscar en el historial"
       />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
+      <FilaFiltros style={{ paddingTop: spacing.sm }}>
         {FILTROS_HISTORIAL.map((f) => (
           <ChipFiltro key={f.titulo} texto={f.titulo} elegido={tipo === f.tipo} onPress={() => setTipo(f.tipo)} />
         ))}
-      </ScrollView>
+      </FilaFiltros>
 
       <SectionList
         sections={grupos}

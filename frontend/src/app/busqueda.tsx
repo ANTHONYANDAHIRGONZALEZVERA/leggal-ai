@@ -9,7 +9,7 @@ import { BotonVolver } from '@/components/boton-volver';
 import { Icono, type NombreIcono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
-import { ChipFiltro, Seccion } from '@/features/administracion/piezas';
+import { ChipFiltro, FilaFiltros, Seccion } from '@/features/administracion/piezas';
 import { buscar, claveBusqueda } from '@/features/busqueda/api';
 import { MINIMO_BUSQUEDA, type GrupoBusqueda, type ResultadoBusqueda } from '@/features/busqueda/contrato';
 import { resaltar } from '@/features/busqueda/resaltar';
@@ -126,16 +126,12 @@ export default function Busqueda() {
         </View>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
+      <FilaFiltros style={{ paddingTop: spacing.sm }}>
         <ChipFiltro texto="Todo" elegido={!grupo} onPress={() => setGrupo(null)} />
         {GRUPOS.map((g) => (
           <ChipFiltro key={g.clave} texto={g.titulo} elegido={grupo === g.clave} onPress={() => setGrupo(g.clave)} />
         ))}
-      </ScrollView>
+      </FilaFiltros>
 
       <ScrollView
         keyboardShouldPersistTaps="handled"

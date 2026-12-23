@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
 import { useDeferredValue, useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,7 +14,7 @@ import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
 import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
-import { ChipFiltro } from '@/features/administracion/piezas';
+import { ChipFiltro, FilaFiltros } from '@/features/administracion/piezas';
 import { usePuedeEditar } from '@/features/administracion/use-puede';
 import { CLAVES_CASOS, consultarCasos } from '@/features/casos/api';
 import { BotonFlotante } from '@/features/casos/piezas';
@@ -81,15 +81,11 @@ export default function Docs() {
         </View>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
+      <FilaFiltros style={{ paddingTop: spacing.sm }}>
         {FILTROS_DOCUMENTO.map((f) => (
           <ChipFiltro key={f.titulo} texto={f.titulo} elegido={estado === f.estado} onPress={() => setEstado(f.estado)} />
         ))}
-      </ScrollView>
+      </FilaFiltros>
 
       <FlatList
         // Cambiar de columnas pide montar otra lista.

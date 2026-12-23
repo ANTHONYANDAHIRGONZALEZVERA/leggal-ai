@@ -15,7 +15,7 @@ import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { CLAVES, consultarRoles, guardarPermisos } from '@/features/administracion/api';
 import { MODULOS, nivelesPermitidos, type Nivel, type Permisos } from '@/features/administracion/catalogo';
 import type { RolConPermisos } from '@/features/administracion/contrato';
-import { ChipFiltro, EncabezadoAdmin, GrupoFilas, SEPARADOR_FILA } from '@/features/administracion/piezas';
+import { ChipFiltro, EncabezadoAdmin, FilaFiltros, GrupoFilas, SEPARADOR_FILA } from '@/features/administracion/piezas';
 import { avisarFallo } from '@/features/administracion/use-acciones';
 import { avisar } from '@/services/avisos';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
@@ -96,11 +96,11 @@ export default function PermisosPorRol() {
       <StatusBar style="dark" />
       <EncabezadoAdmin texto="Permisos" destacado="por rol" respaldo="/administrar-empresa" />
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md }}>
+      <FilaFiltros>
         {(roles.data ?? []).map((r) => (
           <ChipFiltro key={r.clave} texto={r.nombre} elegido={r.clave === rolActivo} onPress={() => setRolActivo(r.clave)} />
         ))}
-      </ScrollView>
+      </FilaFiltros>
 
       <ScrollView contentContainerStyle={{ paddingBottom: spacing.md }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xs }}>

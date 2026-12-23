@@ -1,6 +1,6 @@
 import type { Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { View, type StyleProp, type ViewStyle } from 'react-native';
+import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { BotonVolver } from '@/components/boton-volver';
 import { Presionable } from '@/components/presionable';
@@ -106,6 +106,24 @@ export function ChipFiltro({ texto, elegido, onPress }: { texto: string; elegido
         {texto}
       </Texto>
     </Presionable>
+  );
+}
+
+/**
+ * Fila de filtros (ChipFiltro) que se desliza de lado. Una lista horizontal
+ * en React Native viene con `flexShrink: 1`: si la lista de abajo ocupa todo
+ * el alto, Android la encogía y los filtros salían cortados por abajo.
+ */
+export function FilaFiltros({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <ScrollView
+      testID="fila-filtros"
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={{ flexGrow: 0, flexShrink: 0 }}
+      contentContainerStyle={[{ gap: 6, paddingHorizontal: spacing.md }, style]}>
+      {children}
+    </ScrollView>
   );
 }
 

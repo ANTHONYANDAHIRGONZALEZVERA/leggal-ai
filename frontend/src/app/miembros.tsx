@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useDeferredValue, useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CampoBusqueda } from '@/components/campo-busqueda';
@@ -12,7 +12,7 @@ import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { CLAVES, consultarMiembros } from '@/features/administracion/api';
 import type { Miembro } from '@/features/administracion/contrato';
 import { contarMiembros, filtrarMiembros, FILTROS_ROL } from '@/features/administracion/miembros';
-import { AvatarMiembro, ChipFiltro, EncabezadoAdmin, EtiquetaRol, Seccion } from '@/features/administracion/piezas';
+import { AvatarMiembro, ChipFiltro, EncabezadoAdmin, EtiquetaRol, FilaFiltros, Seccion } from '@/features/administracion/piezas';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/administrar-empresa'));
@@ -43,15 +43,11 @@ export default function Miembros() {
         accessibilityLabel="Buscar miembro"
       />
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
+      <FilaFiltros style={{ paddingTop: spacing.sm }}>
         {FILTROS_ROL.map((f) => (
           <ChipFiltro key={f.titulo} texto={f.titulo} elegido={rol === f.clave} onPress={() => setRol(f.clave)} />
         ))}
-      </ScrollView>
+      </FilaFiltros>
 
       <Seccion>{miembros.data ? contarMiembros(lista.length) : 'Cargando…'}</Seccion>
       <FlatList
