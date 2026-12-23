@@ -652,7 +652,7 @@ pruebas `jest.setup.ts` hace que se dibujen enseguida.
 | Ya entró | Lo dibuja y le pasa la opacidad de aparición, para el fundido dentro del Canvas |
 | Sin vista con opacidad | No envuelve el Canvas en una vista con opacidad: en Android un Canvas creado dentro de una vista invisible a veces no se dibujaba (esferas y ondas en blanco) |
 
-### Pausa fuera de foco: `src/components/__tests__/use-en-pausa-test.tsx` (3)
+### Pausa fuera de foco: `src/components/__tests__/use-en-pausa-test.tsx` (4)
 En un Stack las pantallas de atrás siguen montadas (en el 5/5 siguen vivas la
 1/5 a la 4/5). Esferas, ondas, anillo, aro del avatar, líneas del 3/5 y ondas
 de Solicitud se quedan quietas cuando su pantalla no está al frente. En el
@@ -662,6 +662,7 @@ resto de pruebas `jest.setup.ts` las toma como pantalla al frente.
 | Al frente | Se anima |
 | Detrás de otra pantalla | Queda quieta |
 | Pausa pedida | Quien la usa (Inicio al cambiar de pestaña) la puede pausar igual |
+| Tapada por un modal | Con `PausaDeFondo` activo (Inicio con el permiso del micrófono abierto) queda quieta aunque su pantalla siga al frente |
 
 ### Transiciones: `src/components/__tests__/transiciones-test.tsx` (2)
 | Prueba | Qué asegura |
@@ -1292,6 +1293,10 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 
 - 23 dic 2026 (fila de filtros): quitar `flexShrink: 0` hizo fallar su prueba.
   Luego se restauró.
+
+- 23 dic 2026 (modal sobre Inicio y respuesta del chat): ignorar `PausaDeFondo`
+  en `useEnPausa` y quitar la mayúscula inicial de la respuesta simulada.
+  Cada uno hizo fallar una prueba. Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la
