@@ -141,6 +141,12 @@ const esquemaEntorno = z.object({
   // todos sus miembros). Cuidan la cuota del proveedor y el gasto.
   IA_LIMITE_USUARIO_POR_MINUTO: z.coerce.number().int().positive().default(10),
   IA_LIMITE_EMPRESA_POR_MINUTO: z.coerce.number().int().positive().default(60),
+
+  // Tareas programadas (src/tareas, docs/api/tareas.md): revisión del índice
+  // del RAG a las 03:00 y limpieza de sesiones y códigos vencidos a las 04:00
+  // (hora de Ecuador). Sin valor: encendidas solo en producción, para que las
+  // pruebas y el desarrollo no borren nada sin que nadie lo pida.
+  CRON_HABILITADO: z.stringbool().optional(),
 });
 
 export type Entorno = z.infer<typeof esquemaEntorno>;
@@ -164,6 +170,10 @@ export const transporteNotificaciones = (
 /** true si la IA responde con el proveedor simulado (sin red ni cuota). */
 export const iaSimulada = (entorno: Entorno): boolean =>
   entorno.IA_MOCK || !entorno.IA_API_KEY;
+
+/** true si las tareas programadas corren (ver CRON_HABILITADO). */
+export const cronHabilitado = (entorno: Entorno): boolean =>
+  entorno.CRON_HABILITADO ?? entorno.NODE_ENV === 'production';
 
 /**
  * Reglas entre variables, que el esquema de cada una no puede ver. Se revisan

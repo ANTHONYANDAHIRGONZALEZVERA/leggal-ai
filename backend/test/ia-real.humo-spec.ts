@@ -1,6 +1,6 @@
 import { type Entorno, ENTORNO } from './../src/config/entorno';
 import { PROVEEDOR_IA } from './../src/ia/proveedor-ia';
-import { ProveedorOpenAiCompatible } from './../src/ia/proveedores';
+import { crearProveedorIa } from './../src/ia/ia.module';
 import { AyudasEmpresa, type Empresa } from './ayudas-empresa';
 
 // Prueba de humo con el proveedor REAL (gasta cuota y necesita red): npm run
@@ -23,12 +23,9 @@ describe('IA real: prueba de humo', () => {
         inject: [ENTORNO],
         factory: (entorno: Entorno) => {
           modelo = entorno.IA_MODELO;
-          return new ProveedorOpenAiCompatible({
-            apiKey: entorno.IA_API_KEY!,
-            baseUrl: entorno.IA_BASE_URL,
-            modelo: entorno.IA_MODELO,
-            tiempoMaximoMs: entorno.IA_TIEMPO_MAXIMO_MS,
-          });
+          // El mismo proveedor que elige la app (Gemini nativo con la URL de
+          // Google), sin el IA_MOCK que imponen las pruebas.
+          return crearProveedorIa({ ...entorno, IA_MOCK: false });
         },
       }),
     );
@@ -55,6 +52,21 @@ describe('IA real: prueba de humo', () => {
     console.log(
       `consumos_ia: proveedor=${filas[0].proveedor} modelo=${filas[0].modelo} entrada=${filas[0].tokensEntrada} salida=${filas[0].tokensSalida} ${filas[0].duracionMs} ms`,
     );
+  }, 120_000);
+
+  it('buscarActualizado: Gemini busca en Google y devuelve fuentes web', async () => {
+    const { body, status } = await a
+      .con(a.http().post('/ia/consultar'), empresa.admin.tokenAcceso)
+      .send({
+        consulta: '¿Cuál es la remuneración básica unificada vigente en Ecuador? Responde en una línea.',
+        buscarActualizado: true,
+      });
+    if (status !== 200) throw new Error(`HTTP ${status}: ${JSON.stringify(body)}`);
+    console.log(`Respuesta web (${body.tokensUsados} tokens):\n${String(body.respuesta).slice(0, 400)}`);
+    console.log(`Fuentes: ${JSON.stringify(body.fuentes)}`);
+    expect(body.modo).toBe('busqueda_actualizada');
+    expect(body.fuentes.length).toBeGreaterThan(0);
+    expect(body.fuentes[0]).toMatchObject({ origen: 'web' });
   }, 120_000);
 
   it('analizar-documento: el modelo devuelve el JSON del contrato', async () => {

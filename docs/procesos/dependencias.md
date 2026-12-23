@@ -86,6 +86,8 @@ Quitados en F04 (solo los usaba el ejemplo de la plantilla): expo-device, expo-g
 | 2026-11-08 | reflect-metadata | 0.2.2 | Metadatos de decoradores; lo exige NestJS | Tony |
 | 2026-11-08 | rxjs | 7.8.2 | Flujos reactivos; lo exige NestJS (interceptores y guards) | Tony |
 | 2026-11-20 | zod | 4.6.7 | Validar el cuerpo de las peticiones y las variables de entorno; misma versión que el frontend (B05 infraestructura) | Joel |
+| 2026-12-16 | @nestjs/schedule | 12.0.4 | Tareas programadas con zona horaria (limpieza de sesiones y códigos vencidos, revisión del índice del RAG). Trae `cron` 4.4.0 | Joel |
+| 2026-12-16 | btree_gin (extensión de PostgreSQL) | 1.3 | Índice GIN de búsqueda del RAG que empieza por `tenant_id`. Viene con PostgreSQL 16 (imagen pgvector); la crea la migración `rag_busqueda_grafo` | Joel |
 
 Solo para desarrollo (`devDependencies`, no van al servidor en producción):
 | Fecha | Paquete | Versión | Para qué | Quién |
