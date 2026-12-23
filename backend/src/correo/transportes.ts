@@ -61,8 +61,12 @@ export interface OpcionesSmtp {
   remitente: string;
 }
 
-/** Cuánto se espera al servidor SMTP en cada paso (conectar, saludo, envío). */
-const ESPERA_SMTP_MS = 10_000;
+/**
+ * Tope del envío SMTP completo. Las esperas de Nodemailer son por paso
+ * (conectar, saludo, cada comando): un servidor que tarda 8 s en cada uno
+ * pasaría de 40 s, y register y reenviar esperan el envío. Igual que Resend.
+ */
+export const ESPERA_SMTP_MS = 10_000;
 
 /**
  * Cualquier servidor SMTP, con Nodemailer. Con Brevo: smtp-relay.brevo.com:587.
@@ -88,18 +92,31 @@ export class TransporteSmtp implements Transporte {
   }
 
   async enviar(mensaje: Mensaje): Promise<void> {
+    const envio = this.cliente.sendMail({
+      from: this.opciones.remitente,
+      to: mensaje.para,
+      subject: mensaje.asunto,
+      html: mensaje.html,
+      text: mensaje.texto,
+    });
+    // Si gana el tope, el envío sigue y puede fallar después: sin esto, ese
+    // rechazo quedaría sin atender.
+    envio.catch(() => undefined);
+    let temporizador: NodeJS.Timeout | undefined;
+    const tope = new Promise<never>((_, rechazar) => {
+      temporizador = setTimeout(
+        () => rechazar(Object.assign(new Error(), { code: 'ETIMEDOUT' })),
+        ESPERA_SMTP_MS,
+      );
+    });
     try {
-      await this.cliente.sendMail({
-        from: this.opciones.remitente,
-        to: mensaje.para,
-        subject: mensaje.asunto,
-        html: mensaje.html,
-        text: mensaje.texto,
-      });
+      await Promise.race([envio, tope]);
     } catch (error) {
       // Solo el código: la respuesta del servidor puede repetir el correo
       // de la persona (por ejemplo, "550 <ana@x.ec> rechazado").
       throw new Error(`SMTP falló: ${codigoSmtp(error)}`);
+    } finally {
+      clearTimeout(temporizador);
     }
   }
 }
