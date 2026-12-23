@@ -84,7 +84,7 @@ const esquemaEntorno = z.object({
     .string()
     .trim()
     .min(3)
-    .default('Leggal AI <no-responder@leggal.ai>'),
+    .default('Leggal AI <no-reply@leggalia.lat>'),
 
   // Dónde se guardan los archivos subidos (foto de perfil):
   //   local   → en ARCHIVOS_CARPETA, servidos por GET /archivos/... Para

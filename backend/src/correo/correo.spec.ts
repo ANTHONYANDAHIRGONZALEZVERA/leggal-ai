@@ -326,7 +326,7 @@ describe('Entorno del correo (B29)', () => {
 
   it('remitente por defecto', () => {
     expect(validarEntorno(BASE).CORREO_REMITENTE).toBe(
-      'Leggal AI <no-responder@leggal.ai>',
+      'Leggal AI <no-reply@leggalia.lat>',
     );
   });
 });
