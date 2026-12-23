@@ -257,9 +257,11 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
       <HojaOpciones
         visible={eligiendoCaso}
         onCerrar={() => setEligiendoCaso(false)}
+        titulo="Caso"
         opciones={[
           ...(casos.data ?? []).map((c) => ({
             titulo: `N.º ${c.numero} · ${c.titulo}`,
+            elegida: c.id === casoId,
             onPress: () => {
               setValue('casoId', c.id, { shouldDirty: true });
               setEligiendoCaso(false);
@@ -267,6 +269,7 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
           })),
           {
             titulo: 'Sin caso',
+            elegida: casoId === null,
             onPress: () => {
               setValue('casoId', null, { shouldDirty: true });
               setEligiendoCaso(false);

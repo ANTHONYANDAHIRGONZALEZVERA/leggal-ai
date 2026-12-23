@@ -254,9 +254,11 @@ function Contenido({ documento }: { documento: Documento }) {
       <HojaOpciones
         visible={eligiendoCaso}
         onCerrar={() => setEligiendoCaso(false)}
+        titulo="Caso"
         opciones={[
           ...(casos.data ?? []).map((c) => ({
             titulo: `N.º ${c.numero} · ${c.titulo}`,
+            elegida: c.id === casoId,
             onPress: () => {
               setCasoId(c.id);
               setEligiendoCaso(false);
@@ -264,6 +266,7 @@ function Contenido({ documento }: { documento: Documento }) {
           })),
           {
             titulo: 'Sin caso',
+            elegida: casoId === null,
             onPress: () => {
               setCasoId(null);
               setEligiendoCaso(false);

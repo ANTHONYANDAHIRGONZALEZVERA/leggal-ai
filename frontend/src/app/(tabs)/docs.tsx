@@ -129,6 +129,7 @@ export default function Docs() {
       <HojaOpciones
         visible={!!subir.archivoSinCaso}
         onCerrar={subir.cancelar}
+        titulo="¿A qué caso va?"
         opciones={[
           ...(casos.data ?? []).map((c) => ({ titulo: `N.º ${c.numero} · ${c.titulo}`, onPress: () => subir.elegirCaso(c.id) })),
           { titulo: 'Sin caso', onPress: () => subir.elegirCaso(null) },

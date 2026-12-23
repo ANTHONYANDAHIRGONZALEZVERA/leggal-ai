@@ -291,12 +291,14 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
       <HojaOpciones
         visible={eligiendoCliente}
         onCerrar={() => setEligiendoCliente(false)}
+        titulo="Cliente"
         opciones={[
           ...(clientes.data ?? [])
             .slice()
             .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
             .map((c) => ({
               titulo: c.nombre,
+              elegida: c.id === clienteId,
               onPress: () => {
                 setValue('clienteId', c.id, { shouldDirty: true, shouldValidate: true });
                 setEligiendoCliente(false);
@@ -304,6 +306,7 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
             })),
           {
             titulo: 'Sin cliente',
+            elegida: clienteId === null,
             onPress: () => {
               setValue('clienteId', null, { shouldDirty: true });
               setEligiendoCliente(false);

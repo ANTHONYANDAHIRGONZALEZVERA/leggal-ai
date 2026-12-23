@@ -120,8 +120,10 @@ export default function Casos() {
       <HojaOpciones
         visible={ordenando}
         onCerrar={() => setOrdenando(false)}
+        titulo="Ordenar casos"
         opciones={ORDENES.map((o) => ({
           titulo: o.titulo,
+          elegida: o.valor === orden,
           onPress: () => {
             setOrden(o.valor);
             setOrdenando(false);

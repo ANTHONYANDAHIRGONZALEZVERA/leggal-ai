@@ -253,8 +253,10 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
       <HojaOpciones
         visible={eligiendoCargo}
         onCerrar={() => setEligiendoCargo(false)}
+        titulo="Cargo"
         opciones={ROLES.map((r) => ({
           titulo: r.titulo,
+          elegida: r.valor === rol,
           onPress: () => {
             setValue('rol', r.valor, { shouldDirty: true, shouldValidate: true });
             setEligiendoCargo(false);

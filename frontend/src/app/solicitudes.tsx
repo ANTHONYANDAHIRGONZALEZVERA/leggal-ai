@@ -104,8 +104,10 @@ export default function Solicitudes() {
       <HojaOpciones
         visible={eligiendoRol !== null}
         onCerrar={() => setEligiendoRol(null)}
+        titulo="Rol al aprobar"
         opciones={ROLES.map((r) => ({
           titulo: r.nombre,
+          elegida: eligiendoRol !== null && r.clave === rolDe(eligiendoRol).clave,
           onPress: () => {
             if (eligiendoRol) setRoles((antes) => ({ ...antes, [eligiendoRol.id]: r.clave }));
             setEligiendoRol(null);

@@ -144,10 +144,17 @@ jest.mock('@expo/ui', () => {
   return {
     Host: Contenedor,
     Column: Contenedor,
+    Row: Contenedor,
+    Text: ({ children }: { children?: string }) => createElement(Text, null, children),
     BottomSheet: ({ isPresented, children }: { isPresented: boolean; children?: unknown }) =>
       isPresented ? createElement(View, { testID: 'hoja' }, children) : null,
-    Button: ({ label, onPress }: { label: string; onPress?: () => void }) =>
-      createElement(Pressable, { accessibilityRole: 'button', onPress }, createElement(Text, null, label)),
+    // El nombre del botón es siempre `label`, aunque dibuje otro contenido (la marca ✓).
+    Button: ({ label, onPress, children }: { label: string; onPress?: () => void; children?: unknown }) =>
+      createElement(
+        Pressable,
+        { accessibilityRole: 'button', accessibilityLabel: label, onPress },
+        children ?? createElement(Text, null, label),
+      ),
   };
 });
 

@@ -86,6 +86,13 @@ describe('Tus casos', () => {
       'Caso 0131',
       'Caso 0119',
     ]);
+
+    // Al volver a abrir la hoja, dice qué ordena y marca el orden puesto.
+    await user.press(screen.getByRole('button', { name: 'Ordenar: Plazo más cercano' }));
+    const hoja = within(screen.getByTestId('hoja'));
+    expect(hoja.getByText('ORDENAR CASOS')).toBeOnTheScreen();
+    expect(within(hoja.getByRole('button', { name: 'Plazo más cercano' })).getByText('✓')).toBeOnTheScreen();
+    expect(within(hoja.getByRole('button', { name: 'Más recientes' })).queryByText('✓')).not.toBeOnTheScreen();
   });
 
   test('"Nuevo caso" abre el formulario; quien solo puede ver no lo tiene y el servidor tampoco lo deja', async () => {

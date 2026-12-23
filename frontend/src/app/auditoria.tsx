@@ -80,7 +80,11 @@ export default function Auditoria() {
   };
   const elegirPeriodo = () =>
     setOpciones(
-      PERIODOS.map(({ titulo, dias: n }) => ({ titulo, onPress: elegir(() => setPeriodo({ titulo, desde: desdeDe(n) })) })),
+      PERIODOS.map(({ titulo, dias: n }) => ({
+        titulo,
+        elegida: titulo === periodo.titulo,
+        onPress: elegir(() => setPeriodo({ titulo, desde: desdeDe(n) })),
+      })),
     );
   // Las personas salen de lo que ya se cargó en esta empresa, con o sin filtros:
   // "Miembros" no sirve, porque da el id de la membresía y no el de la persona.
@@ -89,8 +93,12 @@ export default function Auditoria() {
     for (const [, datos] of cliente.getQueriesData<Paginas>({ queryKey: CLAVES_AUDITORIA.todas }))
       for (const pagina of datos?.pages ?? []) for (const { actor } of pagina.eventos) if (actor) vistas.set(actor.id, actor);
     setOpciones([
-      { titulo: 'Todas las personas', onPress: elegir(() => setPersona(null)) },
-      ...[...vistas.values()].slice(0, MAXIMO_PERSONAS).map((p) => ({ titulo: p.nombre, onPress: elegir(() => setPersona(p)) })),
+      { titulo: 'Todas las personas', elegida: persona === null, onPress: elegir(() => setPersona(null)) },
+      ...[...vistas.values()].slice(0, MAXIMO_PERSONAS).map((p) => ({
+        titulo: p.nombre,
+        elegida: p.id === persona?.id,
+        onPress: elegir(() => setPersona(p)),
+      })),
     ]);
   };
   // Al deslizar hacia abajo se pide solo la primera página, no todas las que ya se leyeron.
