@@ -138,16 +138,27 @@ export default function Busqueda() {
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: spacing.xl }}>
         {!activa ? (
-          recientes.length > 0 && (
-            <>
-              <Seccion>Recientes</Seccion>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: spacing.md }}>
-                {recientes.map((r) => (
-                  <ChipFiltro key={r} texto={r} elegido={false} onPress={() => setTexto(r)} />
-                ))}
-              </View>
-            </>
-          )
+          <>
+            {recientes.length > 0 && (
+              <>
+                <Seccion>Recientes</Seccion>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: spacing.md }}>
+                  {recientes.map((r) => (
+                    <ChipFiltro key={r} texto={r} elegido={false} onPress={() => setTexto(r)} />
+                  ))}
+                </View>
+              </>
+            )}
+            {/* Sin esto, al abrir la búsqueda la pantalla queda en blanco y no se sabe qué buscar. */}
+            <View style={{ flexDirection: 'row', gap: 10, padding: spacing.md, paddingTop: spacing.lg }}>
+              <Icono nombre="lupa" tamano={16} color={colors.textoSecundario} />
+              <Texto variante="nota" style={{ flex: 1 }}>
+                {texto.trim().length > 0 && texto.trim().length < MINIMO_BUSQUEDA
+                  ? `Escribe al menos ${MINIMO_BUSQUEDA} letras para buscar.`
+                  : 'Busca por número de proceso, nombre del cliente o título de un documento o actividad.'}
+              </Texto>
+            </View>
+          </>
         ) : (
           <>
             <Presionable

@@ -55,8 +55,7 @@ export default function Inicio() {
       style={{
         flex: 1,
         backgroundColor: colors.fondo,
-        backgroundImage:
-          'radial-gradient(90% 50% at 85% 0%, #E6DEFF 0%, rgba(230,222,255,0) 70%), radial-gradient(70% 40% at 0% 60%, #DDF3F7 0%, rgba(221,243,247,0) 70%)',
+        backgroundImage: 'radial-gradient(90% 50% at 85% 0%, #E6DEFF 0%, rgba(230,222,255,0) 70%)',
       }}>
       <StatusBar style="dark" />
       {/* Con el permiso del micrófono abierto, esferas, ondas y sugerencias se
@@ -74,7 +73,7 @@ export default function Inicio() {
               transitionTimingFunction: motion.curvaSalida,
             }),
           }}>
-          <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: top + 10, paddingBottom: 16 }}>
+          <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: top + 10 }}>
             <EncabezadoInicio espacio={espacio} cargando={cargando} iniciales={iniciales(nombre)} onProximamente={avisar} />
 
             {/* Escena decorativa: esfera grande, anillo, esfera chica y ondas. */}
@@ -141,8 +140,20 @@ export default function Inicio() {
               <SugerenciasAsistente />
             </Aparecer>
 
-            <View style={{ flex: 1, minHeight: 16 }} />
-            <CajaPregunta onPreguntar={() => router.push('/chat')} onMicrofono={() => void microfono.tocar()} />
+            {/* El brillo turquesa va aquí y no en el fondo de la pantalla: el
+                desvanecido de las esferas y los bordes de las sugerencias
+                terminan en color liso, y un brillo detrás dejaba una línea recta
+                donde acaban. Empieza transparente arriba, así no se corta. */}
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'flex-end',
+                paddingTop: 16,
+                paddingBottom: 16,
+                backgroundImage: 'radial-gradient(70% 100% at 0% 100%, #DDF3F7 0%, rgba(221,243,247,0) 70%)',
+              }}>
+              <CajaPregunta onPreguntar={() => router.push('/chat')} onMicrofono={() => void microfono.tocar()} />
+            </View>
           </ScrollView>
         </Animated.View>
       </PausaDeFondo>
