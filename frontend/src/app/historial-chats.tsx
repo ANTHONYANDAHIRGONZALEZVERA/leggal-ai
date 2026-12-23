@@ -27,7 +27,7 @@ export default function HistorialChats() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <EncabezadoAdmin texto="Tus" destacado="conversaciones" respaldo="/mas" />
       <CampoBusqueda
         valor={busqueda}
@@ -95,8 +95,8 @@ function FilaConversacion({ conversacion: c }: { conversacion: ConversacionResum
               borderRadius: 999,
               overflow: 'hidden',
               fontSize: 11,
-              backgroundColor: '#EFEBFF',
-              color: '#3B23C4',
+              backgroundColor: colors.tonos.violeta.fondo,
+              color: colors.tonos.violeta.fuerte,
               fontFamily: fontFamily.bold,
             }}>
             {e}

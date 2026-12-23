@@ -42,7 +42,7 @@ function Contenido({ actividad }: { actividad: Actividad }) {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, paddingBottom: spacing.sm }}>
         <BotonVolver respaldo="/agenda" />
         <View style={{ flex: 1 }} />
@@ -70,7 +70,7 @@ function Contenido({ actividad }: { actividad: Actividad }) {
                   fontSize: 11,
                   fontFamily: fontFamily.bold,
                   color: colors.exito,
-                  backgroundColor: '#DDF4F6',
+                  backgroundColor: colors.tonos.turquesa.fondo,
                 }}>
                 Completada
               </Texto>

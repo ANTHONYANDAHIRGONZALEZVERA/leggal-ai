@@ -28,7 +28,7 @@ export default function Ayuda() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -107,7 +107,7 @@ function FilaPregunta({
               borderRadius: 11,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: '#EFEBFF',
+              backgroundColor: colors.tonos.violeta.fondo,
             },
             { transform: [{ rotate: abierta ? '45deg' : '0deg' }] },
             !reducido && {
@@ -126,7 +126,7 @@ function FilaPregunta({
         <Texto
           variante="nota"
           selectable
-          style={{ paddingLeft: 46, paddingRight: 14, paddingBottom: 14, fontSize: 13, lineHeight: 19, color: '#4A4668' }}>
+          style={{ paddingLeft: 46, paddingRight: 14, paddingBottom: 14, fontSize: 13, lineHeight: 19, color: colors.textoSecundario }}>
           {pregunta.respuesta}
         </Texto>
       )}
@@ -146,7 +146,7 @@ function Contacto({ icono, titulo, onPress }: { icono: NombreIcono; titulo: stri
           borderRadius: 11,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#ECE7FF',
+          backgroundColor: colors.tonos.violeta.fondo,
         }}>
         <Icono nombre={icono} tamano={17} color={colors.acento} />
       </View>

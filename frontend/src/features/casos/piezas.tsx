@@ -85,8 +85,8 @@ export function TarjetaCaso({ caso, sinCliente }: { caso: CasoResumen; sinClient
       </View>
       {plazo && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Icono nombre="reloj" tamano={13} color="#B0287A" />
-          <Texto variante="nota" numberOfLines={1} style={{ flex: 1, color: '#B0287A', fontFamily: fontFamily.bold }}>
+          <Icono nombre="reloj" tamano={13} color={colors.tonos.rosa.color} />
+          <Texto variante="nota" numberOfLines={1} style={{ flex: 1, color: colors.tonos.rosa.color, fontFamily: fontFamily.bold }}>
             {plazo}
           </Texto>
         </View>

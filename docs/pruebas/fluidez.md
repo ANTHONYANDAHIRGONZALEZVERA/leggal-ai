@@ -20,6 +20,11 @@ pensando en celulares de gama baja. El método está en la skill
   pantallas de atrás siguen montadas. Esfera, Ondas y Anillo se quedan quietos
   solos cuando su pantalla no está al frente y siguen donde iban al volver.
 
+- **Tema claro y oscuro** (23 dic 2026): cambiar de tema vuelve a montar las
+  pantallas abiertas (una vez, al tocar Claro/Oscuro o al cambiar el celular
+  con "Sistema"); la navegación queda donde estaba. No agrega trabajo al usar
+  la app: los colores se leen igual que antes y no hay contexto que haga
+  redibujar en cada cambio.
 - **"Animaciones reducidas" de Ajustes** (1 dic 2026): todas las animaciones
   preguntan a `useMovimientoReducido()` (lo que pide el sistema **o** el ajuste
   de este teléfono), no a `useReducedMotion` de Reanimated. Con el ajuste

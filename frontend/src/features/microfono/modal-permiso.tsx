@@ -7,9 +7,9 @@ import type { useMicrofono } from './use-microfono';
 
 // Para qué se usa el micrófono, antes de pedir el permiso (diseño PermisoSistema).
 const PUNTOS_MICROFONO: PuntoPermiso[] = [
-  { icono: 'microfono', texto: 'Consultas por voz al asistente', fondo: '#ECE7FF', color: colors.acento },
-  { icono: 'documento', texto: 'Dictado de notas en cada caso', fondo: '#DDF4F6', color: colors.verdeAzuladoOscuro },
-  { icono: 'escudo', texto: 'Puedes desactivarlo en Ajustes', fondo: '#FFF1DC', color: '#A15C00' },
+  { icono: 'microfono', texto: 'Consultas por voz al asistente', get fondo() { return colors.tonos.violeta.fondo; }, get color() { return colors.acento; } },
+  { icono: 'documento', texto: 'Dictado de notas en cada caso', get fondo() { return colors.tonos.turquesa.fondo; }, get color() { return colors.verdeAzuladoOscuro; } },
+  { icono: 'escudo', texto: 'Puedes desactivarlo en Ajustes', get fondo() { return colors.tonos.ambar.fondo; }, get color() { return colors.tonos.ambar.color; } },
 ];
 
 /** La pantalla de permiso del micrófono, igual desde Inicio y desde el chat. */

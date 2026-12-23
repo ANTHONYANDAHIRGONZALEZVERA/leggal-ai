@@ -47,7 +47,7 @@ export default function IniciarSesion() {
 
   return (
     <PantallaConEsfera>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets

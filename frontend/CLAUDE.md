@@ -1,6 +1,13 @@
 # Frontend (Expo)
 - Expo Router, TypeScript, TanStack Query, Zustand.
 - Reutilizar componentes y tokens del tema; no duplicar estilos.
+- Tema claro y oscuro: nada de colores escritos a mano; usar `colors` y
+  `gradients` de `@/theme` (si falta uno, agregarlo a las DOS paletas en
+  `theme/colors.ts`). Leer `colors.x` al dibujar: en una constante del módulo
+  solo objetos (`colors.tonos.violeta`) o un `get`, si no queda el color de al
+  abrir la app. La prueba `theme/__tests__/tema-test.ts` lo revisa. Fondo con
+  letra blanca: `colors.inverso` o `colors.acentoFondo`, nunca `colors.texto`
+  ni `colors.acento` (en oscuro son claros).
 - Animaciones con Reanimated y Skia; respetar "reducir movimiento".
 - Pruebas: Jest + React Native Testing Library; flujos completos con Maestro.
 - Usar las skills de Expo (plugin expo@anthropic-plugin-directory) para estructura,

@@ -1,6 +1,6 @@
 import type { TextStyle } from 'react-native';
 
-import { colors } from './colors';
+import { colors, type Paleta } from './colors';
 
 // Nombres con los que se registran las fuentes en useFonts (ver fonts.ts).
 // Se usa una familia por peso: con archivos estáticos, fontWeight haría que
@@ -72,3 +72,30 @@ export const destacado = {
 } as const satisfies TextStyle;
 
 export const AUMENTO_DESTACADO = 6;
+
+// Qué color del tema lleva cada estilo de texto. Los estilos de arriba copian
+// el color al cargar la app; al cambiar de tema, `recolorearTipografia` los
+// pone al día (theme/tema.ts).
+type ColorDeTexto = Exclude<keyof Paleta, 'tonos' | 'splash'>;
+const COLOR_DE: Record<keyof typeof type, ColorDeTexto> = {
+  titulo: 'texto',
+  tituloPaso: 'texto',
+  tituloBarra: 'texto',
+  marca: 'sobreOscuro',
+  subtitulo: 'textoSecundario',
+  cuerpo: 'texto',
+  etiqueta: 'etiqueta',
+  boton: 'texto',
+  botonPequeno: 'texto',
+  chip: 'etiqueta',
+  enlace: 'acento',
+  nota: 'textoSecundario',
+  seccion: 'textoSecundario',
+};
+
+export function recolorearTipografia() {
+  for (const [variante, color] of Object.entries(COLOR_DE)) {
+    (type[variante as keyof typeof type] as { color: string }).color = colors[color];
+  }
+  (destacado as { color: string }).color = colors.acento;
+}

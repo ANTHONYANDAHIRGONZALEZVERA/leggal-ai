@@ -62,7 +62,7 @@ function Dato({ titulo, valor }: { titulo: string; valor: string }) {
         paddingHorizontal: 12,
         borderRadius: 14,
         borderCurve: 'continuous',
-        backgroundColor: '#F6F4FC',
+        backgroundColor: colors.superficieTenue,
       }}>
       <Texto variante="seccion" style={{ fontSize: 11 }}>
         {titulo}

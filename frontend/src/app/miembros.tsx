@@ -33,7 +33,7 @@ export default function Miembros() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <EncabezadoAdmin texto="Miembros" destacado="y roles" respaldo="/administrar-empresa" />
 
       <CampoBusqueda

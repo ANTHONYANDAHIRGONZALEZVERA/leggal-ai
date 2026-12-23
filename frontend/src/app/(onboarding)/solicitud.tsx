@@ -62,7 +62,7 @@ function pasos(estado: EstadoSolicitud, codigo: string): Paso[] {
             titulo: 'Revisión del administrador',
             detalle: 'Rechazada',
             icono: 'cerrar',
-            fondo: '#FCE4E7',
+            fondo: colors.tonos.rosa.fondo,
             color: colors.error,
             activo: true,
           }
@@ -70,8 +70,8 @@ function pasos(estado: EstadoSolicitud, codigo: string): Paso[] {
             titulo: 'Revisión del administrador',
             detalle: 'En curso',
             icono: 'reloj',
-            fondo: '#FFF1DC',
-            color: '#A15C00',
+            fondo: colors.tonos.ambar.fondo,
+            color: colors.tonos.ambar.color,
             activo: true,
           };
   const acceso: Paso =
@@ -81,7 +81,7 @@ function pasos(estado: EstadoSolicitud, codigo: string): Paso[] {
           titulo: 'Acceso habilitado',
           detalle: estado === 'rechazada' ? 'No habilitado' : 'Pendiente',
           icono: 'candado',
-          fondo: '#EEEAF6',
+          fondo: colors.superficieSuave,
           color: colors.textoSecundario,
           activo: false,
         };
@@ -142,7 +142,7 @@ export default function Solicitud() {
 
   return (
     <PantallaConEsfera>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           <BotonVolver respaldo="/empresa" />
@@ -254,7 +254,7 @@ export default function Solicitud() {
                 </Texto>
                 <Texto
                   variante="nota"
-                  style={paso.detalle === 'En curso' ? { color: '#7A4300', fontFamily: fontFamily.bold } : undefined}>
+                  style={paso.detalle === 'En curso' ? { color: colors.tonos.ambar.texto, fontFamily: fontFamily.bold } : undefined}>
                   {paso.detalle}
                 </Texto>
               </View>
@@ -271,7 +271,7 @@ export default function Solicitud() {
             marginHorizontal: 24,
           }}>
           <Icono nombre="campana" tamano={16} color={colors.etiqueta} />
-          <Texto variante="nota" style={{ flex: 1, fontSize: 13, color: '#4A4668' }}>
+          <Texto variante="nota" style={{ flex: 1, fontSize: 13, color: colors.textoSecundario }}>
             {estado === 'aprobada'
               ? conPunto(`Ya eres parte de ${empresa.nombre}`)
               : estado === 'rechazada'

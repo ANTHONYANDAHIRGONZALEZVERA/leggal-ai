@@ -17,8 +17,8 @@ export const DURACION_AVISO_ERROR_MS = 3500;
 const SOBRE_PESTANAS = 88;
 
 const marca: Record<Exclude<TipoAviso, 'info'>, { icono: NombreIcono; fondo: string }> = {
-  exito: { icono: 'check', fondo: colors.verdeAzulado },
-  error: { icono: 'cerrar', fondo: colors.error },
+  exito: { icono: 'check', get fondo() { return colors.verdeAzulado; } },
+  error: { icono: 'cerrar', get fondo() { return colors.error; } },
 };
 
 // Anfitrión de los avisos breves (services/avisos.ts), montado una sola vez en
@@ -57,7 +57,7 @@ export function AvisosAnfitrion() {
           paddingLeft: conMarca ? 10 : 16,
           paddingRight: 16,
           borderRadius: 999,
-          backgroundColor: colors.texto,
+          backgroundColor: colors.inverso,
         }}>
         {conMarca && (
           <View

@@ -1,3 +1,5 @@
+import { colors } from '@/theme';
+
 import type { RevisionIa, TipoRevision, VistaRevision } from './contrato';
 
 export const VISTAS: readonly { valor: VistaRevision; titulo: string }[] = [
@@ -8,8 +10,8 @@ export const VISTAS: readonly { valor: VistaRevision; titulo: string }[] = [
 
 /** Colores del diseño (BandejaRevision) para la etiqueta de cada tipo. */
 export const TIPOS: Record<TipoRevision, { titulo: string; fondo: string; texto: string }> = {
-  escrito: { titulo: 'Borrador de escrito', fondo: '#FFF1DC', texto: '#7A4300' },
-  documento: { titulo: 'Extracción de datos', fondo: '#DDF4F6', texto: '#0B6F7E' },
+  escrito: { titulo: 'Borrador de escrito', get fondo() { return colors.tonos.ambar.fondo; }, get texto() { return colors.tonos.ambar.texto; } },
+  documento: { titulo: 'Extracción de datos', get fondo() { return colors.tonos.turquesa.fondo; }, get texto() { return colors.exito; } },
 };
 
 export const textoPendientesRevision = (n: number) =>
@@ -18,9 +20,9 @@ export const textoPendientesRevision = (n: number) =>
 /** El sello de una revisión ya decidida, con quién la decidió. */
 export function selloDe(r: RevisionIa) {
   const quien = r.revisadoPor ? ` por ${r.revisadoPor.nombre}` : '';
-  if (r.estado === 'aprobada') return { texto: `Aprobado${quien}`, fondo: '#EAF8F9', color: '#0B6F7E' };
-  if (r.estado === 'corregida') return { texto: `Corregido${quien}`, fondo: '#F3F0FF', color: '#3B23C4' };
-  if (r.estado === 'rechazada') return { texto: `Rechazado${quien}`, fondo: '#FDF0F7', color: '#9A1F69' };
+  if (r.estado === 'aprobada') return { texto: `Aprobado${quien}`, fondo: colors.tonos.turquesa.fondo, color: colors.exito };
+  if (r.estado === 'corregida') return { texto: `Corregido${quien}`, fondo: colors.tonos.violeta.fondo, color: colors.tonos.violeta.fuerte };
+  if (r.estado === 'rechazada') return { texto: `Rechazado${quien}`, fondo: colors.tonos.rosa.fondo, color: colors.tonos.rosa.fuerte };
   return null;
 }
 

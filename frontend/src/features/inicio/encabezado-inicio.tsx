@@ -19,9 +19,9 @@ type Props = {
 };
 
 const vidrio = {
-  backgroundColor: 'rgba(255,255,255,0.8)',
+  get backgroundColor() { return colors.superficieVidrio; },
   borderWidth: 1,
-  borderColor: colors.superficie,
+  get borderColor() { return colors.superficie; },
   boxShadow: '0 6px 18px -10px rgba(60,40,140,0.35)',
 } as const;
 

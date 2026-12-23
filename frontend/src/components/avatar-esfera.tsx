@@ -33,6 +33,9 @@ type Props = {
   onSubirFoto?: () => void;
 };
 
+// La esfera es clara en los dos temas: las iniciales van siempre en tinta oscura.
+const TINTA_SOBRE_ESFERA = '#3A3560';
+
 // Avatar del onboarding: esfera cromada con las iniciales, un aro tornasol que
 // gira y el botón de cámara. Las iniciales cambian mientras se escribe el
 // nombre; si la persona elige una foto, la foto ocupa el lugar de la esfera.
@@ -85,7 +88,7 @@ export function AvatarEsfera({ nombre, foto, onSubirFoto }: Props) {
           <View pointerEvents="none" style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>
             <Texto
               variante="titulo"
-              style={{ fontSize: 34, lineHeight: 40, fontFamily: fontFamily.extrabold, color: colors.etiqueta }}>
+              style={{ fontSize: 34, lineHeight: 40, fontFamily: fontFamily.extrabold, color: TINTA_SOBRE_ESFERA }}>
               {letras}
             </Texto>
           </View>
@@ -105,7 +108,7 @@ export function AvatarEsfera({ nombre, foto, onSubirFoto }: Props) {
             borderRadius: sizes.tactilMinimo / 2,
             borderWidth: 3,
             borderColor: colors.fondo,
-            backgroundColor: colors.texto,
+            backgroundColor: colors.inverso,
             alignItems: 'center',
             justifyContent: 'center',
           }}>

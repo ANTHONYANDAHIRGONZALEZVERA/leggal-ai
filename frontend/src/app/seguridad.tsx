@@ -34,7 +34,7 @@ export default function Seguridad() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
         <EncabezadoAdmin texto="Tu" destacado="seguridad" respaldo="/mas" />
 
@@ -78,7 +78,7 @@ export default function Seguridad() {
                   gap: 8,
                   padding: 12,
                   borderRadius: 14,
-                  backgroundColor: '#DDF4F6',
+                  backgroundColor: colors.tonos.turquesa.fondo,
                 }}>
                 <Icono nombre="check" tamano={14} color={colors.exito} />
                 <Texto variante="nota" style={{ flex: 1, color: colors.exito, fontFamily: fontFamily.bold }}>

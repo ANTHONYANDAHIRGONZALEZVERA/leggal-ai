@@ -49,7 +49,7 @@ export default function Casos() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.sm, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View style={{ paddingHorizontal: spacing.lg, gap: 2, paddingBottom: spacing.sm }}>
         <Texto variante="nota" numberOfLines={1}>
           {espacio?.nombre ?? ' '}
@@ -74,7 +74,7 @@ export default function Casos() {
             borderRadius: 16,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: colors.texto,
+            backgroundColor: colors.inverso,
           }}>
           <Icono nombre="filtro" tamano={18} color={colors.sobreOscuro} />
         </Presionable>

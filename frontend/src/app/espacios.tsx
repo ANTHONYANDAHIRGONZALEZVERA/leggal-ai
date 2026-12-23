@@ -53,7 +53,7 @@ export default function Espacios() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs }}>
         <View style={{ paddingHorizontal: spacing.md }}>
           <BotonVolver respaldo="/inicio" />

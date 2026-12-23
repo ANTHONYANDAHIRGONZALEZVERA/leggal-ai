@@ -35,12 +35,12 @@ import { colors, fontFamily, MARGEN_PANTALLA, spacing } from '@/theme';
 
 // Ícono y colores de cada uso, como en el diseño.
 const ESTILO_USO: Record<Uso, { icono: NombreIcono; fondo: string; color: string }> = {
-  resumir_documentos: { icono: 'documento', fondo: '#ECE7FF', color: '#4B2FE0' },
-  controlar_plazos: { icono: 'reloj', fondo: '#DDF4F6', color: '#0B7A8B' },
-  organizar_casos: { icono: 'carpeta', fondo: '#FFF1DC', color: '#A15C00' },
-  consultar_normativa: { icono: 'lupa', fondo: '#FCE7F3', color: '#B0287A' },
-  redactar_escritos: { icono: 'lapiz', fondo: '#E4ECFF', color: '#2B55C9' },
-  informes_clientes: { icono: 'grafico', fondo: '#EEEAF6', color: '#3A3560' },
+  resumir_documentos: { icono: 'documento', get fondo() { return colors.tonos.violeta.fondo; }, get color() { return colors.acento; } },
+  controlar_plazos: { icono: 'reloj', get fondo() { return colors.tonos.turquesa.fondo; }, get color() { return colors.tonos.turquesa.color; } },
+  organizar_casos: { icono: 'carpeta', get fondo() { return colors.tonos.ambar.fondo; }, get color() { return colors.tonos.ambar.color; } },
+  consultar_normativa: { icono: 'lupa', get fondo() { return colors.tonos.rosa.fondo; }, get color() { return colors.tonos.rosa.color; } },
+  redactar_escritos: { icono: 'lapiz', get fondo() { return colors.tonos.azul.fondo; }, get color() { return colors.tonos.azul.color; } },
+  informes_clientes: { icono: 'grafico', get fondo() { return colors.superficieSuave; }, get color() { return colors.etiqueta; } },
 };
 const FILAS_USOS = [USOS.slice(0, 2), USOS.slice(2, 4), USOS.slice(4, 6)];
 
@@ -136,7 +136,7 @@ export default function Preferencias() {
   return (
     <PantallaConEsfera
       decoracion={<Esfera ancho={74} alto={66} flotar style={{ position: 'absolute', right: 16, top: top + 62 }} />}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           <BotonVolver respaldo={modo === 'personal' ? '/modo' : '/empresa'} />
@@ -226,9 +226,9 @@ export default function Preferencias() {
                       accessibilityLabel={titulo}
                       value={value}
                       onValueChange={(encendido) => void cambiarAviso(campo, encendido)}
-                      trackColor={{ false: '#D6D0EA', true: colors.acento }}
-                      thumbColor={colors.superficie}
-                      ios_backgroundColor="#D6D0EA"
+                      trackColor={{ false: colors.apagado, true: colors.acentoFondo }}
+                      thumbColor={colors.sobreOscuro}
+                      ios_backgroundColor={colors.apagado}
                     />
                   </View>
                 )}

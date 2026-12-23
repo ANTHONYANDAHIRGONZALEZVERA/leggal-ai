@@ -32,12 +32,12 @@ import { colors, MARGEN_PANTALLA, spacing } from '@/theme';
 
 // Ícono y colores de cada rol, como en el diseño.
 const ESTILO_ROL: Record<Rol, { icono: NombreIcono; fondo: string; color: string }> = {
-  abogado: { icono: 'balanza', fondo: '#ECE7FF', color: '#4B2FE0' },
-  asistente_legal: { icono: 'portapapeles', fondo: '#DDF4F6', color: '#0B7A8B' },
-  contador: { icono: 'calculadora', fondo: '#FFF1DC', color: '#A15C00' },
-  gerente: { icono: 'maletin', fondo: '#FCE7F3', color: '#B0287A' },
-  estudiante: { icono: 'birrete', fondo: '#E4ECFF', color: '#2B55C9' },
-  otro: { icono: 'puntos', fondo: '#EEEAF6', color: '#3A3560' },
+  abogado: { icono: 'balanza', get fondo() { return colors.tonos.violeta.fondo; }, get color() { return colors.acento; } },
+  asistente_legal: { icono: 'portapapeles', get fondo() { return colors.tonos.turquesa.fondo; }, get color() { return colors.tonos.turquesa.color; } },
+  contador: { icono: 'calculadora', get fondo() { return colors.tonos.ambar.fondo; }, get color() { return colors.tonos.ambar.color; } },
+  gerente: { icono: 'maletin', get fondo() { return colors.tonos.rosa.fondo; }, get color() { return colors.tonos.rosa.color; } },
+  estudiante: { icono: 'birrete', get fondo() { return colors.tonos.azul.fondo; }, get color() { return colors.tonos.azul.color; } },
+  otro: { icono: 'puntos', get fondo() { return colors.superficieSuave; }, get color() { return colors.etiqueta; } },
 };
 
 // Los roles van de a dos por fila.
@@ -83,7 +83,7 @@ export default function Area() {
   return (
     <PantallaConEsfera
       decoracion={<Esfera ancho={70} alto={60} flotar style={{ position: 'absolute', right: 20, top: top + 66 }} />}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           <BotonVolver respaldo="/perfil" />

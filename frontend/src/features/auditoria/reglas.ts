@@ -4,6 +4,7 @@ import { claveDia, fechaLarga, hora, inicioDelDia } from '@/features/agenda/esqu
 import { fechaCorta } from '@/features/casos/esquemas';
 
 import type { EventoAuditoria } from './contrato';
+import { colors } from '@/theme';
 
 export const TIPOS_EVENTO: { titulo: string; accion?: string }[] = [
   { titulo: 'Todo' },
@@ -55,11 +56,11 @@ export type Nombres = ReturnType<typeof crearNombres>;
 
 /** Colores de cada verbo, como en el diseño Auditoria. */
 const TONOS = {
-  crear: { fondo: '#DDF4F6', texto: '#0B6F7E' },
-  editar: { fondo: '#E4ECFF', texto: '#2B55C9' },
-  aprobar: { fondo: '#ECE7FF', texto: '#3B23C4' },
-  quitar: { fondo: '#FCE7F3', texto: '#9A1F69' },
-  neutro: { fondo: '#F1EEF9', texto: '#3A3560' },
+  crear: { get fondo() { return colors.tonos.turquesa.fondo; }, get texto() { return colors.exito; } },
+  editar: { get fondo() { return colors.tonos.azul.fondo; }, get texto() { return colors.tonos.azul.color; } },
+  aprobar: { get fondo() { return colors.tonos.violeta.fondo; }, get texto() { return colors.tonos.violeta.fuerte; } },
+  quitar: { get fondo() { return colors.tonos.rosa.fondo; }, get texto() { return colors.tonos.rosa.fuerte; } },
+  neutro: { get fondo() { return colors.superficieSuave; }, get texto() { return colors.etiqueta; } },
 };
 
 type Descripcion = { verbo: string; objeto: string; tono: { fondo: string; texto: string } };

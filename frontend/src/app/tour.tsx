@@ -63,7 +63,7 @@ export default function Tour() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, paddingTop: top, paddingBottom: bottom }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View
         style={{
           flexDirection: 'row',
@@ -81,7 +81,7 @@ export default function Tour() {
             paddingHorizontal: 16,
             justifyContent: 'center',
             borderRadius: 999,
-            backgroundColor: 'rgba(255,255,255,0.85)',
+            backgroundColor: colors.superficieVidrio,
           }}>
           <Texto variante="nota" style={{ fontSize: 14, color: colors.etiqueta, fontFamily: fontFamily.bold }}>
             Omitir
@@ -133,7 +133,7 @@ export default function Tour() {
                 width: k === i ? 26 : 8,
                 height: 8,
                 borderRadius: 999,
-                backgroundColor: k === i ? colors.acento : '#CFC8EA',
+                backgroundColor: k === i ? colors.acento : colors.apagado,
                 // Tres puntos de 8 px: animar su ancho no cuesta nada que se note.
                 ...(!reducido && { transitionProperty: ['width', 'backgroundColor'], transitionDuration: 300 }),
               }}

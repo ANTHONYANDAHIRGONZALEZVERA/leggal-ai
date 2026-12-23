@@ -44,7 +44,7 @@ export default function Terminos() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <EncabezadoAdmin texto="Términos" destacado="y privacidad" subtitulo={`Vigente desde ${VIGENCIA}`} respaldo="/" />
 
       <View style={{ paddingHorizontal: spacing.md, gap: 12 }}>
@@ -52,7 +52,7 @@ export default function Terminos() {
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ height: 4, borderRadius: 2, overflow: 'hidden', backgroundColor: '#E8E3F5' }}>
+          style={{ height: 4, borderRadius: 2, overflow: 'hidden', backgroundColor: colors.pista }}>
           <Animated.View
             testID="progreso-lectura"
             style={[

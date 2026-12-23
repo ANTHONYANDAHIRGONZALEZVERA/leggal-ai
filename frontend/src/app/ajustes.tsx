@@ -20,6 +20,7 @@ import { type AjustesApi, VELOCIDADES, VOCES } from '@/features/cuenta/contrato'
 import { useGuardarAjustes } from '@/features/cuenta/use-cuenta';
 import { avisar } from '@/services/avisos';
 import { usePreferencias } from '@/services/preferencias';
+import { elegirTema } from '@/services/tema';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/mas'));
@@ -32,12 +33,13 @@ const TEMAS = [
 
 // "Ajustes" (diseño Ajustes). La voz, la velocidad, citar documentos y los
 // avisos se guardan en la cuenta (valen en todos sus teléfonos) al tocarlos.
-// "Animaciones reducidas" es de este teléfono: no viaja al servidor. El tema
-// oscuro y otros idiomas todavía no existen en el diseño: avisan "pronto".
+// El tema y "Animaciones reducidas" son de este teléfono: no viajan al
+// servidor. El inglés todavía no está: avisa "pronto".
 export default function Ajustes() {
   const { top, bottom } = useSafeAreaInsets();
   const consulta = useQuery({ queryKey: CLAVES_CUENTA.ajustes, queryFn: consultarAjustes });
   const guardar = useGuardarAjustes();
+  const tema = usePreferencias((p) => p.tema);
   const reducidas = usePreferencias((p) => p.animacionesReducidas);
   const cambiarReducidas = usePreferencias((p) => p.cambiarAnimacionesReducidas);
   // La muestra de voz no sigue sonando al salir de Ajustes.
@@ -48,7 +50,7 @@ export default function Ajustes() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
         <EncabezadoAdmin texto="Tus" destacado="ajustes" respaldo="/mas" />
 
@@ -63,10 +65,8 @@ export default function Ajustes() {
                 tipo="opciones"
                 accessibilityLabel="Tema"
                 opciones={TEMAS}
-                valor="claro"
-                onCambiar={(tema) =>
-                  tema !== 'claro' && avisar(`Tema ${tema === 'oscuro' ? 'oscuro' : 'del sistema'}: llega pronto`)
-                }
+                valor={tema}
+                onCambiar={elegirTema}
               />
             </View>
             <FilaValor titulo="Idioma" valor="Español" separada onPress={() => avisar('Más idiomas: llegan pronto')} />
@@ -192,7 +192,7 @@ function Velocidad({ valor, onCambiar }: { valor: number; onCambiar: (v: number)
                 flex: 1,
                 height: 6,
                 borderRadius: 3,
-                backgroundColor: i <= valor ? undefined : '#E8E3F5',
+                backgroundColor: i <= valor ? undefined : colors.pista,
                 backgroundImage: i <= valor ? gradients.progreso : undefined,
               }}
             />
@@ -228,7 +228,7 @@ function BotonPaso({
         borderRadius: 12,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#ECE7FF',
+        backgroundColor: colors.tonos.violeta.fondo,
       }}>
       <Icono nombre={icono} tamano={16} color={colors.acento} />
     </Presionable>

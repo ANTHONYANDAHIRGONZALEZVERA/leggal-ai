@@ -39,8 +39,8 @@ export function Casilla({ marcada, onCambiar, children, accessibilityLabel, erro
           borderRadius: radius.casilla,
           borderCurve: 'continuous',
           borderWidth: 1.5,
-          borderColor: error ? colors.error : marcada ? colors.acento : colors.bordeFuerte,
-          backgroundColor: marcada ? colors.acento : colors.superficie,
+          borderColor: error ? colors.error : marcada ? colors.acentoFondo : colors.bordeFuerte,
+          backgroundColor: marcada ? colors.acentoFondo : colors.superficie,
           alignItems: 'center',
           justifyContent: 'center',
         }}>

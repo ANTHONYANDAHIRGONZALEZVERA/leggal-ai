@@ -78,7 +78,7 @@ export default function Revision() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <EncabezadoAdmin
         texto="Validación"
         destacado="de la IA"
@@ -199,14 +199,14 @@ function TarjetaRevision({ revision, puedeDecidir, ocupada, onAprobar, onCorregi
           titulo={puedeDecidir ? 'Revisar datos' : 'Ver documento'}
           icono="flecha"
           etiqueta={`${puedeDecidir ? 'Revisar los datos de' : 'Ver'} ${revision.titulo}`}
-          fondo={colors.texto}
+          fondo={colors.inverso}
           color={colors.sobreOscuro}
           onPress={abrirDocumento}
         />
       ) : puedeDecidir ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <BotonAccion titulo="Rechazar" icono="cerrar" etiqueta={`Rechazar ${revision.titulo}`} fondo="#FCE7F3" color="#9A1F69" deshabilitado={ocupada} onPress={onRechazar} />
-          <BotonAccion titulo="Corregir" icono="lapiz" etiqueta={`Corregir ${revision.titulo}`} fondo="#F3F0FF" color="#3B23C4" deshabilitado={ocupada} onPress={onCorregir} />
+          <BotonAccion titulo="Rechazar" icono="cerrar" etiqueta={`Rechazar ${revision.titulo}`} fondo={colors.tonos.rosa.fondo} color={colors.tonos.rosa.fuerte} deshabilitado={ocupada} onPress={onRechazar} />
+          <BotonAccion titulo="Corregir" icono="lapiz" etiqueta={`Corregir ${revision.titulo}`} fondo={colors.tonos.violeta.fondo} color={colors.tonos.violeta.fuerte} deshabilitado={ocupada} onPress={onCorregir} />
           <BotonAccion
             titulo={ocupada ? 'Aprobando…' : 'Aprobar'}
             icono="check"

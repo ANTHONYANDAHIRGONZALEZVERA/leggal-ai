@@ -98,7 +98,7 @@ export default function DetalleMiembro() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
         <View style={{ paddingHorizontal: spacing.md }}>
           <BotonVolver respaldo="/miembros" />
@@ -124,8 +124,8 @@ export default function DetalleMiembro() {
                 borderRadius: 999,
                 overflow: 'hidden',
                 fontFamily: fontFamily.bold,
-                backgroundColor: suspendido ? '#FCE7F3' : '#DDF4F6',
-                color: suspendido ? '#9A1F69' : colors.exito,
+                backgroundColor: suspendido ? colors.tonos.rosa.fondo : colors.tonos.turquesa.fondo,
+                color: suspendido ? colors.tonos.rosa.fuerte : colors.exito,
               }}>
               {suspendido ? 'Suspendido' : 'Activo'}
             </Texto>
@@ -183,9 +183,9 @@ export default function DetalleMiembro() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderWidth: 1.5,
-                borderColor: '#E7B6D3',
+                borderColor: colors.tonos.rosa.borde,
               }}>
-              <Texto variante="boton" style={{ color: '#9A1F69', fontSize: 14 }}>
+              <Texto variante="boton" style={{ color: colors.tonos.rosa.fuerte, fontSize: 14 }}>
                 {quitar.isPending ? 'Quitando…' : 'Quitar de la empresa'}
               </Texto>
             </Presionable>

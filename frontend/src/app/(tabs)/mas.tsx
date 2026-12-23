@@ -51,7 +51,7 @@ export default function Mas() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         contentContainerStyle={{
           paddingTop: top + spacing.md,
@@ -141,7 +141,7 @@ export default function Mas() {
               paddingHorizontal: 16,
               borderRadius: 18,
               justifyContent: 'center',
-              backgroundColor: colors.texto,
+              backgroundColor: colors.inverso,
             }}>
             <Texto variante="nota" style={{ color: colors.sobreOscuro, fontFamily: fontFamily.bold }}>
               Cambiar

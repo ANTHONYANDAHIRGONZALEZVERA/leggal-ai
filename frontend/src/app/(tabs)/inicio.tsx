@@ -55,9 +55,9 @@ export default function Inicio() {
       style={{
         flex: 1,
         backgroundColor: colors.fondo,
-        backgroundImage: 'radial-gradient(90% 50% at 85% 0%, #E6DEFF 0%, rgba(230,222,255,0) 70%)',
+        backgroundImage: gradients.brilloInicio,
       }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       {/* Con el permiso del micrófono abierto, esferas, ondas y sugerencias se
           detienen: el modal es otra ventana y el teléfono pintaría las dos. */}
       <PausaDeFondo value={microfono.aviso !== null}>
@@ -101,11 +101,11 @@ export default function Inicio() {
                     height: 30,
                     paddingHorizontal: 12,
                     borderRadius: 999,
-                    backgroundColor: 'rgba(255,255,255,0.85)',
+                    backgroundColor: colors.superficieVidrio,
                     borderWidth: 1,
                     borderColor: colors.superficie,
                   }}>
-                  <Icono nombre="chispa" tamano={14} color="#5B3DF5" />
+                  <Icono nombre="chispa" tamano={14} color={colors.acento} />
                   <Texto variante="nota" style={{ color: colors.etiqueta }}>
                     {paraQuien}
                   </Texto>
@@ -150,7 +150,7 @@ export default function Inicio() {
                 justifyContent: 'flex-end',
                 paddingTop: 16,
                 paddingBottom: 16,
-                backgroundImage: 'radial-gradient(70% 100% at 0% 100%, #DDF3F7 0%, rgba(221,243,247,0) 70%)',
+                backgroundImage: gradients.brilloTurquesa,
               }}>
               <CajaPregunta onPreguntar={() => router.push('/chat')} onMicrofono={() => void microfono.tocar()} />
             </View>

@@ -1,18 +1,20 @@
+import { colors } from '@/theme';
+
 import { quitarAcentos } from '@/utils/texto';
 
 import { TAMANO_MAXIMO, type DocumentoResumen, type EstadoDocumento, type TipoArchivo } from './contrato';
 
 /** Etiqueta y colores del tipo de archivo, como en el diseño. */
 export const TONOS_ARCHIVO: Record<TipoArchivo, { etiqueta: string; fondo: string; color: string }> = {
-  pdf: { etiqueta: 'PDF', fondo: '#FCE7F3', color: '#B0287A' },
-  docx: { etiqueta: 'DOCX', fondo: '#E4ECFF', color: '#2B55C9' },
-  imagen: { etiqueta: 'IMG', fondo: '#DDF4F6', color: '#0B6F7E' },
+  pdf: { etiqueta: 'PDF', get fondo() { return colors.tonos.rosa.fondo; }, get color() { return colors.tonos.rosa.color; } },
+  docx: { etiqueta: 'DOCX', get fondo() { return colors.tonos.azul.fondo; }, get color() { return colors.tonos.azul.color; } },
+  imagen: { etiqueta: 'IMG', get fondo() { return colors.tonos.turquesa.fondo; }, get color() { return colors.exito; } },
 };
 
 export const ESTADOS_DOCUMENTO: Record<EstadoDocumento, { titulo: string; fondo: string; color: string }> = {
-  analizado: { titulo: 'Analizado', fondo: '#DDF4F6', color: '#0B6F7E' },
-  pendiente: { titulo: 'Pendiente', fondo: '#FFF1DC', color: '#7A4300' },
-  sin_analizar: { titulo: 'Sin analizar', fondo: '#EEEAF6', color: '#3A3560' },
+  analizado: { titulo: 'Analizado', get fondo() { return colors.tonos.turquesa.fondo; }, get color() { return colors.exito; } },
+  pendiente: { titulo: 'Pendiente', get fondo() { return colors.tonos.ambar.fondo; }, get color() { return colors.tonos.ambar.texto; } },
+  sin_analizar: { titulo: 'Sin analizar', get fondo() { return colors.superficieSuave; }, get color() { return colors.etiqueta; } },
 };
 
 export const FILTROS_DOCUMENTO: { titulo: string; estado: EstadoDocumento | null }[] = [

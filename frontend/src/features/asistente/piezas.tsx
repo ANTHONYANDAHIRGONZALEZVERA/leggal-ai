@@ -29,7 +29,7 @@ export function TextoConMarcadores({ texto, tamano = 14 }: { texto: string; tama
             style={{
               fontSize: tamano - 2,
               fontFamily: fontFamily.bold,
-              color: '#3B23C4',
+              color: colors.tonos.violeta.fuerte,
               backgroundColor: colors.tonos.violeta.fondo,
             }}>
             {trozo}
@@ -65,9 +65,9 @@ export function AvisoRevision({ texto }: { texto: string }) {
 }
 
 export const TONO_RIESGO: Record<NivelRiesgo, { titulo: string; fondo: string; texto: string }> = {
-  alto: { titulo: 'Alto', fondo: colors.tonos.rosa.fondo, texto: colors.tonos.rosa.texto },
-  medio: { titulo: 'Medio', fondo: colors.tonos.ambar.fondo, texto: colors.tonos.ambar.texto },
-  bajo: { titulo: 'Bajo', fondo: colors.tonos.turquesa.fondo, texto: colors.tonos.turquesa.texto },
+  alto: { titulo: 'Alto', get fondo() { return colors.tonos.rosa.fondo; }, get texto() { return colors.tonos.rosa.texto; } },
+  medio: { titulo: 'Medio', get fondo() { return colors.tonos.ambar.fondo; }, get texto() { return colors.tonos.ambar.texto; } },
+  bajo: { titulo: 'Bajo', get fondo() { return colors.tonos.turquesa.fondo; }, get texto() { return colors.tonos.turquesa.texto; } },
 };
 
 /** Una burbuja del chat. Sin animación por mensaje (la lista puede ser larga). */
@@ -81,7 +81,7 @@ export function Burbuja({ mensaje }: { mensaje: Mensaje }) {
           padding: 12,
           borderRadius: 18,
           borderBottomRightRadius: 6,
-          backgroundColor: colors.texto,
+          backgroundColor: colors.inverso,
         }}>
         <Texto variante="cuerpo" selectable style={{ color: colors.sobreOscuro, fontSize: 14 }}>
           {mensaje.texto}
@@ -131,7 +131,7 @@ export function Generando({ texto = 'Generando…' }: { texto?: string }) {
             width: ancho,
             height: 10,
             borderRadius: 5,
-            backgroundColor: '#D9D0FF',
+            backgroundColor: colors.tonos.violeta.borde,
             opacity: reducido ? 0.7 : 1,
             ...(!reducido && {
               animationName: latir,

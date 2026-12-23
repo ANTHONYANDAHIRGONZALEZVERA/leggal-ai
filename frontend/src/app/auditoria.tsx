@@ -118,7 +118,7 @@ export default function Auditoria() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <EncabezadoAdmin texto="Bitácora" destacado="de auditoría" respaldo="/administrar-empresa" />
 
       <FilaFiltros style={{ paddingVertical: 4 }}>
@@ -248,13 +248,13 @@ const FilaEvento = memo(function FilaEvento({ evento, nombres, onAbrir }: PropsF
             borderRadius: 17,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: evento.actor ? '#2A2550' : colors.textoSecundario,
+            backgroundColor: evento.actor ? colors.inverso : colors.textoSecundario,
           }}>
           <Texto variante="nota" style={{ color: colors.sobreOscuro, fontFamily: fontFamily.extrabold, fontSize: 12 }}>
             {evento.actor ? iniciales(quien) : '?'}
           </Texto>
         </View>
-        <View style={{ flex: 1, width: 2, minHeight: 12, marginVertical: 4, backgroundColor: '#DCD5F0' }} />
+        <View style={{ flex: 1, width: 2, minHeight: 12, marginVertical: 4, backgroundColor: colors.separador }} />
       </View>
       <View style={{ flex: 1, gap: 3, paddingBottom: 12 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, rowGap: 2 }}>

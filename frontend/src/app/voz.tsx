@@ -51,11 +51,11 @@ const MARGEN_ARO = 34;
 const MEDIR_CADA_MS = 100;
 
 const PUNTO: Record<EstadoVoz, string> = {
-  preparando: colors.textoSecundario,
-  escuchando: colors.verdeAzulado,
-  pensando: colors.acento,
-  respondiendo: colors.acento,
-  listo: colors.textoSecundario,
+  get preparando() { return colors.textoSecundario; },
+  get escuchando() { return colors.verdeAzulado; },
+  get pensando() { return colors.acento; },
+  get respondiendo() { return colors.acento; },
+  get listo() { return colors.textoSecundario; },
 };
 
 // Consulta por voz (diseño "Voz"). Al abrir ya escucha: el permiso se pidió
@@ -297,7 +297,7 @@ export default function Voz() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <Ondas juego="voz" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }} />
 
       <View

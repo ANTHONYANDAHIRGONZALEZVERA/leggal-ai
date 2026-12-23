@@ -1,3 +1,5 @@
+import { colors } from '@/theme';
+
 import { z } from 'zod';
 
 import { MATERIAS } from '@/features/onboarding/esquemas';
@@ -41,9 +43,9 @@ export const tituloMateria = (materia: string) => MATERIAS.find((m) => m.valor =
 
 /** Colores de la etiqueta de estado, como en el diseño. */
 export const TONOS_ESTADO: Record<EstadoCaso, { fondo: string; texto: string }> = {
-  en_tramite: { fondo: '#DDF4F6', texto: '#0B6F7E' },
-  pendiente: { fondo: '#FFF1DC', texto: '#8A4E00' },
-  cerrado: { fondo: '#EEEAF6', texto: '#4A4668' },
+  en_tramite: { get fondo() { return colors.tonos.turquesa.fondo; }, get texto() { return colors.exito; } },
+  pendiente: { get fondo() { return colors.tonos.ambar.fondo; }, get texto() { return colors.tonos.ambar.texto; } },
+  cerrado: { get fondo() { return colors.superficieSuave; }, get texto() { return colors.textoSecundario; } },
 };
 
 const DIA = 24 * 60 * 60 * 1000;

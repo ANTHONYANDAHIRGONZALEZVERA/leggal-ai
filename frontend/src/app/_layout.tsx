@@ -11,7 +11,8 @@ import { crearClienteConsultas, vaciarAlCambiarDeCuenta } from '@/services/consu
 import { marcarAppAbierta } from '@/services/entrada';
 import { useAcceso, useSesionLeida } from '@/services/sesion';
 import { useSesionAlDia } from '@/services/sesion-al-abrir';
-import { colors, fuentes } from '@/theme';
+import { avisarTemaAlSistema, useModoTema, usePreferenciasLeidas } from '@/services/tema';
+import { aplicarTema, colors, fuentes } from '@/theme';
 
 // La pantalla de carga nativa se mantiene hasta tener las fuentes y la sesión
 // guardada y confirmada con el servidor: así no se ve un instante la fuente
@@ -25,27 +26,38 @@ export default function RootLayout() {
   const [fuentesCargadas, errorFuentes] = useFonts(fuentes);
   const sesionLeida = useSesionLeida();
   const sesionAlDia = useSesionAlDia(sesionLeida);
+  // El tema guardado hace falta antes de dibujar: si no, se vería un instante el claro.
+  const preferenciasLeidas = usePreferenciasLeidas();
+  const modo = useModoTema();
   // Un solo cliente de consultas durante toda la vida de la app.
   const [clienteConsultas] = useState(crearClienteConsultas);
   // Lo de una cuenta no queda a la vista de la siguiente en este teléfono.
   useEffect(() => vaciarAlCambiarDeCuenta(clienteConsultas), [clienteConsultas]);
   // Si una fuente falla se sigue con la del sistema en vez de bloquear la app.
-  const listo = (fuentesCargadas || errorFuentes !== null) && sesionAlDia;
+  const listo = (fuentesCargadas || errorFuentes !== null) && sesionAlDia && preferenciasLeidas;
+
+  useEffect(() => {
+    if (preferenciasLeidas) avisarTemaAlSistema();
+  }, [preferenciasLeidas]);
 
   useEffect(() => {
     if (listo) SplashScreen.hide();
   }, [listo]);
 
   if (!listo) return null;
+  // Los colores se cambian antes de dibujar (theme/colors.ts). La clave con el
+  // tema vuelve a montar las pantallas para que lean los nuevos; la navegación
+  // queda donde estaba.
+  aplicarTema(modo);
 
   // GestureHandlerRootView: sin él los gestos (arrastrar las sugerencias del
   // Inicio) no se reconocen.
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={clienteConsultas}>
-        <Navegacion />
+        <Navegacion key={modo} />
         {/* Avisos breves de toda la app (services/avisos.ts), encima de todo. */}
-        <AvisosAnfitrion />
+        <AvisosAnfitrion key={`avisos-${modo}`} />
       </QueryClientProvider>
     </GestureHandlerRootView>
   );

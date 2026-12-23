@@ -14,11 +14,11 @@ import { iniciales } from '@/utils/texto';
 
 /** Colores de cada rol, como en el diseño de Miembros. */
 export const TONOS_ROL: Record<string, { fondo: string; texto: string; degradado: string }> = {
-  administrador: { fondo: '#ECE7FF', texto: '#3B23C4', degradado: 'linear-gradient(140deg, #4B2FE0, #7C5CFF)' },
-  abogado: { fondo: '#DDF4F6', texto: '#0B6F7E', degradado: 'linear-gradient(140deg, #0B7A8B, #2BB3C4)' },
-  asistente_legal: { fondo: '#FFF1DC', texto: '#7A4300', degradado: 'linear-gradient(140deg, #A15C00, #D98A1E)' },
-  contador: { fondo: '#FCE7F3', texto: '#9A1F69', degradado: 'linear-gradient(140deg, #B0287A, #D9579E)' },
-  solo_lectura: { fondo: '#EEEAF6', texto: '#3A3560', degradado: 'linear-gradient(140deg, #5E5A78, #8F8AAD)' },
+  administrador: { get fondo() { return colors.tonos.violeta.fondo; }, get texto() { return colors.tonos.violeta.fuerte; }, degradado: 'linear-gradient(140deg, #4B2FE0, #7C5CFF)' },
+  abogado: { get fondo() { return colors.tonos.turquesa.fondo; }, get texto() { return colors.exito; }, degradado: 'linear-gradient(140deg, #0B7A8B, #2BB3C4)' },
+  asistente_legal: { get fondo() { return colors.tonos.ambar.fondo; }, get texto() { return colors.tonos.ambar.texto; }, degradado: 'linear-gradient(140deg, #A15C00, #D98A1E)' },
+  contador: { get fondo() { return colors.tonos.rosa.fondo; }, get texto() { return colors.tonos.rosa.fuerte; }, degradado: 'linear-gradient(140deg, #B0287A, #D9579E)' },
+  solo_lectura: { get fondo() { return colors.superficieSuave; }, get texto() { return colors.etiqueta; }, degradado: 'linear-gradient(140deg, #5E5A78, #8F8AAD)' },
 };
 export const tonoRol = (clave: string) => TONOS_ROL[clave] ?? TONOS_ROL.solo_lectura;
 
@@ -77,7 +77,7 @@ export function AvatarMiembro({ nombre, clave, activo, tamano = 44 }: { nombre: 
             borderRadius: 6,
             borderWidth: 2,
             borderColor: colors.superficie,
-            backgroundColor: activo ? colors.verdeAzulado : '#B0287A',
+            backgroundColor: activo ? colors.verdeAzulado : colors.tonos.rosa.color,
           }}
         />
       )}
@@ -99,8 +99,8 @@ export function ChipFiltro({ texto, elegido, onPress }: { texto: string; elegido
         justifyContent: 'center',
         borderRadius: 18,
         borderWidth: 1.5,
-        borderColor: elegido ? colors.texto : colors.borde,
-        backgroundColor: elegido ? colors.texto : colors.superficie,
+        borderColor: elegido ? colors.inverso : colors.borde,
+        backgroundColor: elegido ? colors.inverso : colors.superficie,
       }}>
       <Texto variante="chip" style={{ color: elegido ? colors.sobreOscuro : colors.etiqueta }}>
         {texto}
@@ -155,4 +155,4 @@ export function GrupoFilas({ children }: { children: ReactNode }) {
   );
 }
 
-export const SEPARADOR_FILA = { borderTopWidth: 1, borderTopColor: '#EFEBF8' } as const;
+export const SEPARADOR_FILA = { borderTopWidth: 1, get borderTopColor() { return colors.superficieSuave; } } as const;

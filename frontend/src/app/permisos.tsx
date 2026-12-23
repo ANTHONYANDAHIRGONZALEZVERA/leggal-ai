@@ -28,9 +28,9 @@ const NIVELES: { nivel: Nivel; titulo: string }[] = [
 
 // Color de la opción elegida, como en el diseño (.sb.on, .ed y .no).
 const ELEGIDO: Record<Nivel, { fondo: string; texto: string }> = {
-  ver: { fondo: colors.superficie, texto: colors.texto },
-  editar: { fondo: colors.acento, texto: colors.sobreOscuro },
-  ninguno: { fondo: '#FCE7F3', texto: '#9A1F69' },
+  ver: { get fondo() { return colors.superficie; }, get texto() { return colors.texto; } },
+  editar: { get fondo() { return colors.acentoFondo; }, get texto() { return colors.sobreOscuro; } },
+  ninguno: { get fondo() { return colors.tonos.rosa.fondo; }, get texto() { return colors.tonos.rosa.fuerte; } },
 };
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/administrar-empresa'));
@@ -93,7 +93,7 @@ export default function PermisosPorRol() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <EncabezadoAdmin texto="Permisos" destacado="por rol" respaldo="/administrar-empresa" />
 
       <FilaFiltros>
@@ -125,7 +125,7 @@ export default function PermisosPorRol() {
                       </Texto>
                       {bloqueado && <Icono nombre="candado" tamano={12} color={colors.textoSecundario} />}
                     </View>
-                    <View accessibilityRole="radiogroup" accessibilityLabel={nombre} style={{ flexDirection: 'row', gap: 2, padding: 3, borderRadius: 12, backgroundColor: '#F1EEF9' }}>
+                    <View accessibilityRole="radiogroup" accessibilityLabel={nombre} style={{ flexDirection: 'row', gap: 2, padding: 3, borderRadius: 12, backgroundColor: colors.superficieSuave }}>
                       {NIVELES.map(({ nivel, titulo }) => {
                         const elegido = permisos[clave] === nivel;
                         const posible = permitidos.includes(nivel);
@@ -161,9 +161,9 @@ export default function PermisosPorRol() {
           </Aparecer>
         )}
 
-        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginHorizontal: spacing.md, marginTop: 14, padding: 14, borderRadius: 14, backgroundColor: '#EFEBFF' }}>
-          <Icono nombre="escudo" tamano={16} color="#3B23C4" />
-          <Texto variante="nota" style={{ flex: 1, fontSize: 13, lineHeight: 19, color: '#3B23C4' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginHorizontal: spacing.md, marginTop: 14, padding: 14, borderRadius: 14, backgroundColor: colors.tonos.violeta.fondo }}>
+          <Icono nombre="escudo" tamano={16} color={colors.tonos.violeta.fuerte} />
+          <Texto variante="nota" style={{ flex: 1, fontSize: 13, lineHeight: 19, color: colors.tonos.violeta.fuerte }}>
             Solo abogados y administradores pueden aprobar contenido generado por IA.
           </Texto>
         </View>

@@ -138,7 +138,7 @@ export function PestanaCrear() {
                         borderCurve: 'continuous',
                         borderWidth: 1.5,
                         borderColor: elegido ? colors.acento : colors.borde,
-                        backgroundColor: elegido ? colors.acento : colors.superficie,
+                        backgroundColor: elegido ? colors.acentoFondo : colors.superficie,
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}>
@@ -185,7 +185,7 @@ function Nota({ children }: { children: React.ReactNode }) {
         paddingHorizontal: 14,
         borderRadius: 14,
         borderCurve: 'continuous',
-        backgroundColor: '#EFEBFF',
+        backgroundColor: colors.tonos.violeta.fondo,
       }}>
       <Texto
         variante="nota"
@@ -193,7 +193,7 @@ function Nota({ children }: { children: React.ReactNode }) {
           fontSize: 13,
           lineHeight: 19,
           fontFamily: fontFamily.semibold,
-          color: '#3B23C4',
+          color: colors.tonos.violeta.fuerte,
         }}>
         {children}
       </Texto>

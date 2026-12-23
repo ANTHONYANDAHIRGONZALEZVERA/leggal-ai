@@ -1,3 +1,5 @@
+import { colors } from '@/theme';
+
 import { z } from 'zod';
 
 import {
@@ -39,10 +41,10 @@ export type DatosActividad = z.input<typeof esquemaActividad>;
 
 /** Colores de cada tipo, como en el diseño. */
 export const TONOS_ACTIVIDAD: Record<TipoActividad, { color: string; fondo: string }> = {
-  audiencia: { color: '#2B55C9', fondo: '#E4ECFF' },
-  plazo: { color: '#A15C00', fondo: '#FFF1DC' },
-  tarea: { color: '#4B2FE0', fondo: '#ECE7FF' },
-  reunion: { color: '#0B7A8B', fondo: '#DDF4F6' },
+  audiencia: { get color() { return colors.tonos.azul.color; }, get fondo() { return colors.tonos.azul.fondo; } },
+  plazo: { get color() { return colors.tonos.ambar.color; }, get fondo() { return colors.tonos.ambar.fondo; } },
+  tarea: { get color() { return colors.acento; }, get fondo() { return colors.tonos.violeta.fondo; } },
+  reunion: { get color() { return colors.tonos.turquesa.color; }, get fondo() { return colors.tonos.turquesa.fondo; } },
 };
 
 export const tituloTipo = (tipo: TipoActividad) => TIPOS_ACTIVIDAD.find((t) => t.valor === tipo)?.titulo ?? tipo;

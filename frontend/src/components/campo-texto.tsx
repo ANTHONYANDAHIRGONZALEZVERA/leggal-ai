@@ -24,7 +24,7 @@ const estiloEntrada = {
   paddingHorizontal: spacing.md,
   fontFamily: fontFamily.medium,
   fontSize: 15,
-  color: colors.texto,
+  get color() { return colors.texto; },
 } as const;
 
 // Con varias líneas (notas, instrucciones) el campo crece con el texto: arranca

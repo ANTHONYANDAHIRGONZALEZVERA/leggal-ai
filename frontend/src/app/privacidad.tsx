@@ -59,7 +59,7 @@ export default function Privacidad() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -73,7 +73,7 @@ export default function Privacidad() {
               padding: 18,
               borderRadius: 22,
               borderCurve: 'continuous',
-              backgroundColor: colors.texto,
+              backgroundColor: colors.inverso,
               backgroundImage: gradients.fondoOscuro,
             }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -146,7 +146,7 @@ export default function Privacidad() {
               borderRadius: 18,
               borderCurve: 'continuous',
               borderWidth: 1.5,
-              borderColor: '#F2C6DA',
+              borderColor: colors.tonos.rosa.borde,
               backgroundColor: colors.superficie,
             }}>
             <Texto variante="nota">

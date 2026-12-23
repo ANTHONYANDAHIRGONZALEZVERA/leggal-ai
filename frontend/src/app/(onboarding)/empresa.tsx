@@ -34,7 +34,7 @@ export default function Empresa() {
 
   return (
     <PantallaConEsfera>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1 }}>
         <View
           style={{

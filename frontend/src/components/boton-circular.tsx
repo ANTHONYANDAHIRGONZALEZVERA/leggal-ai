@@ -21,7 +21,7 @@ export function BotonCircular({ icono, accessibilityLabel, onPress }: Props) {
         borderRadius: sizes.tactilMinimo / 2,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.8)',
+        backgroundColor: colors.superficieVidrio,
         borderWidth: 1,
         borderColor: colors.superficie,
       }}>

@@ -60,7 +60,7 @@ export default function Solicitudes() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <EncabezadoAdmin texto="Solicitudes" destacado="de acceso" subtitulo={solicitudes.data ? textoPendientes(pendientes.length) : 'Cargando…'} respaldo="/administrar-empresa" />
       {pendientes.length > 1 && (
         <View style={{ alignItems: 'flex-end', paddingHorizontal: spacing.md, paddingBottom: 10 }}>
@@ -175,14 +175,14 @@ function TarjetaSolicitud({ solicitud, rol, decidida, ocupada, onCambiarRol, onR
             overflow: 'hidden',
             textAlign: 'center',
             fontSize: 13,
-            backgroundColor: decidida === 'aprobada' ? '#DDF4F6' : '#FCE7F3',
-            color: decidida === 'aprobada' ? colors.exito : '#9A1F69',
+            backgroundColor: decidida === 'aprobada' ? colors.tonos.turquesa.fondo : colors.tonos.rosa.fondo,
+            color: decidida === 'aprobada' ? colors.exito : colors.tonos.rosa.fuerte,
           }}>
           {decidida === 'aprobada' ? 'Aprobado · ya tiene acceso' : 'Rechazado'}
         </Texto>
       ) : (
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <BotonDecision titulo="Rechazar" icono="cerrar" fondo="#FCE7F3" color="#9A1F69" etiqueta={`Rechazar a ${persona.nombre}`} deshabilitado={ocupada} onPress={() => onResponder(false)} />
+          <BotonDecision titulo="Rechazar" icono="cerrar" fondo={colors.tonos.rosa.fondo} color={colors.tonos.rosa.fuerte} etiqueta={`Rechazar a ${persona.nombre}`} deshabilitado={ocupada} onPress={() => onResponder(false)} />
           <BotonDecision titulo="Aprobar" icono="check" fondo={colors.verdeAzuladoOscuro} color={colors.sobreOscuro} etiqueta={`Aprobar a ${persona.nombre}`} deshabilitado={ocupada} onPress={() => onResponder(true)} />
         </View>
       )}

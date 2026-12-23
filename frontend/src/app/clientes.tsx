@@ -44,7 +44,7 @@ export default function Clientes() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <EncabezadoAdmin texto="Tus" destacado="clientes" respaldo="/mas" />
       <View style={{ gap: spacing.sm }}>
         <CampoBusqueda
@@ -129,8 +129,8 @@ function FilaCliente({ cliente }: { cliente: ClienteResumen }) {
           paddingVertical: 3,
           borderRadius: 999,
           overflow: 'hidden',
-          backgroundColor: '#EFEBFF',
-          color: '#3B23C4',
+          backgroundColor: colors.tonos.violeta.fondo,
+          color: colors.tonos.violeta.fuerte,
           fontFamily: fontFamily.bold,
         }}>
         {textoCasos(cliente.totalCasos)}

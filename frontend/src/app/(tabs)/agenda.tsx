@@ -69,7 +69,7 @@ export default function Agenda() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.sm, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View
         style={{
           flexDirection: 'row',
@@ -136,7 +136,7 @@ export default function Agenda() {
                     bottom: 0,
                     left: 0,
                     borderRadius: 16,
-                    backgroundColor: colors.texto,
+                    backgroundColor: colors.inverso,
                     opacity: elegido ? 1 : 0,
                   },
                   !reducido && {
@@ -182,13 +182,13 @@ export default function Agenda() {
             marginTop: spacing.sm,
             padding: 12,
             borderRadius: 14,
-            backgroundColor: '#FCE7F3',
+            backgroundColor: colors.tonos.rosa.fondo,
           }}>
-          <Icono nombre="alerta" tamano={16} color="#B0287A" />
-          <Texto variante="nota" style={{ flex: 1, color: '#B0287A', fontFamily: fontFamily.bold }}>
+          <Icono nombre="alerta" tamano={16} color={colors.tonos.rosa.color} />
+          <Texto variante="nota" style={{ flex: 1, color: colors.tonos.rosa.color, fontFamily: fontFamily.bold }}>
             {textoVencidas(atrasadas.length)}
           </Texto>
-          <Texto variante="enlace" style={{ color: '#B0287A' }}>
+          <Texto variante="enlace" style={{ color: colors.tonos.rosa.color }}>
             Ver
           </Texto>
         </Presionable>

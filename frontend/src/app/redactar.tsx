@@ -155,7 +155,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
     <KeyboardAvoidingView
       behavior="padding"
       style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View
         style={{
           flexDirection: 'row',
@@ -477,8 +477,8 @@ const estiloFila = {
   paddingHorizontal: 12,
   borderRadius: 14,
   borderWidth: 1.5,
-  borderColor: colors.borde,
-  backgroundColor: colors.superficie,
+  get borderColor() { return colors.borde; },
+  get backgroundColor() { return colors.superficie; },
 };
 
 /** Lo que hay dentro de "Más datos", para verlo sin abrirlo. */
@@ -500,7 +500,7 @@ function Paso({ numero, titulo }: { numero: number; titulo: string }) {
           borderRadius: 12,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.acento,
+          backgroundColor: colors.acentoFondo,
         }}>
         <Texto variante="nota" style={{ color: colors.sobreOscuro, fontFamily: fontFamily.extrabold }}>
           {numero}

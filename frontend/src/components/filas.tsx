@@ -115,7 +115,7 @@ export function FilaPronto({
           borderRadius: 11,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#ECE7FF',
+          backgroundColor: colors.tonos.violeta.fondo,
         }}>
         <Icono nombre={icono} tamano={17} color={colors.acento} />
       </View>
@@ -134,7 +134,7 @@ export function EtiquetaPronto() {
         paddingVertical: 3,
         borderRadius: 999,
         overflow: 'hidden',
-        backgroundColor: '#EEEAF6',
+        backgroundColor: colors.superficieSuave,
         fontFamily: fontFamily.bold,
       }}>
       Pronto

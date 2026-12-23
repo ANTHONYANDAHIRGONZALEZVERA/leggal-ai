@@ -56,7 +56,7 @@ export default function FichaCliente() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, paddingBottom: spacing.sm }}>
         <BotonVolver respaldo="/clientes" />
         <View style={{ flex: 1 }} />
@@ -130,7 +130,7 @@ function Cabecera({ cliente }: { cliente: Cliente }) {
         padding: 18,
         borderRadius: 24,
         borderCurve: 'continuous',
-        backgroundColor: colors.texto,
+        backgroundColor: colors.inverso,
         backgroundImage: gradients.fondoOscuro,
       }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

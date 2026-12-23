@@ -16,18 +16,13 @@ import { colors, fontFamily } from '@/theme';
 import { bucleDesde } from '@/utils/animacion';
 import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
-type Sugerencia = { accion: string; resto: string; icono: NombreIcono; fondo: string; color: string };
+type Tono = { fondo: string; color: string };
+// Se guarda el tono entero y sus colores se leen al dibujar: así cambian con
+// el tema (copiarlos aquí los dejaría fijos en el de al abrir la app).
+type Sugerencia = { accion: string; resto: string; icono: NombreIcono; tono: Tono };
 
-const VIOLETA = { fondo: '#ECE7FF', color: '#4B2FE0' };
-const TURQUESA = { fondo: '#DDF4F6', color: '#0B7A8B' };
-const ROSA = { fondo: '#FCE7F3', color: '#B0287A' };
-const AMBAR = { fondo: '#FFF1DC', color: '#A15C00' };
-const s = (accion: string, resto: string, icono: NombreIcono, tono: { fondo: string; color: string }): Sugerencia => ({
-  accion,
-  resto,
-  icono,
-  ...tono,
-});
+const { violeta: VIOLETA, turquesa: TURQUESA, rosa: ROSA, ambar: AMBAR } = colors.tonos;
+const s = (accion: string, resto: string, icono: NombreIcono, tono: Tono): Sugerencia => ({ accion, resto, icono, tono });
 
 // Las del diseño, sin datos inventados ("del caso 0142" → "de un caso").
 type Fila = { sugerencias: Sugerencia[]; duracion: number; haciaDerecha: boolean };
@@ -71,7 +66,8 @@ export const DESCRIPCION_SUGERENCIAS = `Ejemplos de lo que podrás pedirle al as
   f.sugerencias.map((x) => `${x.accion} ${x.resto}`),
 ).join(', ')}.`;
 
-function Chip({ accion, resto, icono, fondo, color }: Sugerencia) {
+function Chip({ accion, resto, icono, tono }: Sugerencia) {
+  const { fondo, color } = tono;
   return (
     <View
       style={{
@@ -82,9 +78,9 @@ function Chip({ accion, resto, icono, fondo, color }: Sugerencia) {
         paddingLeft: 6,
         paddingRight: 16,
         borderRadius: 999,
-        backgroundColor: 'rgba(255,255,255,0.78)',
+        backgroundColor: colors.superficieVidrio,
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.95)',
+        borderColor: colors.bordeVidrio,
         boxShadow: '0 6px 18px -10px rgba(60,40,140,0.35)',
       }}>
       <View
@@ -301,7 +297,7 @@ export function SugerenciasAsistente({ pausada: pausaPedida }: { pausada?: boole
           top: 0,
           bottom: 0,
           width: 36,
-          backgroundImage: `linear-gradient(90deg, ${colors.fondo}, rgba(244,241,250,0))`,
+          backgroundImage: `linear-gradient(90deg, ${colors.fondo}, ${colors.fondoTransparente})`,
         }}
       />
       <View
@@ -312,7 +308,7 @@ export function SugerenciasAsistente({ pausada: pausaPedida }: { pausada?: boole
           top: 0,
           bottom: 0,
           width: 36,
-          backgroundImage: `linear-gradient(270deg, ${colors.fondo}, rgba(244,241,250,0))`,
+          backgroundImage: `linear-gradient(270deg, ${colors.fondo}, ${colors.fondoTransparente})`,
         }}
       />
     </View>

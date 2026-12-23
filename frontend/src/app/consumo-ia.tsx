@@ -31,7 +31,7 @@ export default function ConsumoIa() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
         <EncabezadoAdmin
           texto="Consumo"
@@ -50,9 +50,9 @@ export default function ConsumoIa() {
                 gap: 4,
                 borderRadius: 26,
                 borderCurve: 'continuous',
-                backgroundColor: colors.texto,
+                backgroundColor: colors.inverso,
               }}>
-              <Texto variante="nota" style={{ color: '#C9C4E6' }}>
+              <Texto variante="nota" style={{ color: colors.apagado }}>
                 Tokens usados este mes
               </Texto>
               <Texto
@@ -60,7 +60,7 @@ export default function ConsumoIa() {
                 style={{ color: colors.sobreOscuro, fontSize: 34, lineHeight: 40, fontVariant: ['tabular-nums'] }}>
                 {conMiles(datos.tokensTotales)}
               </Texto>
-              <Texto variante="nota" style={{ color: '#C9C4E6' }}>
+              <Texto variante="nota" style={{ color: colors.apagado }}>
                 {datos.peticiones} {datos.peticiones === 1 ? 'petición' : 'peticiones'} · entrada {conMiles(datos.tokensEntrada)} ·
                 salida {conMiles(datos.tokensSalida)}
               </Texto>
@@ -96,7 +96,7 @@ export default function ConsumoIa() {
                       </Texto>
                     </View>
                     {/* Barra quieta: el relleno es absoluto y sin hijos, así el ancho no mueve nada más. */}
-                    <View style={{ height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: '#ECE8F7' }}>
+                    <View style={{ height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.superficieSuave }}>
                       <View
                         style={{
                           position: 'absolute',

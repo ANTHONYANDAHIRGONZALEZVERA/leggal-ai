@@ -3,7 +3,12 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { almacenSeguro } from './almacen-seguro';
 
+/** Tema de Ajustes. "sistema" sigue al celular (claro u oscuro). */
+export type PreferenciaTema = 'claro' | 'oscuro' | 'sistema';
+
 type EstadoPreferencias = {
+  tema: PreferenciaTema;
+  cambiarTema: (tema: PreferenciaTema) => void;
   /** "Animaciones reducidas" de Ajustes: detiene figuras, olas y textos en movimiento. */
   animacionesReducidas: boolean;
   cambiarAnimacionesReducidas: (activo: boolean) => void;
@@ -21,6 +26,9 @@ export const MAXIMO_RECIENTES = 5;
 export const usePreferencias = create<EstadoPreferencias>()(
   persist(
     (set) => ({
+      // Por defecto, Claro (el del diseño), aunque el celular esté en oscuro.
+      tema: 'claro',
+      cambiarTema: (tema) => set({ tema }),
       animacionesReducidas: false,
       cambiarAnimacionesReducidas: (animacionesReducidas) => set({ animacionesReducidas }),
       busquedasRecientes: [],
@@ -40,7 +48,7 @@ export const usePreferencias = create<EstadoPreferencias>()(
     {
       name: CLAVE_PREFERENCIAS,
       storage: createJSONStorage(() => almacenSeguro),
-      partialize: ({ animacionesReducidas, busquedasRecientes }) => ({ animacionesReducidas, busquedasRecientes }),
+      partialize: ({ tema, animacionesReducidas, busquedasRecientes }) => ({ tema, animacionesReducidas, busquedasRecientes }),
     },
   ),
 );

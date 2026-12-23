@@ -59,7 +59,7 @@ export default function Docs() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.sm, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
         <TituloDestacado texto="Tus" destacado="documentos" variante="tituloBarra" />
       </View>
@@ -75,7 +75,7 @@ export default function Docs() {
         <View
           accessibilityRole="radiogroup"
           accessibilityLabel="Vista"
-          style={{ flexDirection: 'row', gap: 2, padding: 4, borderRadius: 16, backgroundColor: '#E8E3F5' }}>
+          style={{ flexDirection: 'row', gap: 2, padding: 4, borderRadius: 16, backgroundColor: colors.pista }}>
           <BotonVista icono="lista" titulo="Lista" elegido={!cuadricula} onPress={() => setVista('lista')} />
           <BotonVista icono="cuadricula" titulo="Cuadrícula" elegido={cuadricula} onPress={() => setVista('cuadricula')} />
         </View>

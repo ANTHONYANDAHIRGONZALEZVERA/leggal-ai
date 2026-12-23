@@ -881,7 +881,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Falla al guardar | El interruptor vuelve a como estaba y avisa el error |
 | Animaciones reducidas | Es de este teléfono (no viaja al servidor) y `useMovimientoReducido` pasa a quieto en toda la app |
 | Sistema | Si el teléfono pide menos movimiento, también cuenta |
-| Tema oscuro | Avisa "llega pronto" y sigue en Claro |
+| Tema | Empieza en Claro (aunque el celular esté en oscuro); Oscuro y Sistema se guardan en el teléfono (no viajan al servidor) y avisan al sistema (`dark` / `unspecified`) para que el teclado, las alertas y las hojas nativas también cambien. Control 23 dic: sin avisar al sistema, falla |
 | Servidor (ajustes) | La API simulada rechaza una velocidad fuera de 0 a 4 (400) |
 | Consentimientos | Se guardan al tocarlos; solo están los dos que existen (sin "Métricas de uso": la app no recoge métricas) |
 | Descargar mis datos | Avisa que el enlace llega al correo |
@@ -1058,6 +1058,14 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 | Prueba | Qué asegura |
 |---|---|
 | No se encoge | `flexGrow: 0` y `flexShrink: 0`: los filtros no salen cortados por abajo cuando la lista de abajo ocupa todo el alto |
+
+### Tema claro y oscuro: `src/theme/__tests__/tema-test.ts` (4)
+| Prueba | Qué asegura |
+|---|---|
+| Cambiar de tema | Cambia colores, degradados y estilos de texto; los objetos anidados (`colors.tonos.violeta`) son los mismos, así lo guardado fuera de un componente ve el color nuevo; al volver a Claro queda idéntico. Control 23 dic: reemplazar los objetos en vez de cambiarlos adentro, falla; no recolorear la tipografía, falla |
+| Paletas completas | Claro y Oscuro tienen exactamente los mismos colores |
+| Sistema | "Sistema" sigue al celular; Claro y Oscuro no |
+| Guardia | Ningún archivo de `src` lee `colors.x` o `gradients.x` fuera de una función (se quedaría con el color de al abrir la app). Solo valen objetos o un `get`. Control 23 dic: una constante `colors.texto` en un componente, falla |
 
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
@@ -1313,6 +1321,17 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
   Cada uno hizo fallar su prueba. Luego se restauró. En el emulador se
   comprobó que todo queda guardado al salir y volver; el emulador no tiene
   motor de voz, así que el sonido se prueba en el teléfono.
+
+- 23 dic 2026 (tema oscuro): reemplazar los objetos de la paleta en vez de
+  cambiarlos adentro, no recolorear la tipografía, no avisar al sistema y
+  agregar una constante de color fuera de un componente. Cada uno hizo fallar
+  su prueba. Luego se restauró. En el emulador se recorrieron en oscuro las 5
+  pestañas, Búsqueda, caso, actividad, documento, Clientes, Notificaciones,
+  Administrar empresa, Validación, Consumo, Bitácora, Seguridad, Privacidad,
+  Ayuda, chat, Redactar, Analizar, la hoja de Ordenar, login, Crear cuenta,
+  Olvidaste tu contraseña, el onboarding y el tour. Con "Sistema", la app
+  cambió en vivo al cambiar el modo del celular. En claro, Ajustes,
+  Validación y Agenda se ven igual que antes.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

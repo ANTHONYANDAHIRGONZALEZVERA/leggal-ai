@@ -54,7 +54,7 @@ export default function Registro() {
           <Ondas juego="registro" style={{ position: 'absolute', left: 0, right: 0, top: 120 }} />
         </>
       }>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           <BotonVolver respaldo="/iniciar-sesion" />

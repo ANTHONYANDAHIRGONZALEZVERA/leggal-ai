@@ -44,7 +44,7 @@ export function Interruptor({ activo, onCambiar, accessibilityLabel, deshabilita
           width: ANCHO,
           height: ALTO,
           borderRadius: ALTO / 2,
-          backgroundColor: activo ? colors.acento : '#D6D0EA',
+          backgroundColor: activo ? colors.acentoFondo : colors.apagado,
           ...transicion('backgroundColor'),
         }}>
         <Animated.View
@@ -56,7 +56,7 @@ export function Interruptor({ activo, onCambiar, accessibilityLabel, deshabilita
             width: PERILLA,
             height: PERILLA,
             borderRadius: PERILLA / 2,
-            backgroundColor: colors.superficie,
+            backgroundColor: colors.sobreOscuro, // blanca en los dos temas, como en el sistema
             boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
             transform: [{ translateX: activo ? ANCHO - PERILLA - 8 : 0 }],
             ...transicion('transform'),

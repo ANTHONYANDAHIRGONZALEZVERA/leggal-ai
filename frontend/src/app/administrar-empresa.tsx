@@ -30,17 +30,17 @@ export default function AdministrarEmpresa() {
   const datos = resumen.data;
 
   const mosaicos: Mosaico[] = [
-    { titulo: 'Miembros', icono: 'personas', color: '#4B2FE0', fondo: '#ECE7FF', detalle: datos && `${datos.contadores.miembros} activos`, ir: '/miembros' },
-    { titulo: 'Solicitudes', icono: 'sobre', color: '#B0287A', fondo: '#FCE7F3', insignia: datos?.contadores.solicitudesPendientes, ir: '/solicitudes' },
-    { titulo: 'Permisos', icono: 'escudo', color: '#A15C00', fondo: '#FFF1DC', ir: '/permisos' },
-    { titulo: 'Validación IA', icono: 'chispa', color: '#4B2FE0', fondo: '#ECE7FF', ir: '/revision' },
-    { titulo: 'Auditoría', icono: 'reloj', color: '#2B55C9', fondo: '#E4ECFF', ir: '/auditoria' },
-    { titulo: 'Plan', icono: 'documento', color: '#3A3560', fondo: '#EEEAF6' },
+    { titulo: 'Miembros', icono: 'personas', color: colors.acento, fondo: colors.tonos.violeta.fondo, detalle: datos && `${datos.contadores.miembros} activos`, ir: '/miembros' },
+    { titulo: 'Solicitudes', icono: 'sobre', color: colors.tonos.rosa.color, fondo: colors.tonos.rosa.fondo, insignia: datos?.contadores.solicitudesPendientes, ir: '/solicitudes' },
+    { titulo: 'Permisos', icono: 'escudo', color: colors.tonos.ambar.color, fondo: colors.tonos.ambar.fondo, ir: '/permisos' },
+    { titulo: 'Validación IA', icono: 'chispa', color: colors.acento, fondo: colors.tonos.violeta.fondo, ir: '/revision' },
+    { titulo: 'Auditoría', icono: 'reloj', color: colors.tonos.azul.color, fondo: colors.tonos.azul.fondo, ir: '/auditoria' },
+    { titulo: 'Plan', icono: 'documento', color: colors.etiqueta, fondo: colors.superficieSuave },
   ];
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ paddingTop: top + spacing.xs, paddingBottom: spacing.xl }}>
         <EncabezadoAdmin texto="Administrar" destacado="empresa" respaldo="/mas" />
         {!datos ? (
@@ -91,7 +91,7 @@ function Portada({ datos }: { datos: ResumenEmpresa }) {
         gap: 12,
         borderRadius: 26,
         borderCurve: 'continuous',
-        backgroundColor: colors.texto,
+        backgroundColor: colors.inverso,
       }}>
       <View
         style={{
@@ -105,7 +105,7 @@ function Portada({ datos }: { datos: ResumenEmpresa }) {
         <Texto variante="cuerpo" numberOfLines={2} style={{ color: colors.sobreOscuro, fontFamily: fontFamily.extrabold, fontSize: 17 }}>
           {razonSocial}
         </Texto>
-        <Texto variante="nota" style={{ color: '#C9C4E6' }}>
+        <Texto variante="nota" style={{ color: colors.apagado }}>
           {[ruc && `RUC ${ruc}`, verificada ? 'Verificada' : 'Sin verificar'].filter(Boolean).join(' · ')}
         </Texto>
       </View>
@@ -174,7 +174,7 @@ function TarjetaCodigo({ empresa, invitacion }: { empresa: string; invitacion: R
       <Presionable
         accessibilityLabel="Compartir el código"
         onPress={compartir}
-        style={{ height: 44, paddingHorizontal: 16, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.texto }}>
+        style={{ height: 44, paddingHorizontal: 16, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.inverso }}>
         <Icono nombre="flecha" tamano={14} color={colors.sobreOscuro} />
         <Texto variante="botonPequeno" style={{ color: colors.sobreOscuro }}>
           Compartir
@@ -198,7 +198,7 @@ function MosaicoAdmin({ titulo, icono, color, fondo, detalle, insignia, ir }: Mo
         borderCurve: 'continuous',
         borderWidth: 1.5,
         borderColor: colors.superficie,
-        backgroundColor: 'rgba(255,255,255,0.88)',
+        backgroundColor: colors.superficieVidrio,
       }}>
       <View style={{ width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: fondo }}>
         <Icono nombre={icono} tamano={18} color={color} />
@@ -221,7 +221,7 @@ function MosaicoAdmin({ titulo, icono, color, fondo, detalle, insignia, ir }: Mo
             borderRadius: 11,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: '#B0287A',
+            backgroundColor: colors.tonos.rosa.color,
           }}>
           <Texto variante="nota" style={{ color: colors.sobreOscuro, fontFamily: fontFamily.extrabold, fontSize: 11 }}>
             {insignia}

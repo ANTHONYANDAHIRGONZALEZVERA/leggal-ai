@@ -32,17 +32,17 @@ import { colors, fontFamily, MARGEN_PANTALLA, spacing } from '@/theme';
 
 // Texto y color bajo el @usuario según lo que respondió el servidor.
 const avisoUsuario: Partial<Record<EstadoUsuario, { texto: string; color: string }>> = {
-  revisando: { texto: 'Revisando…', color: colors.textoSecundario },
-  disponible: { texto: 'Disponible', color: colors.exito },
-  ocupado: { texto: 'Ya está en uso. Prueba una sugerencia.', color: colors.error },
-  error: { texto: 'No se pudo revisar ahora. Se revisará al continuar.', color: colors.textoSecundario },
+  revisando: { texto: 'Revisando…', get color() { return colors.textoSecundario; } },
+  disponible: { texto: 'Disponible', get color() { return colors.exito; } },
+  ocupado: { texto: 'Ya está en uso. Prueba una sugerencia.', get color() { return colors.error; } },
+  error: { texto: 'No se pudo revisar ahora. Se revisará al continuar.', get color() { return colors.textoSecundario; } },
 };
 
 // Para qué se usa la cámara, antes de pedir el permiso (diseño PermisoSistema).
 const PUNTOS_CAMARA: PuntoPermiso[] = [
-  { icono: 'camara', texto: 'Solo para tu foto de perfil', fondo: '#ECE7FF', color: colors.acento },
-  { icono: 'candado', texto: 'Quitamos la ubicación y los datos ocultos de la foto', fondo: '#DDF4F6', color: colors.verdeAzuladoOscuro },
-  { icono: 'escudo', texto: 'Puedes desactivarla en Ajustes', fondo: '#FFF1DC', color: '#A15C00' },
+  { icono: 'camara', texto: 'Solo para tu foto de perfil', get fondo() { return colors.tonos.violeta.fondo; }, get color() { return colors.acento; } },
+  { icono: 'candado', texto: 'Quitamos la ubicación y los datos ocultos de la foto', get fondo() { return colors.tonos.turquesa.fondo; }, get color() { return colors.verdeAzuladoOscuro; } },
+  { icono: 'escudo', texto: 'Puedes desactivarla en Ajustes', get fondo() { return colors.tonos.ambar.fondo; }, get color() { return colors.tonos.ambar.color; } },
 ];
 
 // Onboarding 1/5 "¿Cómo te llamamos?" (F30). Los campos empiezan vacíos: al
@@ -108,7 +108,7 @@ export default function Perfil() {
 
   return (
     <PantallaConEsfera>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           {/* Es el primer paso: volver significa salir de la cuenta recién creada. */}

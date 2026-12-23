@@ -88,9 +88,9 @@ export function PestanaUnirme() {
               padding: 12,
               borderRadius: 14,
               borderCurve: 'continuous',
-              backgroundColor: '#FFF1DC',
+              backgroundColor: colors.tonos.ambar.fondo,
             }}>
-            <Texto variante="nota" style={{ flex: 1, color: '#7A4300' }}>
+            <Texto variante="nota" style={{ flex: 1, color: colors.tonos.ambar.texto }}>
               Tu solicitud a {pendiente.empresa.nombre} está pendiente.
             </Texto>
             <Presionable accessibilityRole="link" onPress={() => router.push('/solicitud')} hitSlop={12}>

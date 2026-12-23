@@ -202,7 +202,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
     <KeyboardAvoidingView
       behavior="padding"
       style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View
         style={{
           flexDirection: 'row',

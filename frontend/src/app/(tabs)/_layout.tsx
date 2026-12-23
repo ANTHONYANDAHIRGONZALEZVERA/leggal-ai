@@ -12,7 +12,7 @@ export default function TabsLayout() {
   useEmpresaEnElToken();
   return (
     <NativeTabs
-      backgroundColor="#FBFAFE"
+      backgroundColor={colors.superficieTenue}
       indicatorColor="rgba(91,61,245,0.10)"
       rippleColor="rgba(91,61,245,0.12)"
       iconColor={{ default: colors.textoSecundario, selected: colors.acento }}

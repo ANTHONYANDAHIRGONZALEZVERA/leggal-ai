@@ -1,7 +1,7 @@
 import { act, renderHook, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { Linking } from 'react-native';
+import { Appearance, Linking } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import Ajustes from '@/app/ajustes';
@@ -40,7 +40,7 @@ afterEach(() => jest.restoreAllMocks());
 beforeEach(async () => {
   jest.clearAllMocks();
   reiniciarMock();
-  usePreferencias.setState({ animacionesReducidas: false });
+  usePreferencias.setState({ animacionesReducidas: false, tema: 'claro' });
   await entrar(USUARIO_DEMO);
 });
 
@@ -154,13 +154,22 @@ describe('Ajustes', () => {
     jest.mocked(useReducedMotion).mockReturnValue(false);
   });
 
-  test('el tema oscuro todavía no existe: avisa y sigue en Claro', async () => {
+  test('el tema empieza en Claro; Oscuro y Sistema se guardan en el teléfono y avisan al sistema', async () => {
+    const sistema = jest.spyOn(Appearance, 'setColorScheme');
     const user = userEvent.setup();
     await renderizar(<Ajustes />);
+    expect(await screen.findByRole('radio', { name: 'Claro' })).toBeChecked();
 
-    await user.press(await screen.findByRole('radio', { name: 'Oscuro' }));
-    expect(await screen.findByText('Tema oscuro: llega pronto')).toBeOnTheScreen();
-    expect(screen.getByRole('radio', { name: 'Claro' })).toBeChecked();
+    await user.press(screen.getByRole('radio', { name: 'Oscuro' }));
+    expect(screen.getByRole('radio', { name: 'Oscuro' })).toBeChecked();
+    expect(usePreferencias.getState().tema).toBe('oscuro');
+    expect(sistema).toHaveBeenLastCalledWith('dark');
+
+    await user.press(screen.getByRole('radio', { name: 'Sistema' }));
+    expect(usePreferencias.getState().tema).toBe('sistema');
+    expect(sistema).toHaveBeenLastCalledWith('unspecified');
+    // No viaja al servidor.
+    expect(await consultarAjustes()).not.toHaveProperty('tema');
   });
 
   test('el servidor simulado rechaza valores fuera de rango (400 VALIDACION)', async () => {

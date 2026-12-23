@@ -30,32 +30,32 @@ const GRUPOS: {
     clave: 'casos',
     titulo: 'Casos',
     icono: 'carpeta',
-    fondo: '#ECE7FF',
-    color: '#4B2FE0',
+    get fondo() { return colors.tonos.violeta.fondo; },
+    get color() { return colors.acento; },
     ruta: (id) => ({ pathname: '/caso/[id]', params: { id } }),
   },
   {
     clave: 'clientes',
     titulo: 'Clientes',
     icono: 'maletin',
-    fondo: '#DDF4F6',
-    color: '#0B7A8B',
+    get fondo() { return colors.tonos.turquesa.fondo; },
+    get color() { return colors.tonos.turquesa.color; },
     ruta: (id) => ({ pathname: '/cliente/[id]', params: { id } }),
   },
   {
     clave: 'documentos',
     titulo: 'Documentos',
     icono: 'documento',
-    fondo: '#FCE7F3',
-    color: '#B0287A',
+    get fondo() { return colors.tonos.rosa.fondo; },
+    get color() { return colors.tonos.rosa.color; },
     ruta: (id) => ({ pathname: '/documento/[id]', params: { id } }),
   },
   {
     clave: 'actividades',
     titulo: 'Actividades',
     icono: 'calendario',
-    fondo: '#E4ECFF',
-    color: '#2B55C9',
+    get fondo() { return colors.tonos.azul.fondo; },
+    get color() { return colors.tonos.azul.color; },
     ruta: (id) => ({ pathname: '/actividad/[id]', params: { id } }),
   },
 ];
@@ -88,7 +88,7 @@ export default function Busqueda() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md }}>
         <BotonVolver respaldo="/inicio" />
         <View

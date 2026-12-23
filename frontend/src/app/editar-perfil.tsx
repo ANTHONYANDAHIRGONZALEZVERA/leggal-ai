@@ -110,7 +110,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
@@ -168,12 +168,12 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
             <View
               accessible
               accessibilityLabel={`Correo: ${usuario.correo}${usuario.correoVerificado ? ', verificado' : ''}`}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 54, paddingHorizontal: spacing.md, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borde, backgroundColor: '#FBFAFE' }}>
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 54, paddingHorizontal: spacing.md, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borde, backgroundColor: colors.superficieTenue }}>
               <Texto variante="cuerpo" numberOfLines={1} style={{ flex: 1, color: colors.textoSecundario }}>
                 {usuario.correo}
               </Texto>
               {usuario.correoVerificado && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: '#DDF4F6' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: colors.tonos.turquesa.fondo }}>
                   <Icono nombre="check" tamano={11} color={colors.exito} />
                   <Texto variante="nota" style={{ fontSize: 11, color: colors.exito, fontFamily: fontFamily.extrabold }}>
                     Verificado

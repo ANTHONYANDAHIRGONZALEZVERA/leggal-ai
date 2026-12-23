@@ -28,7 +28,8 @@ import { avisar } from '@/services/avisos';
 import { colors, fontFamily, gradients, spacing, type } from '@/theme';
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/docs'));
-const COLORES_DATO = ['#5B3DF5', '#0E8FA3', '#B0287A', '#C27400'];
+// Función y no constante: así toma los colores del tema que esté puesto.
+const coloresDato = () => [colors.acento, colors.verdeAzulado, colors.tonos.rosa.color, colors.tonos.ambar.color];
 
 // "Análisis de documento" (diseños Documento y DocVisor): qué es, de qué caso
 // y lo que la IA extrajo. Lo extraído queda "Pendiente de revisión" hasta que
@@ -93,7 +94,7 @@ function Contenido({ documento }: { documento: Documento }) {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View
         style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md, paddingBottom: spacing.sm }}>
         <BotonVolver respaldo="/docs" />
@@ -159,7 +160,7 @@ function Contenido({ documento }: { documento: Documento }) {
                 Datos extraídos
               </Texto>
               {documento.estado === 'pendiente' ? (
-                <Texto variante="nota" style={{ color: '#7A4300', fontFamily: fontFamily.bold }}>
+                <Texto variante="nota" style={{ color: colors.tonos.ambar.texto, fontFamily: fontFamily.bold }}>
                   Pendiente de revisión
                 </Texto>
               ) : (
@@ -173,7 +174,7 @@ function Contenido({ documento }: { documento: Documento }) {
             )}
             {documento.datos.map((d, i) => (
               <View key={d.clave} style={{ flexDirection: 'row', gap: 10 }}>
-                <View style={{ width: 4, borderRadius: 2, backgroundColor: COLORES_DATO[i % COLORES_DATO.length] }} />
+                <View style={{ width: 4, borderRadius: 2, backgroundColor: coloresDato()[i % 4] }} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Texto variante="nota">{d.titulo}</Texto>
                   {corrigiendo ? (

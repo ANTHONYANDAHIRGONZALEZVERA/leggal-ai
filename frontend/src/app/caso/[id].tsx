@@ -32,12 +32,12 @@ const PESTANAS = [
 
 /** Color del punto de cada evento, como en el diseño. */
 const COLOR_EVENTO: Record<TipoEvento, string> = {
-  creado: '#7A7596',
-  estado: '#5B3DF5',
-  plazo: '#B0287A',
-  audiencia: '#C27400',
-  documento: '#0E8FA3',
-  nota: '#7A7596',
+  get creado() { return colors.textoSecundario; },
+  get estado() { return colors.acento; },
+  get plazo() { return colors.tonos.rosa.color; },
+  get audiencia() { return colors.tonos.ambar.color; },
+  get documento() { return colors.verdeAzulado; },
+  get nota() { return colors.textoSecundario; },
 };
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/casos'));
@@ -57,7 +57,7 @@ export default function DetalleCaso() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View
         style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md, paddingBottom: spacing.sm }}>
         <BotonVolver respaldo="/casos" />
@@ -133,7 +133,7 @@ function Cabecera({ caso }: { caso: Caso }) {
         padding: 18,
         borderRadius: 24,
         borderCurve: 'continuous',
-        backgroundColor: colors.texto,
+        backgroundColor: colors.inverso,
         backgroundImage: gradients.fondoOscuro,
       }}>
       <EtiquetaEstado estado={caso.estado} sobreOscuro />
@@ -189,14 +189,14 @@ function Resumen({ caso }: { caso: Caso }) {
             gap: 10,
             padding: 14,
             borderRadius: 18,
-            backgroundColor: '#FCE7F3',
+            backgroundColor: colors.tonos.rosa.fondo,
           }}>
-          <Icono nombre="reloj" tamano={18} color="#B0287A" />
+          <Icono nombre="reloj" tamano={18} color={colors.tonos.rosa.color} />
           <View style={{ flex: 1 }}>
             <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
               {caso.proximoPlazo.titulo}
             </Texto>
-            <Texto variante="nota" style={{ color: '#B0287A' }}>
+            <Texto variante="nota" style={{ color: colors.tonos.rosa.color }}>
               {textoPlazo(caso.proximoPlazo.fecha)} · {fechaCorta(caso.proximoPlazo.fecha)}
             </Texto>
           </View>
@@ -234,7 +234,7 @@ function Trazabilidad({ eventos }: { eventos: EventoCaso[] }) {
         <View key={e.id} style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ alignItems: 'center', width: 12 }}>
             <View style={{ width: 12, height: 12, marginTop: 3, borderRadius: 6, backgroundColor: COLOR_EVENTO[e.tipo] }} />
-            {i < eventos.length - 1 && <View style={{ flex: 1, width: 2, backgroundColor: '#EFEBF8' }} />}
+            {i < eventos.length - 1 && <View style={{ flex: 1, width: 2, backgroundColor: colors.superficieSuave }} />}
           </View>
           <View style={{ flex: 1, gap: 2, paddingBottom: 16 }}>
             <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
