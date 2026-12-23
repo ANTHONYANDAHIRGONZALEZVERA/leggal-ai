@@ -1,0 +1,277 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-23 13:08-0600\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: src/app/(tabs)/mas.tsx
+msgid "¿Cerrar sesión?"
+msgstr "Sign out?"
+
+#: src/app/(tabs)/mas.tsx
+msgid "{titulo}: llega pronto"
+msgstr "{titulo}: coming soon"
+
+#: src/app/ajustes.tsx
+msgid "Accesibilidad"
+msgstr "Accessibility"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Admin"
+msgstr "Admin"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Administrar empresa"
+msgstr "Manage company"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Agenda"
+msgstr "Calendar"
+
+#: src/app/ajustes.tsx
+msgid "ajustes"
+msgstr "settings"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Ajustes"
+msgstr "Settings"
+
+#: src/app/ajustes.tsx
+msgid "Animaciones reducidas"
+msgstr "Reduced animations"
+
+#: src/app/ajustes.tsx
+msgid "Apariencia"
+msgstr "Appearance"
+
+#: src/app/ajustes.tsx
+msgid "Así sonará tu asistente."
+msgstr "This is how your assistant will sound."
+
+#: src/app/ajustes.tsx
+msgid "Asignaciones"
+msgstr "Assignments"
+
+#: src/app/ajustes.tsx
+msgid "Asistente"
+msgstr "Assistant"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Ayuda"
+msgstr "Help"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Bitácora de auditoría"
+msgstr "Audit log"
+
+#: src/app/ajustes.tsx
+msgid "Cada respuesta dice de qué documento sale"
+msgstr "Each answer says which document it comes from"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cambiar"
+msgstr "Switch"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cambiar de espacio"
+msgstr "Switch space"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cancelar"
+msgstr "Cancel"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cargando…"
+msgstr "Loading…"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Casos"
+msgstr "Cases"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cerrar sesión"
+msgstr "Sign out"
+
+#: src/app/ajustes.tsx
+msgid "Citar siempre el documento"
+msgstr "Always cite the document"
+
+#: src/app/ajustes.tsx
+msgid "Claro"
+msgstr "Light"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Clientes"
+msgstr "Clients"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Consumo de IA"
+msgstr "AI usage"
+
+#: src/app/ajustes.tsx
+msgid "Cuando te asignan un caso o tarea"
+msgstr "When you're assigned a case or task"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cuenta"
+msgstr "Account"
+
+#: src/app/ajustes.tsx
+msgid "Detiene figuras, olas y textos en movimiento"
+msgstr "Stops moving shapes, waves and text"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Docs"
+msgstr "Docs"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Editar perfil"
+msgstr "Edit profile"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Empresa"
+msgstr "Company"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Empresa activa"
+msgstr "Active company"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Espacio activo"
+msgstr "Active space"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Espacio personal"
+msgstr "Personal space"
+
+#: src/features/cuenta/contrato.ts
+msgid "Femenina"
+msgstr "Female"
+
+#: src/app/ajustes.tsx
+msgid "Idioma"
+msgstr "Language"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Inicio"
+msgstr "Home"
+
+#: src/features/cuenta/contrato.ts
+msgid "Lenta"
+msgstr "Slow"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Más"
+msgstr "More"
+
+#: src/app/ajustes.tsx
+msgid "Más lenta"
+msgstr "Slower"
+
+#: src/app/ajustes.tsx
+msgid "Más rápida"
+msgstr "Faster"
+
+#: src/features/cuenta/contrato.ts
+msgid "Masculina"
+msgstr "Male"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Mis empresas"
+msgstr "My companies"
+
+#: src/features/cuenta/contrato.ts
+msgid "Muy lenta"
+msgstr "Very slow"
+
+#: src/features/cuenta/contrato.ts
+msgid "Muy rápida"
+msgstr "Very fast"
+
+#: src/features/cuenta/contrato.ts
+msgid "Neutra"
+msgstr "Neutral"
+
+#: src/features/cuenta/contrato.ts
+msgid "Normal"
+msgstr "Normal"
+
+#: src/app/(tabs)/mas.tsx
+#: src/app/ajustes.tsx
+msgid "Notificaciones"
+msgstr "Notifications"
+
+#: src/app/ajustes.tsx
+msgid "Oscuro"
+msgstr "Dark"
+
+#: src/app/ajustes.tsx
+msgid "Plazos y audiencias"
+msgstr "Deadlines and hearings"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Privacidad"
+msgstr "Privacy"
+
+#: src/features/cuenta/contrato.ts
+msgid "Rápida"
+msgstr "Fast"
+
+#: src/app/ajustes.tsx
+msgid "Resumen diario"
+msgstr "Daily summary"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Seguridad"
+msgstr "Security"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Sin espacio"
+msgstr "No space"
+
+#: src/app/ajustes.tsx
+msgid "Te avisamos antes de que venzan"
+msgstr "We'll remind you before they're due"
+
+#: src/app/ajustes.tsx
+msgid "Tema"
+msgstr "Theme"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Tendrás que volver a ingresar tu correo y contraseña."
+msgstr "You'll need to enter your email and password again."
+
+#: src/app/(tabs)/mas.tsx
+msgid "Términos"
+msgstr "Terms"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Trabajo"
+msgstr "Work"
+
+#: src/app/ajustes.tsx
+msgid "Tus"
+msgstr "Your"
+
+#: src/app/ajustes.tsx
+msgid "Un resumen de tu día cada mañana"
+msgstr "A summary of your day every morning"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Validación de la IA"
+msgstr "AI review"
+
+#: src/app/ajustes.tsx
+msgid "Velocidad de la voz"
+msgstr "Voice speed"
+
+#: src/app/ajustes.tsx
+msgid "Voz"
+msgstr "Voice"
+
+#: src/app/ajustes.tsx
+msgid "Voz del asistente"
+msgstr "Assistant voice"

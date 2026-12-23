@@ -8,6 +8,12 @@
   abrir la app. La prueba `theme/__tests__/tema-test.ts` lo revisa. Fondo con
   letra blanca: `colors.inverso` o `colors.acentoFondo`, nunca `colors.texto`
   ni `colors.acento` (en oscuro son claros).
+- Español e inglés con Lingui: los textos se escriben en español con `t` de
+  `@lingui/core/macro` (`` t`Guardar` ``) y se leen al dibujar, igual que los
+  colores; en una constante del módulo, `msg` y luego `i18n._(...)`. Después
+  de agregar textos: `npm run idiomas` y traducir `src/locales/en/messages.po`
+  (una prueba revisa que no falte ninguno). Los mensajes del servidor llegan
+  en español.
 - Animaciones con Reanimated y Skia; respetar "reducir movimiento".
 - Pruebas: Jest + React Native Testing Library; flujos completos con Maestro.
 - Usar las skills de Expo (plugin expo@anthropic-plugin-directory) para estructura,

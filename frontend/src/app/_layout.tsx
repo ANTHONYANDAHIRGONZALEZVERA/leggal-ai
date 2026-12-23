@@ -1,3 +1,5 @@
+import { i18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
@@ -10,6 +12,7 @@ import { AvisosAnfitrion } from '@/components/aviso-flotante';
 import { conectarConsultasALaRed } from '@/services/conexion';
 import { crearClienteConsultas, vaciarAlCambiarDeCuenta } from '@/services/consultas';
 import { marcarAppAbierta } from '@/services/entrada';
+import { aplicarIdioma, useIdioma } from '@/services/idioma';
 import { useAcceso, useSesionLeida } from '@/services/sesion';
 import { useSesionAlDia } from '@/services/sesion-al-abrir';
 import { avisarTemaAlSistema, useModoTema, usePreferenciasLeidas } from '@/services/tema';
@@ -30,6 +33,7 @@ export default function RootLayout() {
   // El tema guardado hace falta antes de dibujar: si no, se vería un instante el claro.
   const preferenciasLeidas = usePreferenciasLeidas();
   const modo = useModoTema();
+  const idioma = useIdioma();
   // Un solo cliente de consultas durante toda la vida de la app.
   const [clienteConsultas] = useState(crearClienteConsultas);
   // Lo de una cuenta no queda a la vista de la siguiente en este teléfono.
@@ -46,10 +50,12 @@ export default function RootLayout() {
   }, [listo]);
 
   if (!listo) return null;
-  // Los colores se cambian antes de dibujar (theme/colors.ts). La clave con el
-  // tema vuelve a montar las pantallas para que lean los nuevos; la navegación
-  // queda donde estaba.
+  // Los colores y el idioma se cambian antes de dibujar (theme/colors.ts,
+  // services/idioma.ts). La clave con los dos vuelve a montar las pantallas
+  // para que lean los nuevos; la navegación queda donde estaba.
   aplicarTema(modo);
+  aplicarIdioma(idioma);
+  const clave = `${modo}-${idioma}`;
 
   // GestureHandlerRootView: sin él los gestos (arrastrar las sugerencias del
   // Inicio) no se reconocen.
@@ -59,11 +65,13 @@ export default function RootLayout() {
           En Expo Go no se ve el cambio porque Expo Go vuelve a poner su estilo;
           en la app instalada (APK) sí aplica. */}
       <NavigationBar style={modo === 'oscuro' ? 'light' : 'dark'} />
-      <QueryClientProvider client={clienteConsultas}>
-        <Navegacion key={modo} />
-        {/* Avisos breves de toda la app (services/avisos.ts), encima de todo. */}
-        <AvisosAnfitrion key={`avisos-${modo}`} />
-      </QueryClientProvider>
+      <I18nProvider i18n={i18n}>
+        <QueryClientProvider client={clienteConsultas}>
+          <Navegacion key={clave} />
+          {/* Avisos breves de toda la app (services/avisos.ts), encima de todo. */}
+          <AvisosAnfitrion key={`avisos-${clave}`} />
+        </QueryClientProvider>
+      </I18nProvider>
     </GestureHandlerRootView>
   );
 }

@@ -2,6 +2,10 @@
 import { setUpTests } from 'react-native-reanimated';
 import { configure } from '@testing-library/react-native';
 
+// Activa el español (services/idioma.ts lo hace al cargarse): las pruebas de
+// una pantalla suelta no pasan por la raíz que activa el idioma.
+import '@/services/idioma';
+
 // findBy y waitFor esperan 1 s por defecto. Con la PC cargada (las 66 suites
 // en paralelo) a veces no alcanzaba y fallaban pruebas sueltas que solas
 // pasan (también le pasó a Joel en la #73). 5 s solo se usan si hace falta:
@@ -82,6 +86,10 @@ jest.mock('expo-audio', () => {
 
 // Lectura en voz alta: no suena; cada prueba termina la lectura con onDone.
 jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn(async () => undefined) }));
+
+// Las pruebas leen los textos en español (el original): el "celular" de Jest
+// está en español. Una prueba puede cambiarlo para probar el inglés.
+jest.mock('expo-localization', () => ({ getLocales: jest.fn(() => [{ languageCode: 'es', languageTag: 'es-EC' }]) }));
 
 // Las decoraciones se pausan cuando su pantalla no está al frente
 // (components/use-en-pausa.ts). En Jest se renderizan sin navegación: se toma

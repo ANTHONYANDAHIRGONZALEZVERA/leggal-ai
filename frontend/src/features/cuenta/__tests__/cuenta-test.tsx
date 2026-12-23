@@ -14,6 +14,7 @@ import { filtrarPreguntas } from '@/features/ayuda/preguntas';
 import { renderizar } from '@/pruebas/renderizar';
 import { api } from '@/services/api';
 import { reiniciarMock, USUARIO_DEMO, USUARIO_PERSONAL } from '@/services/api/mock';
+import { aplicarIdioma } from '@/services/idioma';
 import { usePreferencias } from '@/services/preferencias';
 import { useSesion } from '@/services/sesion';
 
@@ -35,12 +36,15 @@ jest.mock('react-native-reanimated', () => {
 const entrar = async (cuenta: { correo: string; contrasena: string }) =>
   useSesion.getState().iniciar(await iniciarSesion(cuenta));
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+  jest.restoreAllMocks();
+  aplicarIdioma('es');
+});
 
 beforeEach(async () => {
   jest.clearAllMocks();
   reiniciarMock();
-  usePreferencias.setState({ animacionesReducidas: false, tema: 'claro' });
+  usePreferencias.setState({ animacionesReducidas: false, tema: 'claro', idioma: null });
   await entrar(USUARIO_DEMO);
 });
 
@@ -172,6 +176,29 @@ describe('Ajustes', () => {
     expect(sistema).toHaveBeenLastCalledWith('light');
     // No viaja al servidor.
     expect(await consultarAjustes()).not.toHaveProperty('tema');
+  });
+
+  test('el idioma sigue al celular hasta elegirlo; English se guarda en el teléfono y la pantalla queda en inglés', async () => {
+    const user = userEvent.setup();
+    const { unmount } = await renderizar(<Ajustes />);
+    // El "celular" de las pruebas está en español (jest.setup.ts).
+    expect(await screen.findByRole('radio', { name: 'Español' })).toBeChecked();
+
+    await user.press(screen.getByRole('radio', { name: 'English' }));
+    expect(usePreferencias.getState().idioma).toBe('en');
+    expect(screen.getByRole('radio', { name: 'English' })).toBeChecked();
+
+    // La raíz activa el idioma y vuelve a montar las pantallas (app/_layout.tsx).
+    await unmount();
+    aplicarIdioma('en');
+    await renderizar(<Ajustes />);
+    expect(await screen.findByText('Theme')).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Dark' })).toBeOnTheScreen();
+    expect(await screen.findByRole('radio', { name: 'Male' })).toBeOnTheScreen();
+    expect(screen.getByText('Normal')).toBeOnTheScreen();
+    expect(screen.queryByText('Apariencia')).toBeNull();
+    // No viaja al servidor.
+    expect(await consultarAjustes()).not.toHaveProperty('idioma');
   });
 
   test('el servidor simulado rechaza valores fuera de rango (400 VALIDACION)', async () => {

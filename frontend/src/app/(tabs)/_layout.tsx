@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { NativeTabs } from 'expo-router/native-tabs';
 
 import { useEmpresaEnElToken } from '@/features/espacios/use-empresa-en-el-token';
@@ -23,23 +24,23 @@ export default function TabsLayout() {
       labelVisibilityMode="labeled">
       <NativeTabs.Trigger name="inicio">
         <NativeTabs.Trigger.Icon sf="house" md="home" />
-        <NativeTabs.Trigger.Label>Inicio</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t`Inicio`}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="casos">
         <NativeTabs.Trigger.Icon sf="folder" md="folder" />
-        <NativeTabs.Trigger.Label>Casos</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t`Casos`}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="agenda">
         <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
-        <NativeTabs.Trigger.Label>Agenda</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t`Agenda`}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="docs">
         <NativeTabs.Trigger.Icon sf="doc.text" md="description" />
-        <NativeTabs.Trigger.Label>Docs</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t`Docs`}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="mas">
         <NativeTabs.Trigger.Icon sf="square.grid.2x2" md="grid_view" />
-        <NativeTabs.Trigger.Label>Más</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{t`Más`}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );

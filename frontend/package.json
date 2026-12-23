@@ -52,6 +52,7 @@
   "devDependencies": {
     "@lingui/babel-plugin-lingui-macro": "6.13.0",
     "@lingui/cli": "6.13.0",
+    "@lingui/format-po": "6.13.0",
     "@testing-library/react-native": "14.1.0",
     "@types/jest": "30.0.0",
     "@types/react": "19.3.0",
@@ -69,6 +70,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "tipos": "tsc --noEmit -p tsconfig.tipos.json",
+    "idiomas": "lingui extract --clean && lingui compile --typescript",
     "test": "jest",
     "test:vigilar": "jest --watch",
     "postinstall": "setup-skia-web public"
@@ -77,6 +79,23 @@
   "jest": {
     "preset": "jest-expo",
     "resolver": "react-native-reanimated/jest/resolver",
+    "transform": {
+      "\\.mjs$": [
+        "<rootDir>/node_modules/jest-expo/node_modules/babel-jest",
+        {
+          "caller": {
+            "name": "metro",
+            "bundler": "jest",
+            "platform": "ios"
+          }
+        }
+      ]
+    },
+    "transformIgnorePatterns": [
+      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/react-native|native-base|standard-navigation|@lingui|@messageformat))",
+      "/node_modules/react-native-reanimated/plugin/",
+      "/node_modules/@react-native/babel-preset/"
+    ],
     "setupFiles": [
       "react-native-gesture-handler/jestSetup"
     ],

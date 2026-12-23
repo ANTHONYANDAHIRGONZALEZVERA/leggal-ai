@@ -882,6 +882,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Animaciones reducidas | Es de este teléfono (no viaja al servidor) y `useMovimientoReducido` pasa a quieto en toda la app |
 | Sistema | Si el teléfono pide menos movimiento, también cuenta |
 | Tema | Solo Claro y Oscuro (sin "Sistema"); empieza en Claro aunque el celular esté en oscuro. Se guarda en el teléfono (no viaja al servidor) y avisa al sistema (`light` / `dark`) para que las alertas y las hojas nativas también cambien. Control 23 dic: sin avisar al sistema, falla; volver a mostrar "Sistema", falla |
+| Idioma | Sigue al celular hasta elegirlo; Español o English (cada uno escrito en su idioma) se guarda en el teléfono, no viaja al servidor, y al volver a montar la pantalla queda en inglés (títulos, opciones de voz y velocidad). Control 23 dic: dejar un título fijo en español, falla |
 | Servidor (ajustes) | La API simulada rechaza una velocidad fuera de 0 a 4 (400) |
 | Consentimientos | Se guardan al tocarlos; solo están los dos que existen (sin "Métricas de uso": la app no recoge métricas) |
 | Descargar mis datos | Avisa que el enlace llega al correo |
@@ -1066,6 +1067,16 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 | Paletas completas | Claro y Oscuro tienen exactamente los mismos colores |
 | Tema guardado | Un valor viejo o desconocido ("sistema" de una versión anterior) se lee como Claro. Control 23 dic: aceptar cualquier valor, falla |
 | Guardia | Ningún archivo de `src` lee `colors.x` o `gradients.x` fuera de una función (se quedaría con el color de al abrir la app). Solo valen objetos o un `get`. Control 23 dic: una constante `colors.texto` en un componente, falla |
+
+### Idioma: `src/services/__tests__/idioma-test.ts` (4)
+| Prueba | Qué asegura |
+|---|---|
+| Sigue al celular | Inglés si el celular está en inglés; cualquier otro idioma (o ninguno), español. Control 23 dic: no leer el idioma del celular, falla |
+| Idioma guardado | Solo cuentan `es` y `en`; otro valor es "no eligió" y se sigue al celular |
+| Cambiar de idioma | Al activar el inglés, `t` devuelve la traducción; al volver, el español. Control 23 dic: activar siempre el catálogo en español, falla |
+| Catálogo completo | Ningún texto de `src/locales/en/messages.po` queda sin traducir (`npm run idiomas`). Control 23 dic: borrar una traducción, falla |
+
+Las pruebas leen la app en español: `jest.setup.ts` simula un celular en español y activa el idioma. Lingui 6 solo publica ESM: Jest lo transforma (`transform` de `.mjs` y `transformIgnorePatterns` con `@lingui` y `@messageformat` en `package.json`).
 
 ### Texto: `src/utils/__tests__/texto-test.ts` (13)
 `quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
@@ -1339,6 +1350,13 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
   (íconos claros en oscuro); en Expo Go no cambia porque Expo Go vuelve a
   poner su estilo (se comprobó con `dumpsys window`), así que se revisa en
   la APK.
+
+- 23 dic 2026 (inglés, etapa 2: Ajustes, Más y pestañas): activar siempre el
+  catálogo en español, no leer el idioma del celular, borrar una traducción
+  y dejar un título fijo en español. Cada uno hizo fallar su prueba. Luego se
+  restauró. En el emulador (celular en inglés) la app abrió en inglés la
+  primera vez; en Ajustes, Español ↔ English cambia en vivo y se queda en
+  la misma pantalla.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

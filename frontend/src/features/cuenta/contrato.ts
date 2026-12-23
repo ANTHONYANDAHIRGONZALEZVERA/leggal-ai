@@ -1,3 +1,5 @@
+import { msg } from '@lingui/core/macro';
+
 // "Ajustes" y "Privacidad y datos". Propuesta del frontend hasta el contrato
 // del backend: docs/api/ajustes-privacidad-borrador-frontend.md. Son rutas de
 // la persona (no de una empresa): no exigen empresa en el token.
@@ -9,15 +11,16 @@ export const RUTAS_CUENTA = {
   cuenta: '/users/me',
 } as const;
 
+// Los títulos son textos por traducir (msg): se leen con i18n._ al dibujar.
 export const VOCES = [
-  { valor: 'femenina', titulo: 'Femenina' },
-  { valor: 'masculina', titulo: 'Masculina' },
-  { valor: 'neutra', titulo: 'Neutra' },
+  { valor: 'femenina', titulo: msg`Femenina` },
+  { valor: 'masculina', titulo: msg`Masculina` },
+  { valor: 'neutra', titulo: msg`Neutra` },
 ] as const;
 export type VozAsistente = (typeof VOCES)[number]['valor'];
 
 /** Velocidad de la voz: 0 (muy lenta) a 4 (muy rápida); 2 es la normal. */
-export const VELOCIDADES = ['Muy lenta', 'Lenta', 'Normal', 'Rápida', 'Muy rápida'] as const;
+export const VELOCIDADES = [msg`Muy lenta`, msg`Lenta`, msg`Normal`, msg`Rápida`, msg`Muy rápida`] as const;
 
 /** GET y PATCH /users/me/ajustes. Se guardan en la cuenta: valen en todos sus teléfonos. */
 export type AjustesApi = {

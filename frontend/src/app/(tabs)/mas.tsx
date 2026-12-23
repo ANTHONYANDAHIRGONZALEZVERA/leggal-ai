@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Alert, ScrollView, View } from 'react-native';
@@ -38,14 +39,14 @@ export default function Mas() {
     icono,
     color: tono.color,
     fondo: tono.fondo,
-    onPress: () => avisar(`${titulo}: llega pronto`),
+    onPress: () => avisar(t`${titulo}: llega pronto`),
     ...extra,
   });
 
   function confirmarCierre() {
-    Alert.alert('¿Cerrar sesión?', 'Tendrás que volver a ingresar tu correo y contraseña.', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Cerrar sesión', style: 'destructive', onPress: () => void cerrarSesion() },
+    Alert.alert(t`¿Cerrar sesión?`, t`Tendrás que volver a ingresar tu correo y contraseña.`, [
+      { text: t`Cancelar`, style: 'cancel' },
+      { text: t`Cerrar sesión`, style: 'destructive', onPress: () => void cerrarSesion() },
     ]);
   }
 
@@ -80,7 +81,7 @@ export default function Mas() {
           {usuario?.nombreUsuario && <Texto variante="nota">@{usuario.nombreUsuario}</Texto>}
           {espacio && (
             <Texto variante="nota" style={{ color: colors.etiqueta }}>
-              {enEmpresa ? `${espacio.rol} · ${espacio.nombre}` : 'Espacio personal'}
+              {enEmpresa ? `${espacio.rol} · ${espacio.nombre}` : t`Espacio personal`}
             </Texto>
           )}
           <Presionable
@@ -97,7 +98,7 @@ export default function Mas() {
             }}>
             <Icono nombre="lapiz" tamano={14} color={colors.acento} />
             <Texto variante="nota" style={{ color: colors.acento, fontFamily: fontFamily.bold }}>
-              Editar perfil
+              {t`Editar perfil`}
             </Texto>
           </Presionable>
         </View>
@@ -128,13 +129,13 @@ export default function Mas() {
             </Texto>
           </View>
           <View style={{ flex: 1 }}>
-            <Texto variante="nota">{enEmpresa ? 'Empresa activa' : 'Espacio activo'}</Texto>
+            <Texto variante="nota">{enEmpresa ? t`Empresa activa` : t`Espacio activo`}</Texto>
             <Texto variante="cuerpo" numberOfLines={1} style={{ fontFamily: fontFamily.extrabold, fontSize: 16 }}>
-              {cargando ? 'Cargando…' : (espacio?.nombre ?? 'Sin espacio')}
+              {cargando ? t`Cargando…` : (espacio?.nombre ?? t`Sin espacio`)}
             </Texto>
           </View>
           <Presionable
-            accessibilityLabel="Cambiar de espacio"
+            accessibilityLabel={t`Cambiar de espacio`}
             onPress={() => router.push('/espacios')}
             style={{
               height: 36,
@@ -144,43 +145,43 @@ export default function Mas() {
               backgroundColor: colors.inverso,
             }}>
             <Texto variante="nota" style={{ color: colors.sobreOscuro, fontFamily: fontFamily.bold }}>
-              Cambiar
+              {t`Cambiar`}
             </Texto>
           </Presionable>
         </View>
 
         <SeccionMenu
-          titulo="Trabajo"
+          titulo={t`Trabajo`}
           opciones={[
-            opcion('Clientes', 'personas', TURQUESA, { onPress: () => router.push('/clientes') }),
-            opcion('Notificaciones', 'campana', ROSA),
+            opcion(t`Clientes`, 'personas', TURQUESA, { onPress: () => router.push('/clientes') }),
+            opcion(t`Notificaciones`, 'campana', ROSA),
           ]}
         />
         {enEmpresa && (
           <SeccionMenu
-            titulo="Empresa"
+            titulo={t`Empresa`}
             opciones={[
               // Para cualquier rol: si no le alcanza, el servidor responde SIN_PERMISO
               // y la pantalla muestra "No tienes permiso" con lo que sí puede hacer (F40).
-              opcion('Administrar empresa', 'maletin', VIOLETA, {
+              opcion(t`Administrar empresa`, 'maletin', VIOLETA, {
                 onPress: () => router.push('/administrar-empresa'),
-                ...(espacio.rol === 'Administrador' && { insignia: 'Admin' }),
+                ...(espacio.rol === 'Administrador' && { insignia: t`Admin` }),
               }),
-              opcion('Validación de la IA', 'escudo', TURQUESA, { onPress: () => router.push('/revision') }),
-              opcion('Consumo de IA', 'grafico', ROSA, { onPress: () => router.push('/consumo-ia') }),
-              opcion('Bitácora de auditoría', 'reloj', AZUL, { onPress: () => router.push('/auditoria') }),
+              opcion(t`Validación de la IA`, 'escudo', TURQUESA, { onPress: () => router.push('/revision') }),
+              opcion(t`Consumo de IA`, 'grafico', ROSA, { onPress: () => router.push('/consumo-ia') }),
+              opcion(t`Bitácora de auditoría`, 'reloj', AZUL, { onPress: () => router.push('/auditoria') }),
             ]}
           />
         )}
         <SeccionMenu
-          titulo="Cuenta"
+          titulo={t`Cuenta`}
           opciones={[
-            opcion('Ajustes', 'puntos', VIOLETA, { onPress: () => router.push('/ajustes') }),
-            opcion('Seguridad', 'candado', TURQUESA, { onPress: () => router.push('/seguridad') }),
-            opcion('Privacidad', 'escudo', ROSA, { onPress: () => router.push('/privacidad') }),
-            opcion('Mis empresas', 'carpeta', AMBAR, { onPress: () => router.push('/mis-empresas') }),
-            opcion('Ayuda', 'chispa', AZUL, { onPress: () => router.push('/ayuda') }),
-            opcion('Términos', 'documento', VIOLETA, { onPress: () => router.push('/terminos') }),
+            opcion(t`Ajustes`, 'puntos', VIOLETA, { onPress: () => router.push('/ajustes') }),
+            opcion(t`Seguridad`, 'candado', TURQUESA, { onPress: () => router.push('/seguridad') }),
+            opcion(t`Privacidad`, 'escudo', ROSA, { onPress: () => router.push('/privacidad') }),
+            opcion(t`Mis empresas`, 'carpeta', AMBAR, { onPress: () => router.push('/mis-empresas') }),
+            opcion(t`Ayuda`, 'chispa', AZUL, { onPress: () => router.push('/ayuda') }),
+            opcion(t`Términos`, 'documento', VIOLETA, { onPress: () => router.push('/terminos') }),
           ]}
         />
 
@@ -195,7 +196,7 @@ export default function Mas() {
             borderColor: colors.error,
           }}>
           <Texto variante="cuerpo" style={{ color: colors.error, fontFamily: fontFamily.bold }}>
-            Cerrar sesión
+            {t`Cerrar sesión`}
           </Texto>
         </Presionable>
       </ScrollView>

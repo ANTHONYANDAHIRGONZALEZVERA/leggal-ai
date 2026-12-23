@@ -70,7 +70,8 @@ Solo para desarrollo (`devDependencies`, no van dentro de la app):
 | 2026-12-15 | expo-speech | 58.0.4 | Leer en voz alta la respuesta del asistente en la consulta por voz. Usa la voz del propio teléfono: sin servidor ni costo, y funciona en Expo Go | Tony |
 | 2026-12-23 | @lingui/core | 6.13.0 | Traducir la app (español e inglés): guarda los textos de cada idioma y elige el activo | Tony |
 | 2026-12-23 | @lingui/react | 6.13.0 | Lo mismo en React: los textos cambian al cambiar de idioma en Ajustes | Tony |
-| 2026-12-23 | expo-localization | 58.0.5 | Saber el idioma del celular para abrir la app en ese idioma la primera vez. Es de Expo y funciona en Expo Go | Tony |
+| 2026-12-23 | expo-localization | 58.0.5 | Saber el idioma del celular para abrir la app en ese idioma la primera vez. Es de Expo. En Expo Go no se ve el cambio (Expo Go vuelve a poner su estilo); en la APK sí | Tony |
+| 2026-12-23 | @lingui/format-po (desarrollo) | 6.13.0 | Formato de los archivos de traducción (`.po`) sin números de línea, para que mover código no los cambie. Ya venía con `@lingui/cli`; se declara para no depender de algo indirecto | Tony |
 | 2026-12-23 | @lingui/cli (desarrollo) | 6.13.0 | Junta todos los textos de la app en un archivo para traducirlos al inglés (`lingui extract`). Solo en la computadora; su dependencia `@parcel/watcher` no corre su script de instalación (solo sirve para el modo "watch", que no usamos) | Tony |
 | 2026-12-23 | @lingui/babel-plugin-lingui-macro (desarrollo) | 6.13.0 | Permite escribir los textos en español tal cual (`` t`Guardar` ``) sin inventar claves | Tony |
 | 2026-12-23 | expo-navigation-bar | 58.0.4 | Poner claros los íconos de la barra de botones de Android (atrás, inicio) en el tema oscuro. Es de Expo y funciona en Expo Go | Tony |

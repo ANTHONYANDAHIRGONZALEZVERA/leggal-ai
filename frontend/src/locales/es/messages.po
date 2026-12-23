@@ -1,0 +1,277 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-23 13:08-0600\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#: src/app/(tabs)/mas.tsx
+msgid "¿Cerrar sesión?"
+msgstr "¿Cerrar sesión?"
+
+#: src/app/(tabs)/mas.tsx
+msgid "{titulo}: llega pronto"
+msgstr "{titulo}: llega pronto"
+
+#: src/app/ajustes.tsx
+msgid "Accesibilidad"
+msgstr "Accesibilidad"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Admin"
+msgstr "Admin"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Administrar empresa"
+msgstr "Administrar empresa"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Agenda"
+msgstr "Agenda"
+
+#: src/app/ajustes.tsx
+msgid "ajustes"
+msgstr "ajustes"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Ajustes"
+msgstr "Ajustes"
+
+#: src/app/ajustes.tsx
+msgid "Animaciones reducidas"
+msgstr "Animaciones reducidas"
+
+#: src/app/ajustes.tsx
+msgid "Apariencia"
+msgstr "Apariencia"
+
+#: src/app/ajustes.tsx
+msgid "Así sonará tu asistente."
+msgstr "Así sonará tu asistente."
+
+#: src/app/ajustes.tsx
+msgid "Asignaciones"
+msgstr "Asignaciones"
+
+#: src/app/ajustes.tsx
+msgid "Asistente"
+msgstr "Asistente"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Ayuda"
+msgstr "Ayuda"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Bitácora de auditoría"
+msgstr "Bitácora de auditoría"
+
+#: src/app/ajustes.tsx
+msgid "Cada respuesta dice de qué documento sale"
+msgstr "Cada respuesta dice de qué documento sale"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cambiar"
+msgstr "Cambiar"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cambiar de espacio"
+msgstr "Cambiar de espacio"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cancelar"
+msgstr "Cancelar"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cargando…"
+msgstr "Cargando…"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Casos"
+msgstr "Casos"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cerrar sesión"
+msgstr "Cerrar sesión"
+
+#: src/app/ajustes.tsx
+msgid "Citar siempre el documento"
+msgstr "Citar siempre el documento"
+
+#: src/app/ajustes.tsx
+msgid "Claro"
+msgstr "Claro"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Clientes"
+msgstr "Clientes"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Consumo de IA"
+msgstr "Consumo de IA"
+
+#: src/app/ajustes.tsx
+msgid "Cuando te asignan un caso o tarea"
+msgstr "Cuando te asignan un caso o tarea"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cuenta"
+msgstr "Cuenta"
+
+#: src/app/ajustes.tsx
+msgid "Detiene figuras, olas y textos en movimiento"
+msgstr "Detiene figuras, olas y textos en movimiento"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Docs"
+msgstr "Docs"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Editar perfil"
+msgstr "Editar perfil"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Empresa"
+msgstr "Empresa"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Empresa activa"
+msgstr "Empresa activa"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Espacio activo"
+msgstr "Espacio activo"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Espacio personal"
+msgstr "Espacio personal"
+
+#: src/features/cuenta/contrato.ts
+msgid "Femenina"
+msgstr "Femenina"
+
+#: src/app/ajustes.tsx
+msgid "Idioma"
+msgstr "Idioma"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Inicio"
+msgstr "Inicio"
+
+#: src/features/cuenta/contrato.ts
+msgid "Lenta"
+msgstr "Lenta"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Más"
+msgstr "Más"
+
+#: src/app/ajustes.tsx
+msgid "Más lenta"
+msgstr "Más lenta"
+
+#: src/app/ajustes.tsx
+msgid "Más rápida"
+msgstr "Más rápida"
+
+#: src/features/cuenta/contrato.ts
+msgid "Masculina"
+msgstr "Masculina"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Mis empresas"
+msgstr "Mis empresas"
+
+#: src/features/cuenta/contrato.ts
+msgid "Muy lenta"
+msgstr "Muy lenta"
+
+#: src/features/cuenta/contrato.ts
+msgid "Muy rápida"
+msgstr "Muy rápida"
+
+#: src/features/cuenta/contrato.ts
+msgid "Neutra"
+msgstr "Neutra"
+
+#: src/features/cuenta/contrato.ts
+msgid "Normal"
+msgstr "Normal"
+
+#: src/app/(tabs)/mas.tsx
+#: src/app/ajustes.tsx
+msgid "Notificaciones"
+msgstr "Notificaciones"
+
+#: src/app/ajustes.tsx
+msgid "Oscuro"
+msgstr "Oscuro"
+
+#: src/app/ajustes.tsx
+msgid "Plazos y audiencias"
+msgstr "Plazos y audiencias"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Privacidad"
+msgstr "Privacidad"
+
+#: src/features/cuenta/contrato.ts
+msgid "Rápida"
+msgstr "Rápida"
+
+#: src/app/ajustes.tsx
+msgid "Resumen diario"
+msgstr "Resumen diario"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Seguridad"
+msgstr "Seguridad"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Sin espacio"
+msgstr "Sin espacio"
+
+#: src/app/ajustes.tsx
+msgid "Te avisamos antes de que venzan"
+msgstr "Te avisamos antes de que venzan"
+
+#: src/app/ajustes.tsx
+msgid "Tema"
+msgstr "Tema"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Tendrás que volver a ingresar tu correo y contraseña."
+msgstr "Tendrás que volver a ingresar tu correo y contraseña."
+
+#: src/app/(tabs)/mas.tsx
+msgid "Términos"
+msgstr "Términos"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Trabajo"
+msgstr "Trabajo"
+
+#: src/app/ajustes.tsx
+msgid "Tus"
+msgstr "Tus"
+
+#: src/app/ajustes.tsx
+msgid "Un resumen de tu día cada mañana"
+msgstr "Un resumen de tu día cada mañana"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Validación de la IA"
+msgstr "Validación de la IA"
+
+#: src/app/ajustes.tsx
+msgid "Velocidad de la voz"
+msgstr "Velocidad de la voz"
+
+#: src/app/ajustes.tsx
+msgid "Voz"
+msgstr "Voz"
+
+#: src/app/ajustes.tsx
+msgid "Voz del asistente"
+msgstr "Voz del asistente"
