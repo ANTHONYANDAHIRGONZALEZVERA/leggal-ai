@@ -1,13 +1,14 @@
 import { Canvas, DashPathEffect, Group, Line, vec } from '@shopify/react-native-skia';
 import { useEffect, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
-import { cancelAnimation, useDerivedValue, useReducedMotion, useSharedValue } from 'react-native-reanimated';
+import { cancelAnimation, useDerivedValue, useSharedValue } from 'react-native-reanimated';
 
 import { bucleDesde } from '@/utils/animacion';
 
 import { DespuesDeTransicion } from './despues-de-transicion';
 import { Esfera } from './esfera';
 import { useEnPausa } from './use-en-pausa';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 const ALTO = 96;
 // Esferas pequeñas alrededor de la central, medidas desde el centro del
@@ -54,7 +55,7 @@ export function IlustracionPersonal() {
 // "Colaborativo": una esfera central unida a cuatro más chicas con líneas
 // punteadas que avanzan hacia afuera, como un equipo conectado.
 export function IlustracionEquipo() {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   // Quietas cuando el 3/5 queda detrás de los pasos siguientes; al volver
   // siguen desde donde iban.
   const pausada = useEnPausa();
@@ -81,7 +82,13 @@ export function IlustracionEquipo() {
             <Canvas style={{ width: ancho, height: ALTO }}>
               <Group opacity={aparicion}>
                 {NODOS.map(({ x, y }) => (
-                  <Line key={`${x},${y}`} p1={vec(cx, cy)} p2={vec(cx + x, cy + y)} color="#9C8FE8" strokeWidth={1.5} style="stroke">
+                  <Line
+                    key={`${x},${y}`}
+                    p1={vec(cx, cy)}
+                    p2={vec(cx + x, cy + y)}
+                    color="#9C8FE8"
+                    strokeWidth={1.5}
+                    style="stroke">
                     <DashPathEffect intervals={[3, 5]} phase={fase} />
                   </Line>
                 ))}

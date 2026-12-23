@@ -1,7 +1,8 @@
 import { View } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { colors, radius, sizes, spacing } from '@/theme';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 // Anchos distintos, como los de @usuarios reales, para que no parezca una rejilla.
 const ANCHOS = [112, 92, 128];
@@ -21,7 +22,7 @@ type Props = {
 // mientras llegan, para que se sepa que vienen. Con "reducir movimiento" queda
 // quieto.
 export function EsqueletoChips({ etiqueta }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   return (
     <View
       accessible

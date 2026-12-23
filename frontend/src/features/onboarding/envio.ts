@@ -1,6 +1,7 @@
 import { api } from '@/services/api';
 import { crearEspacioPersonal } from '@/features/empresas/api';
 import type { UsuarioApi } from '@/services/api/contrato';
+import { marcarTourPendiente } from '@/services/entrada';
 import { useSesion } from '@/services/sesion';
 
 import { useBorradorOnboarding } from './borrador';
@@ -60,6 +61,9 @@ export async function enviarOnboarding(preferencias: PreferenciasValidadas) {
   };
   const { usuario } = await api.peticion<{ usuario: UsuarioApi }>(RUTA_ONBOARDING, { metodo: 'PATCH', cuerpo: datos });
 
+  // Antes de actualizar la sesión: al cambiar, la navegación decide a dónde
+  // ir (app/index.tsx) y lo primero es el Tour (F32).
+  marcarTourPendiente();
   useSesion.getState().actualizarUsuario(usuario);
   vaciar();
 }

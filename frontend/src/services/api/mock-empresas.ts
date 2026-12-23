@@ -3,6 +3,7 @@ import { TAMANOS_EQUIPO } from '@/features/empresas/contrato';
 
 import type { RespuestaTransporte } from './cliente';
 import type { EmpresaApi, RespuestaSesionApi } from './contrato';
+import { membresiaGuardada, type SolicitudReal } from './mock-administracion';
 
 // Empresas, códigos y solicitudes de la API simulada (B35 y B39), según el
 // contrato del backend (docs/api/empresas.md). La usa mock.ts.
@@ -136,7 +137,26 @@ export function empresasDe(usuarioId: string): EmpresaApi[] {
       estadoMembresia: s.estado === 'aprobada' ? 'activa' : 'en_espera',
     });
   }
-  return lista;
+  // Lo que cambió el administrador en "Miembros" (mock-administracion): otro
+  // rol, acceso suspendido o fuera de la empresa. Las suspendidas no salen
+  // (solo activas o en espera).
+  return lista.flatMap((e) => {
+    const guardada = e.estadoMembresia === 'activa' ? membresiaGuardada(usuarioId, e.id) : undefined;
+    if (guardada === undefined) return [e];
+    if (guardada === 'quitada' || guardada.estado === 'suspendida') return [];
+    return [{ ...e, rol: guardada.rol }];
+  });
+}
+
+/** Solicitudes con código que esperan al administrador de esa empresa (B40). */
+export function pendientesDeEmpresa(empresaId: string): SolicitudReal[] {
+  return solicitudes.filter((s) => s.empresa.id === empresaId && s.estado === 'en_espera');
+}
+
+/** Razón social y RUC de una empresa hecha en "Crear empresa". */
+export function datosEmpresaCreada(empresaId: string) {
+  const creada = creadas.find((c) => c.empresa.id === empresaId);
+  return creada && { razonSocial: creada.empresa.nombre, ruc: creada.ruc };
 }
 
 export function reiniciarEmpresas() {
@@ -202,6 +222,10 @@ export function crearRutasEmpresas({ responder, fallar, sesionEnEmpresa }: Herra
       return fallar(409, 'YA_ES_MIEMBRO', 'Ya eres miembro de esa empresa.');
     }
     if (pendienteEn(persona, id)) return fallar(409, 'SOLICITUD_EXISTENTE', 'Ya hay una solicitud pendiente para esa empresa.');
+    const guardada = membresiaGuardada(persona.id, id);
+    if (guardada !== undefined && guardada !== 'quitada' && guardada.estado === 'suspendida') {
+      return fallar(403, 'SIN_ACCESO_EMPRESA', 'No tienes acceso a esta empresa.');
+    }
     return invitacion;
   }
   const esError = (r: Invitacion | RespuestaTransporte): r is RespuestaTransporte => 'status' in r;

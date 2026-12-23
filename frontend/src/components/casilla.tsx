@@ -14,19 +14,23 @@ type Props = {
   /** Lo que lee el lector de pantalla para la casilla. */
   accessibilityLabel: string;
   error?: boolean;
+  /** Los enlaces del texto, para el lector de pantalla (que lee la casilla como un solo elemento). */
+  enlaces?: { nombre: string; etiqueta: string; abrir: () => void }[];
 };
 
 const LADO = 24;
 
 // Casilla del diseño (Registro): cuadro de 24 con esquinas de 8, morada con
 // check blanco al marcarla. Toda la fila es tocable para no exigir precisión.
-export function Casilla({ marcada, onCambiar, children, accessibilityLabel, error }: Props) {
+export function Casilla({ marcada, onCambiar, children, accessibilityLabel, error, enlaces = [] }: Props) {
   return (
     <Presionable
       accessibilityRole="checkbox"
       aria-checked={marcada}
       accessibilityLabel={accessibilityLabel}
       onPress={() => onCambiar(!marcada)}
+      accessibilityActions={enlaces.map(({ nombre, etiqueta }) => ({ name: nombre, label: etiqueta }))}
+      onAccessibilityAction={({ nativeEvent }) => enlaces.find((e) => e.nombre === nativeEvent.actionName)?.abrir()}
       style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm - 2 }}>
       <View
         style={{

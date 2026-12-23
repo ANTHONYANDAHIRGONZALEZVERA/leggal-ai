@@ -10,6 +10,7 @@ import { renderizar } from '@/pruebas/renderizar';
 import { reiniciarMock, USUARIO_DEMO } from '@/services/api/mock';
 import { useSesion } from '@/services/sesion';
 
+jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-router', () => ({
@@ -74,9 +75,29 @@ describe('Más', () => {
     const user = userEvent.setup();
     await renderizar(<Mas />);
 
-    await user.press(screen.getByRole('button', { name: 'Seguridad' }));
+    await user.press(screen.getByRole('button', { name: 'Notificaciones' }));
 
-    expect(await screen.findByText('Seguridad: llega pronto')).toBeOnTheScreen();
+    expect(await screen.findByText('Notificaciones: llega pronto')).toBeOnTheScreen();
+  });
+
+  test('Editar perfil, Clientes y las opciones de Cuenta abren sus pantallas', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Mas />);
+
+    await user.press(screen.getByRole('button', { name: 'Editar perfil' }));
+    expect(router.push).toHaveBeenCalledWith('/editar-perfil');
+    const destinos = {
+      Clientes: '/clientes',
+      Ajustes: '/ajustes',
+      Seguridad: '/seguridad',
+      Privacidad: '/privacidad',
+      Ayuda: '/ayuda',
+      Términos: '/terminos',
+    };
+    for (const [nombre, ruta] of Object.entries(destinos)) {
+      await user.press(screen.getByRole('button', { name: nombre }));
+      expect(router.push).toHaveBeenLastCalledWith(ruta);
+    }
   });
 
   test('Cerrar sesión pide confirmación: con Cancelar sigue dentro, con Cerrar sesión sale', async () => {
