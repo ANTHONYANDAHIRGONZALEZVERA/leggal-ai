@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -105,8 +106,8 @@ export function FilaPronto({
 }) {
   return (
     <Presionable
-      accessibilityLabel={`${titulo}, llega pronto`}
-      onPress={() => avisar(`${titulo}: llega pronto`)}
+      accessibilityLabel={t`${titulo}, llega pronto`}
+      onPress={() => avisar(t`${titulo}: llega pronto`)}
       style={[FILA, separada && SEPARADOR_FILA]}>
       <View
         style={{
@@ -137,7 +138,7 @@ export function EtiquetaPronto() {
         backgroundColor: colors.superficieSuave,
         fontFamily: fontFamily.bold,
       }}>
-      Pronto
+      {t`Pronto`}
     </Texto>
   );
 }

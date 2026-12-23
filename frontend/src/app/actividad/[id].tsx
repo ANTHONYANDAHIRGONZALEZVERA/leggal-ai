@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -49,7 +50,7 @@ function Contenido({ actividad }: { actividad: Actividad }) {
         {puedeEditar && (
           <BotonCircular
             icono="lapiz"
-            accessibilityLabel="Editar actividad"
+            accessibilityLabel={t`Editar actividad`}
             onPress={() => router.push({ pathname: '/actividad/editar/[id]', params: { id: actividad.id } })}
           />
         )}
@@ -72,7 +73,7 @@ function Contenido({ actividad }: { actividad: Actividad }) {
                   color: colors.exito,
                   backgroundColor: colors.tonos.turquesa.fondo,
                 }}>
-                Completada
+                {t`Completada`}
               </Texto>
             )}
           </View>
@@ -85,20 +86,18 @@ function Contenido({ actividad }: { actividad: Actividad }) {
             <Texto
               variante="enlace"
               accessibilityRole="link"
-              onPress={() => router.push({ pathname: '/caso/[id]', params: { id: caso.id } })}>
-              Caso: Proceso {caso.numero} · {caso.titulo}
-            </Texto>
+              onPress={() => router.push({ pathname: '/caso/[id]', params: { id: caso.id } })}>{t`Caso: Proceso ${caso.numero} · ${caso.titulo}`}</Texto>
           )}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Iniciales nombre={actividad.responsable.nombre} />
-            <Texto variante="nota">Responsable: {actividad.responsable.nombre}</Texto>
+            <Texto variante="nota">{t`Responsable: ${actividad.responsable.nombre}`}</Texto>
           </View>
         </View>
 
         {actividad.preparacion.length > 0 && (
           <View style={{ gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.superficie }}>
             <Texto variante="etiqueta" accessibilityRole="header">
-              Preparación
+              {t`Preparación`}
             </Texto>
             {actividad.preparacion.map((p) => (
               <Casilla
@@ -122,7 +121,7 @@ function Contenido({ actividad }: { actividad: Actividad }) {
 
         {actividad.documentos.length > 0 && (
           <View style={{ gap: 8 }}>
-            <Texto variante="etiqueta">Documentos</Texto>
+            <Texto variante="etiqueta">{t`Documentos`}</Texto>
             {actividad.documentos.map((d) => (
               <FilaDocumento key={d.id} documento={d} />
             ))}
@@ -131,7 +130,7 @@ function Contenido({ actividad }: { actividad: Actividad }) {
 
         {actividad.notas && (
           <View style={{ gap: 6, padding: 16, borderRadius: 18, backgroundColor: colors.superficie }}>
-            <Texto variante="etiqueta">Notas</Texto>
+            <Texto variante="etiqueta">{t`Notas`}</Texto>
             <Texto variante="subtitulo" selectable>
               {actividad.notas}
             </Texto>
@@ -144,7 +143,7 @@ function Contenido({ actividad }: { actividad: Actividad }) {
       {puedeEditar && (
         <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: bottom + spacing.sm }}>
           <Boton
-            titulo={actividad.completada ? 'Completada · deshacer' : 'Marcar como completada'}
+            titulo={actividad.completada ? t`Completada · deshacer` : t`Marcar como completada`}
             variante={actividad.completada ? 'blanco' : 'oscuro'}
             icono="check"
             iconoAlInicio

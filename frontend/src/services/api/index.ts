@@ -8,7 +8,7 @@ import { crearClienteApi } from './cliente';
 import { configApi } from './config';
 import { transporteSimulado } from './mock';
 
-export { ErrorApi, MENSAJE_GENERICO } from './errores';
+export { ErrorApi, mensajeGenerico } from './errores';
 
 /**
  * Cabeceras del contrato B03 para la auditoría: `X-Dispositivo` (android, ios

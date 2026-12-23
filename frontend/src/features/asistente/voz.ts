@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 // Consulta por voz: la persona habla, el servidor pasa el audio a texto
 // (/ia/transcribir, propuesto), se pregunta como en el chat y la respuesta se
 // lee en voz alta en el propio teléfono (expo-speech, sin servidor).
@@ -7,11 +8,11 @@ import type { AjustesApi } from '@/features/cuenta/contrato';
 export type EstadoVoz = 'preparando' | 'escuchando' | 'pensando' | 'respondiendo' | 'listo';
 
 export const ETIQUETA_ESTADO: Record<EstadoVoz, string> = {
-  preparando: 'Preparando…',
-  escuchando: 'Escuchando',
-  pensando: 'Pensando',
-  respondiendo: 'Respondiendo',
-  listo: 'Listo',
+  get preparando() { return t`Preparando…`; },
+  get escuchando() { return t`Escuchando`; },
+  get pensando() { return t`Pensando`; },
+  get respondiendo() { return t`Respondiendo`; },
+  get listo() { return t`Listo`; },
 };
 
 /** Menos de medio segundo no alcanza para una pregunta: se pide repetir. */

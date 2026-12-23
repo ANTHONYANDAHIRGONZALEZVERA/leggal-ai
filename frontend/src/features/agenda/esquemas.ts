@@ -1,4 +1,6 @@
+import { t } from '@lingui/core/macro';
 import { colors } from '@/theme';
+import { mesCorto, nombreDia, nombreMes } from '@/utils/calendario';
 
 import { z } from 'zod';
 
@@ -18,13 +20,13 @@ const recordatorios = RECORDATORIOS.map((r) => r.valor) as [Recordatorio, ...Rec
 export const esquemaActividad = z
   .object({
     tipo: z.enum(tipos),
-    titulo: z.string().trim().min(3, 'Ingresa el título').max(120, 'Máximo 120 caracteres'),
-    fecha: z.date({ error: 'Elige la fecha y la hora' }),
-    lugar: z.string().trim().max(120, 'Máximo 120 caracteres'),
+    titulo: z.string().trim().min(3, { error: () => t`Ingresa el título` }).max(120, { error: () => t`Máximo 120 caracteres` }),
+    fecha: z.date({ error: () => t`Elige la fecha y la hora` }),
+    lugar: z.string().trim().max(120, { error: () => t`Máximo 120 caracteres` }),
     casoId: z.string().nullable(),
-    responsableId: z.string({ error: 'Elige quién la lleva' }).min(1, 'Elige quién la lleva'),
+    responsableId: z.string({ error: () => t`Elige quién la lleva` }).min(1, { error: () => t`Elige quién la lleva` }),
     recordatorios: z.array(z.enum(recordatorios)),
-    notas: z.string().trim().max(1000, 'Máximo 1000 caracteres'),
+    notas: z.string().trim().max(1000, { error: () => t`Máximo 1000 caracteres` }),
   })
   .transform((d): CambioActividad => ({
     tipo: d.tipo,
@@ -50,22 +52,6 @@ export const TONOS_ACTIVIDAD: Record<TipoActividad, { color: string; fondo: stri
 export const tituloTipo = (tipo: TipoActividad) => TIPOS_ACTIVIDAD.find((t) => t.valor === tipo)?.titulo ?? tipo;
 
 const DIA = 24 * 60 * 60 * 1000;
-export const DIAS_SEMANA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-const MESES = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
-const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
 /** Medianoche (hora local) del día de esa fecha. */
 export function inicioDelDia(fecha: Date) {
@@ -93,7 +79,7 @@ export function diasDeLaSemana(lunes: Date) {
 export const mismoDia = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-const mesCorto = (d: Date) => MESES[d.getMonth()].slice(0, 3);
+const mesDe = (d: Date) => mesCorto(d.getMonth());
 
 /**
  * "21 – 27 dic" o, si la semana cruza de mes, "28 dic – 3 ene". El año solo
@@ -103,19 +89,19 @@ const mesCorto = (d: Date) => MESES[d.getMonth()].slice(0, 3);
 export function rangoDeLaSemana(lunes: Date, hoy = new Date()) {
   const domingo = new Date(lunes);
   domingo.setDate(lunes.getDate() + 6);
-  const inicio = lunes.getMonth() === domingo.getMonth() ? `${lunes.getDate()}` : `${lunes.getDate()} ${mesCorto(lunes)}`;
+  const inicio = lunes.getMonth() === domingo.getMonth() ? `${lunes.getDate()}` : `${lunes.getDate()} ${mesDe(lunes)}`;
   const anio = domingo.getFullYear() === hoy.getFullYear() ? '' : ` ${domingo.getFullYear()}`;
-  return `${inicio} – ${domingo.getDate()} ${mesCorto(domingo)}${anio}`;
+  return `${inicio} – ${domingo.getDate()} ${mesDe(domingo)}${anio}`;
 }
 
 /** "Esta semana", "Próxima semana", "Semana pasada", "En 3 semanas" o "Hace 3 semanas". */
 export function semanaRelativa(lunes: Date, hoy = new Date()) {
   // Redondeado: un cambio de horario deja la diferencia en 6,96 o 7,04 días.
   const n = Math.round((lunes.getTime() - lunesDe(hoy).getTime()) / (7 * DIA));
-  if (n === 0) return 'Esta semana';
-  if (n === 1) return 'Próxima semana';
-  if (n === -1) return 'Semana pasada';
-  return n > 1 ? `En ${n} semanas` : `Hace ${-n} semanas`;
+  if (n === 0) return t`Esta semana`;
+  if (n === 1) return t`Próxima semana`;
+  if (n === -1) return t`Semana pasada`;
+  return n > 1 ? t`En ${n} semanas` : t`Hace ${-n} semanas`;
 }
 
 /** El mismo día de la semana, `semanas` más adelante (o atrás si es negativo). */
@@ -134,7 +120,10 @@ export const hora = (fecha: string | Date) => {
 /** "martes 3 de diciembre". */
 export function fechaLarga(fecha: string | Date) {
   const d = new Date(fecha);
-  return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;
+  const dia = nombreDia(d.getDay());
+  const mes = nombreMes(d.getMonth());
+  const numero = d.getDate();
+  return t`${dia} ${numero} de ${mes}`;
 }
 
 /** Actividades de ese día, por hora. */
@@ -170,5 +159,5 @@ export const vencidas = (actividades: ActividadResumen[], ahora = new Date()) =>
 
 export const textoRecordatorios = (r: Recordatorio[]) =>
   r.length === 0
-    ? 'Sin recordatorio'
-    : `Recordatorio: ${r.map((x) => RECORDATORIOS.find((y) => y.valor === x)?.titulo).join(', ')} antes`;
+    ? t`Sin recordatorio`
+    : t`Recordatorio: ${r.map((x) => RECORDATORIOS.find((y) => y.valor === x)?.titulo).join(', ')} antes`;

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Canvas, DashPathEffect, Group, Line, vec } from '@shopify/react-native-skia';
 import { useEffect, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
@@ -65,16 +66,26 @@ const ecualizar: CSSAnimationKeyframes = {
 
 const BARRAS = [18, 34, 26, 42, 22, 36, 16];
 const NODOS = [
-  { texto: 'Cliente', get color() { return colors.tonos.turquesa.fondo; }, izquierda: 22, arriba: 62 },
-  { texto: 'Demanda.pdf', get color() { return colors.tonos.rosa.fondo; }, derecha: 18, arriba: 72 },
-  { texto: 'Audiencia', get color() { return colors.tonos.azul.fondo; }, derecha: 20, arriba: 262 },
-  { texto: 'Responsable', get color() { return colors.tonos.ambar.fondo; }, izquierda: 18, arriba: 272 },
+  {
+    get texto() { return t`Cliente`; },
+    get color() { return colors.tonos.turquesa.fondo; },
+    izquierda: 22,
+    arriba: 62,
+  },
+  { get texto() { return t`Demanda.pdf`; }, get color() { return colors.tonos.rosa.fondo; }, derecha: 18, arriba: 72 },
+  { get texto() { return t`Audiencia`; }, get color() { return colors.tonos.azul.fondo; }, derecha: 20, arriba: 262 },
+  {
+    get texto() { return t`Responsable`; },
+    get color() { return colors.tonos.ambar.fondo; },
+    izquierda: 18,
+    arriba: 272,
+  },
 ];
 const EVENTOS = [
-  { texto: 'IA analizó Demanda.pdf', get color() { return colors.tonos.rosa.color; } },
-  { texto: 'Pendiente de revisión', get color() { return colors.tonos.ambar.color; } },
-  { texto: 'Aprobado por el abogado', get color() { return colors.verdeAzulado; } },
-  { texto: 'Vinculado al proceso', get color() { return colors.acento; } },
+  { get texto() { return t`IA analizó Demanda.pdf`; }, get color() { return colors.tonos.rosa.color; } },
+  { get texto() { return t`Pendiente de revisión`; }, get color() { return colors.tonos.ambar.color; } },
+  { get texto() { return t`Aprobado por el abogado`; }, get color() { return colors.verdeAzulado; } },
+  { get texto() { return t`Vinculado al proceso`; }, get color() { return colors.acento; } },
 ];
 
 type Props = { diapositiva: number };
@@ -175,12 +186,12 @@ function Conversacion({ ex, ey, conMovimiento }: Escalas) {
     <>
       <Animated.View style={[burbuja, { left: 22 * ex, top: 48 * ey, backgroundColor: colors.superficie }, flotando(0)]}>
         <Texto variante="nota" style={{ fontSize: 13, color: colors.texto, fontFamily: fontFamily.bold }}>
-          Resume este contrato
+          {t`Resume este contrato`}
         </Texto>
       </Animated.View>
       <Animated.View style={[burbuja, { right: 22 * ex, top: 110 * ey, backgroundColor: colors.acentoFondo }, flotando(-1500)]}>
         <Texto variante="nota" style={{ fontSize: 13, color: colors.sobreOscuro, fontFamily: fontFamily.bold }}>
-          Listo: 4 fechas clave
+          {t`Listo: 4 fechas clave`}
         </Texto>
       </Animated.View>
       {/* Ecualizador de voz. */}

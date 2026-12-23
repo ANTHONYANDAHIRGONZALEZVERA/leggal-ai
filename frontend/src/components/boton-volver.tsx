@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router, type Href } from 'expo-router';
 
 import { colors, sizes } from '@/theme';
@@ -14,7 +15,7 @@ type Props = {
 };
 
 // Círculo blanco translúcido con la flecha "<" de las pantallas de acceso.
-export function BotonVolver({ respaldo = '/', onPress, accessibilityLabel = 'Volver' }: Props) {
+export function BotonVolver({ respaldo = '/', onPress, accessibilityLabel = t`Volver` }: Props) {
   return (
     <Presionable
       accessibilityLabel={accessibilityLabel}

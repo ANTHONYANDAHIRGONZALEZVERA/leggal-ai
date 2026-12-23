@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
@@ -59,11 +60,11 @@ export function PestanaCrear() {
     return (
       <>
         <View style={{ paddingTop: 18 }}>
-          <Nota>Ya creaste {empresa.nombre} y eres su administrador. Podrás invitar a tu equipo desde Administrar empresa.</Nota>
+          <Nota>{t`Ya creaste ${empresa.nombre} y eres su administrador. Podrás invitar a tu equipo desde Administrar empresa.`}</Nota>
         </View>
         <View style={{ flex: 1, minHeight: spacing.xxl }} />
         <View style={{ paddingBottom: spacing.xl }}>
-          <Boton titulo="Continuar" icono="flecha" onPress={() => router.push('/preferencias')} />
+          <Boton titulo={t`Continuar`} icono="flecha" onPress={() => router.push('/preferencias')} />
         </View>
       </>
     );
@@ -77,8 +78,8 @@ export function PestanaCrear() {
           name="razonSocial"
           render={({ field: { onChange, onBlur, value } }) => (
             <CampoTexto
-              etiqueta="Razón social"
-              placeholder="Nombre legal de la empresa"
+              etiqueta={t`Razón social`}
+              placeholder={t`Nombre legal de la empresa`}
               autoCapitalize="words"
               autoComplete="organization"
               textContentType="organizationName"
@@ -113,14 +114,14 @@ export function PestanaCrear() {
         />
 
         <View style={{ gap: spacing.xs }}>
-          <Texto variante="etiqueta">Tamaño del equipo</Texto>
+          <Texto variante="etiqueta">{t`Tamaño del equipo`}</Texto>
           <Controller
             control={control}
             name="tamanoEquipo"
             render={({ field: { onChange, value } }) => (
               <View
                 accessibilityRole="radiogroup"
-                accessibilityLabel="Tamaño del equipo"
+                accessibilityLabel={t`Tamaño del equipo`}
                 style={{ flexDirection: 'row', gap: 6 }}>
                 {TAMANOS_EQUIPO.map((tamano) => {
                   const elegido = value === tamano;
@@ -129,7 +130,7 @@ export function PestanaCrear() {
                       key={tamano}
                       accessibilityRole="radio"
                       accessibilityState={{ checked: elegido }}
-                      accessibilityLabel={`${TITULO_TAMANO[tamano]} personas`}
+                      accessibilityLabel={t`${TITULO_TAMANO[tamano]} personas`}
                       onPress={() => onChange(tamano)}
                       style={{
                         flex: 1,
@@ -163,14 +164,14 @@ export function PestanaCrear() {
           )}
         </View>
 
-        <Nota>Serás administrador. Podrás invitar a tu equipo con un código y asignar roles y permisos.</Nota>
+        <Nota>{t`Serás administrador. Podrás invitar a tu equipo con un código y asignar roles y permisos.`}</Nota>
       </View>
 
       <View style={{ flex: 1, minHeight: spacing.xxl }} />
 
       <View style={{ gap: 14, paddingBottom: spacing.xl }}>
         <AvisoError mensaje={errorGeneral} />
-        <Boton titulo="Crear empresa" icono="flecha" cargando={isSubmitting} onPress={() => crear()} />
+        <Boton titulo={t`Crear empresa`} icono="flecha" cargando={isSubmitting} onPress={() => crear()} />
       </View>
     </>
   );

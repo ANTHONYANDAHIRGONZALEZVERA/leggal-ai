@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -11,7 +12,7 @@ import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
 import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { consultarYo } from '@/features/auth/api';
-import { type EstadoEmpresa, estadoEmpresa, misEmpresas } from '@/features/espacios/espacios';
+import { type EstadoEmpresa, estadoEmpresa, misEmpresas, TITULO_ESTADO_EMPRESA } from '@/features/espacios/espacios';
 import { TarjetaEspacio } from '@/features/espacios/tarjeta-espacio';
 import { claveYo, espacioActivo } from '@/features/inicio/espacio';
 import { avisar } from '@/services/avisos';
@@ -47,16 +48,16 @@ export default function MisEmpresas() {
           <BotonVolver respaldo="/mas" />
         </View>
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA, gap: 8, paddingTop: spacing.md }}>
-          <TituloDestacado texto="Mis" destacado="empresas" />
+          <TituloDestacado texto={t`Mis`} destacado="empresas" />
 
           <View style={{ gap: 10, paddingTop: 18 }}>
-            {yo.isPending && <Texto variante="nota">Cargando tus empresas…</Texto>}
+            {yo.isPending && <Texto variante="nota">{t`Cargando tus empresas…`}</Texto>}
             {empresas.map((empresa, i) => {
               const estado = estadoEmpresa(empresa, activa?.id);
               const tono = TONOS[estado];
               return (
                 <Aparecer key={empresa.id} retraso={i * 60}>
-                  <View accessible accessibilityLabel={`${empresa.nombre}, ${empresa.tipo === 'personal' ? 'espacio personal' : empresa.rol}. ${estado}.`}>
+                  <View accessible accessibilityLabel={`${empresa.nombre}, ${empresa.tipo === 'personal' ? t`espacio personal` : empresa.rol}. ${TITULO_ESTADO_EMPRESA[estado]}.`}>
                     <TarjetaEspacio
                       espacio={empresa}
                       indice={i}
@@ -64,7 +65,7 @@ export default function MisEmpresas() {
                       derecha={
                         <View style={{ paddingHorizontal: 10, height: 26, borderRadius: 13, justifyContent: 'center', backgroundColor: tono.fondo }}>
                           <Texto variante="nota" style={{ color: tono.texto, fontFamily: fontFamily.bold, fontSize: 12 }}>
-                            {estado}
+                            {TITULO_ESTADO_EMPRESA[estado]}
                           </Texto>
                         </View>
                       }
@@ -77,8 +78,8 @@ export default function MisEmpresas() {
 
           <View style={{ flex: 1, minHeight: spacing.xl }} />
           <View style={{ gap: 12, paddingBottom: spacing.xl }}>
-            <Boton titulo="Unirme a otra empresa" variante="vidrio" onPress={() => avisar('Unirte a otra empresa llega pronto')} />
-            <Boton titulo="Crear empresa" onPress={() => avisar('Crear otra empresa llega pronto')} />
+            <Boton titulo={t`Unirme a otra empresa`} variante="vidrio" onPress={() => avisar(t`Unirte a otra empresa llega pronto`)} />
+            <Boton titulo={t`Crear empresa`} onPress={() => avisar(t`Crear otra empresa llega pronto`)} />
           </View>
         </View>
       </ScrollView>

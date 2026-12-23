@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -9,7 +10,7 @@ import { Texto } from '@/components/texto';
 import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { EncabezadoAdmin, Seccion } from '@/features/administracion/piezas';
 import { CLAVE_CONSUMO, consultarConsumo } from '@/features/asistente/api';
-import { conMiles, nombrePeriodo, repartoPorOperacion } from '@/features/asistente/consumo';
+import { conMiles, nombrePeriodo, repartoPorOperacion, textoPeticiones } from '@/features/asistente/consumo';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/administrar-empresa'));
@@ -34,16 +35,16 @@ export default function ConsumoIa() {
       <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
         <EncabezadoAdmin
-          texto="Consumo"
-          destacado="de IA"
-          subtitulo={datos ? nombrePeriodo(datos.periodo.desde) : 'Cargando…'}
+          texto={t`Consumo`}
+          destacado={t`de IA`}
+          subtitulo={datos ? nombrePeriodo(datos.periodo.desde) : t`Cargando…`}
           respaldo="/administrar-empresa"
         />
         {datos && (
           <>
             <View
               accessible
-              accessibilityLabel={`${conMiles(datos.tokensTotales)} tokens en ${datos.peticiones} ${datos.peticiones === 1 ? 'petición' : 'peticiones'}`}
+              accessibilityLabel={t`${conMiles(datos.tokensTotales)} tokens en ${textoPeticiones(datos.peticiones)}`}
               style={{
                 marginHorizontal: spacing.md,
                 padding: spacing.md,
@@ -53,7 +54,7 @@ export default function ConsumoIa() {
                 backgroundColor: colors.inverso,
               }}>
               <Texto variante="nota" style={{ color: colors.apagado }}>
-                Tokens usados este mes
+                {t`Tokens usados este mes`}
               </Texto>
               <Texto
                 variante="titulo"
@@ -61,15 +62,14 @@ export default function ConsumoIa() {
                 {conMiles(datos.tokensTotales)}
               </Texto>
               <Texto variante="nota" style={{ color: colors.apagado }}>
-                {datos.peticiones} {datos.peticiones === 1 ? 'petición' : 'peticiones'} · entrada {conMiles(datos.tokensEntrada)} ·
-                salida {conMiles(datos.tokensSalida)}
+                {datos.peticiones} {datos.peticiones === 1 ? t`petición` : 'peticiones'}{' '}{t`· entrada`}{' '}{conMiles(datos.tokensEntrada)}{' '}{t`· salida`}{' '}{conMiles(datos.tokensSalida)}
               </Texto>
             </View>
 
-            <Seccion>Por operación</Seccion>
+            <Seccion>{t`Por operación`}</Seccion>
             {datos.peticiones === 0 ? (
               <Texto variante="subtitulo" style={{ paddingHorizontal: spacing.lg }}>
-                Todavía no se usó la IA este mes.
+                {t`Todavía no se usó la IA este mes.`}
               </Texto>
             ) : (
               <View
@@ -85,7 +85,7 @@ export default function ConsumoIa() {
                   <View
                     key={o.operacion}
                     accessible
-                    accessibilityLabel={`${o.nombre}: ${o.peticiones} ${o.peticiones === 1 ? 'petición' : 'peticiones'}, ${conMiles(o.tokensTotales)} tokens, ${o.porcentaje} por ciento`}
+                    accessibilityLabel={t`${o.nombre}: ${textoPeticiones(o.peticiones)}, ${conMiles(o.tokensTotales)} tokens, ${o.porcentaje} por ciento`}
                     style={{ gap: 6 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
                       <Texto variante="cuerpo" style={{ flex: 1, fontFamily: fontFamily.bold, fontSize: 14 }}>
@@ -110,7 +110,7 @@ export default function ConsumoIa() {
                       />
                     </View>
                     <Texto variante="nota">
-                      {o.peticiones} {o.peticiones === 1 ? 'petición' : 'peticiones'}
+                      {o.peticiones} {o.peticiones === 1 ? t`petición` : 'peticiones'}
                     </Texto>
                   </View>
                 ))}
@@ -120,8 +120,7 @@ export default function ConsumoIa() {
             <View style={{ flexDirection: 'row', gap: 8, marginHorizontal: spacing.md, marginTop: spacing.md }}>
               <Icono nombre="candado" tamano={14} color={colors.etiqueta} />
               <Texto variante="nota" style={{ flex: 1 }}>
-                Cuenta desde el día 1 del mes, en hora de Ecuador. Solo se guardan números (tokens y tiempo), nunca el
-                texto de las consultas ni de los documentos.
+                {t`Cuenta desde el día 1 del mes, en hora de Ecuador. Solo se guardan números (tokens y tiempo), nunca el texto de las consultas ni de los documentos.`}
               </Texto>
             </View>
           </>

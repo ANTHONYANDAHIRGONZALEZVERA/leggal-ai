@@ -1068,13 +1068,18 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 | Tema guardado | Un valor viejo o desconocido ("sistema" de una versión anterior) se lee como Claro. Control 23 dic: aceptar cualquier valor, falla |
 | Guardia | Ningún archivo de `src` lee `colors.x` o `gradients.x` fuera de una función (se quedaría con el color de al abrir la app). Solo valen objetos o un `get`. Control 23 dic: una constante `colors.texto` en un componente, falla |
 
-### Idioma: `src/services/__tests__/idioma-test.ts` (4)
+### Idioma: `src/services/__tests__/idioma-test.ts` (9)
 | Prueba | Qué asegura |
 |---|---|
 | Sigue al celular | Inglés si el celular está en inglés; cualquier otro idioma (o ninguno), español. Control 23 dic: no leer el idioma del celular, falla |
 | Idioma guardado | Solo cuentan `es` y `en`; otro valor es "no eligió" y se sigue al celular |
 | Cambiar de idioma | Al activar el inglés, `t` devuelve la traducción; al volver, el español. Control 23 dic: activar siempre el catálogo en español, falla |
 | Catálogo completo | Ningún texto de `src/locales/en/messages.po` queda sin traducir (`npm run idiomas`). Control 23 dic: borrar una traducción, falla |
+| Calendario | Meses, días e iniciales de la semana (`utils/calendario.ts`) en el idioma activo. Control 23 dic: dejarlo fijo en español, falla |
+| Historial | "Esta semana" se decide por los días, no comparando el texto (que en inglés es otro). Control 23 dic: comparar con `'Esta semana'`, falla |
+| Fuera de un componente | Errores de la API, mensajes de los formularios (zod con `error: () => t`) y constantes con `get` salen en inglés al cambiar. Control 23 dic: error con el texto original, falla; mensaje de zod fijo, falla |
+| Guardia: `t` al cargar | Ningún `t` se lee fuera de una función o un `get`. Control 23 dic: una constante con `t` en un archivo, falla |
+| Guardia: sin `plural` | Nadie importa `plural` de Lingui: usa `Intl.PluralRules`, que el Hermes de Expo Go no trae, y la pantalla se cae ("undefined cannot be used as a constructor", visto en Casos). Control 23 dic: importarlo, falla |
 
 Las pruebas leen la app en español: `jest.setup.ts` simula un celular en español y activa el idioma. Lingui 6 solo publica ESM: Jest lo transforma (`transform` de `.mjs` y `transformIgnorePatterns` con `@lingui` y `@messageformat` en `package.json`).
 
@@ -1357,6 +1362,16 @@ Las pruebas leen la app en español: `jest.setup.ts` simula un celular en españ
   restauró. En el emulador (celular en inglés) la app abrió en inglés la
   primera vez; en Ajustes, Español ↔ English cambia en vivo y se queda en
   la misma pantalla.
+
+- 23 dic 2026 (inglés, etapa 3: toda la app): un script con el AST envolvió
+  los textos visibles con `t` (1.237 cambios); lo dudoso se revisó a mano
+  (constantes fuera de componentes con `get`, esquemas de zod, fechas,
+  comparaciones con texto). Se tradujeron 1.162 textos. Los 6 controles de
+  arriba hicieron fallar su prueba y se restauró. Con el español activo las
+  763 pruebas de siempre siguieron pasando (el texto de la app no cambió).
+  En el emulador (celular en inglés) se vieron en inglés Splash, login,
+  Inicio, Casos, Agenda, Docs, un caso, Más y el chat. Lo que llega del
+  servidor (títulos, roles, estados) sigue en español.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
@@ -32,17 +33,35 @@ import { colors, fontFamily, MARGEN_PANTALLA, spacing } from '@/theme';
 
 // Texto y color bajo el @usuario según lo que respondió el servidor.
 const avisoUsuario: Partial<Record<EstadoUsuario, { texto: string; color: string }>> = {
-  revisando: { texto: 'Revisando…', get color() { return colors.textoSecundario; } },
-  disponible: { texto: 'Disponible', get color() { return colors.exito; } },
-  ocupado: { texto: 'Ya está en uso. Prueba una sugerencia.', get color() { return colors.error; } },
-  error: { texto: 'No se pudo revisar ahora. Se revisará al continuar.', get color() { return colors.textoSecundario; } },
+  revisando: { get texto() { return t`Revisando…`; }, get color() { return colors.textoSecundario; } },
+  disponible: { get texto() { return t`Disponible`; }, get color() { return colors.exito; } },
+  ocupado: { get texto() { return t`Ya está en uso. Prueba una sugerencia.`; }, get color() { return colors.error; } },
+  error: {
+    get texto() { return t`No se pudo revisar ahora. Se revisará al continuar.`; },
+    get color() { return colors.textoSecundario; },
+  },
 };
 
 // Para qué se usa la cámara, antes de pedir el permiso (diseño PermisoSistema).
 const PUNTOS_CAMARA: PuntoPermiso[] = [
-  { icono: 'camara', texto: 'Solo para tu foto de perfil', get fondo() { return colors.tonos.violeta.fondo; }, get color() { return colors.acento; } },
-  { icono: 'candado', texto: 'Quitamos la ubicación y los datos ocultos de la foto', get fondo() { return colors.tonos.turquesa.fondo; }, get color() { return colors.verdeAzuladoOscuro; } },
-  { icono: 'escudo', texto: 'Puedes desactivarla en Ajustes', get fondo() { return colors.tonos.ambar.fondo; }, get color() { return colors.tonos.ambar.color; } },
+  {
+    icono: 'camara',
+    get texto() { return t`Solo para tu foto de perfil`; },
+    get fondo() { return colors.tonos.violeta.fondo; },
+    get color() { return colors.acento; },
+  },
+  {
+    icono: 'candado',
+    get texto() { return t`Quitamos la ubicación y los datos ocultos de la foto`; },
+    get fondo() { return colors.tonos.turquesa.fondo; },
+    get color() { return colors.verdeAzuladoOscuro; },
+  },
+  {
+    icono: 'escudo',
+    get texto() { return t`Puedes desactivarla en Ajustes`; },
+    get fondo() { return colors.tonos.ambar.fondo; },
+    get color() { return colors.tonos.ambar.color; },
+  },
 ];
 
 // Onboarding 1/5 "¿Cómo te llamamos?" (F30). Los campos empiezan vacíos: al
@@ -81,7 +100,7 @@ export default function Perfil() {
         staleTime: 30_000,
       });
       if (!disponible) {
-        setError('usuario', { message: 'Ese nombre de usuario ya está en uso' }, { shouldFocus: true });
+        setError('usuario', { message: t`Ese nombre de usuario ya está en uso` }, { shouldFocus: true });
         return;
       }
     } catch (error) {
@@ -112,15 +131,15 @@ export default function Perfil() {
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           {/* Es el primer paso: volver significa salir de la cuenta recién creada. */}
-          <BotonVolver onPress={() => void cerrarSesion()} accessibilityLabel="Salir y volver al inicio de sesión" />
+          <BotonVolver onPress={() => void cerrarSesion()} accessibilityLabel={t`Salir y volver al inicio de sesión`} />
           <BarraPasos actual={1} total={5} />
         </View>
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ paddingTop: 30, gap: 6 }}>
-            <TituloDestacado texto="¿Cómo te" destacado="llamamos?" variante="tituloPaso" />
+            <TituloDestacado texto={t`¿Cómo te`} destacado="llamamos?" variante="tituloPaso" />
             <Texto variante="subtitulo">
-              Tu nombre de usuario te identifica dentro de cada empresa y en la trazabilidad de los casos.
+              {t`Tu nombre de usuario te identifica dentro de cada empresa y en la trazabilidad de los casos.`}
             </Texto>
           </Aparecer>
 
@@ -141,8 +160,8 @@ export default function Perfil() {
               name="nombre"
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
-                  etiqueta="Nombre visible"
-                  placeholder="Ej.: Andrea Ruiz"
+                  etiqueta={t`Nombre visible`}
+                  placeholder={t`Ej.: Andrea Ruiz`}
                   autoCapitalize="words"
                   autoComplete="name"
                   textContentType="name"
@@ -164,7 +183,7 @@ export default function Perfil() {
                 render={({ field: { onChange, onBlur, value } }) => (
                   <CampoTexto
                     ref={campoUsuario}
-                    etiqueta="Nombre de usuario"
+                    etiqueta={t`Nombre de usuario`}
                     prefijo="@"
                     placeholder="tu.usuario"
                     autoCapitalize="none"
@@ -189,7 +208,7 @@ export default function Perfil() {
             </View>
 
             {sugerencias.length > 0 && (
-              <View accessibilityLabel="Sugerencias de nombre de usuario" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+              <View accessibilityLabel={t`Sugerencias de nombre de usuario`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
                 {sugerencias.map((sugerencia) => (
                   <Chip
                     key={sugerencia}
@@ -201,14 +220,14 @@ export default function Perfil() {
               </View>
             )}
             {/* Mientras llegan las primeras, su lugar: así se sabe que vienen. */}
-            {sugerencias.length === 0 && buscando && <EsqueletoChips etiqueta="Buscando sugerencias de nombre de usuario" />}
+            {sugerencias.length === 0 && buscando && <EsqueletoChips etiqueta={t`Buscando sugerencias de nombre de usuario`} />}
           </Aparecer>
 
           <View style={{ flex: 1, minHeight: spacing.xxl }} />
 
           <View style={{ gap: 14, paddingBottom: spacing.xl }}>
             <AvisoError mensaje={errorGeneral} />
-            <Boton titulo="Continuar" icono="flecha" cargando={isSubmitting} onPress={() => continuar()} />
+            <Boton titulo={t`Continuar`} icono="flecha" cargando={isSubmitting} onPress={() => continuar()} />
           </View>
         </View>
       </ScrollView>
@@ -218,15 +237,15 @@ export default function Perfil() {
       <Modal visible={foto.permiso.aviso !== null} animationType="slide" statusBarTranslucent onRequestClose={foto.permiso.ahoraNo}>
         <PantallaPermiso
           icono="camara"
-          titulo="Activa la"
-          destacado="cámara"
+          titulo={t`Activa la`}
+          destacado={t`cámara`}
           descripcion={
             foto.permiso.aviso === 'bloqueado'
-              ? 'La cámara está desactivada para Leggal AI. Actívala en los Ajustes del teléfono.'
-              : 'La usamos solo cuando tocas Tomar foto. No la abrimos en segundo plano.'
+              ? t`La cámara está desactivada para Leggal AI. Actívala en los Ajustes del teléfono.`
+              : t`La usamos solo cuando tocas Tomar foto. No la abrimos en segundo plano.`
           }
           puntos={PUNTOS_CAMARA}
-          textoPermitir={foto.permiso.aviso === 'bloqueado' ? 'Abrir Ajustes' : 'Permitir cámara'}
+          textoPermitir={foto.permiso.aviso === 'bloqueado' ? t`Abrir Ajustes` : t`Permitir cámara`}
           onPermitir={() => void foto.permiso.permitir()}
           onAhoraNo={foto.permiso.ahoraNo}
         />
@@ -239,7 +258,7 @@ export default function Perfil() {
 function CheckDisponible() {
   return (
     <View
-      accessibilityLabel="Disponible"
+      accessibilityLabel={t`Disponible`}
       style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.verdeAzulado, alignItems: 'center', justifyContent: 'center' }}>
       <Icono nombre="check" tamano={14} color={colors.sobreOscuro} />
     </View>

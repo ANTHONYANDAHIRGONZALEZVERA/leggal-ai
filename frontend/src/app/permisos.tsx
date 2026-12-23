@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { usePreventRemove } from 'expo-router/react-navigation';
@@ -21,9 +22,9 @@ import { avisar } from '@/services/avisos';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
 
 const NIVELES: { nivel: Nivel; titulo: string }[] = [
-  { nivel: 'ver', titulo: 'Ver' },
-  { nivel: 'editar', titulo: 'Editar' },
-  { nivel: 'ninguno', titulo: 'Ninguno' },
+  { nivel: 'ver', get titulo() { return t`Ver`; } },
+  { nivel: 'editar', get titulo() { return t`Editar`; } },
+  { nivel: 'ninguno', get titulo() { return t`Ninguno`; } },
 ];
 
 // Color de la opción elegida, como en el diseño (.sb.on, .ed y .no).
@@ -60,17 +61,17 @@ export default function PermisosPorRol() {
       cliente.setQueryData<RolConPermisos[]>(CLAVES.roles, (lista) => lista?.map((r) => guardados.find((g) => g.clave === r.clave) ?? r));
       void cliente.invalidateQueries({ queryKey: CLAVES.misPermisos });
       setCambios({});
-      avisar('Permisos guardados', 'exito');
+      avisar(t`Permisos guardados`, 'exito');
     },
     onError: avisarFallo,
   });
 
   // Salir con cambios sin guardar: pregunta antes de perderlos.
   usePreventRemove(pendientes.length > 0 && !guardar.isPending, ({ repeat }) =>
-    Alert.alert('¿Salir sin guardar?', 'Los cambios en los permisos se perderán.', [
-      { text: 'Seguir editando', style: 'cancel' },
+    Alert.alert(t`¿Salir sin guardar?`, t`Los cambios en los permisos se perderán.`, [
+      { text: t`Seguir editando`, style: 'cancel' },
       {
-        text: 'Salir',
+        text: t`Salir`,
         style: 'destructive',
         onPress: () => {
           setCambios({});
@@ -94,7 +95,7 @@ export default function PermisosPorRol() {
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
       <StatusBar style="auto" />
-      <EncabezadoAdmin texto="Permisos" destacado="por rol" respaldo="/administrar-empresa" />
+      <EncabezadoAdmin texto={t`Permisos`} destacado={t`por rol`} respaldo="/administrar-empresa" />
 
       <FilaFiltros>
         {(roles.data ?? []).map((r) => (
@@ -104,12 +105,12 @@ export default function PermisosPorRol() {
 
       <ScrollView contentContainerStyle={{ paddingBottom: spacing.md }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.xs }}>
-          <Texto variante="seccion">Módulo</Texto>
-          <Texto variante="seccion">Acceso</Texto>
+          <Texto variante="seccion">{t`Módulo`}</Texto>
+          <Texto variante="seccion">{t`Acceso`}</Texto>
         </View>
         {!rol || !permisos ? (
           <Texto variante="nota" style={{ paddingHorizontal: spacing.lg }}>
-            Cargando permisos…
+            {t`Cargando permisos…`}
           </Texto>
         ) : (
           <Aparecer key={rolActivo}>
@@ -133,7 +134,7 @@ export default function PermisosPorRol() {
                           <Presionable
                             key={nivel}
                             accessibilityRole="radio"
-                            accessibilityLabel={`${nombre}: ${titulo}${posible ? '' : ', bloqueado'}`}
+                            accessibilityLabel={`${nombre}: ${titulo}${posible ? '' : t`, bloqueado`}`}
                             accessibilityState={{ checked: elegido, disabled: !posible }}
                             disabled={!posible}
                             onPress={() => elegir(clave, nivel)}
@@ -164,14 +165,14 @@ export default function PermisosPorRol() {
         <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, marginHorizontal: spacing.md, marginTop: 14, padding: 14, borderRadius: 14, backgroundColor: colors.tonos.violeta.fondo }}>
           <Icono nombre="escudo" tamano={16} color={colors.tonos.violeta.fuerte} />
           <Texto variante="nota" style={{ flex: 1, fontSize: 13, lineHeight: 19, color: colors.tonos.violeta.fuerte }}>
-            Solo abogados y administradores pueden aprobar contenido generado por IA.
+            {t`Solo abogados y administradores pueden aprobar contenido generado por IA.`}
           </Texto>
         </View>
       </ScrollView>
 
       <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: bottom + spacing.md }}>
         <Boton
-          titulo={pendientes.length > 1 ? `Guardar cambios (${pendientes.length} roles)` : 'Guardar cambios'}
+          titulo={pendientes.length > 1 ? t`Guardar cambios (${pendientes.length} roles)` : t`Guardar cambios`}
           deshabilitado={pendientes.length === 0}
           cargando={guardar.isPending}
           onPress={() => guardar.mutate()}

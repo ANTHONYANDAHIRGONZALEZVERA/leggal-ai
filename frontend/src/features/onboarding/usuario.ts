@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { z } from 'zod';
 
 import { quitarAcentos } from '@/utils/texto';
@@ -19,10 +20,10 @@ export const esquemaUsuario = z
   .pipe(
     z
       .string()
-      .min(MINIMO_USUARIO, `Mínimo ${MINIMO_USUARIO} caracteres`)
-      .max(MAXIMO_USUARIO, `Máximo ${MAXIMO_USUARIO} caracteres`)
-      .regex(/^[a-z]/, 'Debe empezar con una letra')
-      .regex(/^[a-z0-9._]+$/, 'Solo letras, números, punto y guion bajo')
-      .refine((u) => !/[._]{2}/.test(u), 'No uses dos símbolos seguidos')
-      .refine((u) => !/[._]$/.test(u), 'No puede terminar en punto ni guion bajo'),
+      .min(MINIMO_USUARIO, { error: () => t`Mínimo ${MINIMO_USUARIO} caracteres` })
+      .max(MAXIMO_USUARIO, { error: () => t`Máximo ${MAXIMO_USUARIO} caracteres` })
+      .regex(/^[a-z]/, { error: () => t`Debe empezar con una letra` })
+      .regex(/^[a-z0-9._]+$/, { error: () => t`Solo letras, números, punto y guion bajo` })
+      .refine((u) => !/[._]{2}/.test(u), { error: () => t`No uses dos símbolos seguidos` })
+      .refine((u) => !/[._]$/.test(u), { error: () => t`No puede terminar en punto ni guion bajo` }),
   );

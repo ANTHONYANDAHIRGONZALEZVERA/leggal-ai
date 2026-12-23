@@ -29,8 +29,8 @@ const volver = () => (router.canGoBack() ? router.back() : router.replace('/mas'
 
 // Cada idioma se escribe en su propio idioma: así lo encuentra quien no lee el otro.
 const IDIOMAS: { valor: Idioma; titulo: string }[] = [
-  { valor: 'es', titulo: 'Español' },
-  { valor: 'en', titulo: 'English' },
+  { valor: 'es', get titulo() { return t`Español`; } },
+  { valor: 'en', get titulo() { return t`English`; } },
 ];
 
 // "Ajustes" (diseño Ajustes). La voz, la velocidad, citar documentos y los

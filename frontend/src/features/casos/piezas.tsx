@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
@@ -54,11 +55,11 @@ export function Iniciales({ nombre, tamano = 26 }: { nombre: string; tamano?: nu
 export function TarjetaCaso({ caso, sinCliente }: { caso: CasoResumen; sinCliente?: boolean }) {
   const plazo = caso.proximoPlazo && `${caso.proximoPlazo.titulo} · ${textoPlazo(caso.proximoPlazo.fecha)}`;
   const etiqueta = [
-    `Caso ${caso.numero}, ${tituloMateria(caso.materia)}`,
+    t`Caso ${caso.numero}, ${tituloMateria(caso.materia)}`,
     caso.titulo,
     tituloEstado(caso.estado),
-    !sinCliente && caso.cliente && `Cliente: ${caso.cliente.nombre}`,
-    `Responsable: ${caso.responsable.nombre}`,
+    !sinCliente && caso.cliente && t`Cliente: ${caso.cliente.nombre}`,
+    t`Responsable: ${caso.responsable.nombre}`,
     plazo,
   ]
     .filter(Boolean)
@@ -70,7 +71,7 @@ export function TarjetaCaso({ caso, sinCliente }: { caso: CasoResumen; sinClient
       style={{ gap: 8, padding: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: colors.superficie }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Texto variante="nota" style={{ flex: 1, fontFamily: fontFamily.bold }}>
-          N.º {caso.numero} · {tituloMateria(caso.materia)}
+          {t`N.º`}{' '}{caso.numero} · {tituloMateria(caso.materia)}
         </Texto>
         <EtiquetaEstado estado={caso.estado} />
       </View>
@@ -80,7 +81,7 @@ export function TarjetaCaso({ caso, sinCliente }: { caso: CasoResumen; sinClient
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Iniciales nombre={caso.responsable.nombre} />
         <Texto variante="nota" numberOfLines={1} style={{ flex: 1 }}>
-          {sinCliente ? caso.responsable.nombre : (caso.cliente?.nombre ?? 'Sin cliente')}
+          {sinCliente ? caso.responsable.nombre : (caso.cliente?.nombre ?? t`Sin cliente`)}
         </Texto>
       </View>
       {plazo && (

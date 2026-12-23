@@ -1,24 +1,16 @@
+import { t } from '@lingui/core/macro';
+
+import { nombreMes } from '@/utils/calendario';
+
 import type { OperacionIa, RespuestaConsumo } from './contrato';
 
-const MESES = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
+/** "1 petición" o "N peticiones" (sin Intl.PluralRules: Hermes no siempre lo trae). */
+export const textoPeticiones = (n: number) => (n === 1 ? t`1 petición` : t`${n} peticiones`);
 
 export const NOMBRE_OPERACION: Record<OperacionIa, string> = {
-  consultar: 'Consultas del chat',
-  analizar_documento: 'Análisis de documentos',
-  redactar: 'Redacción de escritos',
+  get consultar() { return t`Consultas del chat`; },
+  get analizar_documento() { return t`Análisis de documentos`; },
+  get redactar() { return t`Redacción de escritos`; },
 };
 
 /**
@@ -28,7 +20,7 @@ export const NOMBRE_OPERACION: Record<OperacionIa, string> = {
  */
 export function nombrePeriodo(desde: string) {
   const [anio, mes] = desde.split('-');
-  const nombre = MESES[Number(mes) - 1] ?? '';
+  const nombre = nombreMes(Number(mes) - 1);
   return `${nombre.charAt(0).toUpperCase()}${nombre.slice(1)} ${anio}`;
 }
 

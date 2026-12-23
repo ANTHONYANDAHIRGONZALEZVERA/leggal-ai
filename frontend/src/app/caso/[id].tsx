@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -25,9 +26,9 @@ import { colors, fontFamily, gradients, spacing } from '@/theme';
 
 type Pestana = 'resumen' | 'trazabilidad' | 'documentos';
 const PESTANAS = [
-  { valor: 'resumen', titulo: 'Resumen' },
-  { valor: 'trazabilidad', titulo: 'Trazabilidad' },
-  { valor: 'documentos', titulo: 'Documentos' },
+  { valor: 'resumen', get titulo() { return t`Resumen`; } },
+  { valor: 'trazabilidad', get titulo() { return t`Trazabilidad`; } },
+  { valor: 'documentos', get titulo() { return t`Documentos`; } },
 ] as const;
 
 /** Color del punto de cada evento, como en el diseño. */
@@ -65,20 +66,20 @@ export default function DetalleCaso() {
         {puedeEditar && caso && (
           <BotonCircular
             icono="lapiz"
-            accessibilityLabel="Editar caso"
+            accessibilityLabel={t`Editar caso`}
             onPress={() => router.push({ pathname: '/caso/editar/[id]', params: { id: caso.id } })}
           />
         )}
         <BotonCircular
           icono="descargar"
-          accessibilityLabel="Exportar informe, llega pronto"
-          onPress={() => avisar('Exportar informe: llega pronto')}
+          accessibilityLabel={t`Exportar informe, llega pronto`}
+          onPress={() => avisar(t`Exportar informe: llega pronto`)}
         />
       </View>
 
       {!caso ? (
         <Texto variante="nota" style={{ padding: spacing.lg }}>
-          Cargando…
+          {t`Cargando…`}
         </Texto>
       ) : (
         <>
@@ -88,7 +89,7 @@ export default function DetalleCaso() {
               opciones={PESTANAS}
               valor={pestana}
               onCambiar={setPestana}
-              accessibilityLabel="Secciones del caso"
+              accessibilityLabel={t`Secciones del caso`}
             />
             {pestana === 'resumen' && <Resumen caso={caso} />}
             {pestana === 'trazabilidad' && <Trazabilidad eventos={caso.eventos} />}
@@ -103,15 +104,15 @@ export default function DetalleCaso() {
               paddingBottom: bottom + spacing.sm,
             }}>
             <Boton
-              titulo="Ver grafo"
+              titulo={t`Ver grafo`}
               variante="blanco"
               icono="red"
               iconoAlInicio
-              onPress={() => avisar('Grafo del caso: llega pronto')}
+              onPress={() => avisar(t`Grafo del caso: llega pronto`)}
               style={{ flex: 1 }}
             />
             <Boton
-              titulo="Preguntar a la IA"
+              titulo={t`Preguntar a la IA`}
               variante="morado"
               icono="chispa"
               iconoAlInicio
@@ -138,18 +139,18 @@ function Cabecera({ caso }: { caso: Caso }) {
       }}>
       <EtiquetaEstado estado={caso.estado} sobreOscuro />
       <Texto variante="nota" style={{ color: colors.splash.texto }}>
-        Proceso {tituloMateria(caso.materia).toLowerCase()} · N.º {caso.numero}
+        {t`Proceso`}{' '}{tituloMateria(caso.materia).toLowerCase()}{' '}{t`· N.º`}{' '}{caso.numero}
       </Texto>
       <Texto variante="titulo" accessibilityRole="header" style={{ color: colors.sobreOscuro, fontSize: 24 }}>
         {caso.titulo}
       </Texto>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Dato
-          titulo="Cliente"
-          valor={caso.cliente?.nombre ?? 'Sin cliente'}
+          titulo={t`Cliente`}
+          valor={caso.cliente?.nombre ?? t`Sin cliente`}
           onPress={caso.cliente ? () => router.push({ pathname: '/cliente/[id]', params: { id: caso.cliente!.id } }) : undefined}
         />
-        <Dato titulo="Responsable" valor={caso.responsable.nombre} />
+        <Dato titulo={t`Responsable`} valor={caso.responsable.nombre} />
       </View>
     </View>
   );
@@ -175,9 +176,9 @@ function Dato({ titulo, valor, onPress }: { titulo: string; valor: string; onPre
 
 function Resumen({ caso }: { caso: Caso }) {
   const filas: [string, string][] = [
-    ['Materia', tituloMateria(caso.materia)],
-    ['N.º de proceso judicial', caso.numeroJudicial ?? 'Sin número todavía'],
-    ['Creado', fechaCorta(caso.creadoEn)],
+    [t`Materia`, tituloMateria(caso.materia)],
+    [t`N.º de proceso judicial`, caso.numeroJudicial ?? t`Sin número todavía`],
+    [t`Creado`, fechaCorta(caso.creadoEn)],
   ];
   return (
     <View style={{ gap: 12 }}>
@@ -203,9 +204,9 @@ function Resumen({ caso }: { caso: Caso }) {
         </View>
       )}
       <View style={{ gap: 6, padding: 14, borderRadius: 18, backgroundColor: colors.superficie }}>
-        <Texto variante="etiqueta">Hechos y pretensión</Texto>
+        <Texto variante="etiqueta">{t`Hechos y pretensión`}</Texto>
         <Texto variante="subtitulo" selectable>
-          {caso.descripcion ?? 'Sin descripción.'}
+          {caso.descripcion ?? t`Sin descripción.`}
         </Texto>
       </View>
       <View style={{ padding: 14, gap: 10, borderRadius: 18, backgroundColor: colors.superficie }}>
@@ -265,14 +266,14 @@ function DocumentosDelCaso({ casoId }: { casoId: string }) {
     <View style={{ gap: 10 }}>
       {documentos.isError && (
         <Texto variante="nota" style={{ textAlign: 'center', paddingVertical: spacing.md }}>
-          No se pudieron ver los documentos del caso.
+          {t`No se pudieron ver los documentos del caso.`}
         </Texto>
       )}
       {documentos.data?.length === 0 && (
         <View style={{ alignItems: 'center', gap: 6, padding: spacing.lg, borderRadius: 18, backgroundColor: colors.superficie }}>
           <Icono nombre="documento" tamano={26} color={colors.acento} />
           <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold }}>
-            Aún no hay documentos
+            {t`Aún no hay documentos`}
           </Texto>
         </View>
       )}
@@ -281,7 +282,7 @@ function DocumentosDelCaso({ casoId }: { casoId: string }) {
       ))}
       {puedeSubir && (
         <Boton
-          titulo="Subir documento"
+          titulo={t`Subir documento`}
           variante="blanco"
           icono="clip"
           iconoAlInicio

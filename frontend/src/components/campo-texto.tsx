@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useId, useState, type ReactNode, type Ref } from 'react';
 import { TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
@@ -93,7 +94,7 @@ export function CampoTexto({ etiqueta, error, onFocus, onBlur, ref, secureTextEn
         />
         {secureTextEntry && (
           <Presionable
-            accessibilityLabel={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            accessibilityLabel={visible ? t`Ocultar contraseña` : t`Mostrar contraseña`}
             onPress={() => setVisible((v) => !v)}
             style={{ width: sizes.tactilMinimo, height: sizes.tactilMinimo, alignItems: 'center', justifyContent: 'center', marginRight: spacing.xxs }}>
             <Icono nombre={visible ? 'ojo' : 'ojoCerrado'} color={colors.textoSecundario} />

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Canvas, Group, Circle, SweepGradient, vec } from '@shopify/react-native-skia';
 import { Image } from 'expo-image';
 import { View } from 'react-native';
@@ -44,7 +45,7 @@ export function AvatarEsfera({ nombre, foto, onSubirFoto }: Props) {
   // El aro deja de girar cuando el 1/5 queda detrás de los pasos siguientes.
   const pausada = useEnPausa();
   const letras = iniciales(nombre);
-  const descripcion = foto ? 'Tu foto de perfil' : letras ? `Avatar con las iniciales ${letras.split('').join(' ')}` : 'Avatar';
+  const descripcion = foto ? t`Tu foto de perfil` : letras ? t`Avatar con las iniciales ${letras.split('').join(' ')}` : t`Avatar`;
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={descripcion} style={{ width: LADO, height: LADO }}>
@@ -97,7 +98,7 @@ export function AvatarEsfera({ nombre, foto, onSubirFoto }: Props) {
 
       {onSubirFoto && (
         <Presionable
-          accessibilityLabel={foto ? 'Cambiar foto' : 'Subir foto'}
+          accessibilityLabel={foto ? t`Cambiar foto` : t`Subir foto`}
           onPress={onSubirFoto}
           style={{
             position: 'absolute',

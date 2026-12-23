@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { z } from 'zod';
 
 import { TAMANOS_EQUIPO } from './contrato';
@@ -51,14 +52,14 @@ export function cedulaValida(cedula: string) {
  * - Termina en el número de establecimiento: 001 o más (0001 si es pública).
  */
 export function problemaRuc(ruc: string): string | null {
-  if (!/^\d{13}$/.test(ruc)) return 'El RUC tiene 13 dígitos';
+  if (!/^\d{13}$/.test(ruc)) return t`El RUC tiene 13 dígitos`;
   const provincia = Number(ruc.slice(0, 2));
-  if (!((provincia >= 1 && provincia <= 24) || provincia === 30)) return 'Revisa los dos primeros dígitos (provincia)';
+  if (!((provincia >= 1 && provincia <= 24) || provincia === 30)) return t`Revisa los dos primeros dígitos (provincia)`;
   const tercero = Number(ruc[2]);
-  if (tercero === 7 || tercero === 8) return 'Revisa el tercer dígito del RUC';
-  if (tercero <= 5 && !cedulaValida(ruc.slice(0, 10))) return 'Los 10 primeros dígitos no son una cédula válida';
+  if (tercero === 7 || tercero === 8) return t`Revisa el tercer dígito del RUC`;
+  if (tercero <= 5 && !cedulaValida(ruc.slice(0, 10))) return t`Los 10 primeros dígitos no son una cédula válida`;
   const establecimiento = tercero === 6 ? ruc.slice(9) : ruc.slice(10);
-  if (Number(establecimiento) < 1) return 'El RUC no puede terminar en 000';
+  if (Number(establecimiento) < 1) return t`El RUC no puede terminar en 000`;
   return null;
 }
 
@@ -67,9 +68,9 @@ export const esquemaEmpresa = z.object({
   razonSocial: z
     .string()
     .trim()
-    .min(3, 'Ingresa la razón social')
-    .max(120, 'Máximo 120 caracteres')
-    .regex(/[\p{L}\d]/u, 'Ingresa la razón social'),
+    .min(3, { error: () => t`Ingresa la razón social` })
+    .max(120, { error: () => t`Máximo 120 caracteres` })
+    .regex(/[\p{L}\d]/u, { error: () => t`Ingresa la razón social` }),
   ruc: z
     .string()
     .trim()
@@ -78,7 +79,7 @@ export const esquemaEmpresa = z.object({
       if (problema) ctx.addIssue({ code: 'custom', message: problema });
     }),
   tamanoEquipo: z.enum(TAMANOS_EQUIPO, {
-    error: 'Elige el tamaño de tu equipo',
+    error: () => t`Elige el tamaño de tu equipo`,
   }),
 });
 

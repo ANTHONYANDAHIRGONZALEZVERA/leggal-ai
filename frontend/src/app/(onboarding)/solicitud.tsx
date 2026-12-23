@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -56,19 +57,19 @@ function pasos(estado: EstadoSolicitud, codigo: string): Paso[] {
   } as const;
   const revision: Paso =
     estado === 'aprobada'
-      ? { ...hecho, titulo: 'Revisión del administrador', detalle: 'Aprobada' }
+      ? { ...hecho, titulo: t`Revisión del administrador`, detalle: t`Aprobada` }
       : estado === 'rechazada'
         ? {
-            titulo: 'Revisión del administrador',
-            detalle: 'Rechazada',
+            titulo: t`Revisión del administrador`,
+            detalle: t`Rechazada`,
             icono: 'cerrar',
             fondo: colors.tonos.rosa.fondo,
             color: colors.error,
             activo: true,
           }
         : {
-            titulo: 'Revisión del administrador',
-            detalle: 'En curso',
+            titulo: t`Revisión del administrador`,
+            detalle: t`En curso`,
             icono: 'reloj',
             fondo: colors.tonos.ambar.fondo,
             color: colors.tonos.ambar.color,
@@ -76,16 +77,16 @@ function pasos(estado: EstadoSolicitud, codigo: string): Paso[] {
           };
   const acceso: Paso =
     estado === 'aprobada'
-      ? { ...hecho, titulo: 'Acceso habilitado', detalle: 'Listo' }
+      ? { ...hecho, titulo: t`Acceso habilitado`, detalle: t`Listo` }
       : {
-          titulo: 'Acceso habilitado',
-          detalle: estado === 'rechazada' ? 'No habilitado' : 'Pendiente',
+          titulo: t`Acceso habilitado`,
+          detalle: estado === 'rechazada' ? t`No habilitado` : t`Pendiente`,
           icono: 'candado',
           fondo: colors.superficieSuave,
           color: colors.textoSecundario,
           activo: false,
         };
-  return [{ ...hecho, titulo: 'Código validado', detalle: codigo }, revision, acceso];
+  return [{ ...hecho, titulo: t`Código validado`, detalle: codigo }, revision, acceso];
 }
 
 // "Solicitud enviada" (F33): la línea de estado de la solicitud, seguir en
@@ -130,10 +131,10 @@ export default function Solicitud() {
   const sinAvisos = avisos.estado === 'preguntar' || avisos.estado === 'bloqueado';
 
   function confirmarCancelacion() {
-    Alert.alert('¿Cancelar la solicitud?', conPunto(`Ya no pedirás unirte a ${empresa.nombre}`), [
-      { text: 'No', style: 'cancel' },
+    Alert.alert(t`¿Cancelar la solicitud?`, conPunto(t`Ya no pedirás unirte a ${empresa.nombre}`), [
+      { text: t`No`, style: 'cancel' },
       {
-        text: 'Sí, cancelar',
+        text: t`Sí, cancelar`,
         style: 'destructive',
         onPress: () => cancelar.mutate(),
       },
@@ -197,9 +198,9 @@ export default function Solicitud() {
         </View>
 
         <Aparecer style={{ alignItems: 'center', gap: 6, paddingHorizontal: 28 }}>
-          <TituloDestacado texto="Solicitud" destacado="enviada" style={{ justifyContent: 'center' }} />
+          <TituloDestacado texto={t`Solicitud`} destacado="enviada" style={{ justifyContent: 'center' }} />
           <Texto variante="subtitulo" style={{ textAlign: 'center' }}>
-            Pediste unirte a{' '}
+            {t`Pediste unirte a`}{' '}
             <Texto variante="subtitulo" style={{ fontFamily: fontFamily.bold, color: colors.texto }}>
               {empresa.nombre}
             </Texto>{' '}
@@ -208,7 +209,7 @@ export default function Solicitud() {
         </Aparecer>
 
         <View
-          accessibilityLabel="Estado de la solicitud"
+          accessibilityLabel={t`Estado de la solicitud`}
           style={{
             marginTop: 22,
             marginHorizontal: 20,
@@ -254,7 +255,7 @@ export default function Solicitud() {
                 </Texto>
                 <Texto
                   variante="nota"
-                  style={paso.detalle === 'En curso' ? { color: colors.tonos.ambar.texto, fontFamily: fontFamily.bold } : undefined}>
+                  style={paso.detalle === t`En curso` ? { color: colors.tonos.ambar.texto, fontFamily: fontFamily.bold } : undefined}>
                   {paso.detalle}
                 </Texto>
               </View>
@@ -273,16 +274,16 @@ export default function Solicitud() {
           <Icono nombre="campana" tamano={16} color={colors.etiqueta} />
           <Texto variante="nota" style={{ flex: 1, fontSize: 13, color: colors.textoSecundario }}>
             {estado === 'aprobada'
-              ? conPunto(`Ya eres parte de ${empresa.nombre}`)
+              ? conPunto(t`Ya eres parte de ${empresa.nombre}`)
               : estado === 'rechazada'
-                ? 'El administrador no aprobó tu solicitud. Puedes usar otro código.'
+                ? t`El administrador no aprobó tu solicitud. Puedes usar otro código.`
                 : sinAvisos
-                  ? 'Activa los avisos para saber cuándo te aprueben.'
-                  : 'Te avisaremos cuando te aprueben.'}
+                  ? t`Activa los avisos para saber cuándo te aprueben.`
+                  : t`Te avisaremos cuando te aprueben.`}
           </Texto>
           {estado === 'en_espera' && sinAvisos && (
             <Presionable accessibilityRole="button" onPress={() => void avisos.activar()} hitSlop={12}>
-              <Texto variante="enlace">{avisos.estado === 'bloqueado' ? 'Abrir Ajustes' : 'Activar'}</Texto>
+              <Texto variante="enlace">{avisos.estado === 'bloqueado' ? t`Abrir Ajustes` : t`Activar`}</Texto>
             </Presionable>
           )}
         </View>
@@ -292,13 +293,13 @@ export default function Solicitud() {
         <View style={{ gap: 10, paddingHorizontal: 24, paddingBottom: spacing.xl }}>
           <AvisoError mensaje={cancelar.error?.message} />
           {estado === 'aprobada' ? (
-            <Boton titulo="Continuar" icono="flecha" onPress={() => router.push('/preferencias')} />
+            <Boton titulo={t`Continuar`} icono="flecha" onPress={() => router.push('/preferencias')} />
           ) : (
-            <Boton titulo="Continuar en modo personal" onPress={() => router.push('/preferencias')} />
+            <Boton titulo={t`Continuar en modo personal`} onPress={() => router.push('/preferencias')} />
           )}
           {estado === 'en_espera' && (
             <Boton
-              titulo="Cancelar solicitud"
+              titulo={t`Cancelar solicitud`}
               variante="textoPeligro"
               cargando={cancelar.isPending}
               onPress={confirmarCancelacion}

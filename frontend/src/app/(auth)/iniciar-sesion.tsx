@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -63,14 +64,14 @@ export default function IniciarSesion() {
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ gap: 6 }}>
-            <TituloDestacado texto="Bienvenido" destacado="de nuevo" />
-            <Texto variante="subtitulo">Inicia sesión para continuar con tus casos.</Texto>
+            <TituloDestacado texto={t`Bienvenido`} destacado={t`de nuevo`} />
+            <Texto variante="subtitulo">{t`Inicia sesión para continuar con tus casos.`}</Texto>
           </Aparecer>
 
           <Aparecer retraso={100} style={{ paddingTop: 22, gap: spacing.md }}>
             {/* Google se conecta en F27–F29; por ahora solo se muestra. */}
-            <Boton titulo="Google" variante="google" />
-            <SeparadorTexto texto="o con tu correo" />
+            <Boton titulo={t`Google`} variante="google" />
+            <SeparadorTexto texto={t`o con tu correo`} />
           </Aparecer>
 
           <Aparecer retraso={200} style={{ paddingTop: spacing.md, gap: 14 }}>
@@ -79,7 +80,7 @@ export default function IniciarSesion() {
               name="correo"
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
-                  etiqueta="Correo electrónico"
+                  etiqueta={t`Correo electrónico`}
                   placeholder="nombre@empresa.com"
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -101,7 +102,7 @@ export default function IniciarSesion() {
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
                   ref={campoContrasena}
-                  etiqueta="Contraseña"
+                  etiqueta={t`Contraseña`}
                   placeholder="••••••••"
                   secureTextEntry
                   autoComplete="current-password"
@@ -120,7 +121,7 @@ export default function IniciarSesion() {
               hitSlop={12}
               style={{ alignSelf: 'flex-end' }}
               onPress={() => router.push('/recuperar-contrasena')}>
-              <Texto variante="enlace">¿Olvidaste tu contraseña?</Texto>
+              <Texto variante="enlace">{t`¿Olvidaste tu contraseña?`}</Texto>
             </Presionable>
           </Aparecer>
 
@@ -129,16 +130,16 @@ export default function IniciarSesion() {
           <View style={{ alignItems: 'center', gap: 14, paddingBottom: spacing.xl }}>
             <AvisoError mensaje={errorGeneral} />
             <Boton
-              titulo="Iniciar sesión"
+              titulo={t`Iniciar sesión`}
               icono="flecha"
               cargando={isSubmitting}
               onPress={() => entrar()}
               style={{ alignSelf: 'stretch' }}
             />
             <Texto variante="subtitulo">
-              ¿No tienes cuenta?{' '}
+              {t`¿No tienes cuenta?`}{' '}
               <Link href="/registro" style={[type.enlace, { fontSize: 14 }]}>
-                Crear cuenta
+                {t`Crear cuenta`}
               </Link>
             </Texto>
             <AccesoRapidoDev />

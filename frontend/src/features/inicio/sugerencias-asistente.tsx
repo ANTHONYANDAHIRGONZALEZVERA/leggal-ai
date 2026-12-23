@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core';
+import { msg, t } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -22,37 +24,43 @@ type Tono = { fondo: string; color: string };
 type Sugerencia = { accion: string; resto: string; icono: NombreIcono; tono: Tono };
 
 const { violeta: VIOLETA, turquesa: TURQUESA, rosa: ROSA, ambar: AMBAR } = colors.tonos;
-const s = (accion: string, resto: string, icono: NombreIcono, tono: Tono): Sugerencia => ({ accion, resto, icono, tono });
+// Textos por traducir (msg): se leen al dibujar, en el idioma activo.
+const s = (accion: MessageDescriptor, resto: MessageDescriptor, icono: NombreIcono, tono: Tono): Sugerencia => ({
+  get accion() { return i18n._(accion); },
+  get resto() { return i18n._(resto); },
+  icono,
+  tono,
+});
 
 // Las del diseño, sin datos inventados ("del caso 0142" → "de un caso").
 type Fila = { sugerencias: Sugerencia[]; duracion: number; haciaDerecha: boolean };
 export const FILAS: Fila[] = [
   {
     sugerencias: [
-      s('Resume', 'este contrato', 'documento', VIOLETA),
-      s('Extrae', 'fechas clave', 'calendario', TURQUESA),
-      s('Revisa', 'cláusulas de riesgo', 'balanza', ROSA),
-      s('Busca', 'en mis expedientes', 'lupa', AMBAR),
+      s(msg`Resume`, msg`este contrato`, 'documento', VIOLETA),
+      s(msg`Extrae`, msg`fechas clave`, 'calendario', TURQUESA),
+      s(msg`Revisa`, msg`cláusulas de riesgo`, 'balanza', ROSA),
+      s(msg`Busca`, msg`en mis expedientes`, 'lupa', AMBAR),
     ],
     duracion: 34_000,
     haciaDerecha: true,
   },
   {
     sugerencias: [
-      s('Plazos', 'de esta semana', 'reloj', TURQUESA),
-      s('Redacta', 'un escrito', 'lapiz', VIOLETA),
-      s('Compara', 'dos versiones', 'comparar', AMBAR),
-      s('Partes', 'del proceso', 'personas', ROSA),
+      s(msg`Plazos`, msg`de esta semana`, 'reloj', TURQUESA),
+      s(msg`Redacta`, msg`un escrito`, 'lapiz', VIOLETA),
+      s(msg`Compara`, msg`dos versiones`, 'comparar', AMBAR),
+      s(msg`Partes`, msg`del proceso`, 'personas', ROSA),
     ],
     duracion: 42_000,
     haciaDerecha: false,
   },
   {
     sugerencias: [
-      s('Mapa', 'de un caso', 'red', ROSA),
-      s('Audiencias', 'pendientes', 'calendario', VIOLETA),
-      s('Notifica', 'al responsable', 'campana', TURQUESA),
-      s('Genera', 'informe al cliente', 'documento', AMBAR),
+      s(msg`Mapa`, msg`de un caso`, 'red', ROSA),
+      s(msg`Audiencias`, msg`pendientes`, 'calendario', VIOLETA),
+      s(msg`Notifica`, msg`al responsable`, 'campana', TURQUESA),
+      s(msg`Genera`, msg`informe al cliente`, 'documento', AMBAR),
     ],
     duracion: 34_000,
     haciaDerecha: true,
@@ -62,9 +70,10 @@ export const FILAS: Fila[] = [
 const SEPARACION = 10;
 
 /** Texto que lee el lector de pantalla: las sugerencias una sola vez, sin el movimiento. */
-export const DESCRIPCION_SUGERENCIAS = `Ejemplos de lo que podrás pedirle al asistente: ${FILAS.flatMap((f) =>
-  f.sugerencias.map((x) => `${x.accion} ${x.resto}`),
-).join(', ')}.`;
+export const descripcionSugerencias = () => {
+  const ejemplos = FILAS.flatMap((f) => f.sugerencias.map((x) => `${x.accion} ${x.resto}`)).join(', ');
+  return t`Ejemplos de lo que podrás pedirle al asistente: ${ejemplos}.`;
+};
 
 function Chip({ accion, resto, icono, tono }: Sugerencia) {
   const { fondo, color } = tono;
@@ -272,7 +281,7 @@ export function SugerenciasAsistente({ pausada: pausaPedida }: { pausada?: boole
   const pausada = useEnPausa(pausaPedida);
 
   return (
-    <View accessible accessibilityLabel={DESCRIPCION_SUGERENCIAS} style={{ gap: SEPARACION }}>
+    <View accessible accessibilityLabel={descripcionSugerencias()} style={{ gap: SEPARACION }}>
       {FILAS.map((fila, indice) =>
         reducido ? (
           <ScrollView

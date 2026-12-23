@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useInfiniteQuery, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -93,7 +94,7 @@ export default function Auditoria() {
     for (const [, datos] of cliente.getQueriesData<Paginas>({ queryKey: CLAVES_AUDITORIA.todas }))
       for (const pagina of datos?.pages ?? []) for (const { actor } of pagina.eventos) if (actor) vistas.set(actor.id, actor);
     setOpciones([
-      { titulo: 'Todas las personas', elegida: persona === null, onPress: elegir(() => setPersona(null)) },
+      { titulo: t`Todas las personas`, elegida: persona === null, onPress: elegir(() => setPersona(null)) },
       ...[...vistas.values()].slice(0, MAXIMO_PERSONAS).map((p) => ({
         titulo: p.nombre,
         elegida: p.id === persona?.id,
@@ -119,7 +120,7 @@ export default function Auditoria() {
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
       <StatusBar style="auto" />
-      <EncabezadoAdmin texto="Bitácora" destacado="de auditoría" respaldo="/administrar-empresa" />
+      <EncabezadoAdmin texto={t`Bitácora`} destacado={t`de auditoría`} respaldo="/administrar-empresa" />
 
       <FilaFiltros style={{ paddingVertical: 4 }}>
         {TIPOS_EVENTO.map((t) => (
@@ -127,8 +128,8 @@ export default function Auditoria() {
         ))}
       </FilaFiltros>
       <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: spacing.md, paddingTop: 6 }}>
-        <Selector icono="calendario" titulo="Fecha" valor={periodo.titulo} onPress={elegirPeriodo} />
-        <Selector icono="personas" titulo="Persona" valor={persona?.nombre ?? 'Todas'} onPress={elegirPersona} />
+        <Selector icono="calendario" titulo={t`Fecha`} valor={periodo.titulo} onPress={elegirPeriodo} />
+        <Selector icono="personas" titulo={t`Persona`} valor={persona?.nombre ?? t`Todas`} onPress={elegirPersona} />
       </View>
 
       <SectionList
@@ -157,30 +158,30 @@ export default function Auditoria() {
         ListEmptyComponent={
           <Texto variante="subtitulo" style={{ textAlign: 'center', paddingTop: spacing.lg }}>
             {!consulta.data
-              ? 'Cargando…'
+              ? t`Cargando…`
               : conFiltros
-                ? 'No hay registros con esos filtros.'
-                : 'Todavía no hay registros en esta empresa.'}
+                ? t`No hay registros con esos filtros.`
+                : t`Todavía no hay registros en esta empresa.`}
           </Texto>
         }
         ListFooterComponent={
           consulta.isFetchNextPageError ? (
             <View style={{ gap: 8, paddingTop: spacing.sm }}>
               <Texto variante="nota" style={{ textAlign: 'center' }}>
-                No se pudieron cargar los registros anteriores.
+                {t`No se pudieron cargar los registros anteriores.`}
               </Texto>
-              <Boton titulo="Reintentar" variante="blanco" onPress={pedirSiguiente} />
+              <Boton titulo={t`Reintentar`} variante="blanco" onPress={pedirSiguiente} />
             </View>
           ) : consulta.isFetchingNextPage ? (
             <Texto variante="nota" accessibilityLiveRegion="polite" style={{ textAlign: 'center', paddingTop: spacing.sm }}>
-              Cargando más…
+              {t`Cargando más…`}
             </Texto>
           ) : undefined
         }
       />
 
       <HojaOpciones visible={opciones !== null} onCerrar={() => setOpciones(null)} opciones={opciones ?? []} />
-      <HojaInferior visible={abierto !== null} onCerrar={() => setAbierto(null)} titulo="Detalle del registro">
+      <HojaInferior visible={abierto !== null} onCerrar={() => setAbierto(null)} titulo={t`Detalle del registro`}>
         {abierto && (
           <Detalle
             evento={abierto}
@@ -204,7 +205,7 @@ export default function Auditoria() {
 function Selector({ icono, titulo, valor, onPress }: { icono: NombreIcono; titulo: string; valor: string; onPress: () => void }) {
   return (
     <Presionable
-      accessibilityLabel={`${titulo}: ${valor}. Cambiar`}
+      accessibilityLabel={t`${titulo}: ${valor}. Cambiar`}
       onPress={onPress}
       style={{
         flex: 1,
@@ -237,7 +238,7 @@ const FilaEvento = memo(function FilaEvento({ evento, nombres, onAbrir }: PropsF
   return (
     <Presionable
       accessibilityLabel={`${quien} ${verbo} ${objeto}, ${pie}`}
-      accessibilityHint="Abre el detalle"
+      accessibilityHint={t`Abre el detalle`}
       onPress={() => onAbrir(evento)}
       style={{ flexDirection: 'row', gap: 10 }}>
       <View style={{ alignItems: 'center' }}>
@@ -281,9 +282,9 @@ function Detalle({ evento, nombres, onVerPersona }: { evento: EventoAuditoria; n
   const quien = nombreActor(evento);
   const datos = [
     ...datosDelCambio(evento, nombres),
-    { titulo: 'Cuándo', valor: cuandoFue(evento) },
-    { titulo: 'Desde', valor: textoDispositivo(evento) },
-    ...(evento.ip ? [{ titulo: 'Dirección IP', valor: evento.ip }] : []),
+    { titulo: t`Cuándo`, valor: cuandoFue(evento) },
+    { titulo: t`Desde`, valor: textoDispositivo(evento) },
+    ...(evento.ip ? [{ titulo: t`Dirección IP`, valor: evento.ip }] : []),
   ];
   return (
     <>
@@ -303,7 +304,7 @@ function Detalle({ evento, nombres, onVerPersona }: { evento: EventoAuditoria; n
           </View>
         ))}
       </ScrollView>
-      {onVerPersona && <Boton titulo={`Ver todo lo de ${quien}`} variante="blanco" onPress={onVerPersona} />}
+      {onVerPersona && <Boton titulo={t`Ver todo lo de ${quien}`} variante="blanco" onPress={onVerPersona} />}
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -21,6 +22,7 @@ import {
   esquemaRedaccion,
   partesDelCaso,
   PLANTILLAS_ESCRITO,
+  TITULO_PLANTILLA,
   type DatosRedaccion,
 } from '@/features/asistente/esquemas';
 import { idLocal, useConversaciones, useCuentaAsistente, useHistorialAsistente } from '@/features/asistente/historial-local';
@@ -32,8 +34,12 @@ import { colors, fontFamily, gradients, spacing, type } from '@/theme';
 
 /** Ajustes rápidos del diseño: vuelven a pedir el borrador con una indicación más. */
 const AJUSTES = [
-  { titulo: 'Más formal', icono: 'lapiz', pedido: 'Usa un tono más formal.' },
-  { titulo: 'Resumir', icono: 'lista', pedido: 'Hazlo más breve, sin perder lo esencial.' },
+  { get titulo() { return t`Más formal`; }, icono: 'lapiz', get pedido() { return t`Usa un tono más formal.`; } },
+  {
+    get titulo() { return t`Resumir`; },
+    icono: 'lista',
+    get pedido() { return t`Hazlo más breve, sin perder lo esencial.`; },
+  },
 ] as const;
 
 const VACIO: DatosRedaccion = { tipoEscrito: '', jurisdiccion: 'Ecuador', instrucciones: '', partes: [] };
@@ -121,7 +127,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
       }),
     onSuccess: (_rev, r) => {
       setEnviado(r.borrador);
-      avisar('Enviado a revisión. Un abogado lo aprobará en "Validación de la IA".', 'exito');
+      avisar(t`Enviado a revisión. Un abogado lo aprobará en "Validación de la IA".`, 'exito');
     },
     onError: (error) => avisarFallo(error),
   });
@@ -148,7 +154,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
       datos.partes.map((p, j) => (j === i ? { ...p, [campo]: valor } : p)),
     );
 
-  const subtitulo = refCaso ? `Proceso ${refCaso.numero}` : casoId ? 'Cargando el caso…' : 'Sin caso';
+  const subtitulo = refCaso ? t`Proceso ${refCaso.numero}` : casoId ? t`Cargando el caso…` : t`Sin caso`;
   const conBorrador = resultado && !generar.isPending;
 
   return (
@@ -168,7 +174,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
         <BotonVolver respaldo="/chat" />
         <View style={{ flex: 1 }}>
           <Texto variante="cuerpo" accessibilityRole="header" style={{ fontFamily: fontFamily.extrabold, fontSize: 17 }}>
-            Redactar escrito
+            {t`Redactar escrito`}
           </Texto>
           <Texto variante="nota" numberOfLines={1}>
             {subtitulo}
@@ -183,7 +189,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
         {resultado || generar.isPending ? (
           <>
             <Presionable
-              accessibilityLabel={`Plantilla: ${datos.tipoEscrito}. Cambiar los datos`}
+              accessibilityLabel={t`Plantilla: ${datos.tipoEscrito}. Cambiar los datos`}
               onPress={() => setResultado(null)}
               disabled={generar.isPending}
               style={{
@@ -200,7 +206,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
               }}>
               <Icono nombre="cuadricula" tamano={16} color={colors.acento} />
               <Texto variante="cuerpo" numberOfLines={1} style={{ fontSize: 13, flexShrink: 1 }}>
-                Plantilla: <Texto style={{ fontFamily: fontFamily.extrabold, fontSize: 13 }}>{datos.tipoEscrito}</Texto>
+                {t`Plantilla:`}{' '}<Texto style={{ fontFamily: fontFamily.extrabold, fontSize: 13 }}>{datos.tipoEscrito}</Texto>
               </Texto>
               <Icono nombre="abajo" tamano={14} color={colors.textoSecundario} />
             </Presionable>
@@ -218,7 +224,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
                 <Generando />
               ) : editando ? (
                 <TextInput
-                  accessibilityLabel="Borrador"
+                  accessibilityLabel={t`Borrador`}
                   multiline
                   autoFocus
                   value={resultado!.borrador}
@@ -234,7 +240,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
               <>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   <Herramienta
-                    titulo={editando ? 'Listo' : 'Editar'}
+                    titulo={editando ? t`Listo` : t`Editar`}
                     icono={editando ? 'check' : 'lapiz'}
                     onPress={() => {
                       // Al terminar de editar, el texto corregido queda en el historial.
@@ -251,7 +257,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
                 {resultado.notasRevision.length > 0 && (
                   <View style={{ gap: 6 }}>
                     <Texto variante="seccion" accessibilityRole="header">
-                      Para revisar
+                      {t`Para revisar`}
                     </Texto>
                     {resultado.notasRevision.map((n) => (
                       <View key={n} style={{ flexDirection: 'row', gap: 8 }}>
@@ -263,27 +269,26 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
                     ))}
                   </View>
                 )}
-                <AvisoRevision texto={`Borrador generado por IA — requiere revisión. ${resultado.advertencia}`} />
+                <AvisoRevision texto={t`Borrador generado por IA — requiere revisión. ${resultado.advertencia}`} />
               </>
             )}
           </>
         ) : (
           <>
             <View style={{ gap: 6 }}>
-              <TituloDestacado texto="¿Qué escrito" destacado="necesitas?" variante="tituloPaso" />
+              <TituloDestacado texto={t`¿Qué escrito`} destacado="necesitas?" variante="tituloPaso" />
               <Texto variante="nota">
-                Elige el escrito y cuéntame el caso. Te armo un borrador para que lo revises; lo que me falte lo dejo
-                marcado [ASÍ] para que lo completes.
+                {t`Elige el escrito y cuéntame el caso. Te armo un borrador para que lo revises; lo que me falte lo dejo marcado [ASÍ] para que lo completes.`}
               </Texto>
             </View>
 
             <View style={{ gap: 10 }}>
-              <Paso numero={1} titulo="Elige el escrito" />
+              <Paso numero={1} titulo={t`Elige el escrito`} />
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
                 {PLANTILLAS_ESCRITO.map((p) => (
                   <ChipFiltro
                     key={p}
-                    texto={p}
+                    texto={TITULO_PLANTILLA[p]}
                     elegido={!otro && datos.tipoEscrito === p}
                     onPress={() => {
                       setOtro(false);
@@ -292,7 +297,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
                   />
                 ))}
                 <ChipFiltro
-                  texto="Otro"
+                  texto={t`Otro`}
                   elegido={otro}
                   onPress={() => {
                     setOtro(true);
@@ -302,8 +307,8 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
               </View>
               {otro ? (
                 <CampoTexto
-                  etiqueta="¿Cuál?"
-                  placeholder="Ej.: Solicitud de medidas cautelares"
+                  etiqueta={t`¿Cuál?`}
+                  placeholder={t`Ej.: Solicitud de medidas cautelares`}
                   autoFocus
                   value={datos.tipoEscrito}
                   onChangeText={(t) => cambiar('tipoEscrito', t)}
@@ -320,10 +325,10 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
             </View>
 
             <View style={{ gap: 10 }}>
-              <Paso numero={2} titulo="Cuéntame el caso" />
+              <Paso numero={2} titulo={t`Cuéntame el caso`} />
               <CampoTexto
-                etiqueta="Qué necesitas"
-                placeholder="Ej.: Pensión para un niño de 5 años. El padre gana 900 USD al mes y no paga desde enero."
+                etiqueta={t`Qué necesitas`}
+                placeholder={t`Ej.: Pensión para un niño de 5 años. El padre gana 900 USD al mes y no paga desde enero.`}
                 multiline
                 value={datos.instrucciones}
                 onChangeText={(t) => cambiar('instrucciones', t)}
@@ -342,13 +347,13 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
               }}>
               <Presionable
                 accessibilityRole="button"
-                accessibilityLabel="Más datos (opcional)"
+                accessibilityLabel={t`Más datos (opcional)`}
                 accessibilityState={{ expanded: verMas }}
                 onPress={() => setMasDatos(!verMas)}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 }}>
                 <View style={{ flex: 1, gap: 2 }}>
                   <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
-                    Más datos (opcional)
+                    {t`Más datos (opcional)`}
                   </Texto>
                   <Texto variante="nota" numberOfLines={1}>
                     {resumenMasDatos(datos)}
@@ -362,20 +367,20 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
               {verMas && (
                 <View style={{ gap: spacing.md, paddingHorizontal: 14, paddingBottom: 14 }}>
                   <CampoTexto
-                    etiqueta="Jurisdicción"
+                    etiqueta={t`Jurisdicción`}
                     value={datos.jurisdiccion}
                     onChangeText={(t) => cambiar('jurisdiccion', t)}
                     maxLength={MAXIMOS_IA.tipo}
                     error={errores.jurisdiccion}
                   />
                   <View style={{ gap: 8 }}>
-                    <Texto variante="etiqueta">Datos de las partes</Texto>
-                    <Texto variante="nota">Por ejemplo: actora → María López, juzgado → Unidad Judicial de Quito.</Texto>
+                    <Texto variante="etiqueta">{t`Datos de las partes`}</Texto>
+                    <Texto variante="nota">{t`Por ejemplo: actora → María López, juzgado → Unidad Judicial de Quito.`}</Texto>
                   {datos.partes.map((p, i) => (
                     <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                       <TextInput
-                        accessibilityLabel={`Dato ${i + 1}`}
-                        placeholder="Dato (ej.: actora)"
+                        accessibilityLabel={t`Dato ${i + 1}`}
+                        placeholder={t`Dato (ej.: actora)`}
                         placeholderTextColor={colors.textoSecundario}
                         value={p.clave}
                         maxLength={MAXIMOS_IA.claveParte}
@@ -383,8 +388,8 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
                         style={[estiloFila, { flex: 1 }]}
                       />
                       <TextInput
-                        accessibilityLabel={`Valor del dato ${i + 1}`}
-                        placeholder="Valor"
+                        accessibilityLabel={t`Valor del dato ${i + 1}`}
+                        placeholder={t`Valor`}
                         placeholderTextColor={colors.textoSecundario}
                         value={p.valor}
                         maxLength={MAXIMOS_IA.valorParte}
@@ -392,7 +397,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
                         style={[estiloFila, { flex: 1.4 }]}
                       />
                       <Presionable
-                        accessibilityLabel={`Quitar el dato ${i + 1}`}
+                        accessibilityLabel={t`Quitar el dato ${i + 1}`}
                         hitSlop={8}
                         onPress={() =>
                           cambiar(
@@ -406,7 +411,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
                   ))}
                   {datos.partes.length < MAXIMOS_IA.datosPartes && (
                     <Boton
-                      titulo="Agregar dato"
+                      titulo={t`Agregar dato`}
                       variante="texto"
                       icono="mas"
                       iconoAlInicio
@@ -438,7 +443,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
         {conBorrador ? (
           <>
             <Boton
-              titulo="Exportar"
+              titulo={t`Exportar`}
               variante="blanco"
               icono="descargar"
               iconoAlInicio
@@ -446,7 +451,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
               style={{ flex: 1 }}
             />
             <Boton
-              titulo={enviado === resultado.borrador ? 'Enviado a revisión' : 'Enviar a revisión'}
+              titulo={enviado === resultado.borrador ? t`Enviado a revisión` : t`Enviar a revisión`}
               icono="check"
               iconoAlInicio
               cargando={aRevision.isPending}
@@ -457,7 +462,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
           </>
         ) : (
           <Boton
-            titulo="Generar borrador"
+            titulo={t`Generar borrador`}
             variante="morado"
             icono="chispa"
             iconoAlInicio
@@ -484,9 +489,9 @@ const estiloFila = {
 /** Lo que hay dentro de "Más datos", para verlo sin abrirlo. */
 function resumenMasDatos({ jurisdiccion, partes }: DatosRedaccion) {
   const cuantos = partes.filter((p) => p.clave.trim() && p.valor.trim()).length;
-  const lugar = jurisdiccion.trim() || 'sin jurisdicción';
-  if (!cuantos) return `${lugar} · sin datos de las partes`;
-  return `${lugar} · ${cuantos} ${cuantos === 1 ? 'dato' : 'datos'} de las partes`;
+  const lugar = jurisdiccion.trim() || t`sin jurisdicción`;
+  if (!cuantos) return t`${lugar} · sin datos de las partes`;
+  return cuantos === 1 ? t`${lugar} · 1 dato de las partes` : t`${lugar} · ${cuantos} datos de las partes`;
 }
 
 /** Número del paso en un círculo y su título ("1 Elige el escrito"). */

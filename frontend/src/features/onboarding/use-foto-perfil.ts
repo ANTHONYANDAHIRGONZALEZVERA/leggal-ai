@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { Linking } from 'react-native';
 
@@ -13,7 +14,7 @@ import { consultarPermisoCamara, elegirFoto, pedirPermisoCamara, type OrigenFoto
  */
 export const ESPERA_CIERRE_MS = 400;
 
-const NO_SE_PUDO_ABRIR = 'No se pudo abrir la cámara ni la galería. Inténtalo de nuevo.';
+const noSePudoAbrir = () => t`No se pudo abrir la cámara ni la galería. Inténtalo de nuevo.`;
 
 /** Pantalla de permiso de cámara: antes del aviso del sistema, o si quedó bloqueado. */
 export type AvisoPermiso = 'preguntar' | 'bloqueado' | null;
@@ -35,7 +36,7 @@ export function useFotoPerfil() {
       if (resultado.estado === 'lista') guardarFoto(resultado.uri);
       if (resultado.estado === 'invalida') setError(resultado.mensaje);
     } catch {
-      setError(NO_SE_PUDO_ABRIR);
+      setError(noSePudoAbrir());
     }
   }
 
@@ -51,12 +52,12 @@ export function useFotoPerfil() {
   }
 
   const opciones: Opcion[] = [
-    { titulo: 'Tomar foto', onPress: () => elegir(tomarFoto) },
-    { titulo: 'Elegir de la galería', onPress: () => elegir(() => abrir('galeria')) },
+    { titulo: t`Tomar foto`, onPress: () => elegir(tomarFoto) },
+    { titulo: t`Elegir de la galería`, onPress: () => elegir(() => abrir('galeria')) },
     ...(foto
       ? [
           {
-            titulo: 'Quitar foto',
+            titulo: t`Quitar foto`,
             onPress: () => {
               setHojaVisible(false);
               guardarFoto(null);

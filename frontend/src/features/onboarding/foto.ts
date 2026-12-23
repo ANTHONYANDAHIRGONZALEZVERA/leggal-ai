@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
@@ -24,11 +25,11 @@ export type ResultadoFoto = { estado: 'lista'; uri: string } | { estado: 'cancel
 export type PermisoCamara = 'concedido' | 'preguntar' | 'bloqueado';
 
 const MENSAJES = {
-  tipo: 'Elige una foto en JPG, PNG, WEBP o HEIC.',
-  peso: 'La foto pesa más de 15 MB. Elige otra.',
-  chica: 'La foto es muy pequeña. Elige una de al menos 200 × 200.',
-  ilegible: 'No pudimos abrir esa imagen. Prueba con otra.',
-} as const;
+  get tipo() { return t`Elige una foto en JPG, PNG, WEBP o HEIC.`; },
+  get peso() { return t`La foto pesa más de 15 MB. Elige otra.`; },
+  get chica() { return t`La foto es muy pequeña. Elige una de al menos 200 × 200.`; },
+  get ilegible() { return t`No pudimos abrir esa imagen. Prueba con otra.`; },
+};
 
 const OPCIONES_SELECTOR: ImagePicker.ImagePickerOptions = {
   // Solo imágenes: nada de videos ni otros archivos.

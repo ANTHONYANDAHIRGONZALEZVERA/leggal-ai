@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { View } from 'react-native';
 import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
@@ -28,7 +29,7 @@ export function BarraPasos({ actual, total }: Props) {
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityLabel={`Paso ${actual} de ${total}`}
+      accessibilityLabel={t`Paso ${actual} de ${total}`}
       accessibilityValue={{ min: 0, max: total, now: actual }}
       style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       {Array.from({ length: total }, (_, i) => {

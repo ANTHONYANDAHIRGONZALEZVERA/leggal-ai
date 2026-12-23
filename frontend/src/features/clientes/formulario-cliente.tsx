@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -62,10 +63,10 @@ export function FormularioCliente({ actual, tipoInicial = 'persona' }: { actual?
       // El nombre del cliente se ve en los casos.
       if (actual) void cliente.invalidateQueries({ queryKey: ['casos'] });
       if (actual) {
-        avisar('Cliente guardado', 'exito');
+        avisar(t`Cliente guardado`, 'exito');
         volver();
       } else {
-        avisar(`${guardado.nombre} se agregó a tus clientes`, 'exito');
+        avisar(t`${guardado.nombre} se agregó a tus clientes`, 'exito');
         router.replace({ pathname: '/cliente/[id]', params: { id: guardado.id } });
       }
     } catch (error) {
@@ -80,13 +81,13 @@ export function FormularioCliente({ actual, tipoInicial = 'persona' }: { actual?
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
-        <EncabezadoAdmin texto={actual ? 'Editar' : 'Nuevo'} destacado="cliente" respaldo="/clientes" />
+        <EncabezadoAdmin texto={actual ? t`Editar` : t`Nuevo`} destacado="cliente" respaldo="/clientes" />
 
         <View style={{ gap: spacing.md, paddingHorizontal: MARGEN_PANTALLA, paddingTop: spacing.sm }}>
           <SelectorPestanas
             opciones={TIPOS_CLIENTE}
             valor={tipo}
-            accessibilityLabel="Tipo de cliente"
+            accessibilityLabel={t`Tipo de cliente`}
             onCambiar={(nuevo) => {
               // Cédula y RUC no se mezclan: al cambiar de tipo se vuelve a escribir.
               setValue('tipo', nuevo, { shouldDirty: true });
@@ -100,8 +101,8 @@ export function FormularioCliente({ actual, tipoInicial = 'persona' }: { actual?
             name="nombre"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta={esEmpresa ? 'Razón social' : 'Nombres y apellidos'}
-                placeholder={esEmpresa ? 'Ej. Comercial Andina S.A.' : 'Ej. Ana María Rivas'}
+                etiqueta={esEmpresa ? t`Razón social` : t`Nombres y apellidos`}
+                placeholder={esEmpresa ? t`Ej. Comercial Andina S.A.` : t`Ej. Ana María Rivas`}
                 autoCapitalize="words"
                 value={value}
                 onChangeText={onChange}
@@ -115,7 +116,7 @@ export function FormularioCliente({ actual, tipoInicial = 'persona' }: { actual?
             name="identificacion"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta={esEmpresa ? 'RUC (13 dígitos)' : 'Cédula (10 dígitos)'}
+                etiqueta={esEmpresa ? t`RUC (13 dígitos)` : t`Cédula (10 dígitos)`}
                 keyboardType="number-pad"
                 maxLength={largoIdentificacion(tipo)}
                 value={value}
@@ -131,8 +132,8 @@ export function FormularioCliente({ actual, tipoInicial = 'persona' }: { actual?
               name="contactoPrincipal"
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
-                  etiqueta="Contacto principal (opcional)"
-                  placeholder="Nombre de quien atiende"
+                  etiqueta={t`Contacto principal (opcional)`}
+                  placeholder={t`Nombre de quien atiende`}
                   autoCapitalize="words"
                   value={value}
                   onChangeText={onChange}
@@ -147,7 +148,7 @@ export function FormularioCliente({ actual, tipoInicial = 'persona' }: { actual?
             name="correo"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta="Correo (opcional)"
+                etiqueta={t`Correo (opcional)`}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoComplete="email"
@@ -163,7 +164,7 @@ export function FormularioCliente({ actual, tipoInicial = 'persona' }: { actual?
             name="telefono"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta="Teléfono (opcional)"
+                etiqueta={t`Teléfono (opcional)`}
                 placeholder="+593 …"
                 keyboardType="phone-pad"
                 value={value}
@@ -178,7 +179,7 @@ export function FormularioCliente({ actual, tipoInicial = 'persona' }: { actual?
             name="direccion"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta="Dirección (opcional)"
+                etiqueta={t`Dirección (opcional)`}
                 autoCapitalize="sentences"
                 value={value}
                 onChangeText={onChange}
@@ -192,7 +193,7 @@ export function FormularioCliente({ actual, tipoInicial = 'persona' }: { actual?
             name="notas"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta="Notas (opcional)"
+                etiqueta={t`Notas (opcional)`}
                 multiline
                 textAlignVertical="top"
                 maxLength={1000}
@@ -209,7 +210,7 @@ export function FormularioCliente({ actual, tipoInicial = 'persona' }: { actual?
         <View style={{ gap: 10, paddingHorizontal: MARGEN_PANTALLA }}>
           <AvisoError mensaje={errorGeneral} />
           <Boton
-            titulo={actual ? 'Guardar cambios' : 'Guardar cliente'}
+            titulo={actual ? t`Guardar cambios` : t`Guardar cliente`}
             deshabilitado={!!actual && !isDirty}
             cargando={isSubmitting}
             onPress={() => void guardar()}

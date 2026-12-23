@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -46,7 +47,7 @@ export default function DetalleMiembro() {
           backgroundColor: colors.fondo,
         }}>
         <BotonVolver respaldo="/miembros" />
-        <Texto variante="subtitulo">{miembros.data ? 'Esta persona ya no es parte de la empresa.' : 'Cargando…'}</Texto>
+        <Texto variante="subtitulo">{miembros.data ? t`Esta persona ya no es parte de la empresa.` : t`Cargando…`}</Texto>
       </View>
     );
   }
@@ -62,11 +63,11 @@ export default function DetalleMiembro() {
     const guardar = () => cambiar.mutate({ id: miembro!.id, cambio: { rolClave: clave } });
     if (esYo && rol.clave === 'administrador') {
       Alert.alert(
-        '¿Dejar de ser Administrador?',
-        'Ya no podrás entrar a Administrar empresa. Otro Administrador tendrá que devolverte el rol.',
+        t`¿Dejar de ser Administrador?`,
+        t`Ya no podrás entrar a Administrar empresa. Otro Administrador tendrá que devolverte el rol.`,
         [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'Cambiar mi rol', style: 'destructive', onPress: guardar },
+          { text: t`Cancelar`, style: 'cancel' },
+          { text: t`Cambiar mi rol`, style: 'destructive', onPress: guardar },
         ],
       );
     } else guardar();
@@ -76,22 +77,22 @@ export default function DetalleMiembro() {
     const guardar = () => cambiar.mutate({ id: miembro!.id, cambio: { estado: si ? 'suspendida' : 'activa' } });
     if (!si) return guardar();
     Alert.alert(
-      `¿Suspender a ${nombre}?`,
-      'No podrá entrar a la empresa hasta que le devuelvas el acceso. Su historial se conserva.',
+      t`¿Suspender a ${nombre}?`,
+      t`No podrá entrar a la empresa hasta que le devuelvas el acceso. Su historial se conserva.`,
       [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Suspender', style: 'destructive', onPress: guardar },
+        { text: t`Cancelar`, style: 'cancel' },
+        { text: t`Suspender`, style: 'destructive', onPress: guardar },
       ],
     );
   }
 
   function confirmarQuitar() {
     Alert.alert(
-      `¿Quitar a ${nombre} de la empresa?`,
-      'Pierde el acceso a todo lo de la empresa. Para volver necesitará un código nuevo.',
+      t`¿Quitar a ${nombre} de la empresa?`,
+      t`Pierde el acceso a todo lo de la empresa. Para volver necesitará un código nuevo.`,
       [
-        { text: 'Cancelar', style: 'cancel' },
-        { text: 'Quitar', style: 'destructive', onPress: () => quitar.mutate(miembro as Miembro) },
+        { text: t`Cancelar`, style: 'cancel' },
+        { text: t`Quitar`, style: 'destructive', onPress: () => quitar.mutate(miembro as Miembro) },
       ],
     );
   }
@@ -109,7 +110,7 @@ export default function DetalleMiembro() {
           <View style={{ flex: 1, gap: 3 }}>
             <Texto variante="titulo" accessibilityRole="header" style={{ fontSize: 20, lineHeight: 26 }}>
               {nombre}
-              {esYo ? ' (tú)' : ''}
+              {esYo ? t` (tú)` : ''}
             </Texto>
             <Texto variante="nota" selectable>
               {[nombreUsuario && `@${nombreUsuario}`, correo].filter(Boolean).join(' · ')}
@@ -127,15 +128,15 @@ export default function DetalleMiembro() {
                 backgroundColor: suspendido ? colors.tonos.rosa.fondo : colors.tonos.turquesa.fondo,
                 color: suspendido ? colors.tonos.rosa.fuerte : colors.exito,
               }}>
-              {suspendido ? 'Suspendido' : 'Activo'}
+              {suspendido ? t`Suspendido` : t`Activo`}
             </Texto>
           </View>
         </Aparecer>
 
         <Aparecer retraso={80}>
-          <Seccion>Rol en la empresa</Seccion>
+          <Seccion>{t`Rol en la empresa`}</Seccion>
           <GrupoFilas>
-            <View accessibilityRole="radiogroup" accessibilityLabel="Rol en la empresa">
+            <View accessibilityRole="radiogroup" accessibilityLabel={t`Rol en la empresa`}>
               {ROLES.map((r, i) => (
                 <OpcionRol
                   key={r.clave}
@@ -163,14 +164,14 @@ export default function DetalleMiembro() {
               }}>
               <View style={{ flex: 1 }}>
                 <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
-                  Suspender acceso
+                  {t`Suspender acceso`}
                 </Texto>
-                <Texto variante="nota">Conserva su historial en la bitácora</Texto>
+                <Texto variante="nota">{t`Conserva su historial en la bitácora`}</Texto>
               </View>
               <Interruptor
                 activo={suspendido}
                 onCambiar={suspender}
-                accessibilityLabel="Suspender acceso"
+                accessibilityLabel={t`Suspender acceso`}
                 deshabilitado={cambiar.isPending}
               />
             </View>
@@ -186,7 +187,7 @@ export default function DetalleMiembro() {
                 borderColor: colors.tonos.rosa.borde,
               }}>
               <Texto variante="boton" style={{ color: colors.tonos.rosa.fuerte, fontSize: 14 }}>
-                {quitar.isPending ? 'Quitando…' : 'Quitar de la empresa'}
+                {quitar.isPending ? t`Quitando…` : t`Quitar de la empresa`}
               </Texto>
             </Presionable>
           </Aparecer>

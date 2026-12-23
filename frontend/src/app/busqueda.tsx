@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -28,7 +29,7 @@ const GRUPOS: {
 }[] = [
   {
     clave: 'casos',
-    titulo: 'Casos',
+    get titulo() { return t`Casos`; },
     icono: 'carpeta',
     get fondo() { return colors.tonos.violeta.fondo; },
     get color() { return colors.acento; },
@@ -36,7 +37,7 @@ const GRUPOS: {
   },
   {
     clave: 'clientes',
-    titulo: 'Clientes',
+    get titulo() { return t`Clientes`; },
     icono: 'maletin',
     get fondo() { return colors.tonos.turquesa.fondo; },
     get color() { return colors.tonos.turquesa.color; },
@@ -44,7 +45,7 @@ const GRUPOS: {
   },
   {
     clave: 'documentos',
-    titulo: 'Documentos',
+    get titulo() { return t`Documentos`; },
     icono: 'documento',
     get fondo() { return colors.tonos.rosa.fondo; },
     get color() { return colors.tonos.rosa.color; },
@@ -52,7 +53,7 @@ const GRUPOS: {
   },
   {
     clave: 'actividades',
-    titulo: 'Actividades',
+    get titulo() { return t`Actividades`; },
     icono: 'calendario',
     get fondo() { return colors.tonos.azul.fondo; },
     get color() { return colors.tonos.azul.color; },
@@ -106,8 +107,8 @@ export default function Busqueda() {
           }}>
           <Icono nombre="lupa" tamano={18} color={colors.textoSecundario} />
           <TextInput
-            accessibilityLabel="Buscar"
-            placeholder="Buscar"
+            accessibilityLabel={t`Buscar`}
+            placeholder={t`Buscar`}
             placeholderTextColor={colors.textoSecundario}
             autoFocus
             value={texto}
@@ -119,7 +120,7 @@ export default function Busqueda() {
             style={[type.cuerpo, { flex: 1, height: '100%', padding: 0 }]}
           />
           {!!texto && (
-            <Presionable accessibilityLabel="Borrar búsqueda" onPress={() => setTexto('')} hitSlop={10}>
+            <Presionable accessibilityLabel={t`Borrar búsqueda`} onPress={() => setTexto('')} hitSlop={10}>
               <Icono nombre="cerrar" tamano={14} color={colors.textoSecundario} />
             </Presionable>
           )}
@@ -127,7 +128,7 @@ export default function Busqueda() {
       </View>
 
       <FilaFiltros style={{ paddingTop: spacing.sm }}>
-        <ChipFiltro texto="Todo" elegido={!grupo} onPress={() => setGrupo(null)} />
+        <ChipFiltro texto={t`Todo`} elegido={!grupo} onPress={() => setGrupo(null)} />
         {GRUPOS.map((g) => (
           <ChipFiltro key={g.clave} texto={g.titulo} elegido={grupo === g.clave} onPress={() => setGrupo(g.clave)} />
         ))}
@@ -141,7 +142,7 @@ export default function Busqueda() {
           <>
             {recientes.length > 0 && (
               <>
-                <Seccion>Recientes</Seccion>
+                <Seccion>{t`Recientes`}</Seccion>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: spacing.md }}>
                   {recientes.map((r) => (
                     <ChipFiltro key={r} texto={r} elegido={false} onPress={() => setTexto(r)} />
@@ -154,15 +155,15 @@ export default function Busqueda() {
               <Icono nombre="lupa" tamano={16} color={colors.textoSecundario} />
               <Texto variante="nota" style={{ flex: 1 }}>
                 {texto.trim().length > 0 && texto.trim().length < MINIMO_BUSQUEDA
-                  ? `Escribe al menos ${MINIMO_BUSQUEDA} letras para buscar.`
-                  : 'Busca por número de proceso, nombre del cliente o título de un documento o actividad.'}
+                  ? t`Escribe al menos ${MINIMO_BUSQUEDA} letras para buscar.`
+                  : t`Busca por número de proceso, nombre del cliente o título de un documento o actividad.`}
               </Texto>
             </View>
           </>
         ) : (
           <>
             <Presionable
-              accessibilityLabel={`Preguntar a la IA sobre ${q}`}
+              accessibilityLabel={t`Preguntar a la IA sobre ${q}`}
               onPress={() => {
                 recordar(q);
                 router.push({ pathname: '/chat', params: { pregunta: q } });
@@ -181,20 +182,16 @@ export default function Busqueda() {
               <Texto
                 variante="cuerpo"
                 numberOfLines={1}
-                style={{ flex: 1, color: colors.sobreOscuro, fontFamily: fontFamily.bold, fontSize: 14 }}>
-                Preguntar a la IA sobre “{q}”
-              </Texto>
+                style={{ flex: 1, color: colors.sobreOscuro, fontFamily: fontFamily.bold, fontSize: 14 }}>{t`Preguntar a la IA sobre “${q}”`}</Texto>
             </Presionable>
 
             {resultados.isError && (
               <Texto variante="nota" style={{ padding: spacing.md, textAlign: 'center' }}>
-                {esErrorDeRed(resultados.error) ? 'Sin conexión: no se pudo buscar.' : 'No se pudo buscar. Inténtalo de nuevo.'}
+                {esErrorDeRed(resultados.error) ? t`Sin conexión: no se pudo buscar.` : t`No se pudo buscar. Inténtalo de nuevo.`}
               </Texto>
             )}
             {resultados.data && visibles.length === 0 && !resultados.isFetching && (
-              <Texto variante="nota" style={{ padding: spacing.lg, textAlign: 'center' }}>
-                Sin resultados para “{q}”.
-              </Texto>
+              <Texto variante="nota" style={{ padding: spacing.lg, textAlign: 'center' }}>{t`Sin resultados para “${q}”.`}</Texto>
             )}
             {visibles.map((g) => (
               <View key={g.clave}>

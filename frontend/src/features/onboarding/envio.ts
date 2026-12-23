@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { api } from '@/services/api';
 import { crearEspacioPersonal } from '@/features/empresas/api';
 import type { UsuarioApi } from '@/services/api/contrato';
@@ -45,7 +46,7 @@ export function necesitaEspacioPersonal({
  */
 export async function enviarOnboarding(preferencias: PreferenciasValidadas) {
   const { perfil, area, modo, empresa, solicitud, vaciar } = useBorradorOnboarding.getState();
-  if (!perfil || !area || !modo) throw new Error('Faltan pasos del onboarding');
+  if (!perfil || !area || !modo) throw new Error(t`Faltan pasos del onboarding`);
 
   if (necesitaEspacioPersonal({ modo, empresaCreada: Boolean(empresa), solicitudAprobada: solicitud?.estado === 'aprobada' })) {
     // Idempotente en el servidor: si ya existe, devuelve el mismo espacio.

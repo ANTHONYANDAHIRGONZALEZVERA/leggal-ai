@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { colors } from '@/theme';
 
 import { MINIMO_CONTRASENA } from './esquemas';
@@ -13,7 +14,7 @@ export type SeguridadContrasena = {
 // de caracteres del esquema. Suma puntos por largo y por mezclar tipos.
 export function medirContrasena(contrasena: string): SeguridadContrasena {
   if (contrasena.length === 0) return { nivel: 0, etiqueta: '', color: colors.textoSecundario };
-  if (contrasena.length < MINIMO_CONTRASENA) return { nivel: 1, etiqueta: 'Débil', color: colors.error };
+  if (contrasena.length < MINIMO_CONTRASENA) return { nivel: 1, etiqueta: t`Débil`, color: colors.error };
 
   const puntos = [
     contrasena.length >= 12,
@@ -22,7 +23,7 @@ export function medirContrasena(contrasena: string): SeguridadContrasena {
     /[^A-Za-z0-9]/.test(contrasena),
   ].filter(Boolean).length;
 
-  if (puntos === 0) return { nivel: 2, etiqueta: 'Regular', color: colors.etiqueta };
-  if (puntos <= 2) return { nivel: 3, etiqueta: 'Buena', color: colors.exito };
-  return { nivel: 4, etiqueta: 'Fuerte', color: colors.exito };
+  if (puntos === 0) return { nivel: 2, etiqueta: t`Regular`, color: colors.etiqueta };
+  if (puntos <= 2) return { nivel: 3, etiqueta: t`Buena`, color: colors.exito };
+  return { nivel: 4, etiqueta: t`Fuerte`, color: colors.exito };
 }

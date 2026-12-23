@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useDeferredValue, useState } from 'react';
@@ -28,12 +29,12 @@ export default function HistorialChats() {
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
       <StatusBar style="auto" />
-      <EncabezadoAdmin texto="Tus" destacado="conversaciones" respaldo="/mas" />
+      <EncabezadoAdmin texto={t`Tus`} destacado="conversaciones" respaldo="/mas" />
       <CampoBusqueda
         valor={busqueda}
         onCambiar={setBusqueda}
-        placeholder="Buscar en el historial"
-        accessibilityLabel="Buscar en el historial"
+        placeholder={t`Buscar en el historial`}
+        accessibilityLabel={t`Buscar en el historial`}
       />
       <FilaFiltros style={{ paddingTop: spacing.sm }}>
         {FILTROS_HISTORIAL.map((f) => (
@@ -57,19 +58,19 @@ export default function HistorialChats() {
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
         ListEmptyComponent={
           <Texto variante="nota" style={{ textAlign: 'center', paddingTop: spacing.xl }}>
-            {conversaciones.length === 0 ? 'Aún no tienes conversaciones.' : 'Ninguna conversación coincide.'}
+            {conversaciones.length === 0 ? t`Aún no tienes conversaciones.` : t`Ninguna conversación coincide.`}
           </Texto>
         }
       />
       <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: bottom + spacing.sm }}>
-        <Boton titulo="Nuevo chat" variante="morado" icono="chispa" iconoAlInicio onPress={() => router.push('/chat')} />
+        <Boton titulo={t`Nuevo chat`} variante="morado" icono="chispa" iconoAlInicio onPress={() => router.push('/chat')} />
       </View>
     </View>
   );
 }
 
 function FilaConversacion({ conversacion: c }: { conversacion: ConversacionResumen }) {
-  const etiquetas = [c.caso ? `Proceso ${c.caso.numero}` : 'General', TIPOS_CONVERSACION[c.tipo]];
+  const etiquetas = [c.caso ? t`Proceso ${c.caso.numero}` : t`General`, TIPOS_CONVERSACION[c.tipo]];
   return (
     <Presionable
       accessibilityLabel={`${c.titulo}, ${cuando(c.actualizadaEn)}, ${etiquetas.join(', ')}`}

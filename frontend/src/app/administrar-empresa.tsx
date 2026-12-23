@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -30,22 +31,22 @@ export default function AdministrarEmpresa() {
   const datos = resumen.data;
 
   const mosaicos: Mosaico[] = [
-    { titulo: 'Miembros', icono: 'personas', color: colors.acento, fondo: colors.tonos.violeta.fondo, detalle: datos && `${datos.contadores.miembros} activos`, ir: '/miembros' },
-    { titulo: 'Solicitudes', icono: 'sobre', color: colors.tonos.rosa.color, fondo: colors.tonos.rosa.fondo, insignia: datos?.contadores.solicitudesPendientes, ir: '/solicitudes' },
-    { titulo: 'Permisos', icono: 'escudo', color: colors.tonos.ambar.color, fondo: colors.tonos.ambar.fondo, ir: '/permisos' },
-    { titulo: 'Validación IA', icono: 'chispa', color: colors.acento, fondo: colors.tonos.violeta.fondo, ir: '/revision' },
-    { titulo: 'Auditoría', icono: 'reloj', color: colors.tonos.azul.color, fondo: colors.tonos.azul.fondo, ir: '/auditoria' },
-    { titulo: 'Plan', icono: 'documento', color: colors.etiqueta, fondo: colors.superficieSuave },
+    { titulo: t`Miembros`, icono: 'personas', color: colors.acento, fondo: colors.tonos.violeta.fondo, detalle: datos && t`${datos.contadores.miembros} activos`, ir: '/miembros' },
+    { titulo: t`Solicitudes`, icono: 'sobre', color: colors.tonos.rosa.color, fondo: colors.tonos.rosa.fondo, insignia: datos?.contadores.solicitudesPendientes, ir: '/solicitudes' },
+    { titulo: t`Permisos`, icono: 'escudo', color: colors.tonos.ambar.color, fondo: colors.tonos.ambar.fondo, ir: '/permisos' },
+    { titulo: t`Validación IA`, icono: 'chispa', color: colors.acento, fondo: colors.tonos.violeta.fondo, ir: '/revision' },
+    { titulo: t`Auditoría`, icono: 'reloj', color: colors.tonos.azul.color, fondo: colors.tonos.azul.fondo, ir: '/auditoria' },
+    { titulo: t`Plan`, icono: 'documento', color: colors.etiqueta, fondo: colors.superficieSuave },
   ];
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
       <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ paddingTop: top + spacing.xs, paddingBottom: spacing.xl }}>
-        <EncabezadoAdmin texto="Administrar" destacado="empresa" respaldo="/mas" />
+        <EncabezadoAdmin texto={t`Administrar`} destacado="empresa" respaldo="/mas" />
         {!datos ? (
           <Texto variante="nota" style={{ paddingHorizontal: spacing.lg }}>
-            Cargando tu empresa…
+            {t`Cargando tu empresa…`}
           </Texto>
         ) : (
           <>
@@ -54,18 +55,18 @@ export default function AdministrarEmpresa() {
             </Aparecer>
             <Aparecer retraso={60} style={{ paddingTop: 14 }}>
               <GrupoFilas>
-                <Fila etiqueta="Razón social" valor={datos.empresa.razonSocial} />
-                <Fila etiqueta="RUC" valor={datos.empresa.ruc || 'Sin registrar'} separada />
+                <Fila etiqueta={t`Razón social`} valor={datos.empresa.razonSocial} />
+                <Fila etiqueta="RUC" valor={datos.empresa.ruc || t`Sin registrar`} separada />
               </GrupoFilas>
             </Aparecer>
             <Aparecer retraso={120}>
-              <Seccion>Código de invitación</Seccion>
+              <Seccion>{t`Código de invitación`}</Seccion>
               <TarjetaCodigo empresa={datos.empresa.razonSocial} invitacion={datos.invitacion} />
             </Aparecer>
           </>
         )}
 
-        <Seccion>Administración</Seccion>
+        <Seccion>{t`Administración`}</Seccion>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: spacing.md }}>
           {mosaicos.map((m, i) => (
             <Aparecer key={m.titulo} retraso={160 + i * 50} style={{ flexBasis: '30%', flexGrow: 1 }}>
@@ -106,16 +107,14 @@ function Portada({ datos }: { datos: ResumenEmpresa }) {
           {razonSocial}
         </Texto>
         <Texto variante="nota" style={{ color: colors.apagado }}>
-          {[ruc && `RUC ${ruc}`, verificada ? 'Verificada' : 'Sin verificar'].filter(Boolean).join(' · ')}
+          {[ruc && `RUC ${ruc}`, verificada ? t`Verificada` : t`Sin verificar`].filter(Boolean).join(' · ')}
         </Texto>
       </View>
       <Presionable
-        accessibilityLabel={`Plan ${plan}`}
-        onPress={() => avisar('Ver y cambiar el plan llega pronto')}
+        accessibilityLabel={t`Plan ${plan}`}
+        onPress={() => avisar(t`Ver y cambiar el plan llega pronto`)}
         style={{ height: 30, paddingHorizontal: 12, borderRadius: 15, justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.14)' }}>
-        <Texto variante="nota" style={{ color: colors.sobreOscuro, fontFamily: fontFamily.bold }}>
-          Plan {plan}
-        </Texto>
+        <Texto variante="nota" style={{ color: colors.sobreOscuro, fontFamily: fontFamily.bold }}>{t`Plan ${plan}`}</Texto>
       </Presionable>
     </View>
   );
@@ -139,12 +138,12 @@ function TarjetaCodigo({ empresa, invitacion }: { empresa: string; invitacion: R
   if (!invitacion) {
     return (
       <View style={{ marginHorizontal: spacing.md, padding: 14, borderRadius: 18, backgroundColor: colors.superficie }}>
-        <Texto variante="subtitulo">Tu empresa aún no tiene un código. Crear códigos llega pronto.</Texto>
+        <Texto variante="subtitulo">{t`Tu empresa aún no tiene un código. Crear códigos llega pronto.`}</Texto>
       </View>
     );
   }
   const { codigo, rol, requiereAprobacion } = invitacion;
-  const compartir = () => void Share.share({ message: `Únete a ${empresa} en Leggal AI con el código ${codigo}.` });
+  const compartir = () => void Share.share({ message: t`Únete a ${empresa} en Leggal AI con el código ${codigo}.` });
   return (
     <View
       style={{
@@ -162,22 +161,22 @@ function TarjetaCodigo({ empresa, invitacion }: { empresa: string; invitacion: R
         <Texto
           variante="titulo"
           selectable
-          accessibilityLabel={`Código ${codigo.split('').join(' ')}`}
+          accessibilityLabel={t`Código ${codigo.split('').join(' ')}`}
           style={{ fontSize: 26, lineHeight: 32, letterSpacing: 3, fontVariant: ['tabular-nums'] }}>
           {codigo}
         </Texto>
         <Texto variante="nota">
-          Entran como {rol.nombre}
-          {requiereAprobacion ? ' · tú apruebas cada solicitud' : ' · sin aprobación'}
+          {t`Entran como`}{' '}{rol.nombre}
+          {requiereAprobacion ? t` · tú apruebas cada solicitud` : t` · sin aprobación`}
         </Texto>
       </View>
       <Presionable
-        accessibilityLabel="Compartir el código"
+        accessibilityLabel={t`Compartir el código`}
         onPress={compartir}
         style={{ height: 44, paddingHorizontal: 16, borderRadius: 14, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.inverso }}>
         <Icono nombre="flecha" tamano={14} color={colors.sobreOscuro} />
         <Texto variante="botonPequeno" style={{ color: colors.sobreOscuro }}>
-          Compartir
+          {t`Compartir`}
         </Texto>
       </Presionable>
     </View>
@@ -189,7 +188,7 @@ function MosaicoAdmin({ titulo, icono, color, fondo, detalle, insignia, ir }: Mo
   return (
     <Presionable
       accessibilityLabel={`${titulo}${detalle ? `, ${detalle}` : ''}${pendientes}`}
-      onPress={() => (ir ? router.push(ir) : avisar(`${titulo}: llega pronto`))}
+      onPress={() => (ir ? router.push(ir) : avisar(t`${titulo}: llega pronto`))}
       style={{
         minHeight: 92,
         padding: 12,

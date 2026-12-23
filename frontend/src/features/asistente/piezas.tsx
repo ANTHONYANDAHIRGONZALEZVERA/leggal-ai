@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment } from 'react';
 import { View } from 'react-native';
 import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
@@ -25,7 +26,7 @@ export function TextoConMarcadores({ texto, tamano = 14 }: { texto: string; tama
           <Texto
             key={i}
             variante="cuerpo"
-            accessibilityLabel={`Por completar: ${trozo.slice(1, -1)}`}
+            accessibilityLabel={t`Por completar: ${trozo.slice(1, -1)}`}
             style={{
               fontSize: tamano - 2,
               fontFamily: fontFamily.bold,
@@ -65,9 +66,21 @@ export function AvisoRevision({ texto }: { texto: string }) {
 }
 
 export const TONO_RIESGO: Record<NivelRiesgo, { titulo: string; fondo: string; texto: string }> = {
-  alto: { titulo: 'Alto', get fondo() { return colors.tonos.rosa.fondo; }, get texto() { return colors.tonos.rosa.texto; } },
-  medio: { titulo: 'Medio', get fondo() { return colors.tonos.ambar.fondo; }, get texto() { return colors.tonos.ambar.texto; } },
-  bajo: { titulo: 'Bajo', get fondo() { return colors.tonos.turquesa.fondo; }, get texto() { return colors.tonos.turquesa.texto; } },
+  alto: {
+    get titulo() { return t`Alto`; },
+    get fondo() { return colors.tonos.rosa.fondo; },
+    get texto() { return colors.tonos.rosa.texto; },
+  },
+  medio: {
+    get titulo() { return t`Medio`; },
+    get fondo() { return colors.tonos.ambar.fondo; },
+    get texto() { return colors.tonos.ambar.texto; },
+  },
+  bajo: {
+    get titulo() { return t`Bajo`; },
+    get fondo() { return colors.tonos.turquesa.fondo; },
+    get texto() { return colors.tonos.turquesa.texto; },
+  },
 };
 
 /** Una burbuja del chat. Sin animación por mensaje (la lista puede ser larga). */
@@ -114,7 +127,7 @@ const latir: CSSAnimationKeyframes = { from: { opacity: 1 }, to: { opacity: 0.35
 const ANCHOS_LINEA = ['96%', '88%', '72%'] as const;
 
 /** "Generando…" del diseño RedactarIA: tres líneas que laten. Con "reducir movimiento", quietas. */
-export function Generando({ texto = 'Generando…' }: { texto?: string }) {
+export function Generando({ texto = t`Generando…` }: { texto?: string }) {
   const reducido = useMovimientoReducido();
   return (
     <View

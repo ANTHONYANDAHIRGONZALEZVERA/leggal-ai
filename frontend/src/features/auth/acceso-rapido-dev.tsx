@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -19,10 +20,10 @@ import { iniciarSesion } from './api';
 export const mostrarAccesoRapido = configApi.usarMock;
 
 const cuentas = [
-  { titulo: 'Demo · Empresa', cuenta: USUARIO_DEMO },
-  { titulo: 'Personal · Inicio', cuenta: USUARIO_PERSONAL },
+  { get titulo() { return t`Demo · Empresa`; }, cuenta: USUARIO_DEMO },
+  { get titulo() { return t`Personal · Inicio`; }, cuenta: USUARIO_PERSONAL },
   // Cada vez empieza el onboarding desde cero, aunque ya lo haya terminado.
-  { titulo: 'Cuenta nueva · Onboarding', cuenta: USUARIO_NUEVO, antes: reiniciarCuentaNueva },
+  { get titulo() { return t`Cuenta nueva · Onboarding`; }, cuenta: USUARIO_NUEVO, antes: reiniciarCuentaNueva },
 ] as const;
 
 // Atajo para revisar pantallas sin escribir correo y contraseña cada vez:
@@ -55,13 +56,13 @@ export function AccesoRapidoDev() {
         borderColor: colors.bordeFuerte,
       }}>
       <Texto variante="nota" style={{ textAlign: 'center' }}>
-        Solo desarrollo · entrar sin escribir
+        {t`Solo desarrollo · entrar sin escribir`}
       </Texto>
       <View style={{ flexDirection: 'row', gap: spacing.xs }}>
         {cuentas.map(({ titulo, cuenta, ...opciones }) => (
           <Presionable
             key={cuenta.correo}
-            accessibilityLabel={`Entrar como ${titulo}`}
+            accessibilityLabel={t`Entrar como ${titulo}`}
             onPress={() => void entrar(cuenta, 'antes' in opciones ? opciones.antes : undefined)}
             style={{
               flex: 1,

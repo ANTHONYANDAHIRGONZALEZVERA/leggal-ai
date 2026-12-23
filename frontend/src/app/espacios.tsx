@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -59,11 +60,11 @@ export default function Espacios() {
           <BotonVolver respaldo="/inicio" />
         </View>
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA, gap: 8, paddingTop: spacing.md }}>
-          <TituloDestacado texto="Elige tu" destacado="espacio" />
-          <Texto variante="subtitulo">Cada empresa tiene su información aislada y permisos según tu rol.</Texto>
+          <TituloDestacado texto={t`Elige tu`} destacado="espacio" />
+          <Texto variante="subtitulo">{t`Cada empresa tiene su información aislada y permisos según tu rol.`}</Texto>
 
           <View accessibilityRole="radiogroup" style={{ gap: 10, paddingTop: 18 }}>
-            {yo.isPending && <Texto variante="nota">Cargando tus espacios…</Texto>}
+            {yo.isPending && <Texto variante="nota">{t`Cargando tus espacios…`}</Texto>}
             {espacios.map((espacio, i) => {
               return (
                 <Aparecer key={espacio.id} retraso={i * 60}>
@@ -81,20 +82,20 @@ export default function Espacios() {
 
           {soloPersonal && (
             <Texto variante="nota" style={{ paddingTop: 6 }}>
-              Trabajas en modo personal. Para trabajar con tu equipo, únete a una empresa o regístrala.
+              {t`Trabajas en modo personal. Para trabajar con tu equipo, únete a una empresa o regístrala.`}
             </Texto>
           )}
           <Presionable
             style={{ alignSelf: 'flex-start', paddingVertical: 12 }}
-            onPress={() => avisar('Registrar otra empresa llega pronto')}>
-            <Texto variante="enlace">+ Registrar nueva empresa</Texto>
+            onPress={() => avisar(t`Registrar otra empresa llega pronto`)}>
+            <Texto variante="enlace">{t`+ Registrar nueva empresa`}</Texto>
           </Presionable>
 
           <View style={{ flex: 1, minHeight: spacing.xl }} />
           <View style={{ gap: 12, paddingBottom: spacing.xl }}>
             <AvisoError mensaje={cambiar.error?.message} />
             {elegido && (
-              <Boton titulo={`Entrar a ${elegido.nombre}`} icono="flecha" cargando={cambiar.isPending} onPress={entrar} />
+              <Boton titulo={t`Entrar a ${elegido.nombre}`} icono="flecha" cargando={cambiar.isPending} onPress={entrar} />
             )}
           </View>
         </View>

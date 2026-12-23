@@ -10,10 +10,14 @@
   ni `colors.acento` (en oscuro son claros).
 - Español e inglés con Lingui: los textos se escriben en español con `t` de
   `@lingui/core/macro` (`` t`Guardar` ``) y se leen al dibujar, igual que los
-  colores; en una constante del módulo, `msg` y luego `i18n._(...)`. Después
-  de agregar textos: `npm run idiomas` y traducir `src/locales/en/messages.po`
-  (una prueba revisa que no falte ninguno). Los mensajes del servidor llegan
-  en español.
+  colores. En una constante del módulo, un `get` que devuelva el `t`, o `msg`
+  y luego `i18n._(...)`; en zod, `error` como función que devuelve el `t`.
+  Nunca comparar contra un texto traducido (comparar claves o números).
+  Nada de `plural` de Lingui (usa `Intl.PluralRules`, que Hermes no trae):
+  dos textos, `n === 1 ? ... : ...`. Fechas con `utils/calendario.ts`.
+  Después de agregar textos: `npm run idiomas` y traducir
+  `src/locales/en/messages.po`. Las pruebas en `idioma-test.ts` vigilan estas
+  reglas. Lo que llega del servidor queda en español.
 - Animaciones con Reanimated y Skia; respetar "reducir movimiento".
 - Pruebas: Jest + React Native Testing Library; flujos completos con Maestro.
 - Usar las skills de Expo (plugin expo@anthropic-plugin-directory) para estructura,

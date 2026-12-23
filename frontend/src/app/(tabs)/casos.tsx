@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -20,6 +21,7 @@ import type { EstadoCaso } from '@/features/casos/contrato';
 import { filtrarCasos, FILTROS_ESTADO, ORDENES, type Orden } from '@/features/casos/esquemas';
 import { BotonFlotante, TarjetaCaso } from '@/features/casos/piezas';
 import { useEspacioActivo } from '@/features/inicio/espacio';
+import { textoCasos } from '@/features/clientes/esquemas';
 import { colors, gradients, spacing } from '@/theme';
 
 // "Tus casos" (diseño CasosLista): buscar por número, cliente o título,
@@ -54,19 +56,19 @@ export default function Casos() {
         <Texto variante="nota" numberOfLines={1}>
           {espacio?.nombre ?? ' '}
         </Texto>
-        <TituloDestacado texto="Tus" destacado="casos" variante="tituloBarra" />
+        <TituloDestacado texto={t`Tus`} destacado="casos" variante="tituloBarra" />
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md }}>
         <CampoBusqueda
           valor={busqueda}
           onCambiar={setBusqueda}
-          placeholder="Buscar por número, cliente…"
-          accessibilityLabel="Buscar caso"
+          placeholder={t`Buscar por número, cliente…`}
+          accessibilityLabel={t`Buscar caso`}
           style={{ flex: 1, marginHorizontal: 0 }}
         />
         <Presionable
-          accessibilityLabel={`Ordenar: ${tituloOrden}`}
+          accessibilityLabel={t`Ordenar: ${tituloOrden ?? ''}`}
           onPress={() => setOrdenando(true)}
           style={{
             width: 48,
@@ -95,32 +97,32 @@ export default function Casos() {
         contentContainerStyle={{ flexGrow: 1, gap: 10, padding: spacing.md, paddingBottom: 100 }}
         ListHeaderComponent={
           <Texto variante="nota" style={{ paddingBottom: 2 }}>
-            {casos.data ? `${lista.length === 1 ? '1 caso' : `${lista.length} casos`} · ${tituloOrden}` : 'Cargando…'}
+            {casos.data ? `${textoCasos(lista.length)} · ${tituloOrden}` : t`Cargando…`}
           </Texto>
         }
         ListEmptyComponent={
           !casos.data ? undefined : todos.length === 0 ? (
             <EstadoVacio
-              texto="Aún no tienes"
+              texto={t`Aún no tienes`}
               destacado="casos"
-              descripcion={puedeEditar ? 'Toca + para crear tu primer caso.' : 'Cuando tu equipo cree uno, aparecerá aquí.'}
+              descripcion={puedeEditar ? t`Toca + para crear tu primer caso.` : t`Cuando tu equipo cree uno, aparecerá aquí.`}
             />
           ) : (
             <EstadoVacio
-              texto="Ningún caso"
+              texto={t`Ningún caso`}
               destacado="coincide"
               descripcion={describirFiltro(diferida, estado)}
-              accion={{ titulo: 'Quitar filtros', onPress: quitarFiltros }}
+              accion={{ titulo: t`Quitar filtros`, onPress: quitarFiltros }}
             />
           )
         }
       />
 
-      {puedeEditar && <BotonFlotante etiqueta="Nuevo caso" onPress={() => router.push('/caso/nuevo')} />}
+      {puedeEditar && <BotonFlotante etiqueta={t`Nuevo caso`} onPress={() => router.push('/caso/nuevo')} />}
       <HojaOpciones
         visible={ordenando}
         onCerrar={() => setOrdenando(false)}
-        titulo="Ordenar casos"
+        titulo={t`Ordenar casos`}
         opciones={ORDENES.map((o) => ({
           titulo: o.titulo,
           elegida: o.valor === orden,
@@ -138,7 +140,7 @@ export default function Casos() {
 function describirFiltro(busqueda: string, estado: EstadoCaso | null) {
   const filtro = estado ? FILTROS_ESTADO.find((f) => f.estado === estado)?.titulo.toLowerCase() : undefined;
   const texto = busqueda.trim();
-  if (texto && filtro) return `No hay casos ${filtro} con “${texto}”.`;
-  if (texto) return `No hay casos con “${texto}”.`;
-  return filtro ? `No hay casos ${filtro} por ahora.` : 'Prueba con otra búsqueda o filtro.';
+  if (texto && filtro) return t`No hay casos ${filtro} con “${texto}”.`;
+  if (texto) return t`No hay casos con “${texto}”.`;
+  return filtro ? t`No hay casos ${filtro} por ahora.` : t`Prueba con otra búsqueda o filtro.`;
 }

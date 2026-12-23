@@ -14,7 +14,7 @@ import { reiniciarMock, USUARIO_DEMO, USUARIO_NUEVO } from '@/services/api/mock'
 import { CODIGOS_DE_PRUEBA } from '@/services/api/mock-empresas';
 import { useSesion } from '@/services/sesion';
 
-import { DESCRIPCION_SUGERENCIAS, desplazamiento, FILAS } from '../sugerencias-asistente';
+import { descripcionSugerencias, desplazamiento, FILAS } from '../sugerencias-asistente';
 
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
 jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
@@ -180,7 +180,7 @@ describe('Inicio', () => {
     await entrar(USUARIO_DEMO);
     await renderizar(<Inicio />);
 
-    expect(screen.getByLabelText(DESCRIPCION_SUGERENCIAS)).toBeOnTheScreen();
+    expect(screen.getByLabelText(descripcionSugerencias())).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Pregunta sobre tus casos' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Hablar con el asistente' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /Resume este contrato/ })).not.toBeOnTheScreen();

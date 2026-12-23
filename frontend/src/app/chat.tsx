@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -38,21 +39,21 @@ import { primerNombre } from '@/utils/texto';
 /** Ideas para empezar, según de qué se está hablando. */
 function sugerencias(c: Conversacion) {
   if (c.documento)
-    return ['Resume el documento y sus fechas clave', '¿Qué riesgos ves?', '¿Qué debería revisar primero?'];
-  if (c.caso) return ['¿Qué plazos debo vigilar en este caso?', 'Resume el caso', '¿Qué pruebas conviene reunir?'];
+    return [t`Resume el documento y sus fechas clave`, t`¿Qué riesgos ves?`, t`¿Qué debería revisar primero?`];
+  if (c.caso) return [t`¿Qué plazos debo vigilar en este caso?`, t`Resume el caso`, t`¿Qué pruebas conviene reunir?`];
   return [
-    '¿Cuál es el plazo para apelar una sentencia civil?',
-    '¿Qué requisitos tiene una demanda de alimentos?',
-    '¿Qué puedes hacer?',
+    t`¿Cuál es el plazo para apelar una sentencia civil?`,
+    t`¿Qué requisitos tiene una demanda de alimentos?`,
+    t`¿Qué puedes hacer?`,
   ];
 }
 
 /** Atajos sobre la barra cuando ya hay conversación: seguir sin escribir. */
-const SEGUIR = ['Resúmelo en puntos', '¿Qué plazos aplican?', '¿Qué base legal tiene?'];
+const seguir = () => [t`Resúmelo en puntos`, t`¿Qué plazos aplican?`, t`¿Qué base legal tiene?`];
 
 const nueva = (casoId?: string, documentoId?: string): Conversacion => ({
   id: idLocal('chat'),
-  titulo: 'Nueva conversación',
+  titulo: t`Nueva conversación`,
   tipo: documentoId ? 'documento' : 'texto',
   caso: null,
   documento: null,
@@ -193,10 +194,10 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
   const { mensajes } = conversacion;
   const nombre = primerNombre(useSesion((s) => s.usuario?.nombreVisible ?? s.usuario?.nombre ?? ''));
   const contexto = ref?.numero
-    ? `Contexto: Proceso ${ref.numero} · ${ref.titulo}`
+    ? t`Contexto: Proceso ${ref.numero} · ${ref.titulo}`
     : ref
-      ? 'Contexto: cargando el caso…'
-      : 'Contexto: general';
+      ? t`Contexto: cargando el caso…`
+      : t`Contexto: general`;
 
   return (
     <KeyboardAvoidingView
@@ -217,7 +218,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
         <Esfera ancho={34} alto={34} pausada />
         <View style={{ flex: 1 }}>
           <Texto variante="cuerpo" accessibilityRole="header" style={{ fontFamily: fontFamily.extrabold }}>
-            Asistente jurídico
+            {t`Asistente jurídico`}
           </Texto>
           <Texto variante="nota" numberOfLines={1} style={{ color: colors.acento }}>
             {contexto}
@@ -253,7 +254,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
                   <Texto variante="cuerpo" numberOfLines={1} style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
                     {doc.nombre}
                   </Texto>
-                  {doc.paginas && <Texto variante="nota">{doc.paginas} páginas</Texto>}
+                  {doc.paginas && <Texto variante="nota">{t`${doc.paginas} páginas`}</Texto>}
                 </View>
               </View>
             ) : undefined
@@ -273,7 +274,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
           ListFooterComponent={
             enviar.isPending ? (
               <Texto variante="nota" accessibilityLiveRegion="polite">
-                El asistente está escribiendo…
+                {t`El asistente está escribiendo…`}
               </Texto>
             ) : undefined
           }
@@ -287,9 +288,9 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
           keyboardShouldPersistTaps="handled"
           style={{ flexGrow: 0 }}
           contentContainerStyle={{ gap: 8, paddingHorizontal: spacing.md, paddingBottom: spacing.xs }}>
-          {!sinPermisoIa && SEGUIR.map((s) => <Atajo key={s} texto={s} onPress={() => preguntar(s)} />)}
+          {!sinPermisoIa && seguir().map((s) => <Atajo key={s} texto={s} onPress={() => preguntar(s)} />)}
           <Atajo
-            texto="Redactar un escrito"
+            texto={t`Redactar un escrito`}
             onPress={() => router.push({ pathname: '/redactar', params: ref ? { casoId: ref.id } : {} })}
           />
         </ScrollView>
@@ -311,13 +312,13 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
           }}>
           <BotonBarra
             icono="clip"
-            accessibilityLabel="Analizar un documento"
+            accessibilityLabel={t`Analizar un documento`}
             onPress={() => setHojaAnalizar(true)}
           />
           <View style={{ flex: 1, minHeight: 40, justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 8 }}>
             <TextInput
-              accessibilityLabel="Mensaje"
-              placeholder={cargandoContexto ? 'Cargando el contexto…' : 'Escribe o pregunta…'}
+              accessibilityLabel={t`Mensaje`}
+              placeholder={cargandoContexto ? t`Cargando el contexto…` : t`Escribe o pregunta…`}
               placeholderTextColor={colors.textoSecundario}
               multiline
               maxLength={MAXIMOS_IA.consulta}
@@ -327,10 +328,10 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
             />
           </View>
           {/* El micrófono siempre está; enviar aparece solo cuando hay algo escrito. */}
-          <BotonBarra icono="microfono" accessibilityLabel="Hablar" onPress={() => void microfono.tocar()} />
+          <BotonBarra icono="microfono" accessibilityLabel={t`Hablar`} onPress={() => void microfono.tocar()} />
           {texto.trim() !== '' && (
             <Presionable
-              accessibilityLabel="Enviar"
+              accessibilityLabel={t`Enviar`}
               disabled={!listo}
               onPress={() => preguntar(texto)}
               style={{
@@ -363,7 +364,7 @@ function MarcaDeAgua() {
       accessibilityElementsHidden
       style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', opacity: 0.06 }}>
       <Text style={[type.marca, { fontSize: 56, color: colors.acento, transform: [{ rotate: '-18deg' }] }]}>
-        Leggal <Text style={[destacado, { fontSize: 64 }]}>AI</Text>
+        {t`Leggal`}{' '}<Text style={[destacado, { fontSize: 64 }]}>AI</Text>
       </Text>
     </View>
   );
@@ -385,17 +386,17 @@ function Bienvenida({ nombre, sugerencias, listo, onPreguntar, onRedactar, onAna
     <View style={{ flex: 1, gap: spacing.md, paddingTop: spacing.sm }}>
       <View style={{ gap: 4 }}>
         <Text style={[type.titulo, { fontSize: 26 }]}>
-          {nombre ? `Hola, ${nombre}` : 'Hola'}
+          {nombre ? t`Hola, ${nombre}` : t`Hola`}
           {'\n'}
-          <Text style={[destacado, { fontSize: 30 }]}>¿en qué te ayudo?</Text>
+          <Text style={[destacado, { fontSize: 30 }]}>{t`¿en qué te ayudo?`}</Text>
         </Text>
         <Texto variante="subtitulo">
-          Pregunta sobre leyes, plazos o tus casos. Respondo con base en la normativa de Ecuador.
+          {t`Pregunta sobre leyes, plazos o tus casos. Respondo con base en la normativa de Ecuador.`}
         </Texto>
       </View>
 
       <View style={{ gap: 8 }}>
-        <Texto variante="seccion">Prueba con</Texto>
+        <Texto variante="seccion">{t`Prueba con`}</Texto>
         {sugerencias.map((s) => (
           <Presionable
             key={s}
@@ -419,17 +420,17 @@ function Bienvenida({ nombre, sugerencias, listo, onPreguntar, onRedactar, onAna
       </View>
 
       <View style={{ gap: 8 }}>
-        <Texto variante="seccion">Herramientas</Texto>
+        <Texto variante="seccion">{t`Herramientas`}</Texto>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Herramienta
-            titulo="Redactar un escrito"
-            detalle="Demandas, contratos, oficios"
+            titulo={t`Redactar un escrito`}
+            detalle={t`Demandas, contratos, oficios`}
             icono="lapiz"
             onPress={onRedactar}
           />
           <Herramienta
-            titulo="Analizar un documento"
-            detalle="Resumen, partes y riesgos"
+            titulo={t`Analizar un documento`}
+            detalle={t`Resumen, partes y riesgos`}
             icono="documento"
             onPress={onAnalizar}
           />
@@ -440,8 +441,7 @@ function Bienvenida({ nombre, sugerencias, listo, onPreguntar, onRedactar, onAna
         style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-start', marginTop: 'auto', paddingTop: spacing.sm }}>
         <Icono nombre="escudo" tamano={14} color={colors.textoSecundario} />
         <Texto variante="nota" style={{ flex: 1 }}>
-          Las respuestas son de apoyo y no reemplazan la revisión de un abogado. Tus conversaciones se guardan solo en
-          este teléfono.
+          {t`Las respuestas son de apoyo y no reemplazan la revisión de un abogado. Tus conversaciones se guardan solo en este teléfono.`}
         </Texto>
       </View>
     </View>

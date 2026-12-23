@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { colors } from '@/theme';
 
 import { quitarAcentos } from '@/utils/texto';
@@ -6,21 +7,45 @@ import { TAMANO_MAXIMO, type DocumentoResumen, type EstadoDocumento, type TipoAr
 
 /** Etiqueta y colores del tipo de archivo, como en el diseño. */
 export const TONOS_ARCHIVO: Record<TipoArchivo, { etiqueta: string; fondo: string; color: string }> = {
-  pdf: { etiqueta: 'PDF', get fondo() { return colors.tonos.rosa.fondo; }, get color() { return colors.tonos.rosa.color; } },
-  docx: { etiqueta: 'DOCX', get fondo() { return colors.tonos.azul.fondo; }, get color() { return colors.tonos.azul.color; } },
-  imagen: { etiqueta: 'IMG', get fondo() { return colors.tonos.turquesa.fondo; }, get color() { return colors.exito; } },
+  pdf: {
+    etiqueta: 'PDF',
+    get fondo() { return colors.tonos.rosa.fondo; },
+    get color() { return colors.tonos.rosa.color; },
+  },
+  docx: {
+    etiqueta: 'DOCX',
+    get fondo() { return colors.tonos.azul.fondo; },
+    get color() { return colors.tonos.azul.color; },
+  },
+  imagen: {
+    etiqueta: 'IMG',
+    get fondo() { return colors.tonos.turquesa.fondo; },
+    get color() { return colors.exito; },
+  },
 };
 
 export const ESTADOS_DOCUMENTO: Record<EstadoDocumento, { titulo: string; fondo: string; color: string }> = {
-  analizado: { titulo: 'Analizado', get fondo() { return colors.tonos.turquesa.fondo; }, get color() { return colors.exito; } },
-  pendiente: { titulo: 'Pendiente', get fondo() { return colors.tonos.ambar.fondo; }, get color() { return colors.tonos.ambar.texto; } },
-  sin_analizar: { titulo: 'Sin analizar', get fondo() { return colors.superficieSuave; }, get color() { return colors.etiqueta; } },
+  analizado: {
+    get titulo() { return t`Analizado`; },
+    get fondo() { return colors.tonos.turquesa.fondo; },
+    get color() { return colors.exito; },
+  },
+  pendiente: {
+    get titulo() { return t`Pendiente`; },
+    get fondo() { return colors.tonos.ambar.fondo; },
+    get color() { return colors.tonos.ambar.texto; },
+  },
+  sin_analizar: {
+    get titulo() { return t`Sin analizar`; },
+    get fondo() { return colors.superficieSuave; },
+    get color() { return colors.etiqueta; },
+  },
 };
 
 export const FILTROS_DOCUMENTO: { titulo: string; estado: EstadoDocumento | null }[] = [
-  { titulo: 'Todos', estado: null },
-  { titulo: 'Analizados por IA', estado: 'analizado' },
-  { titulo: 'Pendientes', estado: 'pendiente' },
+  { get titulo() { return t`Todos`; }, estado: null },
+  { get titulo() { return t`Analizados por IA`; }, estado: 'analizado' },
+  { get titulo() { return t`Pendientes`; }, estado: 'pendiente' },
 ];
 
 const normalizar = (texto: string) => quitarAcentos(texto).toLowerCase().trim();
@@ -69,8 +94,8 @@ export function tipoDeArchivo(nombre: string): TipoArchivo | null {
 
 /** Por qué no se puede subir; null si está bien. */
 export function problemaArchivo(nombre: string, tamano: number | undefined): string | null {
-  if (!tipoDeArchivo(nombre)) return 'Solo PDF, Word (DOCX) o fotos (JPG, PNG)';
-  if (tamano !== undefined && tamano > TAMANO_MAXIMO) return 'El archivo pasa de 20 MB';
-  if (tamano === 0) return 'El archivo está vacío';
+  if (!tipoDeArchivo(nombre)) return t`Solo PDF, Word (DOCX) o fotos (JPG, PNG)`;
+  if (tamano !== undefined && tamano > TAMANO_MAXIMO) return t`El archivo pasa de 20 MB`;
+  if (tamano === 0) return t`El archivo está vacío`;
   return null;
 }

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation } from '@tanstack/react-query';
 import { RecordingPresets, setAudioModeAsync, useAudioRecorder } from 'expo-audio';
 import { File } from 'expo-file-system';
@@ -119,7 +120,7 @@ export default function Voz() {
       })
       .catch(() => {
         if (!sigueVigente()) return;
-        avisar('No se pudo usar el micrófono. Inténtalo de nuevo.', 'error');
+        avisar(t`No se pudo usar el micrófono. Inténtalo de nuevo.`, 'error');
         router.back();
       });
   }
@@ -192,7 +193,7 @@ export default function Voz() {
       if (!abierta.current) return;
       // Con el servidor real, /ia/transcribir todavía no existe (pedido en el borrador).
       if (error instanceof ErrorApi && error.estado === 404)
-        avisar('La consulta por voz todavía no está lista en el servidor. Puedes escribir tu pregunta.');
+        avisar(t`La consulta por voz todavía no está lista en el servidor. Puedes escribir tu pregunta.`);
       else avisarFallo(error);
       setEstado('listo');
     },
@@ -206,7 +207,7 @@ export default function Voz() {
     await soltarMicrofono();
     const uri = grabadora.uri;
     if (!uri || duracionMs < AUDIO_MINIMO_MS) {
-      avisar('No te escuché bien. Acerca el teléfono y vuelve a intentarlo.');
+      avisar(t`No te escuché bien. Acerca el teléfono y vuelve a intentarlo.`);
       setEstado('listo');
       return;
     }
@@ -214,7 +215,7 @@ export default function Voz() {
       const audio = await new File(uri).base64();
       preguntar.mutate({ audio, duracionMs: Math.min(duracionMs, MAXIMOS_IA.audioMs) });
     } catch {
-      avisar('No se pudo leer la grabación. Inténtalo de nuevo.', 'error');
+      avisar(t`No se pudo leer la grabación. Inténtalo de nuevo.`, 'error');
       setEstado('listo');
     }
   }
@@ -284,11 +285,11 @@ export default function Voz() {
   }));
 
   const botonCentral: Record<EstadoVoz, { icono: NombreIcono; etiqueta: string; accion?: () => void }> = {
-    preparando: { icono: 'pausa', etiqueta: 'Preparando el micrófono' },
-    escuchando: { icono: 'pausa', etiqueta: 'Terminar de hablar', accion: () => void terminar() },
-    pensando: { icono: 'pausa', etiqueta: 'Pensando la respuesta' },
-    respondiendo: { icono: 'pausa', etiqueta: 'Detener la respuesta', accion: () => void Speech.stop() },
-    listo: { icono: 'microfono', etiqueta: 'Preguntar otra vez', accion: escuchar },
+    preparando: { icono: 'pausa', etiqueta: t`Preparando el micrófono` },
+    escuchando: { icono: 'pausa', etiqueta: t`Terminar de hablar`, accion: () => void terminar() },
+    pensando: { icono: 'pausa', etiqueta: t`Pensando la respuesta` },
+    respondiendo: { icono: 'pausa', etiqueta: t`Detener la respuesta`, accion: () => void Speech.stop() },
+    listo: { icono: 'microfono', etiqueta: t`Preguntar otra vez`, accion: escuchar },
   };
   const central = botonCentral[estado];
   const ocupado = estado === 'preparando' || estado === 'pensando';
@@ -310,7 +311,7 @@ export default function Voz() {
         }}>
         <BotonRedondo
           icono="cerrar"
-          etiqueta="Cerrar"
+          etiqueta={t`Cerrar`}
           onPress={() => salir()}
           style={{ position: 'absolute', left: spacing.md, top: top + spacing.xs }}
         />
@@ -372,8 +373,8 @@ export default function Voz() {
             </Text>
           ) : (
             <Text style={[type.titulo, { fontSize: 24, textAlign: 'center' }]}>
-              {estado === 'listo' ? 'Toca el micrófono ' : 'Te escucho, '}
-              <Text style={[destacado, { fontSize: 28 }]}>{estado === 'listo' ? 'y pregunta' : 'pregunta'}</Text>
+              {estado === 'listo' ? t`Toca el micrófono ` : t`Te escucho, `}
+              <Text style={[destacado, { fontSize: 28 }]}>{estado === 'listo' ? t`y pregunta` : 'pregunta'}</Text>
             </Text>
           )}
           {respuesta ? (
@@ -387,7 +388,7 @@ export default function Voz() {
             </ScrollView>
           ) : (
             <Texto variante="nota" numberOfLines={1}>
-              {espacio ? `Espacio: ${espacio.nombre}` : 'Habla con calma, hasta un minuto'}
+              {espacio ? t`Espacio: ${espacio.nombre}` : t`Habla con calma, hasta un minuto`}
             </Texto>
           )}
         </View>
@@ -402,7 +403,7 @@ export default function Voz() {
           paddingTop: spacing.md,
           paddingBottom: bottom + spacing.lg,
         }}>
-        <BotonRedondo icono="teclado" etiqueta="Escribir" onPress={() => salir('/chat')} />
+        <BotonRedondo icono="teclado" etiqueta={t`Escribir`} onPress={() => salir('/chat')} />
         <Presionable
           accessibilityLabel={central.etiqueta}
           disabled={ocupado}
@@ -419,7 +420,7 @@ export default function Voz() {
           }}>
           <Icono nombre={central.icono} tamano={26} color={colors.sobreOscuro} />
         </Presionable>
-        <BotonRedondo icono="cerrar" etiqueta="Cancelar" color={colors.error} onPress={() => salir()} />
+        <BotonRedondo icono="cerrar" etiqueta={t`Cancelar`} color={colors.error} onPress={() => salir()} />
       </View>
     </View>
   );

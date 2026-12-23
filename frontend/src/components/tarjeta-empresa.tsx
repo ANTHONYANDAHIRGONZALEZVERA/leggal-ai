@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { View } from 'react-native';
 
 import type { VistaPreviaCodigo } from '@/features/empresas/contrato';
@@ -10,10 +11,12 @@ import { Texto } from './texto';
 // Lo que hay detrás del código antes de canjearlo (4/5): empresa, si está
 // verificada, el rol con el que entrarías y si un administrador debe aprobar.
 export function TarjetaEmpresa({ empresa, rol, requiereAprobacion }: VistaPreviaCodigo) {
+  const verificada = empresa.verificada ? t`empresa verificada` : t`empresa sin verificar`;
+  const acceso = requiereAprobacion ? t`requiere aprobación` : t`inmediato`;
   return (
     <View
       accessible
-      accessibilityLabel={`${empresa.nombre}, ${empresa.verificada ? 'empresa verificada' : 'empresa sin verificar'}. Rol asignado: ${rol.nombre}. Acceso: ${requiereAprobacion ? 'requiere aprobación' : 'inmediato'}.`}
+      accessibilityLabel={t`${empresa.nombre}, ${verificada}. Rol asignado: ${rol.nombre}. Acceso: ${acceso}.`}
       style={{
         gap: 12,
         padding: 16,
@@ -28,7 +31,7 @@ export function TarjetaEmpresa({ empresa, rol, requiereAprobacion }: VistaPrevia
           <Texto variante="cuerpo" style={{ fontSize: 16, fontFamily: fontFamily.extrabold }} numberOfLines={2}>
             {empresa.nombre}
           </Texto>
-          <Texto variante="nota">{empresa.verificada ? 'Empresa verificada' : 'Empresa sin verificar'}</Texto>
+          <Texto variante="nota">{empresa.verificada ? t`Empresa verificada` : t`Empresa sin verificar`}</Texto>
         </View>
         {empresa.verificada && (
           <View
@@ -46,8 +49,8 @@ export function TarjetaEmpresa({ empresa, rol, requiereAprobacion }: VistaPrevia
       </View>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <Dato titulo="Rol asignado" valor={rol.nombre} />
-        <Dato titulo="Acceso" valor={requiereAprobacion ? 'Requiere aprobación' : 'Inmediato'} />
+        <Dato titulo={t`Rol asignado`} valor={rol.nombre} />
+        <Dato titulo={t`Acceso`} valor={requiereAprobacion ? t`Requiere aprobación` : t`Inmediato`} />
       </View>
     </View>
   );

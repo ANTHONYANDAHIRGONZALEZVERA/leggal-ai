@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { View } from 'react-native';
 import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
@@ -28,7 +29,7 @@ export function BarraCarga({ activa, duracion }: Props) {
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityLabel="Cargando"
+      accessibilityLabel={t`Cargando`}
       accessibilityState={{ busy: activa }}
       style={{
         width: ANCHO,

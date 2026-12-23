@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -32,11 +33,31 @@ import { colors, MARGEN_PANTALLA, spacing } from '@/theme';
 
 // Ícono y colores de cada rol, como en el diseño.
 const ESTILO_ROL: Record<Rol, { icono: NombreIcono; fondo: string; color: string }> = {
-  abogado: { icono: 'balanza', get fondo() { return colors.tonos.violeta.fondo; }, get color() { return colors.acento; } },
-  asistente_legal: { icono: 'portapapeles', get fondo() { return colors.tonos.turquesa.fondo; }, get color() { return colors.tonos.turquesa.color; } },
-  contador: { icono: 'calculadora', get fondo() { return colors.tonos.ambar.fondo; }, get color() { return colors.tonos.ambar.color; } },
-  gerente: { icono: 'maletin', get fondo() { return colors.tonos.rosa.fondo; }, get color() { return colors.tonos.rosa.color; } },
-  estudiante: { icono: 'birrete', get fondo() { return colors.tonos.azul.fondo; }, get color() { return colors.tonos.azul.color; } },
+  abogado: {
+    icono: 'balanza',
+    get fondo() { return colors.tonos.violeta.fondo; },
+    get color() { return colors.acento; },
+  },
+  asistente_legal: {
+    icono: 'portapapeles',
+    get fondo() { return colors.tonos.turquesa.fondo; },
+    get color() { return colors.tonos.turquesa.color; },
+  },
+  contador: {
+    icono: 'calculadora',
+    get fondo() { return colors.tonos.ambar.fondo; },
+    get color() { return colors.tonos.ambar.color; },
+  },
+  gerente: {
+    icono: 'maletin',
+    get fondo() { return colors.tonos.rosa.fondo; },
+    get color() { return colors.tonos.rosa.color; },
+  },
+  estudiante: {
+    icono: 'birrete',
+    get fondo() { return colors.tonos.azul.fondo; },
+    get color() { return colors.tonos.azul.color; },
+  },
   otro: { icono: 'puntos', get fondo() { return colors.superficieSuave; }, get color() { return colors.etiqueta; } },
 };
 
@@ -92,17 +113,17 @@ export default function Area() {
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ paddingTop: 26, paddingRight: 76, gap: 6 }}>
-            <TituloDestacado texto="¿En qué área te" destacado="desempeñas?" variante="tituloPaso" />
-            <Texto variante="subtitulo">Así el asistente adapta sus respuestas y sugerencias.</Texto>
+            <TituloDestacado texto={t`¿En qué área te`} destacado={t`desempeñas?`} variante="tituloPaso" />
+            <Texto variante="subtitulo">{t`Así el asistente adapta sus respuestas y sugerencias.`}</Texto>
           </Aparecer>
 
           <Aparecer retraso={100} style={{ paddingTop: 18, gap: spacing.xs }}>
-            <Texto variante="seccion">Tu rol</Texto>
+            <Texto variante="seccion">{t`Tu rol`}</Texto>
             <Controller
               control={control}
               name="rol"
               render={({ field: { onChange, value } }) => (
-                <View accessibilityRole="radiogroup" accessibilityLabel="Tu rol" style={{ gap: spacing.xs }}>
+                <View accessibilityRole="radiogroup" accessibilityLabel={t`Tu rol`} style={{ gap: spacing.xs }}>
                   {FILAS_ROLES.map((fila) => (
                     <View key={fila[0].valor} style={{ flexDirection: 'row', gap: spacing.xs }}>
                       {fila.map(({ valor, titulo }) => (
@@ -127,12 +148,12 @@ export default function Area() {
           </Aparecer>
 
           <Aparecer retraso={200} style={{ paddingTop: 18, gap: spacing.xs }}>
-            <Texto variante="seccion">Materias en las que trabajas</Texto>
+            <Texto variante="seccion">{t`Materias en las que trabajas`}</Texto>
             <Controller
               control={control}
               name="materias"
               render={({ field: { onChange, value } }) => (
-                <View accessibilityLabel="Materias en las que trabajas" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+                <View accessibilityLabel={t`Materias en las que trabajas`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
                   {MATERIAS.map(({ valor, titulo }) => (
                     <Chip
                       key={valor}
@@ -153,8 +174,8 @@ export default function Area() {
                 name="matricula"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <CampoTexto
-                    etiqueta="Matrícula profesional (opcional)"
-                    placeholder="N.º de matrícula del Foro de Abogados"
+                    etiqueta={t`Matrícula profesional (opcional)`}
+                    placeholder={t`N.º de matrícula del Foro de Abogados`}
                     autoCapitalize="characters"
                     autoCorrect={false}
                     maxLength={LARGO_MAX_MATRICULA}
@@ -173,7 +194,7 @@ export default function Area() {
           <View style={{ flex: 1, minHeight: spacing.xxl }} />
 
           <View style={{ paddingBottom: spacing.xl }}>
-            <Boton titulo="Continuar" icono="flecha" onPress={() => continuar()} />
+            <Boton titulo={t`Continuar`} icono="flecha" onPress={() => continuar()} />
           </View>
         </View>
       </ScrollView>

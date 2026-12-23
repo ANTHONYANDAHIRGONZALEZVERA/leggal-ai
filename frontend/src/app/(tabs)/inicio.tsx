@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
@@ -48,7 +49,7 @@ export default function Inicio() {
   const lista = useListaUnaVez(trasTransicion && !cargando);
 
   const nombre = usuario?.nombreVisible ?? usuario?.nombre ?? '';
-  const paraQuien = espacio?.tipo === 'empresa' ? 'Personalizado para tu despacho' : 'Personalizado para ti';
+  const paraQuien = espacio?.tipo === 'empresa' ? t`Personalizado para tu despacho` : t`Personalizado para ti`;
 
   return (
     <View
@@ -115,7 +116,7 @@ export default function Inicio() {
                 <View
                   accessible
                   accessibilityRole="header"
-                  accessibilityLabel={`Hola, ${primerNombre(nombre)}`}
+                  accessibilityLabel={t`Hola, ${primerNombre(nombre)}`}
                   style={{
                     flexDirection: 'row',
                     alignItems: 'baseline',
@@ -124,14 +125,14 @@ export default function Inicio() {
                     columnGap: 8,
                   }}>
                   <Texto variante="titulo" style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1.1 }}>
-                    Hola,
+                    {t`Hola,`}
                   </Texto>
                   <Texto variante="titulo" numberOfLines={1} style={[destacado, { fontSize: 42, lineHeight: 50, paddingRight: 4 }]}>
                     {primerNombre(nombre)}
                   </Texto>
                 </View>
                 <Texto variante="subtitulo" style={{ fontSize: 15, fontFamily: fontFamily.medium }}>
-                  ¿En qué proceso trabajamos hoy?
+                  {t`¿En qué proceso trabajamos hoy?`}
                 </Texto>
               </Aparecer>
             </View>

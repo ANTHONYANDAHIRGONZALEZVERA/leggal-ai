@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
@@ -29,13 +30,13 @@ const vidrio = {
 // "Elige tu espacio" (F38); a la derecha buscar, notificaciones y el avatar,
 // que lleva a "Más" (perfil y cuenta).
 export function EncabezadoInicio({ espacio, cargando, iniciales, onProximamente }: Props) {
-  const nombreEspacio = espacio?.nombre ?? 'Sin espacio';
+  const nombreEspacio = espacio?.nombre ?? t`Sin espacio`;
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 20 }}>
       <Presionable
         accessibilityLabel={
-          cargando ? 'Leggal AI, cargando tu espacio' : `Leggal AI, espacio ${conPunto(nombreEspacio)} Cambiar de espacio`
+          cargando ? t`Leggal AI, cargando tu espacio` : t`Leggal AI, espacio ${conPunto(nombreEspacio)} Cambiar de espacio`
         }
         onPress={() => router.push('/espacios')}
         style={{
@@ -62,7 +63,7 @@ export function EncabezadoInicio({ espacio, cargando, iniciales, onProximamente 
         </View>
         <View style={{ flexShrink: 1 }}>
           <Texto variante="cuerpo" style={{ fontSize: 14, fontFamily: fontFamily.extrabold, lineHeight: 16 }}>
-            Leggal AI
+            {t`Leggal AI`}
           </Texto>
           {cargando ? (
             <View
@@ -79,14 +80,14 @@ export function EncabezadoInicio({ espacio, cargando, iniciales, onProximamente 
       </Presionable>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <BotonCircular icono="lupa" accessibilityLabel="Buscar" onPress={() => router.push('/busqueda')} />
+        <BotonCircular icono="lupa" accessibilityLabel={t`Buscar`} onPress={() => router.push('/busqueda')} />
         <BotonCircular
           icono="campana"
-          accessibilityLabel="Notificaciones"
-          onPress={() => onProximamente('Las notificaciones llegan pronto')}
+          accessibilityLabel={t`Notificaciones`}
+          onPress={() => onProximamente(t`Las notificaciones llegan pronto`)}
         />
         <Presionable
-          accessibilityLabel="Mi perfil y cuenta"
+          accessibilityLabel={t`Mi perfil y cuenta`}
           onPress={() => router.navigate('/mas')}
           style={{
             width: sizes.tactilMinimo,

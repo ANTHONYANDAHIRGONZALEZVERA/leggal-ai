@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
@@ -51,7 +52,7 @@ export function EtiquetaEstadoDocumento({ estado }: { estado: EstadoDocumento })
 }
 
 const etiqueta = (d: DocumentoResumen) =>
-  [d.nombre, d.caso && `Caso ${d.caso.numero}`, ESTADOS_DOCUMENTO[d.estado].titulo].filter(Boolean).join(', ');
+  [d.nombre, d.caso && t`Caso ${d.caso.numero}`, ESTADOS_DOCUMENTO[d.estado].titulo].filter(Boolean).join(', ');
 const abrir = (d: DocumentoResumen) => router.push({ pathname: '/documento/[id]', params: { id: d.id } });
 
 /** Fila de la lista de documentos (Docs, caso, actividad). */
@@ -76,9 +77,7 @@ export function FilaDocumento({ documento }: { documento: DocumentoResumen }) {
         </Texto>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           {documento.caso && (
-            <Texto variante="nota" numberOfLines={1} style={{ flexShrink: 1 }}>
-              Proceso {documento.caso.numero}
-            </Texto>
+            <Texto variante="nota" numberOfLines={1} style={{ flexShrink: 1 }}>{t`Proceso ${documento.caso.numero}`}</Texto>
           )}
           <EtiquetaEstadoDocumento estado={documento.estado} />
         </View>
@@ -98,7 +97,7 @@ export function TarjetaDocumento({ documento }: { documento: DocumentoResumen })
       <Texto variante="cuerpo" numberOfLines={2} style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
         {documento.nombre}
       </Texto>
-      {documento.caso && <Texto variante="nota">Proceso {documento.caso.numero}</Texto>}
+      {documento.caso && <Texto variante="nota">{t`Proceso ${documento.caso.numero}`}</Texto>}
       <EtiquetaEstadoDocumento estado={documento.estado} />
     </Presionable>
   );

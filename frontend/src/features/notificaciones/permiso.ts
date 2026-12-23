@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import {
   AndroidImportance,
   getPermissionsAsync,
@@ -37,7 +38,7 @@ export async function consultarPermisoNotificaciones(): Promise<PermisoNotificac
 export async function pedirPermisoNotificaciones(): Promise<PermisoNotificaciones> {
   if (Platform.OS === 'android') {
     await setNotificationChannelAsync(CANAL_AVISOS, {
-      name: 'Avisos',
+      name: t`Avisos`,
       importance: AndroidImportance.HIGH,
     });
   }

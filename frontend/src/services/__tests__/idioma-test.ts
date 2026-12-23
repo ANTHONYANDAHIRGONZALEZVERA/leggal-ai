@@ -1,8 +1,15 @@
 /// <reference types="node" />
 import { t } from '@lingui/core/macro';
 import { getLocales } from 'expo-localization';
-import { readFileSync } from 'fs';
-import { join } from 'path';
+import { readdirSync, readFileSync } from 'fs';
+import { join, relative } from 'path';
+import ts from 'typescript';
+
+import { MODULOS } from '@/features/administracion/catalogo';
+import { cuando } from '@/features/asistente/historial';
+import { esquemaInicioSesion } from '@/features/auth/esquemas';
+import { ErrorApi } from '@/services/api/errores';
+import { diaCorto, inicialesSemana, nombreMes } from '@/utils/calendario';
 
 import { aplicarIdioma, idiomaDelTelefono, idiomaGuardado } from '../idioma';
 
@@ -38,5 +45,61 @@ describe('Idioma', () => {
     const po = readFileSync(join(__dirname, '../../locales/en/messages.po'), 'utf8');
     const faltan = [...po.matchAll(/msgid "(.+)"\nmsgstr ""/g)].map((m) => m[1]);
     expect(faltan).toEqual([]);
+  });
+});
+
+describe('Textos en inglés fuera de un componente', () => {
+  test('meses, días e iniciales de la semana siguen al idioma', () => {
+    expect([nombreMes(11), diaCorto(1), inicialesSemana()[2]]).toEqual(['diciembre', 'Lun', 'M']);
+    aplicarIdioma('en');
+    expect([nombreMes(11), diaCorto(1), inicialesSemana()[2]]).toEqual(['December', 'Mon', 'W']);
+  });
+
+  test('el historial decide "esta semana" por los días, no por el texto (que cambia con el idioma)', () => {
+    aplicarIdioma('en');
+    const lunes = new Date(2026, 11, 21, 10);
+    expect(cuando(lunes.toISOString(), new Date(2026, 11, 23, 12))).toBe('Mon');
+  });
+
+  test('errores, mensajes de formulario y constantes con get se leen en el idioma activo', () => {
+    aplicarIdioma('en');
+    expect(new ErrorApi('SIN_CONEXION', 0).message).toBe('No connection. Check your internet and try again.');
+    const r = esquemaInicioSesion.safeParse({ correo: 'no-es-correo', contrasena: '' });
+    expect(r.success || r.error.issues.map((i) => i.message)).toEqual(['Enter a valid email', 'Enter your password']);
+    expect(MODULOS[0].nombre).toBe('Cases');
+    aplicarIdioma('es');
+    expect(MODULOS[0].nombre).toBe('Casos');
+  });
+});
+
+describe('Guardia del idioma', () => {
+  const raiz = join(__dirname, '..', '..');
+  const archivos = (d: string): string[] =>
+    readdirSync(d, { withFileTypes: true }).flatMap((e): string[] => {
+      const p = join(d, e.name);
+      if (e.isDirectory()) return e.name === '__tests__' || e.name === 'locales' ? [] : archivos(p);
+      return /\.tsx?$/.test(e.name) ? [p] : [];
+    });
+
+  test('ningún t`...` se lee fuera de una función o un get (quedaría en el idioma de al abrir la app)', () => {
+    const fijos: string[] = [];
+    for (const f of archivos(raiz)) {
+      const src = ts.createSourceFile(f, readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true);
+      const visitar = (n: ts.Node) => {
+        if (ts.isTaggedTemplateExpression(n) && n.tag.getText(src) === 't') {
+          let p: ts.Node | undefined = n.parent;
+          while (p && !ts.isFunctionLike(p)) p = p.parent;
+          if (!p) fijos.push(`${relative(raiz, f)}:${src.getLineAndCharacterOfPosition(n.getStart()).line + 1}`);
+        }
+        ts.forEachChild(n, visitar);
+      };
+      visitar(src);
+    }
+    expect(fijos).toEqual([]);
+  });
+
+  test('nadie usa plural de Lingui: necesita Intl.PluralRules y Hermes no lo trae (la app se cae)', () => {
+    const conPlural = archivos(raiz).filter((f) => /import \{[^}]*\bplural\b[^}]*\} from '@lingui/.test(readFileSync(f, 'utf8')));
+    expect(conPlural.map((f) => relative(raiz, f))).toEqual([]);
   });
 });

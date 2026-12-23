@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -86,7 +87,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
   const guardar = handleSubmit(async (cambio) => {
     setErrorGeneral(undefined);
     if (cambioUsuario && disponibilidad === 'ocupado') {
-      setError('usuario', { message: 'Ya está en uso. Prueba otro.' }, { shouldFocus: true });
+      setError('usuario', { message: t`Ya está en uso. Prueba otro.` }, { shouldFocus: true });
       return;
     }
     try {
@@ -94,7 +95,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
       useSesion.getState().actualizarUsuario(respuesta.usuario);
       cliente.setQueryData(clavePerfil, respuesta);
       void cliente.invalidateQueries({ queryKey: claveYo });
-      avisar('Perfil guardado', 'exito');
+      avisar(t`Perfil guardado`, 'exito');
       volver();
     } catch (error) {
       // Los campos del servidor se llaman distinto que los del formulario.
@@ -106,7 +107,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
     }
   });
 
-  const cargo = ROLES.find((r) => r.valor === rol)?.titulo ?? 'Elige tu cargo';
+  const cargo = ROLES.find((r) => r.valor === rol)?.titulo ?? t`Elige tu cargo`;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
@@ -114,7 +115,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
-        <EncabezadoAdmin texto="Editar" destacado="perfil" respaldo="/mas" />
+        <EncabezadoAdmin texto={t`Editar`} destacado="perfil" respaldo="/mas" />
 
         <Aparecer style={{ alignItems: 'center', paddingVertical: spacing.sm }}>
           <View
@@ -132,7 +133,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
             control={control}
             name="nombre"
             render={({ field: { onChange, onBlur, value } }) => (
-              <CampoTexto etiqueta="Nombre visible" autoCapitalize="words" autoComplete="name" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.nombre?.message} />
+              <CampoTexto etiqueta={t`Nombre visible`} autoCapitalize="words" autoComplete="name" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.nombre?.message} />
             )}
           />
           <View style={{ gap: 6 }}>
@@ -141,7 +142,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
               name="usuario"
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
-                  etiqueta="Usuario"
+                  etiqueta={t`Usuario`}
                   prefijo="@"
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -158,16 +159,16 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
                 variante="nota"
                 accessibilityLiveRegion="polite"
                 style={{ fontFamily: fontFamily.bold, color: disponibilidad === 'disponible' ? colors.exito : disponibilidad === 'ocupado' ? colors.error : colors.textoSecundario }}>
-                {disponibilidad === 'disponible' ? 'Disponible' : disponibilidad === 'ocupado' ? 'Ya está en uso. Prueba otro.' : 'Revisando…'}
+                {disponibilidad === 'disponible' ? t`Disponible` : disponibilidad === 'ocupado' ? t`Ya está en uso. Prueba otro.` : t`Revisando…`}
               </Texto>
             )}
           </View>
 
           <View style={{ gap: 6 }}>
-            <Texto variante="etiqueta">Correo</Texto>
+            <Texto variante="etiqueta">{t`Correo`}</Texto>
             <View
               accessible
-              accessibilityLabel={`Correo: ${usuario.correo}${usuario.correoVerificado ? ', verificado' : ''}`}
+              accessibilityLabel={usuario.correoVerificado ? t`Correo: ${usuario.correo}, verificado` : t`Correo: ${usuario.correo}`}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 54, paddingHorizontal: spacing.md, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borde, backgroundColor: colors.superficieTenue }}>
               <Texto variante="cuerpo" numberOfLines={1} style={{ flex: 1, color: colors.textoSecundario }}>
                 {usuario.correo}
@@ -176,7 +177,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: colors.tonos.turquesa.fondo }}>
                   <Icono nombre="check" tamano={11} color={colors.exito} />
                   <Texto variante="nota" style={{ fontSize: 11, color: colors.exito, fontFamily: fontFamily.extrabold }}>
-                    Verificado
+                    {t`Verificado`}
                   </Texto>
                 </View>
               )}
@@ -187,14 +188,14 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
             control={control}
             name="telefono"
             render={({ field: { onChange, onBlur, value } }) => (
-              <CampoTexto etiqueta="Teléfono (opcional)" placeholder="+593 …" keyboardType="phone-pad" autoComplete="tel" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.telefono?.message} />
+              <CampoTexto etiqueta={t`Teléfono (opcional)`} placeholder="+593 …" keyboardType="phone-pad" autoComplete="tel" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.telefono?.message} />
             )}
           />
 
           <View style={{ gap: 6 }}>
-            <Texto variante="etiqueta">Cargo</Texto>
+            <Texto variante="etiqueta">{t`Cargo`}</Texto>
             <Presionable
-              accessibilityLabel={`Cargo: ${cargo}. Cambiar`}
+              accessibilityLabel={t`Cargo: ${cargo}. Cambiar`}
               onPress={() => setEligiendoCargo(true)}
               style={{ flexDirection: 'row', alignItems: 'center', height: 54, paddingHorizontal: spacing.md, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borde, backgroundColor: colors.superficie }}>
               <Texto variante="cuerpo" style={{ flex: 1 }}>
@@ -210,8 +211,8 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
               name="matricula"
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
-                  etiqueta="Matrícula profesional (opcional)"
-                  placeholder="N.º de matrícula del Foro de Abogados"
+                  etiqueta={t`Matrícula profesional (opcional)`}
+                  placeholder={t`N.º de matrícula del Foro de Abogados`}
                   autoCapitalize="characters"
                   maxLength={LARGO_MAX_MATRICULA}
                   value={value}
@@ -224,7 +225,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
           )}
 
           <View style={{ gap: 8 }}>
-            <Texto variante="etiqueta">Materias</Texto>
+            <Texto variante="etiqueta">{t`Materias`}</Texto>
             <Controller
               control={control}
               name="materias"
@@ -244,8 +245,8 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
         <View style={{ gap: 10, paddingHorizontal: MARGEN_PANTALLA }}>
           <AvisoError mensaje={errorGeneral} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Boton titulo="Cancelar" variante="blanco" onPress={volver} style={{ flex: 1 }} />
-            <Boton titulo="Guardar cambios" variante="morado" deshabilitado={!isDirty} cargando={isSubmitting} onPress={() => void guardar()} style={{ flex: 1.4 }} />
+            <Boton titulo={t`Cancelar`} variante="blanco" onPress={volver} style={{ flex: 1 }} />
+            <Boton titulo={t`Guardar cambios`} variante="morado" deshabilitado={!isDirty} cargando={isSubmitting} onPress={() => void guardar()} style={{ flex: 1.4 }} />
           </View>
         </View>
       </ScrollView>
@@ -253,7 +254,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
       <HojaOpciones
         visible={eligiendoCargo}
         onCerrar={() => setEligiendoCargo(false)}
-        titulo="Cargo"
+        titulo={t`Cargo`}
         opciones={ROLES.map((r) => ({
           titulo: r.titulo,
           elegida: r.valor === rol,
