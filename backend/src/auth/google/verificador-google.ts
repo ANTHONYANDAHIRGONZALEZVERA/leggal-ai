@@ -11,7 +11,7 @@ export interface CuentaGoogle {
 
 /**
  * Comprueba un idToken de Google. Interfaz propia para que las pruebas usen
- * uno falso sin red (test/google-falso.ts).
+ * uno falso sin red (dentro de test/google.e2e-spec.ts).
  */
 export interface VerificadorGoogle {
   /**
@@ -27,9 +27,19 @@ export const VERIFICADOR_GOOGLE = Symbol('VERIFICADOR_GOOGLE');
 /** No se pudieron bajar las llaves públicas de Google (red o Google caído). */
 export class GoogleNoDisponible extends Error {}
 
+/**
+ * Cuánto se espera cada intento al bajar las llaves públicas de Google. La
+ * librería reintenta sola, así que si Google no responde se corta en unos 10 s.
+ */
+export const ESPERA_GOOGLE_MS = 3_000;
+
 /** Verificación real con google-auth-library. */
 export class VerificadorGoogleOficial implements VerificadorGoogle {
-  private readonly cliente = new OAuth2Client();
+  // Sin tope, si Google acepta la conexión pero no responde, la petición
+  // queda colgada: OAuth2Client no trae timeout propio.
+  private readonly cliente = new OAuth2Client({
+    transporterOptions: { timeout: ESPERA_GOOGLE_MS },
+  });
 
   constructor(private readonly idCliente: string) {}
 

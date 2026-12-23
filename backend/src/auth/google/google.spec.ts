@@ -6,6 +6,7 @@ import {
 import { validarEntorno } from '../../config/entorno';
 import { nombreDe } from './google.service';
 import {
+  ESPERA_GOOGLE_MS,
   GoogleNoDisponible,
   VerificadorGoogleOficial,
 } from './verificador-google';
@@ -97,6 +98,15 @@ describe('B32: verificador de Google (sin red)', () => {
       new VerificadorGoogleOficial(ID_CLIENTE).verificar('x'),
     ).rejects.toBeInstanceOf(GoogleNoDisponible);
     expect(verificar).not.toHaveBeenCalled();
+  });
+});
+
+describe('B32: verificador de Google, tope de espera', () => {
+  it('cada pedido a Google tiene tope: un servidor mudo no deja la petición colgada', () => {
+    const verificador = new VerificadorGoogleOficial(ID_CLIENTE);
+    const cliente = (verificador as unknown as { cliente: OAuth2Client })
+      .cliente;
+    expect(cliente.transporter.defaults.timeout).toBe(ESPERA_GOOGLE_MS);
   });
 });
 

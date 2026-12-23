@@ -9,7 +9,7 @@ Fecha: 2026-12-08 · Rama: `feat/B32-google` · Responsable: Joel
 
 | Tipo | Archivo | Casos | Resultado |
 |---|---|---|---|
-| Unitarias | `src/auth/google/google.spec.ts` | 10 | ✅ |
+| Unitarias | `src/auth/google/google.spec.ts` | 11 | ✅ |
 | E2E (PostgreSQL real) | `test/google.e2e-spec.ts` | 18 | ✅ |
 
 En las e2e, Google se reemplaza por un verificador falso (sin red): cada
@@ -25,6 +25,7 @@ Todo cuelga de `@pruebas-b32.leggal.test` y se borra al terminar.
 | Token rechazado por la librería (firma, vencido, otra app) | `null` → 401 |
 | Sin `sub` o sin correo | `null`; `email_verified` distinto de `true` cuenta como no verificado |
 | No se pueden bajar las llaves de Google | `GoogleNoDisponible` (→ 503), sin confundirlo con un token falso |
+| Google acepta la conexión pero no responde | Cada pedido de llaves tiene tope de 3 s (`ESPERA_GOOGLE_MS`); con los reintentos de la librería se corta en unos 10 s con `GoogleNoDisponible` (→ 503), en vez de quedar colgado |
 | Nombre de una cuenta nueva | El de Google; si falta o tiene menos de 3 letras, la parte del correo antes de la @; máximo 80 |
 | `GOOGLE_CLIENT_ID` | Opcional en desarrollo, con formato `….apps.googleusercontent.com`; obligatorio en producción |
 
