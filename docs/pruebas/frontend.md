@@ -152,11 +152,12 @@ Desde F10 la pantalla no navega: guarda la sesión y la navegación (probada en
 | Onboarding hecho en otro dispositivo | El usuario al día del refresh lleva a Inicio, no al paso 1/5 |
 | Sin red al abrir | Entra igual con la sesión guardada |
 
-### Acceso rápido de desarrollo: `src/features/auth/__tests__/acceso-rapido-dev-test.tsx` (5)
-Botones del Login que solo existen en desarrollo con la API simulada.
+### Acceso rápido de desarrollo y modo demo: `src/features/auth/__tests__/acceso-rapido-dev-test.tsx` (6)
+Botones del Login que solo existen con la API simulada, en desarrollo o en el APK de demostración (perfil `preview` de `eas.json`).
 | Prueba | Qué asegura |
 |---|---|
 | Visible | Aparece con `__DEV__` y la API simulada |
+| Solo demo fuera de desarrollo | Sin `__DEV__` aparece solo en modo demo; nunca con el backend real (producción) |
 | Demo · Empresa | Entra con `demo@leggal.ai` (onboarding hecho, en empresas) |
 | Personal · Inicio | Entra con `personal@leggal.ai` (modo Personal): onboarding hecho y solo su espacio personal |
 | Cuenta nueva · Onboarding | Entra con `nuevo@leggal.ai` (onboarding pendiente, "Andrea Ruiz") |
@@ -249,7 +250,7 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Plataforma y versión | `X-Dispositivo: android` y `X-Version-App: 1.0.0` por separado |
 | Sin versión | No envía `X-Version-App` |
 
-### Configuración de la API: `src/services/api/__tests__/config-test.ts` (6)
+### Configuración de la API: `src/services/api/__tests__/config-test.ts` (9)
 `leerConfigApi` (recordatorio de Joel para la F17 en la #37).
 | Prueba | Qué asegura |
 |---|---|
@@ -259,6 +260,9 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Publicada con simulada | `EXPO_PUBLIC_API_MOCK=true` no se acepta |
 | Publicada con http:// | Exige HTTPS: los tokens viajan en cada petición |
 | Publicada con HTTPS | Usa el backend real |
+| Modo demo | `EXPO_PUBLIC_MODO_DEMO=true` arranca sin backend, con la API simulada, aunque no sea desarrollo |
+| Modo demo con URL | Falla al arrancar: una versión de producción (que siempre tiene URL) no puede quedar en modo demo |
+| Modo demo exacto | Solo `"true"` lo activa; otro valor sigue las reglas normales |
 
 ### API simulada: `src/services/api/__tests__/mock-test.ts` (31)
 ### API simulada: `src/services/api/__tests__/mock-test.ts` (30)
