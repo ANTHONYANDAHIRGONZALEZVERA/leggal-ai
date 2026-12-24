@@ -15,6 +15,18 @@ type Entorno = Record<string, string | undefined>;
 export function leerConfigApi(entorno: Entorno, desarrollo: boolean) {
   const urlBase = (entorno.EXPO_PUBLIC_API_URL ?? '').trim();
   const pideMock = entorno.EXPO_PUBLIC_API_MOCK === 'true';
+  const modoDemo = entorno.EXPO_PUBLIC_MODO_DEMO === 'true';
+
+  // Modo demostración: un APK de prueba (perfil "preview" de eas.json) que
+  // funciona solo con la API simulada, para presentar sin backend. Nunca lleva
+  // URL: así una versión de producción, que siempre la tiene, no puede quedar
+  // en modo demo por error.
+  if (modoDemo) {
+    if (urlBase !== '') {
+      throw new Error('EXPO_PUBLIC_MODO_DEMO=true no se combina con EXPO_PUBLIC_API_URL: el modo demo no usa backend.');
+    }
+    return { urlBase: '', usarMock: true, modoDemo: true, verificarCorreo: true, limiteMs: 15_000 } as const;
+  }
 
   if (!desarrollo) {
     if (pideMock) {
@@ -33,6 +45,7 @@ export function leerConfigApi(entorno: Entorno, desarrollo: boolean) {
   return {
     urlBase,
     usarMock,
+    modoDemo: false,
     /**
      * "Revisa tu correo" (B27) antes del onboarding. Con la API simulada siempre;
      * con el backend real solo si EXPO_PUBLIC_VERIFICAR_CORREO=true.
@@ -50,6 +63,7 @@ export const configApi = leerConfigApi(
     EXPO_PUBLIC_API_URL: process.env.EXPO_PUBLIC_API_URL,
     EXPO_PUBLIC_API_MOCK: process.env.EXPO_PUBLIC_API_MOCK,
     EXPO_PUBLIC_VERIFICAR_CORREO: process.env.EXPO_PUBLIC_VERIFICAR_CORREO,
+    EXPO_PUBLIC_MODO_DEMO: process.env.EXPO_PUBLIC_MODO_DEMO,
   },
   __DEV__,
 );

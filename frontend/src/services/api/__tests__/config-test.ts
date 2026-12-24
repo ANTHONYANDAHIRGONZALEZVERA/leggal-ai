@@ -31,7 +31,23 @@ describe('leerConfigApi', () => {
 
     it('con URL HTTPS usa el backend real', () => {
       const config = leerConfigApi({ EXPO_PUBLIC_API_URL: 'https://api.leggal.ai' }, false);
-      expect(config).toMatchObject({ urlBase: 'https://api.leggal.ai', usarMock: false, verificarCorreo: false });
+      expect(config).toMatchObject({ urlBase: 'https://api.leggal.ai', usarMock: false, modoDemo: false, verificarCorreo: false });
+    });
+  });
+
+  describe('modo demostración (APK "preview" de eas.json)', () => {
+    it('fuera de desarrollo arranca con la API simulada y sin backend', () => {
+      expect(leerConfigApi({ EXPO_PUBLIC_MODO_DEMO: 'true' }, false)).toMatchObject({ urlBase: '', usarMock: true, modoDemo: true });
+    });
+
+    it('no se combina con una URL: una versión de producción nunca queda en modo demo', () => {
+      expect(() => leerConfigApi({ EXPO_PUBLIC_MODO_DEMO: 'true', EXPO_PUBLIC_API_URL: 'https://api.leggal.ai' }, false)).toThrow(
+        'EXPO_PUBLIC_MODO_DEMO=true no se combina',
+      );
+    });
+
+    it('solo se activa con "true" exacto', () => {
+      expect(() => leerConfigApi({ EXPO_PUBLIC_MODO_DEMO: '1' }, false)).toThrow('Falta EXPO_PUBLIC_API_URL');
     });
   });
 });

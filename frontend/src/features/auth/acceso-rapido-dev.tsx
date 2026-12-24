@@ -13,10 +13,15 @@ import { colors, radius, spacing } from '@/theme';
 import { iniciarSesion } from './api';
 
 /**
- * Solo mientras se desarrolla con la API simulada. En la app publicada
- * `__DEV__` es false y este bloque no existe.
+ * Se ve solo con la API simulada, y además en desarrollo o en el APK de
+ * demostración (EXPO_PUBLIC_MODO_DEMO, perfil "preview" de eas.json). En la app
+ * de producción `__DEV__` es false y no hay modo demo, así que no aparece.
  */
-export const mostrarAccesoRapido = __DEV__ && configApi.usarMock;
+export function debeMostrarAccesoRapido(desarrollo: boolean, config: { usarMock: boolean; modoDemo: boolean }) {
+  return config.usarMock && (desarrollo || config.modoDemo);
+}
+
+export const mostrarAccesoRapido = debeMostrarAccesoRapido(__DEV__, configApi);
 
 const cuentas = [
   { titulo: 'Demo · Empresa', cuenta: USUARIO_DEMO },
@@ -55,7 +60,7 @@ export function AccesoRapidoDev() {
         borderColor: colors.bordeFuerte,
       }}>
       <Texto variante="nota" style={{ textAlign: 'center' }}>
-        Solo desarrollo · entrar sin escribir
+        {configApi.modoDemo ? 'Modo demo · datos simulados, sin backend' : 'Solo desarrollo · entrar sin escribir'}
       </Texto>
       <View style={{ flexDirection: 'row', gap: spacing.xs }}>
         {cuentas.map(({ titulo, cuenta, ...opciones }) => (
