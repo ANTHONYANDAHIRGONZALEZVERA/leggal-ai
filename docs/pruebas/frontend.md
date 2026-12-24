@@ -48,7 +48,7 @@ workflow deja un comentario con el error.
 | `@expo/ui/community/datetime-picker` | En Android abre un diálogo nativo. `jest.setup.ts` lo cambia por un botón "Confirmar fecha/hora" que devuelve la fecha que la prueba deja en `globalThis.__fechaElegida`. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (696)
+## Pruebas actuales (717)
 
 > **Tiempos (16 dic):** `findBy`/`waitFor` esperan hasta 5 s y cada prueba hasta 20 s (`jest.setup.ts`). Con 1 s fallaban pruebas sueltas con la PC cargada (le pasó a Joel en la #73). También se arreglaron 4 pruebas que no esperaban: botones que salen al llegar los permisos (Documentos), el rol que vuelve tras un error (Miembros) y la cuenta regresiva "0:45", que corre con el reloj real. Las 66 suites pasaron 4 veces seguidas.
 
@@ -752,13 +752,14 @@ Contra la API simulada con sesión real (F38, B45).
 | Registrar nueva empresa | Avisa que llega pronto |
 | Sin red | Sin sus espacios cargados muestra "Sin conexión" (no "Cargando…" para siempre) y deja volver |
 
-### Más y Mis empresas: `src/features/mas/__tests__/mas-test.tsx` (10)
+### Más y Mis empresas: `src/features/mas/__tests__/mas-test.tsx` (11)
 | Prueba | Qué asegura |
 |---|---|
 | En una empresa | Perfil, "Rol · Empresa", empresa activa y sección Empresa con "Admin" si es Administrador |
 | Otro rol | Sin "Admin" |
 | Espacio personal | Sin sección Empresa |
 | Navegación | "Cambiar" abre Elige tu espacio y "Mis empresas" su pantalla |
+| Validación y consumo de IA | "Validación de la IA" abre la bandeja y "Consumo de IA" su panel |
 | Próximamente | Lo que aún no existe (Notificaciones) lo avisa |
 | Abren su pantalla | Editar perfil, Clientes, Ajustes, Seguridad, Privacidad, Ayuda y Términos |
 | Cerrar sesión | Pide confirmación: con Cancelar sigue dentro, con Cerrar sesión sale |
@@ -805,7 +806,7 @@ docs/api/administracion-borrador-frontend.md.
 ### Pantallas de administración: `src/features/administracion/__tests__/pantallas-test.tsx` (10)
 | Prueba | Qué asegura |
 |---|---|
-| Administrar empresa (F35) | Datos, código con Compartir y la cuadrícula con contadores y a dónde lleva |
+| Administrar empresa (F35) | Datos, código con Compartir y la cuadrícula con contadores y a dónde lleva (Validación IA abre la bandeja) |
 | No tienes permiso (F40) | Con un rol sin Administración: su rol, lo que sí puede y lo que no, y Volver |
 | Miembros (F36) | Buscar por nombre, filtrar por rol y abrir el detalle |
 | Detalle | Cambiar el rol; suspender pregunta antes; devolver el acceso no pregunta |
@@ -835,6 +836,18 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Reglas | Materias en orden, matrícula en mayúsculas y solo para Abogado/a |
 | Servidor | La API simulada aplica las mismas reglas (400 con el campo) |
 
+### Permiso "IA con mis documentos": `src/features/cuenta/__tests__/ia-con-documentos-test.tsx` (8)
+| Prueba | Qué asegura |
+|---|---|
+| Documento | Sin "Analizar con IA" ni "Preguntar"; explica por qué y lleva a Privacidad |
+| Documento ya analizado | Lo extraído antes se sigue viendo |
+| Hoja "Analizar un documento" | No deja subir, sí pegar el texto; ir a Privacidad cierra la hoja |
+| Chat sobre un documento | No envía nada, ni la pregunta con la que se abrió; al encenderlo, la envía |
+| Se apaga con el chat abierto | Desaparecen los atajos y "Enviar" queda desactivado |
+| Chat general | Sigue funcionando: no usa documentos |
+| No se pudo comprobar | Se trata como un no y deja reintentar |
+| Apagado en otro teléfono | El servidor simulado responde 403, no analiza y la pantalla lo explica |
+
 ### Ajustes, Privacidad, Términos y Ayuda: `src/features/cuenta/__tests__/cuenta-test.tsx` (18)
 | Prueba | Qué asegura |
 |---|---|
@@ -844,7 +857,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Sistema | Si el teléfono pide menos movimiento, también cuenta |
 | Tema oscuro | Avisa "llega pronto" y sigue en Claro |
 | Servidor (ajustes) | La API simulada rechaza una velocidad fuera de 0 a 4 (400) |
-| Consentimientos | Se guardan al tocarlos |
+| Consentimientos | Se guardan al tocarlos; solo están los dos que existen (sin "Métricas de uso": la app no recoge métricas) |
 | Descargar mis datos | Avisa que el enlace llega al correo |
 | Ver política | Abre Términos en la pestaña Privacidad |
 | Eliminar (único admin) | Pide escribir ELIMINAR; la única Administradora de una empresa no puede |
@@ -961,12 +974,41 @@ Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del 
 | Cuándo | Hoy, Esta semana (día corto) y Antes (fecha) |
 | Agrupar | Filtra por tipo y texto sin tildes, lo más nuevo primero, sin grupos vacíos |
 
-### Cambio de cuenta: `src/services/__tests__/cambio-de-cuenta-test.tsx` (3)
+### Validación y consumo de IA: `src/features/revision/__tests__/revision-test.tsx` (17)
+Bandeja contra la propuesta `docs/api/revision-ia-borrador-frontend.md` (Joel aún no tiene las rutas) y consumo contra `docs/api/ia.md` (#67), ambos en la API simulada.
+| Prueba | Qué asegura |
+|---|---|
+| Pendientes | Escritos y documentos analizados juntos, lo que más espera primero, con el contador; los documentos sin analizar no entran |
+| Aprobar | Envía `{ decision: 'aprobar' }`; baja el contador y pasa a Aprobadas con "Aprobado por …" |
+| Corregir | Abre el texto completo en una hoja; "Guardar corrección" solo se activa si cambió; queda en Corregidas. Control 16 dic: dejando guardar sin cambios, falla |
+| Rechazar | Pide el motivo (sin espacios de los extremos); Corregidas también muestra las rechazadas con su motivo. Control 16 dic: sin recortar el motivo, falla |
+| Documento | "Revisar datos" abre el documento (se aprueba allí, con su flujo de siempre) |
+| Documento aprobado | Sale de pendientes: "aprobada", o "corregida" si se cambió un dato |
+| Solo ver | Con Aprobar IA en "ver" ve la bandeja pero sin botones para decidir. Control 16 dic: dejando decidir a cualquiera, falla |
+| Sin Aprobar IA | "No tienes permiso" |
+| Otra empresa | No ve los escritos ni los documentos de ACCONS y no puede decidirlos (404). Control 16 dic: leyendo siempre ACCONS, falla |
+| Servidor | Motivo y texto obligatorios, 409 si ya se decidió o si es un documento, `tenantId` en el cuerpo → 400 |
+| Redactar → Enviar a revisión | Manda el borrador, sus notas y el caso; queda pendiente en la bandeja y el botón pasa a "Enviado a revisión". Control 16 dic: sin mandar el caso, falla |
+| Consumo: totales | Cada consulta suma; el panel muestra el mes, el total con miles y el porcentaje por operación. Control 16 dic: sin anotar la consulta, falla |
+| Consumo sin Administración | "No tienes permiso" |
+| Consumo de otra empresa | Lo usado en otra empresa no cuenta en ACCONS |
+| Consumo: reglas | Mes en hora de Ecuador (el 31 de diciembre a las 22:00 sigue siendo diciembre), nombre del mes y miles con punto. Control 16 dic: con el mes en UTC, falla |
+| Consumo en cero | Lo dice en vez de mostrar barras vacías |
+| Reglas de la bandeja | Contador, sellos y "N datos por completar" |
+
+### Cambio de cuenta: `src/services/__tests__/cambio-de-cuenta-test.tsx` (4)
 | Prueba | Qué asegura |
 |---|---|
 | Demo → Personal | Con la misma caché, después de cerrar sesión y entrar como Personal, Casos y Docs salen vacíos (no los de la demo) |
 | Cuándo se vacía | Al cerrar sesión y al entrar con otra cuenta; renovar el token de la misma persona no la vacía |
 | Búsquedas y chats | Se borran con cualquier salida (vencida, revocada o cuenta eliminada), no solo con "Cerrar sesión"; renovar no los borra. Lo pidió Joel en la #73. Control 16 dic: sin borrarlos en `vaciarAlCambiarDeCuenta`, fallan 3 pruebas |
+| Sesión vencida mientras se leen | Si la sesión termina antes de que el teléfono acabe de leer los chats y las búsquedas, se borran al terminar la lectura (si no, la lectura los traía de vuelta). Lo notó Joel al aprobar la #73. Control 16 dic: borrando sin esperar la lectura, falla |
+
+### Hoja inferior: `src/components/__tests__/hoja-inferior-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Con botones del teléfono | La última opción queda por encima de esos botones y con aire. El Modal mide los botones con su propio medidor: en Android es otra ventana y el de la pantalla de atrás llegaba en 0 (Anthony vio tapada "Pegar o escribir el texto"). Control 16 dic: con el margen anterior, fallan las 2 |
+| Con gestos (sin botones) | Tampoco queda pegada al borde |
 
 ### Skia sin parpadeo: `src/components/__tests__/skia-sin-parpadeo-test.tsx` (2)
 Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Canvas.
@@ -1191,6 +1233,12 @@ Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Ca
   (fallaron 2), no borrar el historial al cerrar sesión (1), guardarlo sin
   separar por empresa (7) y que el servidor simulado acepte `tenantId` u otros
   campos de más (1). Luego se restauró.
+
+- 20 dic 2026 ("IA con mis documentos"): que el chat no se bloquee (fallaron
+  2) o avise pero igual envíe (2), dejar "Analizar" (2) o "Preguntar" (1) en el
+  documento, dejar subir en la hoja (1), no cerrarla al ir a Privacidad (1),
+  tratar un fallo al comprobar como un sí (1), que el servidor simulado no lo
+  revise (1) y no volver a pedir el permiso tras su 403 (1). Luego se restauró.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

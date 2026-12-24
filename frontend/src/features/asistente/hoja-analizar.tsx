@@ -8,6 +8,8 @@ import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { avisarFallo } from '@/features/administracion/use-acciones';
 import { usePuedeEditar } from '@/features/administracion/use-puede';
+import { AvisoIaDocumentos } from '@/features/cuenta/aviso-ia-documentos';
+import { useIaConDocumentos } from '@/features/cuenta/use-ia-con-documentos';
 import { analizarDocumento } from '@/features/documentos/api';
 import { useSubirDocumento } from '@/features/documentos/use-subir-documento';
 import { colors, fontFamily } from '@/theme';
@@ -21,9 +23,12 @@ import { Generando } from './piezas';
 //   con lo extraído para corregirlo, aprobarlo y vincularlo a un caso. El
 //   servidor saca el texto del archivo: en el teléfono funciona mal con fotos
 //   y escaneos.
-// - Pegar o escribir el texto: la pantalla Analizar (/ia/analizar-documento).
+//   Exige "IA con mis documentos" (Privacidad).
+// - Pegar o escribir el texto: la persona entrega ese texto a mano, así que no
+//   depende de ese permiso. Abre la pantalla Analizar (/ia/analizar-documento).
 export function HojaAnalizar({ visible, onCerrar }: { visible: boolean; onCerrar: () => void }) {
   const puedeSubir = usePuedeEditar('documentos');
+  const permisoIa = useIaConDocumentos();
   // Si el análisis falla igual se abre el documento: ahí está "Analizar con IA".
   const analizar = useMutation({
     mutationFn: (id: string) => analizarDocumento(id),
@@ -56,9 +61,10 @@ export function HojaAnalizar({ visible, onCerrar }: { visible: boolean; onCerrar
                 ? 'PDF, Word o foto, hasta 20 MB. Queda guardado en Docs para revisarlo y vincularlo a un caso.'
                 : 'Tu rol no puede subir documentos. Pide permiso a un administrador o pega el texto.'
             }
-            deshabilitada={!puedeSubir}
+            deshabilitada={!puedeSubir || !permisoIa.permitido}
             onPress={() => void subir.elegir()}
           />
+          {puedeSubir && <AvisoIaDocumentos permiso={permisoIa} alSalir={onCerrar} />}
           <Opcion
             icono="lapiz"
             titulo="Pegar o escribir el texto"

@@ -120,7 +120,9 @@ describe('Elige tu espacio', () => {
     await user.press(await opcion(/^Espacio personal/));
     await user.press(screen.getByRole('button', { name: 'Entrar a Espacio personal' }));
 
-    await waitFor(() => expect(tidActual()).toBe('esp-demo'));
+    // Vuelve después de guardar el token: sin esperarlo, ese aviso caía en la prueba siguiente.
+    await waitFor(() => expect(router.back).toHaveBeenCalledTimes(1));
+    expect(tidActual()).toBe('esp-demo');
   });
 
   test('si elige la que ya está en uso, vuelve sin pedir nada al servidor', async () => {

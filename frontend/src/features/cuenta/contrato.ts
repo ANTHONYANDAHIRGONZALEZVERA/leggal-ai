@@ -32,10 +32,16 @@ export type CambioAjustes = {
 };
 
 /** GET y PATCH /users/me/consentimientos (LOPDP: la persona decide y puede retirarlos). */
-export type ConsentimientosApi = { iaConDocumentos: boolean; metricasUso: boolean; novedadesCorreo: boolean };
+export type ConsentimientosApi = { iaConDocumentos: boolean; novedadesCorreo: boolean };
 
 /** POST /users/me/exportar-datos → 202: el enlace llega al correo de la cuenta. */
 export type RespuestaExportar = { correo: string };
 
 /** Lo que hay que escribir para eliminar la cuenta. */
 export const PALABRA_ELIMINAR = 'ELIMINAR';
+
+/** Claves de caché (TanStack Query) de lo que es de la persona. */
+export const CLAVES_CUENTA = {
+  ajustes: ['cuenta', 'ajustes'],
+  consentimientos: ['cuenta', 'consentimientos'],
+} as const;

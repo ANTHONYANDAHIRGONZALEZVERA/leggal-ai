@@ -8,6 +8,7 @@ import {
   type PedidoRedaccion,
   type PedidoTranscripcion,
   type RespuestaAnalisis,
+  type RespuestaConsumo,
   type RespuestaConsulta,
   type RespuestaRedaccion,
   type RespuestaTranscripcion,
@@ -22,3 +23,7 @@ export const analizarConIa = (pedido: PedidoAnalisis) => ia<RespuestaAnalisis>(R
 export const redactarConIa = (pedido: PedidoRedaccion) => ia<RespuestaRedaccion>(RUTAS_IA.redactar, pedido);
 export const transcribirConIa = (pedido: PedidoTranscripcion) =>
   ia<RespuestaTranscripcion>(RUTAS_IA.transcribir, pedido);
+
+// Solo lectura y no gasta cuota: es una consulta normal (con caché).
+export const CLAVE_CONSUMO = ['ia', 'consumo'] as const;
+export const consultarConsumo = () => api.peticion<RespuestaConsumo>(RUTAS_IA.consumo);

@@ -9,10 +9,7 @@ import {
   type RespuestaExportar,
 } from './contrato';
 
-export const CLAVES_CUENTA = {
-  ajustes: ['cuenta', 'ajustes'],
-  consentimientos: ['cuenta', 'consentimientos'],
-} as const;
+export { CLAVES_CUENTA } from './contrato';
 
 export const consultarAjustes = () => api.peticion<AjustesApi>(RUTAS_CUENTA.ajustes);
 export const guardarAjustes = (cambio: CambioAjustes) =>

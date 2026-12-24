@@ -1,7 +1,9 @@
 import type { ActividadResumen, PasoPreparacion, Recordatorio } from '@/features/agenda/contrato';
 import type { Caso, PersonaRef } from '@/features/casos/contrato';
 import type { Cliente } from '@/features/clientes/contrato';
+import type { OperacionIa } from '@/features/asistente/contrato';
 import type { Documento } from '@/features/documentos/contrato';
+import type { RevisionIa } from '@/features/revision/contrato';
 
 // Datos de trabajo de cada empresa en la API simulada: casos, clientes,
 // documentos y actividades (el historial del asistente vive en el teléfono). Juntos
@@ -13,7 +15,15 @@ export type CasoGuardado = Omit<Caso, 'cliente' | 'responsable' | 'proximoPlazo'
   responsable: PersonaRef;
 };
 export type ClienteGuardado = Omit<Cliente, 'totalCasos' | 'casos'>;
-export type DocumentoGuardado = Omit<Documento, 'caso'> & { casoId: string | null };
+export type DocumentoGuardado = Omit<Documento, 'caso'> & {
+  casoId: string | null;
+  /** Al aprobarlo, ¿se cambió algún dato? Lo usa la bandeja (aprobada o corregida). */
+  corregido?: boolean;
+};
+/** Escrito enviado a revisión (los documentos salen de `documentos`). */
+export type EscritoEnRevision = Omit<RevisionIa, 'caso' | 'tipo' | 'documentoId'> & { casoId: string | null };
+/** Una fila de consumos_ia: solo números, nunca el texto. */
+export type ConsumoGuardado = { operacion: OperacionIa; tokensEntrada: number; tokensSalida: number; creadoEn: string };
 export type ActividadGuardada = Omit<ActividadResumen, 'caso'> & {
   casoId: string | null;
   notas: string | null;
@@ -27,6 +37,8 @@ type Almacen = {
   clientes: ClienteGuardado[];
   documentos: DocumentoGuardado[];
   actividades: ActividadGuardada[];
+  escritos: EscritoEnRevision[];
+  consumos: ConsumoGuardado[];
 };
 
 export const ACCONS = 'emp-accons';
@@ -39,7 +51,7 @@ let contador = 0;
 export function datosDe(empresaId: string): Almacen {
   let datos = empresas.get(empresaId);
   if (!datos) {
-    datos = { casos: [], clientes: [], documentos: [], actividades: [] };
+    datos = { casos: [], clientes: [], documentos: [], actividades: [], escritos: [], consumos: [] };
     empresas.set(empresaId, datos);
   }
   return datos;
@@ -412,7 +424,51 @@ function datosAccons(): Almacen {
     }),
   ];
 
-  return { casos, clientes, documentos, actividades };
+  // Bandeja de revisión: un escrito por revisar y uno ya rechazado.
+  const escritos: EscritoEnRevision[] = [
+    {
+      id: 'rev-1',
+      titulo: 'Contestación a la demanda',
+      texto:
+        'SEÑOR JUEZ DE LA UNIDAD JUDICIAL DE TRABAJO DE [CIUDAD]\n\nDistribuidora El Sol S.A., dentro del proceso N.º [N.º DE PROCESO], contesto la demanda y propongo excepciones previas en los siguientes términos:\n\nPrimero. Niego los fundamentos de hecho y de derecho de la demanda.\nSegundo. Propongo la excepción de [EXCEPCIÓN].\n\nFirma: [NOMBRE DEL ABOGADO], matrícula [N.º DE MATRÍCULA]',
+      notas: ['Completar [N.º DE PROCESO]', 'Completar [EXCEPCIÓN]', 'Revisar los fundamentos citados'],
+      casoId: 'cas-0142',
+      estado: 'pendiente',
+      enviadoPor: carlos,
+      enviadoEn: hace(0.05),
+      revisadoPor: null,
+      revisadoEn: null,
+      motivo: null,
+    },
+    {
+      id: 'rev-2',
+      titulo: 'Escrito de impulso procesal',
+      texto: 'SEÑOR JUEZ DE LA UNIDAD JUDICIAL CIVIL DE [CIUDAD]\n\nPido que se despache la causa y se fije fecha para la audiencia.',
+      notas: [],
+      casoId: 'cas-0138',
+      estado: 'rechazada',
+      enviadoPor: carlos,
+      enviadoEn: hace(4),
+      revisadoPor: maria,
+      revisadoEn: hace(3),
+      motivo: 'La causa ya tiene audiencia fijada; no hace falta.',
+    },
+  ];
+  // Consumo de IA de este mes (pocos días atrás, para que caiga en el mes).
+  const consumo = (operacion: OperacionIa, tokensEntrada: number, tokensSalida: number, minutos: number): ConsumoGuardado => ({
+    operacion,
+    tokensEntrada,
+    tokensSalida,
+    creadoEn: new Date(Date.now() - minutos * 60_000).toISOString(),
+  });
+  const consumos = [
+    consumo('consultar', 220, 140, 30),
+    consumo('consultar', 180, 95, 90),
+    consumo('analizar_documento', 2_400, 610, 120),
+    consumo('redactar', 520, 1_380, 200),
+  ];
+
+  return { casos, clientes, documentos, actividades, escritos, consumos };
 }
 
 export function reiniciarDatos() {
