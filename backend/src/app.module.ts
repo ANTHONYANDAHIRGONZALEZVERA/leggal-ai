@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { AlmacenamientoModule } from './almacenamiento/almacenamiento.module';
 import { AppService } from './app.service';
 import { AuditoriaModule } from './auditoria/auditoria.module';
+import { IaModule } from './ia/ia.module';
 import { AuthModule } from './auth/auth.module';
 import { FiltroErrores } from './comun/errores/filtro-errores';
 import { LimiteGlobalModule } from './comun/limite/limite-global.module';
@@ -32,6 +33,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
     EmpresasModule,
     UsuariosModule,
     AuditoriaModule,
+    IaModule,
     SaludModule,
   ],
   controllers: [AppController],

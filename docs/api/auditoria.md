@@ -38,6 +38,7 @@ Nunca se guardan contraseñas, tokens, códigos de invitación ni su huella.
 | `membresia.reactivar` | sí | Se reactiva a un miembro (B41) | `usuarioId`, `rolId` |
 | `membresia.quitar` | sí | Se quita a un miembro (B41) | `usuarioId`, `rolId`, `estado` |
 | `rol.cambiar_permisos` | sí | Cambia la matriz de un rol (B44) | `cambios`: `{ modulo: { antes, despues } }` |
+| `ia.consultar`, `ia.analizar_documento`, `ia.redactar` | sí | Respuesta correcta del asistente de IA ([ia.md](ia.md)). Entidad `consumo_ia` con el id de la fila de `consumos_ia`. **Nunca** guarda el texto de la consulta, del documento ni de la respuesta | `proveedor`, `modelo`, `tokensEntrada`, `tokensSalida`, `duracionMs`, `caracteresEntrada` |
 
 Una acción que no cambia nada (por ejemplo suspender a alguien ya
 suspendido) no deja fila.

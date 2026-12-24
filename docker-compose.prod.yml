@@ -136,9 +136,15 @@ services:
       NOTIFICACIONES_TRANSPORTE: expo
       EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?falta GOOGLE_CLIENT_ID}
+      # Asistente de IA: sin clave real no arranca (nunca el simulado aquí).
+      IA_API_KEY: ${IA_API_KEY:?falta IA_API_KEY}
+      IA_MOCK: "false"
+      IA_BASE_URL: ${IA_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai/}
+      IA_MODELO: ${IA_MODELO:-gemini-3.5-flash}
     volumes:
       - archivos:/app/uploads
-    # interna: base y Redis. web: Caddy, y salida a Brevo (SMTP) y Expo.
+    # interna: base y Redis. web: Caddy, y salida a Brevo (SMTP), Expo y el
+    # proveedor de IA (Gemini).
     networks: [interna, web]
     depends_on:
       db:

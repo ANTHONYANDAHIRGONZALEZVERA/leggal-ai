@@ -21,6 +21,8 @@ const BASE = {
   VERSION_PRIVACIDAD: '1.0',
   // En producción es obligatorio (B32).
   GOOGLE_CLIENT_ID: 'prueba.apps.googleusercontent.com',
+  // En producción también es obligatoria (src/ia).
+  IA_API_KEY: 'clave-de-prueba',
 };
 
 const token = (n: number) => `ExponentPushToken[tok${n}]`;
