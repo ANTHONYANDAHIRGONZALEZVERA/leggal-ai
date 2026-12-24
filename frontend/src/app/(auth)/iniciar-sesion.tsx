@@ -20,6 +20,7 @@ import { TituloDestacado } from '@/components/titulo-destacado';
 import { AccesoRapidoDev } from '@/features/auth/acceso-rapido-dev';
 import { iniciarSesion } from '@/features/auth/api';
 import { esquemaInicioSesion, type DatosInicioSesion } from '@/features/auth/esquemas';
+import { useEntrarConGoogle } from '@/features/auth/use-entrar-con-google';
 import { useEnvioSesion } from '@/features/auth/use-envio-sesion';
 import { gradients, MARGEN_PANTALLA, spacing, type } from '@/theme';
 
@@ -44,6 +45,7 @@ export default function IniciarSesion() {
     campos: ['correo', 'contrasena'],
   });
   const entrar = handleSubmit(enviar);
+  const google = useEntrarConGoogle();
 
   return (
     <PantallaConEsfera>
@@ -68,8 +70,14 @@ export default function IniciarSesion() {
           </Aparecer>
 
           <Aparecer retraso={100} style={{ paddingTop: 22, gap: spacing.md }}>
-            {/* Google se conecta en F27–F29; por ahora solo se muestra. */}
-            <Boton titulo="Google" variante="google" />
+            {/* F29: si el correo no tiene cuenta, pide los Términos y la crea. */}
+            <Boton
+              titulo="Google"
+              variante="google"
+              cargando={google.cargando}
+              deshabilitado={isSubmitting}
+              onPress={() => void google.entrar()}
+            />
             <SeparadorTexto texto="o con tu correo" />
           </Aparecer>
 
@@ -127,11 +135,12 @@ export default function IniciarSesion() {
           <View style={{ flex: 1, minHeight: spacing.xxl }} />
 
           <View style={{ alignItems: 'center', gap: 14, paddingBottom: spacing.xl }}>
-            <AvisoError mensaje={errorGeneral} />
+            <AvisoError mensaje={google.error ?? errorGeneral} />
             <Boton
               titulo="Iniciar sesión"
               icono="flecha"
               cargando={isSubmitting}
+              deshabilitado={google.cargando}
               onPress={() => entrar()}
               style={{ alignSelf: 'stretch' }}
             />
