@@ -1,5 +1,9 @@
 # Notificaciones push: propuesta del frontend
 
+> **Ya implementada.** El contrato está en [`usuarios.md`](usuarios.md#tokens-push),
+> que manda sobre esta propuesta. Se conserva porque el código de la app la
+> cita; se borra cuando la app pase a usar el contrato.
+
 > **Propuesta, no contrato.** Las notificaciones push están en "Después" en el
 > plan de las semanas 1 y 2. Se deja escrita para programarla junto con B40
 > (aprobar o rechazar solicitudes). Cuando el backend la implemente, su

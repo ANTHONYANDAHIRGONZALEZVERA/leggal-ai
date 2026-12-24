@@ -103,6 +103,21 @@ Notas de security-guidance:
 Los dos tienen healthcheck (`pg_isready` y `redis-cli ping`). Con
 `docker compose ps` se ve si están `healthy` antes de migrar o arrancar la API.
 
+### Imágenes de producción (B15, `docker-compose.prod.yml`)
+Además de las dos de arriba (las mismas versiones):
+
+| Imagen y versión | Para qué |
+|---|---|
+| node:26.13.0-bookworm-slim | Base de `backend/Dockerfile` (compilar y correr la API) |
+| caddy:2.11.9-alpine | Proxy con HTTPS automático delante de la API |
+| rclone/rclone:1.76.0 | Subir los respaldos a Cloudflare R2 (`infra/scripts/respaldo-bd.sh`) |
+
+Guía: [docs/despliegue/produccion-vps.md](../despliegue/produccion-vps.md).
+
+Desde B43 la API usa Redis (`REDIS_URL` en `.env`) para la caché corta de
+permisos. Es opcional: sin él la API funciona igual, consultando la base. Las
+pruebas e2e sí lo necesitan.
+
 ## Cómo dejarlo andando (compañero nuevo)
 1. Instalar las herramientas de la tabla con esas versiones.
 2. `git clone` del repositorio.
@@ -118,6 +133,7 @@ Los dos tienen healthcheck (`pg_isready` y `redis-cli ping`). Con
 8. En backend/: `docker compose up -d` y esperar a que `docker compose ps`
    muestre los dos servicios como `healthy`.
 9. En backend/: `npx prisma migrate dev` (aplica las migraciones), luego
-   `npx prisma generate` y `npm run start:dev`.
+   `npx prisma generate`, `npm run db:seed` (módulos y roles base; se puede
+   repetir sin problema) y `npm run start:dev`.
    Prisma necesita el `.env` del paso 7: sin `DATABASE_URL` falla con
    `Cannot resolve environment variable: DATABASE_URL`.

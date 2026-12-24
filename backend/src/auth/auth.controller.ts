@@ -24,12 +24,15 @@ import { ValidacionZodPipe } from '../comun/validacion/validacion-zod.pipe';
 import { ESQUEMA_JWT } from '../swagger';
 import { AuthService } from './auth.service';
 import {
+  type DatosCambiarEmpresa,
   type DatosLogin,
   type DatosRefresco,
   type DatosRegistro,
+  esquemaCambiarEmpresa,
   esquemaLogin,
   esquemaRefresco,
   esquemaRegistro,
+  esquemaRespuestaCerrarOtras,
   esquemaRespuestaSesion,
   esquemaRespuestaYo,
   type RespuestaSesion,
@@ -43,12 +46,14 @@ const error = (status: number, description: string) =>
   ApiResponse({ status, description, schema: ESQUEMA_ERROR });
 
 // Rutas de autenticación (contrato: docs/api/auth.md). register, login y
-// refresh son públicas; me y logout exigen el token de acceso (JwtAuthGuard).
+// refresh son públicas; me, logout y logout-others exigen el token de acceso
+// (JwtAuthGuard).
 @ApiTags('Autenticación')
 @ApiHeader({
   name: 'X-Dispositivo',
   required: false,
-  description: 'android, ios o web. Si falta, se guarda "desconocido".',
+  description:
+    'Respaldo opcional (android, ios o web). El dispositivo se detecta con User-Agent y Client Hints; esta cabecera solo se usa si no dicen la plataforma.',
 })
 @ApiHeader({
   name: 'X-Version-App',
@@ -122,6 +127,36 @@ export class AuthController {
     return this.auth.obtenerYo(sesion);
   }
 
+  @Post('switch-tenant')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth(ESQUEMA_JWT)
+  @ApiOperation({
+    summary: 'Cambiar de empresa en la misma sesión (tokens nuevos con su tid)',
+    description:
+      'Exige membresía activa. El refresh anterior deja de servir: no enviar a la vez que un refresh.',
+  })
+  @ApiBody({ schema: esquemaOpenApi(esquemaCambiarEmpresa) })
+  @ApiResponse({
+    status: 200,
+    description: 'Sesión en la empresa',
+    schema: SESION,
+  })
+  @error(400, 'VALIDACION')
+  @error(
+    401,
+    'NO_AUTENTICADO, TOKEN_INVALIDO, TOKEN_EXPIRADO o SESION_REVOCADA',
+  )
+  @error(403, 'USUARIO_INACTIVO o SIN_ACCESO_EMPRESA')
+  cambiarEmpresa(
+    @Body(new ValidacionZodPipe(esquemaCambiarEmpresa))
+    { empresaId }: DatosCambiarEmpresa,
+    @UsuarioActual() sesion: SesionActual,
+    @Contexto() contexto: ContextoPeticion,
+  ): Promise<RespuestaSesion> {
+    return this.auth.cambiarEmpresa(sesion, empresaId, contexto);
+  }
+
   @Post('logout')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(JwtAuthGuard)
@@ -134,5 +169,31 @@ export class AuthController {
   @error(401, 'NO_AUTENTICADO, TOKEN_INVALIDO o TOKEN_EXPIRADO')
   async cerrarSesion(@UsuarioActual() sesion: SesionActual): Promise<void> {
     await this.auth.cerrarSesion(sesion);
+  }
+
+  @Post('logout-others')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth(ESQUEMA_JWT)
+  @ApiOperation({
+    summary: 'Cerrar sesión en los otros dispositivos (B30)',
+    description:
+      'Revoca todas las sesiones de la persona menos esta, y sus teléfonos dejan de recibir avisos push. Se puede repetir.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Cuántas sesiones abiertas se cerraron',
+    schema: esquemaOpenApi(esquemaRespuestaCerrarOtras, 'salida'),
+  })
+  @error(
+    401,
+    'NO_AUTENTICADO, TOKEN_INVALIDO, TOKEN_EXPIRADO o SESION_REVOCADA',
+  )
+  @error(403, 'USUARIO_INACTIVO')
+  cerrarOtrasSesiones(
+    @UsuarioActual() sesion: SesionActual,
+    @Contexto() contexto: ContextoPeticion,
+  ): Promise<{ sesionesCerradas: number }> {
+    return this.auth.cerrarOtrasSesiones(sesion, contexto);
   }
 }

@@ -5,6 +5,8 @@ import type { Href } from 'expo-router';
 // cerrada desde otro lado), vuelve directo a "Bienvenido de nuevo".
 
 let appAbierta = false;
+// El Tour (F32) se ve una vez: al terminar el onboarding, antes del Inicio.
+let tourPendiente = false;
 
 /** Primera pantalla de quien no tiene sesión: el Splash solo al abrir la app. */
 export const entradaInvitado = (): Href => (appAbierta ? '/iniciar-sesion' : '/splash');
@@ -14,7 +16,21 @@ export function marcarAppAbierta() {
   appAbierta = true;
 }
 
+/** Primera pantalla de quien ya está dentro: el Tour si acaba de terminar el onboarding. */
+export const entradaApp = (): Href => (tourPendiente ? '/tour' : '/inicio');
+
+/** Lo llama el envío del onboarding: lo siguiente es el Tour. */
+export function marcarTourPendiente() {
+  tourPendiente = true;
+}
+
+/** "Omitir" o "Empezar": el Tour no se vuelve a mostrar. */
+export function terminarTour() {
+  tourPendiente = false;
+}
+
 /** Solo pruebas: como si la app se abriera de nuevo. */
 export function reiniciarEntrada() {
   appAbierta = false;
+  tourPendiente = false;
 }

@@ -43,7 +43,7 @@ borran al terminar (en cascada se borran sus sesiones y aceptaciones).
 | Caso | Esperado | Resultado |
 |---|---|---|
 | Registro con el correo en mayúsculas y con espacios | `201`; respuesta con `tokenAcceso`, `tokenRefresco`, `venceEn: 900` y el objeto usuario; correo guardado en minúsculas; JWT con `tid: null` y 15 min | ✅ |
-| Lo que queda en la base | Contraseña con argon2id; 2 aceptaciones (términos y privacidad) con la **versión del servidor** y la IP; 1 sesión con el dispositivo y **solo el hash** del refresh; `sid` = `familia_id` | ✅ |
+| Lo que queda en la base | Contraseña con argon2id; 2 aceptaciones (términos y privacidad) con la **versión del servidor** y la IP; 1 sesión con el dispositivo (objeto en jsonb) y **solo el hash** del refresh; `sid` = `familia_id` | ✅ |
 | Correo repetido (también en mayúsculas) | `409 CORREO_EN_USO` | ✅ |
 | Sin aceptar los términos | `400 VALIDACION` en `aceptaTerminos` y **no** se crea la cuenta | ✅ |
 | `tenantId` en el cuerpo | `400 VALIDACION`: "Este campo no está permitido" | ✅ |
@@ -83,8 +83,9 @@ Se rompió el código a propósito para comprobar que las e2e fallan:
 
 Estas rutas todavía no manejan datos de empresas: el token sale con `tid: null`
 (semana 1). Lo que sí se prueba es que el cuerpo **no** puede traer un
-`tenantId` y que una sesión solo devuelve los datos de su propia persona. La
-prueba de aislamiento entre empresas llega con B35–B37.
+`tenantId` y que una sesión solo devuelve los datos de su propia persona. El
+aislamiento entre empresas lo prueban las suites de empresas y, en la base,
+[RLS (B36 y B37)](rls-aislamiento.md).
 
 ## Probado a mano
 

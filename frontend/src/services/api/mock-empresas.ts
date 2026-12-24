@@ -3,9 +3,10 @@ import { TAMANOS_EQUIPO } from '@/features/empresas/contrato';
 
 import type { RespuestaTransporte } from './cliente';
 import type { EmpresaApi, RespuestaSesionApi } from './contrato';
+import { membresiaGuardada, type SolicitudReal } from './mock-administracion';
 
-// Empresas, códigos y solicitudes de la API simulada (B35 y B39), según la
-// propuesta de docs/api/empresas-borrador-frontend.md. La usa mock.ts.
+// Empresas, códigos y solicitudes de la API simulada (B35 y B39), según el
+// contrato del backend (docs/api/empresas.md). La usa mock.ts.
 
 type Cuerpo = Record<string, unknown>;
 type Persona = { id: string };
@@ -78,7 +79,9 @@ const INVITACIONES: Record<string, Invitacion> = {
   },
 };
 
-let solicitudes: (SolicitudAcceso & { usuarioId: string })[] = [];
+/** Por dentro guarda el código (para "Solicitudes" del administrador); hacia afuera no sale. */
+let solicitudes: (SolicitudAcceso & { usuarioId: string; codigo: string })[] = [];
+const publica = ({ usuarioId: _usuarioId, codigo: _codigo, ...s }: (typeof solicitudes)[number]): SolicitudAcceso => s;
 let intentos = new Map<string, number[]>();
 let rucs = new Set<string>();
 /** Espacio personal de cada persona (uno solo: crearlo otra vez devuelve el mismo). */
@@ -134,7 +137,26 @@ export function empresasDe(usuarioId: string): EmpresaApi[] {
       estadoMembresia: s.estado === 'aprobada' ? 'activa' : 'en_espera',
     });
   }
-  return lista;
+  // Lo que cambió el administrador en "Miembros" (mock-administracion): otro
+  // rol, acceso suspendido o fuera de la empresa. Las suspendidas no salen
+  // (solo activas o en espera).
+  return lista.flatMap((e) => {
+    const guardada = e.estadoMembresia === 'activa' ? membresiaGuardada(usuarioId, e.id) : undefined;
+    if (guardada === undefined) return [e];
+    if (guardada === 'quitada' || guardada.estado === 'suspendida') return [];
+    return [{ ...e, rol: guardada.rol }];
+  });
+}
+
+/** Solicitudes con código que esperan al administrador de esa empresa (B40). */
+export function pendientesDeEmpresa(empresaId: string): SolicitudReal[] {
+  return solicitudes.filter((s) => s.empresa.id === empresaId && s.estado === 'en_espera');
+}
+
+/** Razón social y RUC de una empresa hecha en "Crear empresa". */
+export function datosEmpresaCreada(empresaId: string) {
+  const creada = creadas.find((c) => c.empresa.id === empresaId);
+  return creada && { razonSocial: creada.empresa.nombre, ruc: creada.ruc };
 }
 
 export function reiniciarEmpresas() {
@@ -180,14 +202,30 @@ export function crearRutasEmpresas({ responder, fallar, sesionEnEmpresa }: Herra
     return recientes.length > INTENTOS_POR_HORA;
   }
 
-  /** Revisa el código y devuelve su invitación, o la respuesta de error. */
+  /**
+   * Revisa el código y devuelve su invitación, o el error en el orden del
+   * contrato: formato, límite, no existe, vencido, ya es miembro, ya pidió y
+   * suspendida.
+   */
   function leerCodigo(cuerpo: Cuerpo, persona: Persona): Invitacion | RespuestaTransporte {
+    if (normalizar(cuerpo.codigo).length !== 6) {
+      return fallar(400, 'VALIDACION', 'Revisa los datos.', { codigo: 'El código tiene 6 letras o números' });
+    }
     if (superaLimite(persona)) {
       return fallar(429, 'DEMASIADOS_INTENTOS', 'Hiciste demasiados intentos. Espera una hora.');
     }
     const invitacion = INVITACIONES[normalizar(cuerpo.codigo)];
     if (!invitacion) return fallar(404, 'CODIGO_INVALIDO', 'El código no existe.');
     if (invitacion.vencida) return fallar(410, 'CODIGO_VENCIDO', 'El código venció o ya no tiene usos.');
+    const { id } = invitacion.empresa;
+    if (empresasDe(persona.id).some((e) => e.id === id && e.estadoMembresia === 'activa')) {
+      return fallar(409, 'YA_ES_MIEMBRO', 'Ya eres miembro de esa empresa.');
+    }
+    if (pendienteEn(persona, id)) return fallar(409, 'SOLICITUD_EXISTENTE', 'Ya hay una solicitud pendiente para esa empresa.');
+    const guardada = membresiaGuardada(persona.id, id);
+    if (guardada !== undefined && guardada !== 'quitada' && guardada.estado === 'suspendida') {
+      return fallar(403, 'SIN_ACCESO_EMPRESA', 'No tienes acceso a esta empresa.');
+    }
     return invitacion;
   }
   const esError = (r: Invitacion | RespuestaTransporte): r is RespuestaTransporte => 'status' in r;
@@ -210,9 +248,6 @@ export function crearRutasEmpresas({ responder, fallar, sesionEnEmpresa }: Herra
     'POST /invitations/redeem': (cuerpo: Cuerpo, persona: Persona) => {
       const invitacion = leerCodigo(cuerpo, persona);
       if (esError(invitacion)) return invitacion;
-      if (pendienteEn(persona, invitacion.empresa.id)) {
-        return fallar(409, 'SOLICITUD_EXISTENTE', 'Ya hay una solicitud pendiente para esa empresa.');
-      }
       contador += 1;
       const solicitud = {
         id: `sol-${contador}`,
@@ -224,8 +259,9 @@ export function crearRutasEmpresas({ responder, fallar, sesionEnEmpresa }: Herra
         creadaEn: new Date().toISOString(),
       } as const;
       solicitudes.push(solicitud);
-      const { usuarioId: _usuarioId, ...publica } = solicitud;
-      return responder(201, { solicitud: publica });
+      // Sin aprobación ya es miembro: entra con una sesión dentro de la empresa.
+      const sesion = invitacion.requiereAprobacion ? null : sesionEnEmpresa(persona, invitacion.empresa.id);
+      return responder(201, { solicitud: publica(solicitud), sesion });
     },
 
     'GET /join-requests/me': (_cuerpo: Cuerpo, persona: Persona) => {
@@ -237,7 +273,7 @@ export function crearRutasEmpresas({ responder, fallar, sesionEnEmpresa }: Herra
           s.estado = 'aprobada';
         }
       }
-      return responder(200, { solicitudes: propias.map(({ usuarioId: _usuarioId, ...s }) => s) });
+      return responder(200, { solicitudes: propias.map(publica).reverse() });
     },
 
     // Idempotente: cancelar una que ya no está pendiente no falla.

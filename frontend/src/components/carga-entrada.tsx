@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { colors, gradients, motion, radius } from '@/theme';
 
 import { Icono } from './icono';
 import { Texto } from './texto';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 /** Lo que tarda en desvanecerse: lento a propósito, es una vez por entrada. */
 export const SALIDA_CARGA_MS = 600;
@@ -40,7 +41,7 @@ type Props = {
  * no se ve nada aparecer de golpe ni a medio dibujar.
  */
 export function CargaEntrada({ lista }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   // Si ya estaba todo listo al montar, no se muestra.
   const [montada, setMontada] = useState(!lista);
 

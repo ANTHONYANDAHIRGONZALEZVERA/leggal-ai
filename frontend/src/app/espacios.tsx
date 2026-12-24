@@ -7,17 +7,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aparecer } from '@/components/aparecer';
 import { AvisoError } from '@/components/aviso-error';
-import { AvisoFlotante } from '@/components/aviso-flotante';
 import { Boton } from '@/components/boton';
 import { BotonVolver } from '@/components/boton-volver';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
+import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { consultarYo } from '@/features/auth/api';
 import { espaciosParaElegir } from '@/features/espacios/espacios';
 import { TarjetaEspacio } from '@/features/espacios/tarjeta-espacio';
 import { useCambiarEspacio } from '@/features/espacios/use-cambiar-espacio';
 import { claveYo, espacioActivo } from '@/features/inicio/espacio';
+import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, gradients, MARGEN_PANTALLA, spacing } from '@/theme';
 import { iniciales } from '@/utils/texto';
@@ -34,13 +35,12 @@ export default function Espacios() {
   const actual = yo.data ? espacioActivo(yo.data) : null;
   const [elegidoId, setElegidoId] = useState<string | null>(null);
   const elegido = espacios.find((e) => e.id === (elegidoId ?? actual?.id)) ?? null;
-  const [aviso, setAviso] = useState<string | null>(null);
-  // React Compiler la memoriza: el aviso no se reinicia en cada render.
-  const quitarAviso = () => setAviso(null);
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/inicio'));
   const cambiar = useCambiarEspacio({ alTerminar: volver });
   const soloPersonal = espacios.length > 0 && espacios.every((e) => e.tipo === 'personal');
   const inicialesPersona = iniciales(usuario?.nombreVisible ?? usuario?.nombre ?? '');
+  // Sin sus espacios no hay nada que elegir: "Sin conexión" o "Algo salió mal".
+  const estado = usePantallaDeEstado(yo, { onVolver: volver });
 
   function entrar() {
     if (!elegido) return;
@@ -48,6 +48,8 @@ export default function Espacios() {
     if (elegido.id === actual?.id) volver();
     else cambiar.mutate(elegido.id);
   }
+
+  if (estado) return estado;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
@@ -84,20 +86,19 @@ export default function Espacios() {
           )}
           <Presionable
             style={{ alignSelf: 'flex-start', paddingVertical: 12 }}
-            onPress={() => setAviso('Registrar otra empresa llega pronto')}>
+            onPress={() => avisar('Registrar otra empresa llega pronto')}>
             <Texto variante="enlace">+ Registrar nueva empresa</Texto>
           </Presionable>
 
           <View style={{ flex: 1, minHeight: spacing.xl }} />
           <View style={{ gap: 12, paddingBottom: spacing.xl }}>
-            <AvisoError mensaje={cambiar.error?.message ?? yo.error?.message} />
+            <AvisoError mensaje={cambiar.error?.message} />
             {elegido && (
               <Boton titulo={`Entrar a ${elegido.nombre}`} icono="flecha" cargando={cambiar.isPending} onPress={entrar} />
             )}
           </View>
         </View>
       </ScrollView>
-      <AvisoFlotante mensaje={aviso} onTerminar={quitarAviso} />
     </View>
   );
 }

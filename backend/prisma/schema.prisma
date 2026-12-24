@@ -90,15 +90,6 @@ enum TipoCodigo {
   @@map("tipo_codigo")
 }
 
-enum Dispositivo {
-  android
-  ios
-  web
-  desconocido
-
-  @@map("dispositivo")
-}
-
 enum NivelPermiso {
   ninguno
   ver
@@ -112,8 +103,24 @@ enum EstadoMembresia {
   activa
   rechazada
   suspendida
+  // La persona retiró su solicitud. Se guarda (no se borra la fila) para que
+  // cancelar sea idempotente; volver a pedir con un código reutiliza la fila,
+  // igual que después de un rechazo (única por empresa y persona).
+  cancelada
 
   @@map("estado_membresia")
+}
+
+// Tamaño del equipo que se elige en "Crear empresa" (F33). En la API viaja
+// como "1-5", "6-20", "21-50" o "50+"; Prisma no acepta esos nombres, por eso
+// cada valor se mapea.
+enum TamanoEquipo {
+  de_1_a_5   @map("1-5")
+  de_6_a_20  @map("6-20")
+  de_21_a_50 @map("21-50")
+  mas_de_50  @map("50+")
+
+  @@map("tamano_equipo")
 }
 
 enum OrigenMembresia {
@@ -124,20 +131,33 @@ enum OrigenMembresia {
   @@map("origen_membresia")
 }
 
+// Sistema del teléfono que registró el token push.
+enum PlataformaPush {
+  android
+  ios
+
+  @@map("plataforma_push")
+}
+
 // ---------------------------------------------------------------------------
 // Empresa (el tenant). Su id es el tenant_id de las demás tablas.
 // ---------------------------------------------------------------------------
 
 model Empresa {
-  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  nombre        String      @db.VarChar(160) // nombre comercial o razón social
-  ruc           String?     @unique @db.VarChar(13) // nulo en el espacio personal
-  tipo          TipoEmpresa @default(empresa)
-  plan          String      @default("beta") @db.VarChar(40)
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nombre        String        @db.VarChar(160) // nombre comercial o razón social
+  ruc           String?       @unique @db.VarChar(13) // nulo en el espacio personal
+  tipo          TipoEmpresa   @default(empresa)
+  plan          String        @default("beta") @db.VarChar(40)
+  // Nulo en el espacio personal, que no tiene equipo.
+  tamanoEquipo  TamanoEquipo? @map("tamano_equipo")
+  // RUC confirmado contra el SRI desde el backend (fase posterior). Mientras
+  // tanto siempre es false: la app solo revisa el formato.
+  verificada    Boolean       @default(false)
   // El chatbot empieza apagado; solo un administrador lo activa.
-  iaHabilitada  Boolean     @default(false) @map("ia_habilitada")
-  creadoEn      DateTime    @default(now()) @map("creado_en") @db.Timestamptz(3)
-  actualizadoEn DateTime    @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+  iaHabilitada  Boolean       @default(false) @map("ia_habilitada")
+  creadoEn      DateTime      @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime      @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
   roles                     Rol[]
   rolPermisos               RolPermiso[]
@@ -169,6 +189,9 @@ model Usuario {
   estado               EstadoUsuario @default(activo)
   // Empresa que se recupera al iniciar sesión (contrato B03, login).
   ultimaEmpresaId      String?       @map("ultima_empresa_id") @db.Uuid
+  // Foto de perfil: clave en el almacenamiento (avatares/<usuarioId>/<uuid>.jpg),
+  // nunca el nombre que mandó la app. Nulo = iniciales.
+  fotoClave            String?       @map("foto_clave") @db.VarChar(120)
   creadoEn             DateTime      @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn        DateTime      @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
@@ -182,6 +205,7 @@ model Usuario {
   membresiasAprobadas Membresia[]          @relation("AprobadaPor")
   invitacionesCreadas Invitacion[]
   acciones            Auditoria[]
+  tokensPush          TokenPush[]
 
   @@map("usuarios")
 }
@@ -243,18 +267,21 @@ model IdentidadExterna {
 // al rotar, logout revoca la familia completa, y un refresh ya usado se
 // reconoce (usado_en no es nulo) para cerrar todas las sesiones por robo.
 model Sesion {
-  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  familiaId       String      @map("familia_id") @db.Uuid
-  usuarioId       String      @map("usuario_id") @db.Uuid
-  hashRefresco    String      @unique @map("hash_refresco") // nunca el token en claro
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  familiaId       String    @map("familia_id") @db.Uuid
+  usuarioId       String    @map("usuario_id") @db.Uuid
+  hashRefresco    String    @unique @map("hash_refresco") // nunca el token en claro
   // Empresa activa de esta sesión; se copia al rotar y cambia con switch-tenant.
-  empresaActivaId String?     @map("empresa_activa_id") @db.Uuid
-  dispositivo     Dispositivo @default(desconocido)
-  ip              String?     @db.Inet
-  venceEn         DateTime    @map("vence_en") @db.Timestamptz(3)
-  usadoEn         DateTime?   @map("usado_en") @db.Timestamptz(3)
-  revocadoEn      DateTime?   @map("revocado_en") @db.Timestamptz(3)
-  creadoEn        DateTime    @default(now()) @map("creado_en") @db.Timestamptz(3)
+  empresaActivaId String?   @map("empresa_activa_id") @db.Uuid
+  // Objeto que arma el backend con User-Agent y Client Hints (X-Dispositivo
+  // solo de respaldo): { plataforma, cliente, movil, navegador, fuente,
+  // userAgent }. Ver src/comun/peticion/dispositivo.ts.
+  dispositivo     Json
+  ip              String?   @db.Inet
+  venceEn         DateTime  @map("vence_en") @db.Timestamptz(3)
+  usadoEn         DateTime? @map("usado_en") @db.Timestamptz(3)
+  revocadoEn      DateTime? @map("revocado_en") @db.Timestamptz(3)
+  creadoEn        DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
 
   usuario       Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   empresaActiva Empresa? @relation(fields: [empresaActivaId], references: [id], onDelete: SetNull)
@@ -264,22 +291,54 @@ model Sesion {
   @@map("sesiones")
 }
 
-// Códigos de 6 dígitos para verificar el correo o recuperar la contraseña.
-// Ocurren antes de tener empresa, por eso no llevan tenant_id.
-model CodigoVerificacion {
-  id         String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  usuarioId  String     @map("usuario_id") @db.Uuid
-  tipo       TipoCodigo
-  hashCodigo String     @map("hash_codigo")
-  intentos   Int        @default(0) // máximo 5
-  venceEn    DateTime   @map("vence_en") @db.Timestamptz(3) // 10 minutos
-  usadoEn    DateTime?  @map("usado_en") @db.Timestamptz(3)
-  creadoEn   DateTime   @default(now()) @map("creado_en") @db.Timestamptz(3)
+// Tokens push de Expo, uno por teléfono. El token es único: si otra persona
+// inicia sesión en el mismo teléfono, el token pasa a ella. Se guarda la
+// sesión (sid) que lo registró para desactivarlo al cerrar esa sesión, sin
+// tocar los otros teléfonos de la persona. No se borra: queda inactivo.
+model TokenPush {
+  id            String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId     String         @map("usuario_id") @db.Uuid
+  sesionId      String         @map("sesion_id") @db.Uuid // familia_id de sesiones (el sid)
+  token         String         @unique @db.VarChar(255) // ExponentPushToken[...]
+  plataforma    PlataformaPush
+  activo        Boolean        @default(true)
+  creadoEn      DateTime       @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime       @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
-  // Buscar el último código vigente y controlar el reenvío cada 45 segundos.
+  // A quién avisar (activos de una persona) y qué cerrar al salir de una sesión.
+  @@index([usuarioId, activo])
+  @@index([sesionId])
+  @@map("tokens_push")
+}
+
+// Códigos de 6 dígitos que llegan por correo (B27 y B28). Ocurren antes de
+// tener empresa, por eso no llevan tenant_id. Solo vale el último emitido de
+// cada dueño: reenviar o cambiar el correo crea uno nuevo y los anteriores
+// dejan de servir. El código se guarda como HMAC, nunca en claro.
+//
+// - verificar_correo: de una persona (usuario_id).
+// - recuperar_contrasena: de una huella del correo (HMAC), exista o no la
+//   cuenta. Así "¿Olvidaste tu contraseña?" hace exactamente lo mismo con o
+//   sin cuenta y no revela qué correos están registrados. Un CHECK de la
+//   migración exige el dueño que corresponde a cada tipo.
+model CodigoVerificacion {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId    String?    @map("usuario_id") @db.Uuid
+  huellaCorreo String?    @map("huella_correo") @db.VarChar(64)
+  tipo         TipoCodigo
+  hashCodigo   String     @map("hash_codigo")
+  intentos     Int        @default(0) // máximo 5
+  venceEn      DateTime   @map("vence_en") @db.Timestamptz(3) // 10 minutos
+  usadoEn      DateTime?  @map("usado_en") @db.Timestamptz(3)
+  creadoEn     DateTime   @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  usuario Usuario? @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  // El último código vigente, el reenvío cada 45 s y el tope por hora.
   @@index([usuarioId, tipo, creadoEn(sort: Desc)])
+  @@index([huellaCorreo, tipo, creadoEn(sort: Desc)])
   @@map("codigos_verificacion")
 }
 
@@ -392,16 +451,18 @@ model Invitacion {
 // elegir empresa (registro, login). Quitar UPDATE y DELETE al usuario de la API
 // se hace en la migración de seguridad a nivel de fila (B36).
 model Auditoria {
-  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  tenantId    String?     @map("tenant_id") @db.Uuid
-  actorId     String?     @map("actor_id") @db.Uuid // nulo en intentos fallidos sin usuario
-  accion      String      @db.VarChar(60) // por ejemplo auth.login, membresia.aprobar
-  entidad     String?     @db.VarChar(60)
-  entidadId   String?     @map("entidad_id") @db.Uuid
-  detalle     Json? // datos del cambio; nunca contraseñas, tokens ni códigos
-  dispositivo Dispositivo @default(desconocido)
-  ip          String?     @db.Inet
-  creadoEn    DateTime    @default(now()) @map("creado_en") @db.Timestamptz(3)
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId  String?  @map("tenant_id") @db.Uuid
+  actorId   String?  @map("actor_id") @db.Uuid // nulo en intentos fallidos sin usuario
+  accion    String   @db.VarChar(60) // por ejemplo auth.login, membresia.aprobar
+  entidad   String?  @db.VarChar(60)
+  entidadId String?  @map("entidad_id") @db.Uuid
+  // Datos del cambio; nunca contraseñas, tokens ni códigos. Siempre trae
+  // "dispositivo" (el mismo objeto que sesiones.dispositivo); en jsonb para
+  // filtrar con detalle->'dispositivo'->>'plataforma' sin otra tabla.
+  detalle   Json?
+  ip        String?  @db.Inet
+  creadoEn  DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
 
   // Restrict: la bitácora no desaparece si se intenta borrar la empresa.
   empresa Empresa? @relation(fields: [tenantId], references: [id], onDelete: Restrict)

@@ -57,6 +57,8 @@ export type HerramientasCodigos = {
 const texto = (v: unknown) => (typeof v === 'string' ? v : '');
 
 export function crearRutasCodigos({ responder, fallar, publico, buscarPorCorreo, cambiarCorreo, cerrarSesionesDe }: HerramientasCodigos) {
+  const codigoIncorrecto = () => fallar(400, 'CODIGO_INCORRECTO', 'El código no es correcto.', { codigo: 'El código no es correcto' });
+
   /** Revisa un código: null si es correcto; si no, la respuesta de error. Cuenta el intento. */
   function revisar(pendiente: Codigo | undefined, escrito: string): RespuestaTransporte | null {
     if (!pendiente || Date.now() - pendiente.emitido > VIGENCIA_CODIGO_MS) {
@@ -67,7 +69,7 @@ export function crearRutasCodigos({ responder, fallar, publico, buscarPorCorreo,
     }
     if (escrito !== CODIGO_DE_PRUEBA) {
       pendiente.intentos += 1;
-      return fallar(400, 'CODIGO_INCORRECTO', 'El código no es correcto.', { codigo: 'El código no es correcto' });
+      return codigoIncorrecto();
     }
     return null;
   }
@@ -113,10 +115,13 @@ export function crearRutasCodigos({ responder, fallar, publico, buscarPorCorreo,
   const publicas = {
     // B28: siempre 204, exista o no la cuenta: así no se revela qué correos
     // tienen cuenta. Si se pide muy seguido, no se envía otro (pero igual 204).
+    // Registra el código pendiente también para correos SIN cuenta (sin enviar
+    // correo ni crear usuario; el backend guarda solo la huella del correo):
+    // así reset responde igual en los dos casos (vencido, equivocado o 429).
     'POST /auth/password/forgot': (cuerpo: Cuerpo) => {
       const correo = esquemaInicioSesion.shape.correo.safeParse(cuerpo.correo);
       if (!correo.success) return fallar(400, 'VALIDACION', 'Revisa los datos.', { correo: 'Ingresa un correo válido' });
-      if (buscarPorCorreo(correo.data) && !muyPronto(recuperaciones.get(correo.data))) {
+      if (!muyPronto(recuperaciones.get(correo.data))) {
         recuperaciones.set(correo.data, { emitido: Date.now(), intentos: 0 });
       }
       return responder(204);
@@ -129,10 +134,19 @@ export function crearRutasCodigos({ responder, fallar, publico, buscarPorCorreo,
       if (contrasena.length < MINIMO_CONTRASENA || contrasena.length > 72) {
         return fallar(400, 'VALIDACION', 'Revisa los datos.', { contrasena: `Mínimo ${MINIMO_CONTRASENA} caracteres` });
       }
-      const error = revisar(recuperaciones.get(correo), texto(cuerpo.codigo));
+      // Con o sin cuenta pasa siempre por revisar(): sin código o vencido es
+      // 410, equivocado es 400 (y cuenta el intento) y al sexto es 429, igual
+      // en los dos casos (pedido de Joel en la #35). El backend además compara
+      // contra un hash falso para que el tiempo tampoco lo delate.
+      const pendiente = recuperaciones.get(correo);
+      const error = revisar(pendiente, texto(cuerpo.codigo));
       if (error) return error;
       const persona = buscarPorCorreo(correo);
-      if (!persona) return fallar(410, 'CODIGO_EXPIRADO', 'El código venció. Pide uno nuevo.');
+      if (!persona) {
+        // Sin cuenta nunca hubo un código real: lo "correcto" también es un intento fallido.
+        if (pendiente) pendiente.intentos += 1;
+        return codigoIncorrecto();
+      }
       persona.contrasena = contrasena;
       recuperaciones.delete(correo);
       cerrarSesionesDe(persona.id);

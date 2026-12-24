@@ -1,3 +1,5 @@
+import { useNetInfo } from '@react-native-community/netinfo';
+import { onlineManager } from '@tanstack/react-query';
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
@@ -7,12 +9,16 @@ import { claveYo, espacioActivo } from '@/features/inicio/espacio';
 import { useBorradorOnboarding } from '@/features/onboarding/borrador';
 import { enviarOnboarding } from '@/features/onboarding/envio';
 import { renderizar } from '@/pruebas/renderizar';
+import { api } from '@/services/api';
+import { RUTAS_AUTH } from '@/services/api/contrato';
+import { ErrorApi } from '@/services/api/errores';
 import { leerCarga } from '@/services/api/jwt';
 import { reiniciarMock, USUARIO_DEMO, USUARIO_NUEVO } from '@/services/api/mock';
 import type { RespuestaYoApi } from '@/services/api/contrato';
 import { crearClienteConsultas } from '@/services/consultas';
 import { useSesion } from '@/services/sesion';
 
+jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('expo-router', () => ({
@@ -83,6 +89,29 @@ describe('Elige tu espacio', () => {
     expect(empresaAlVolver).toBe('Bufete Andrade & Asociados');
   });
 
+  test('si no puede entrar (por ejemplo SIN_ACCESO_EMPRESA) vuelve a pedir /auth/me y sigue en la que estaba', async () => {
+    await entrar(USUARIO_DEMO);
+    const cache = crearClienteConsultas();
+    const invalidar = jest.spyOn(cache, 'invalidateQueries');
+    // Lo suspendieron con la lista abierta: el servidor rechaza el cambio.
+    const original = api.peticion.bind(api);
+    jest.spyOn(api, 'peticion').mockImplementation((ruta, opciones) =>
+      ruta === RUTAS_AUTH.cambiarEspacio
+        ? Promise.reject(new ErrorApi('SIN_ACCESO_EMPRESA', 403))
+        : original(ruta, opciones),
+    );
+    const user = userEvent.setup();
+    await renderizar(<Espacios />, cache);
+
+    await user.press(await opcion(/^Bufete Andrade/));
+    await user.press(screen.getByRole('button', { name: 'Entrar a Bufete Andrade & Asociados' }));
+
+    await waitFor(() => expect(invalidar).toHaveBeenCalledWith({ queryKey: claveYo }));
+    expect(tidActual()).toBe('emp-accons');
+    expect(router.back).not.toHaveBeenCalled();
+    jest.restoreAllMocks();
+  });
+
   test('también puede pasar a su espacio personal', async () => {
     await entrar(USUARIO_DEMO);
     const user = userEvent.setup();
@@ -114,5 +143,24 @@ describe('Elige tu espacio', () => {
     await user.press(await screen.findByRole('button', { name: '+ Registrar nueva empresa' }));
 
     expect(await screen.findByText('Registrar otra empresa llega pronto')).toBeOnTheScreen();
+  });
+
+  test('sin red y sin sus espacios cargados muestra "Sin conexión" y deja volver', async () => {
+    const user = userEvent.setup();
+    await entrar(USUARIO_DEMO);
+    jest.mocked(useNetInfo).mockReturnValue({ isConnected: false, isInternetReachable: false } as ReturnType<typeof useNetInfo>);
+    // Como en la app sin red: la consulta espera en vez de fallar.
+    onlineManager.setOnline(false);
+    try {
+      await renderizar(<Espacios />);
+
+      expect(screen.getByText('conexión')).toBeOnTheScreen();
+      expect(screen.queryByText('Cargando tus espacios…')).not.toBeOnTheScreen();
+      await user.press(screen.getByRole('button', { name: 'Volver' }));
+      expect(router.back).toHaveBeenCalled();
+    } finally {
+      onlineManager.setOnline(true);
+      jest.mocked(useNetInfo).mockReturnValue({ isConnected: true, isInternetReachable: true } as ReturnType<typeof useNetInfo>);
+    }
   });
 });

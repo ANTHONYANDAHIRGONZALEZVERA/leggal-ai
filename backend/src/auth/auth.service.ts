@@ -2,10 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { ErrorApi } from '../comun/errores/error-api';
+import { filaAuditoria } from '../auditoria/fila-auditoria';
 import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
 import { type Entorno, ENTORNO } from '../config/entorno';
 import { Prisma, type Sesion, type Usuario } from '../generated/prisma/client';
+import { desactivarTokensPush } from '../notificaciones/tokens-push';
+import { fijarContextoBd } from '../prisma/contexto-bd';
 import { PrismaService } from '../prisma/prisma.service';
+import { VerificacionCorreoService } from './codigos/verificacion.service';
 import type { SesionActual } from './guardia/sesion-actual';
 import type {
   DatosLogin,
@@ -43,6 +47,17 @@ const sesionRevocada = () =>
     'Tu sesión se cerró por seguridad. Vuelve a iniciar sesión.',
   );
 
+/**
+ * Candado de las sesiones de una persona, hasta el fin de la transacción.
+ * Ordena la rotación del refresh y "Cerrar sesión en otros dispositivos":
+ * en READ COMMITTED, el UPDATE de logout-others no ve la fila nueva que un
+ * refresh simultáneo de otro teléfono confirma en ese instante, y esa sesión
+ * (la del ladrón, que renueva sola) seguiría viva. Con el candado, el que
+ * llega segundo espera y ve lo que hizo el primero.
+ */
+const bloquearSesiones = (tx: Prisma.TransactionClient, usuarioId: string) =>
+  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sesiones:${usuarioId}`}::text))`;
+
 @Injectable()
 export class AuthService {
   /**
@@ -56,9 +71,13 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly tokens: TokensService,
     @Inject(ENTORNO) private readonly entorno: Entorno,
+    private readonly verificacion: VerificacionCorreoService,
   ) {}
 
-  /** B05: crea la cuenta, guarda la aceptación legal y abre la primera sesión. */
+  /**
+   * B05: crea la cuenta, guarda la aceptación legal y abre la primera sesión.
+   * B27: además le envía el código para verificar el correo.
+   */
   async registrar(
     datos: DatosRegistro,
     contexto: ContextoPeticion,
@@ -66,9 +85,14 @@ export class AuthService {
     const hashContrasena = await argon2.hash(datos.contrasena, {
       type: argon2.argon2id,
     });
+    let creada: {
+      respuesta: RespuestaSesion;
+      usuario: Usuario;
+      codigo: string;
+    };
     try {
       // Todo o nada: no puede quedar una cuenta sin su aceptación legal.
-      return await this.prisma.$transaction(async (tx) => {
+      creada = await this.prisma.$transaction(async (tx) => {
         const usuario = await tx.usuario.create({
           data: { nombre: datos.nombre, correo: datos.correo, hashContrasena },
         });
@@ -88,7 +112,19 @@ export class AuthService {
             ip: contexto.ip,
           })),
         });
-        return this.abrirSesion(tx, usuario, contexto);
+        // Antes de tener empresa: sin tenant (B46).
+        await tx.auditoria.createMany({
+          data: filaAuditoria({
+            tenantId: null,
+            actorId: usuario.id,
+            accion: 'auth.registro',
+            entidad: { tipo: 'usuario', id: usuario.id },
+            contexto,
+          }),
+        });
+        const codigo = await this.verificacion.emitirAlRegistrarse(tx, usuario);
+        const respuesta = await this.abrirSesion(tx, usuario, contexto);
+        return { respuesta, usuario, codigo };
       });
     } catch (error) {
       // El índice único de correo resuelve también dos registros simultáneos.
@@ -104,6 +140,10 @@ export class AuthService {
       }
       throw error;
     }
+    // Después del commit: si el correo no sale, la cuenta igual existe y la
+    // persona pide otro código desde "Revisa tu correo".
+    await this.verificacion.enviarCodigo(creada.usuario, creada.codigo);
+    return creada.respuesta;
   }
 
   /** B05: valida la contraseña y abre una sesión nueva. */
@@ -119,20 +159,61 @@ export class AuthService {
     const hash = usuario?.hashContrasena ?? (await this.obtenerHashFalso());
     const coincide = await argon2.verify(hash, datos.contrasena);
     if (!usuario?.hashContrasena || !coincide) {
+      await this.loginFallido(usuario?.id ?? null, 'credenciales', contexto);
       throw credencialesInvalidas();
     }
     // Recién aquí, con la contraseña correcta: así "suspendida" no sirve para
     // averiguar qué correos existen.
     if (usuario.estado !== 'activo') {
+      await this.loginFallido(usuario.id, 'usuario_inactivo', contexto);
       throw new ErrorApi(
         HttpStatus.FORBIDDEN,
         'USUARIO_INACTIVO',
         'Tu cuenta está suspendida. Escríbenos si crees que es un error.',
       );
     }
-    // Semana 1: sin empresa (tid nulo). Recuperar la última empresa activa
-    // llega con las empresas (B35/B45).
-    return this.abrirSesion(this.prisma, usuario, contexto);
+    // Recupera la última empresa en la que trabajó, si su membresía sigue
+    // activa (contrato del login). Si no, entra sin empresa (tid nulo). Para
+    // leer esa membresía, RLS necesita saber quién es (B36).
+    fijarContextoBd({ usuarioId: usuario.id });
+    return this.prisma.$transaction(async (tx) => {
+      const sesion = await this.abrirSesion(tx, usuario, contexto, {
+        empresaActivaId: usuario.ultimaEmpresaId,
+      });
+      await tx.auditoria.createMany({
+        data: filaAuditoria({
+          tenantId: null,
+          actorId: usuario.id,
+          accion: 'auth.login',
+          entidad: { tipo: 'usuario', id: usuario.id },
+          contexto,
+        }),
+      });
+      return sesion;
+    });
+  }
+
+  /**
+   * Un login fallido queda en la bitácora (B46) para poder ver intentos de
+   * fuerza bruta. Sin el correo escrito: si no es de una cuenta, es un dato
+   * de alguien más (o un error de tipeo) y no hace falta guardarlo; si lo es,
+   * ya está el actor. Nunca la contraseña.
+   */
+  private async loginFallido(
+    actorId: string | null,
+    motivo: 'credenciales' | 'usuario_inactivo',
+    contexto: ContextoPeticion,
+  ): Promise<void> {
+    await this.prisma.auditoria.createMany({
+      data: filaAuditoria({
+        tenantId: null,
+        actorId,
+        accion: 'auth.login_fallido',
+        ...(actorId && { entidad: { tipo: 'usuario', id: actorId } }),
+        contexto,
+        detalle: { motivo },
+      }),
+    });
   }
 
   /**
@@ -156,6 +237,9 @@ export class AuthService {
     if (sesion.revocadoEn) {
       throw sesionRevocada();
     }
+    // RLS (B36): la nueva sesión revisa la membresía de la persona en su
+    // empresa activa.
+    fijarContextoBd({ usuarioId: sesion.usuarioId });
     if (sesion.usadoEn) {
       return this.renovarReutilizado(sesion, contexto, ahora);
     }
@@ -165,13 +249,14 @@ export class AuthService {
     // Cuenta suspendida con la sesión abierta: se cierra la sesión y la app
     // vuelve al login, que le explica el motivo (403 USUARIO_INACTIVO).
     if (sesion.usuario.estado !== 'activo') {
-      await this.revocarFamilia(sesion.familiaId, ahora);
+      await this.revocarFamilia(sesion.usuarioId, sesion.familiaId, ahora);
       throw sesionRevocada();
     }
 
     const respuesta = await this.prisma.$transaction(async (tx) => {
-      // Condicional: si otra petición lo usó en este mismo instante, no lo
-      // marca y se trata como reutilizado (abajo).
+      await bloquearSesiones(tx, sesion.usuarioId);
+      // Condicional: si otra petición lo usó (o logout-others lo revocó) en
+      // este mismo instante, no lo marca y se trata como reutilizado (abajo).
       const { count } = await tx.sesion.updateMany({
         where: { id: sesion.id, usadoEn: null, revocadoEn: null },
         data: { usadoEn: ahora },
@@ -208,9 +293,13 @@ export class AuthService {
     if (!dentroDeGracia) {
       // Robo: alguien tiene un refresh viejo. Se cierran todas las sesiones
       // de la persona, no solo esta familia.
-      await this.prisma.sesion.updateMany({
-        where: { usuarioId: sesion.usuarioId, revocadoEn: null },
-        data: { revocadoEn: ahora },
+      await this.prisma.$transaction(async (tx) => {
+        await tx.sesion.updateMany({
+          where: { usuarioId: sesion.usuarioId, revocadoEn: null },
+          data: { revocadoEn: ahora },
+        });
+        // Sin sesiones abiertas, ningún teléfono debe seguir recibiendo avisos.
+        await desactivarTokensPush(tx, sesion.usuarioId);
       });
       throw sesionRevocada();
     }
@@ -219,6 +308,16 @@ export class AuthService {
     // app. Se deja sin efecto (marcado como usado) y se emite uno nuevo en la
     // misma familia, sin exigir el mismo X-Dispositivo.
     return this.prisma.$transaction(async (tx) => {
+      await bloquearSesiones(tx, sesion.usuarioId);
+      // La empresa sale de la fila más nueva de la familia, no de la
+      // reutilizada: si entre medio hubo un switch-tenant, la reutilizada
+      // todavía apunta a la empresa anterior y la sesión volvería a ella.
+      const masNueva = await tx.sesion.findFirstOrThrow({
+        where: { familiaId: sesion.familiaId },
+        orderBy: { creadoEn: 'desc' },
+      });
+      // logout-others (o un logout) la cerró mientras esperaba el candado.
+      if (masNueva.revocadoEn) throw sesionRevocada();
       await tx.sesion.updateMany({
         where: {
           familiaId: sesion.familiaId,
@@ -227,28 +326,97 @@ export class AuthService {
         },
         data: { usadoEn: ahora },
       });
-      return this.abrirSesion(tx, sesion.usuario, contexto, sesion);
+      return this.abrirSesion(tx, sesion.usuario, contexto, masNueva);
     });
   }
 
   /**
+   * B45, POST /auth/switch-tenant (y la entrada a una empresa recién creada o
+   * con acceso directo): la misma sesión (sid) pasa a otra empresa.
+   *
+   * El refresh vigente de la sesión se **revoca** en lugar de marcarse como
+   * usado: así, si la app lo vuelve a enviar, recibe 401 SESION_REVOCADA y
+   * nada más. Marcado como usado, dentro de la ventana de gracia devolvería
+   * un par con la empresa anterior, y fuera de ella se tomaría como robo y
+   * cerraría todas las sesiones. Por eso la app no debe mandar un refresh y un
+   * switch-tenant a la vez (contrato).
+   *
+   * Exige membresía activa en esa empresa (403 SIN_ACCESO_EMPRESA).
+   */
+  async entrarAEmpresa(
+    bd: ClienteBd,
+    sesion: SesionActual,
+    empresaId: string,
+    contexto: ContextoPeticion,
+  ): Promise<RespuestaSesion> {
+    if (!(await membresiaActiva(bd, sesion.usuarioId, empresaId))) {
+      throw new ErrorApi(
+        HttpStatus.FORBIDDEN,
+        'SIN_ACCESO_EMPRESA',
+        'No tienes acceso a esta empresa.',
+      );
+    }
+    await bd.sesion.updateMany({
+      where: {
+        familiaId: sesion.sesionId,
+        usuarioId: sesion.usuarioId,
+        usadoEn: null,
+        revocadoEn: null,
+      },
+      data: { revocadoEn: new Date() },
+    });
+    // La próxima vez que inicie sesión entra directo aquí.
+    const usuario = await bd.usuario.update({
+      where: { id: sesion.usuarioId },
+      data: { ultimaEmpresaId: empresaId },
+    });
+    return this.abrirSesion(bd, usuario, contexto, {
+      familiaId: sesion.sesionId,
+      empresaActivaId: empresaId,
+    });
+  }
+
+  /** B45: cambia de empresa en una transacción (revocar + crear van juntos). */
+  cambiarEmpresa(
+    sesion: SesionActual,
+    empresaId: string,
+    contexto: ContextoPeticion,
+  ): Promise<RespuestaSesion> {
+    return this.prisma.$transaction((tx) =>
+      this.entrarAEmpresa(tx, sesion, empresaId, contexto),
+    );
+  }
+
+  /**
    * Crea una fila en `sesiones` y arma la respuesta del contrato. Sin
-   * `familia`, empieza un inicio de sesión nuevo; con ella, es una rotación y
-   * conserva el sid y la empresa activa.
+   * `familiaId`, empieza un inicio de sesión nuevo; con él, es una rotación y
+   * conserva el sid.
+   *
+   * La empresa pedida solo se conserva si la membresía sigue **activa**: si a
+   * la persona la suspendieron o la quitaron de esa empresa, el token nuevo
+   * sale sin empresa (tid nulo) y /auth/me no la muestra como activa.
    */
   private async abrirSesion(
     bd: ClienteBd,
     usuario: Usuario,
     contexto: ContextoPeticion,
-    familia?: Pick<Sesion, 'familiaId' | 'empresaActivaId'>,
+    {
+      familiaId,
+      empresaActivaId,
+    }: Partial<Pick<Sesion, 'familiaId' | 'empresaActivaId'>> = {},
   ): Promise<RespuestaSesion> {
+    const empresaVigente =
+      empresaActivaId &&
+      (await membresiaActiva(bd, usuario.id, empresaActivaId))
+        ? empresaActivaId
+        : null;
     const refresco = this.tokens.nuevoRefresco();
     const fila = await bd.sesion.create({
       data: {
-        familiaId: familia?.familiaId ?? randomUUID(),
+        familiaId: familiaId ?? randomUUID(),
         usuarioId: usuario.id,
         hashRefresco: refresco.hash,
-        empresaActivaId: familia?.empresaActivaId ?? null,
+        empresaActivaId: empresaVigente,
         dispositivo: contexto.dispositivo,
         ip: contexto.ip,
         venceEn: this.tokens.vencimientoRefresco(new Date()),
@@ -305,21 +473,84 @@ export class AuthService {
    * estaba cerrada, no cambia nada y la ruta responde 204 igual.
    */
   async cerrarSesion(sesion: SesionActual): Promise<void> {
-    await this.prisma.sesion.updateMany({
-      // usuarioId además del sid: un sid ajeno no cierra nada.
-      where: {
-        familiaId: sesion.sesionId,
-        usuarioId: sesion.usuarioId,
-        revocadoEn: null,
-      },
-      data: { revocadoEn: new Date() },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.sesion.updateMany({
+        // usuarioId además del sid: un sid ajeno no cierra nada.
+        where: {
+          familiaId: sesion.sesionId,
+          usuarioId: sesion.usuarioId,
+          revocadoEn: null,
+        },
+        data: { revocadoEn: new Date() },
+      });
+      // El teléfono deja de recibir avisos de esta cuenta, aunque la app no
+      // alcance a llamar a DELETE /users/me/push-tokens.
+      await desactivarTokensPush(tx, sesion.usuarioId, {
+        sesionId: sesion.sesionId,
+      });
     });
   }
 
-  private async revocarFamilia(familiaId: string, ahora: Date): Promise<void> {
-    await this.prisma.sesion.updateMany({
-      where: { familiaId, revocadoEn: null },
-      data: { revocadoEn: ahora },
+  /**
+   * B30, POST /auth/logout-others ("Cerrar sesión en otros dispositivos" en
+   * Seguridad): revoca todas las sesiones de la persona menos la del token, y
+   * esos teléfonos dejan de recibir avisos. Devuelve cuántas sesiones
+   * seguían abiertas (sin contar las que ya habían vencido), para que la app
+   * diga "Cerramos 2 sesiones".
+   */
+  async cerrarOtrasSesiones(
+    sesion: SesionActual,
+    contexto: ContextoPeticion,
+  ): Promise<{ sesionesCerradas: number }> {
+    const ahora = new Date();
+    return this.prisma.$transaction(async (tx) => {
+      // Espera a que termine un refresh en curso de otro teléfono: así revoca
+      // también la fila nueva que ese refresh acaba de crear.
+      await bloquearSesiones(tx, sesion.usuarioId);
+      const revocadas = await tx.sesion.updateManyAndReturn({
+        where: {
+          usuarioId: sesion.usuarioId,
+          familiaId: { not: sesion.sesionId },
+          revocadoEn: null,
+        },
+        data: { revocadoEn: ahora },
+        select: { familiaId: true, usadoEn: true, venceEn: true },
+      });
+      // Una sesión es una familia; está abierta si su refresh vigente (el
+      // que no se usó) no venció. Las filas ya rotadas no cuentan aparte.
+      const sesionesCerradas = new Set(
+        revocadas
+          .filter((f) => f.usadoEn === null && f.venceEn > ahora)
+          .map((f) => f.familiaId),
+      ).size;
+      await desactivarTokensPush(tx, sesion.usuarioId, {
+        exceptoSesionId: sesion.sesionId,
+      });
+      await tx.auditoria.createMany({
+        data: filaAuditoria({
+          tenantId: null,
+          actorId: sesion.usuarioId,
+          accion: 'auth.cerrar_otras_sesiones',
+          entidad: { tipo: 'usuario', id: sesion.usuarioId },
+          contexto,
+          detalle: { sesionesCerradas },
+        }),
+      });
+      return { sesionesCerradas };
+    });
+  }
+
+  private async revocarFamilia(
+    usuarioId: string,
+    familiaId: string,
+    ahora: Date,
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.sesion.updateMany({
+        where: { familiaId, revocadoEn: null },
+        data: { revocadoEn: ahora },
+      });
+      await desactivarTokensPush(tx, usuarioId, { sesionId: familiaId });
     });
   }
 
@@ -327,4 +558,17 @@ export class AuthService {
     this.hashFalso ??= argon2.hash(randomUUID(), { type: argon2.argon2id });
     return this.hashFalso;
   }
+}
+
+/** ¿La persona es miembro activo de esa empresa? */
+async function membresiaActiva(
+  bd: ClienteBd,
+  usuarioId: string,
+  empresaId: string,
+): Promise<boolean> {
+  const membresia = await bd.membresia.findUnique({
+    where: { tenantId_usuarioId: { tenantId: empresaId, usuarioId } },
+    select: { estado: true },
+  });
+  return membresia?.estado === 'activa';
 }

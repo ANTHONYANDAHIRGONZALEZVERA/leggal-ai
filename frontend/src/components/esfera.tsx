@@ -13,19 +13,14 @@ import {
 } from '@shopify/react-native-skia';
 import { useEffect } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import Animated, {
-  cancelAnimation,
-  type CSSAnimationKeyframes,
-  useDerivedValue,
-  useReducedMotion,
-  useSharedValue,
-} from 'react-native-reanimated';
+import Animated, { cancelAnimation, type CSSAnimationKeyframes, useDerivedValue, useSharedValue } from 'react-native-reanimated';
 
 import { motion } from '@/theme';
 import { bucleDesde } from '@/utils/animacion';
 
 import { DespuesDeTransicion } from './despues-de-transicion';
 import { useEnPausa } from './use-en-pausa';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 // Esfera cromada del diseño, dibujada con Skia en lugar de exportarla como
 // imagen: se ve nítida en cualquier pantalla y conserva su animación.
@@ -110,7 +105,7 @@ function trazarForma(p: SkPathBuilder, r: readonly number[], x: number, y: numbe
 }
 
 export function Esfera({ ancho: w, alto: h, tono = 'claro', ciclo = 9000, entrada, flotar, pausada: pausaPedida, style }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   // Quieta si se pide o si su pantalla no está al frente (use-en-pausa).
   const pausada = useEnPausa(pausaPedida);
   const paleta = paletas[tono];
@@ -231,4 +226,3 @@ export function Esfera({ ancho: w, alto: h, tono = 'claro', ciclo = 9000, entrad
     </Animated.View>
   );
 }
-

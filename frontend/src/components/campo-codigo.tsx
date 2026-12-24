@@ -1,11 +1,12 @@
 import { Fragment, useRef, useState } from 'react';
 import { Pressable, TextInput, View, type TextInputInstance } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { normalizarCodigo } from '@/features/empresas/esquemas';
 import { colors, fontFamily, motion } from '@/theme';
 
 import { Texto } from './texto';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 const CAJAS = 6;
 
@@ -45,7 +46,7 @@ export const soloDigitos = (texto: string) => texto.replace(/\D/g, '').slice(0, 
 // pantalla.
 export function CampoCodigo({ valor, onCambiar, error, tipo = 'invitacion', onCompleto }: Props) {
   const numerico = tipo === 'numerico';
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   const campo = useRef<TextInputInstance>(null);
   const [enfocado, setEnfocado] = useState(false);
   const actual = Math.min(valor.length, CAJAS - 1);

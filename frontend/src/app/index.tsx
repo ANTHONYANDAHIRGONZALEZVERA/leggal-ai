@@ -1,6 +1,6 @@
 import { Redirect, type Href } from 'expo-router';
 
-import { entradaInvitado } from '@/services/entrada';
+import { entradaApp, entradaInvitado } from '@/services/entrada';
 import { useAcceso, type Acceso } from '@/services/sesion';
 
 // Primera pantalla de cada grupo según la sesión. Sin sesión: el Splash al
@@ -9,7 +9,7 @@ const inicioDe: Record<Acceso, () => Href> = {
   invitado: entradaInvitado,
   verificar: () => '/verificar-correo',
   onboarding: () => '/perfil',
-  app: () => '/inicio',
+  app: entradaApp,
 };
 
 // "/" no es una pantalla: decide a dónde entrar. Se usa al abrir la app y cada

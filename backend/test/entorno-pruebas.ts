@@ -10,6 +10,8 @@ cargarArchivoEnv();
 const valoresDePrueba: Record<string, string> = {
   DATABASE_URL:
     'postgresql://leggal:cambia_esta_clave@localhost:5432/leggal_ai',
+  // Las e2e prueban la caché de permisos con el Redis de docker compose.
+  REDIS_URL: 'redis://localhost:6379',
   JWT_SECRETO: 'secreto-solo-para-pruebas-automaticas-0123456789',
   VERSION_TERMINOS: '1.0',
   VERSION_PRIVACIDAD: '1.0',
@@ -18,3 +20,18 @@ const valoresDePrueba: Record<string, string> = {
 for (const [nombre, valor] of Object.entries(valoresDePrueba)) {
   process.env[nombre] ??= valor;
 }
+
+// Este sí se impone sobre el .env: con "resend" en el .env local, las
+// pruebas mandarían correos de verdad. En memoria, además, se pueden leer
+// los códigos.
+process.env.CORREO_TRANSPORTE = 'memoria';
+
+// Lo mismo con los avisos push y los archivos: nada sale del proceso ni queda
+// en el disco.
+process.env.NOTIFICACIONES_TRANSPORTE = 'memoria';
+process.env.ALMACENAMIENTO_TRANSPORTE = 'memoria';
+
+// Todas las e2e salen de 127.0.0.1 y, con Redis, comparten la cuenta del
+// límite global: se sube para que no se estorben. test/seguridad-http.e2e-spec.ts
+// arma su propia app con un límite bajo.
+process.env.LIMITE_PETICIONES_POR_MINUTO = '1000000';

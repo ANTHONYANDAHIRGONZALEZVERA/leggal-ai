@@ -10,7 +10,41 @@ const esquemaEntorno = z.object({
     .enum(['development', 'test', 'production'])
     .default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
+
+  // Seguridad HTTP (B12). Orígenes web (Expo web, panel) que pueden llamar a
+  // la API desde un navegador, separados por coma: https://app.leggal.ai.
+  // Las apps de Android e iOS no pasan por CORS y no necesitan estar aquí.
+  // En desarrollo, además, se aceptan localhost y las IP de la red local.
+  CORS_ORIGENES: z
+    .string()
+    .optional()
+    .transform((valor) =>
+      (valor ?? '')
+        .split(',')
+        .map((origen) => origen.trim().replace(/\/$/, ''))
+        .filter(Boolean),
+    )
+    .pipe(
+      z.array(
+        z
+          .string()
+          .regex(
+            /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i,
+            'cada origen es esquema://dominio[:puerto], sin ruta ni comodines',
+          ),
+      ),
+    ),
+  // Peticiones por minuto y por IP en toda la API. Los límites propios de
+  // cada ruta (login, códigos, consultas) siguen aparte y son más estrictos.
+  LIMITE_PETICIONES_POR_MINUTO: z.coerce.number().int().positive().default(300),
+  // Cuántos proxies hay delante de la API (Caddy o Nginx en el VPS = 1). Sin
+  // esto, req.ip sería la del proxy y todas las personas compartirían el límite.
+  PROXIES_DE_CONFIANZA: z.coerce.number().int().min(0).max(5).default(0),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  // Caché corta de permisos del guard (B43). Opcional: sin ella (o si Redis
+  // se cae) el guard consulta la base en cada petición, que es correcto pero
+  // más lento. En el servidor debe estar definida.
+  REDIS_URL: z.url({ protocol: /^rediss?$/ }).optional(),
 
   // Firma de los tokens de acceso. 32 caracteres como mínimo: un secreto
   // corto se puede adivinar por fuerza bruta y con él se falsifica cualquier sesión.
@@ -26,9 +60,118 @@ const esquemaEntorno = z.object({
   // app, y se guarda en aceptaciones_legales al registrarse.
   VERSION_TERMINOS: z.string().trim().min(1).max(20),
   VERSION_PRIVACIDAD: z.string().trim().min(1).max(20),
+
+  // Correos con códigos (B29). Cómo se envían:
+  //   resend  → la API de Resend (necesita RESEND_API_KEY).
+  //   smtp    → un servidor SMTP, como Brevo (necesita SMTP_HOST, SMTP_USUARIO
+  //             y SMTP_CLAVE).
+  //   consola → no se envía nada: el correo (con el código) sale en el log.
+  //             Solo para desarrollo; en producción el backend no arranca.
+  //   memoria → se guardan en memoria para que las pruebas los lean.
+  // Sin definir: resend si hay RESEND_API_KEY, si no consola.
+  CORREO_TRANSPORTE: z
+    .enum(['resend', 'smtp', 'consola', 'memoria'])
+    .optional(),
+  RESEND_API_KEY: z.string().trim().min(1).optional(),
+  SMTP_HOST: z.string().trim().min(1).optional(),
+  // 587 = STARTTLS (Brevo); 465 = TLS desde el inicio.
+  SMTP_PUERTO: z.coerce.number().int().min(1).max(65_535).default(587),
+  SMTP_USUARIO: z.string().trim().min(1).optional(),
+  SMTP_CLAVE: z.string().trim().min(1).optional(),
+  // "Nombre <direccion>". La dirección tiene que estar verificada en el
+  // proveedor (Resend o Brevo), si no el correo se rechaza o cae en spam.
+  CORREO_REMITENTE: z
+    .string()
+    .trim()
+    .min(3)
+    .default('Leggal AI <no-responder@leggal.ai>'),
+
+  // Dónde se guardan los archivos subidos (foto de perfil):
+  //   local   → en ARCHIVOS_CARPETA, servidos por GET /archivos/... Para
+  //             desarrollo o un servidor con disco persistente.
+  //   memoria → solo pruebas: se pierden al reiniciar.
+  // Cuando se agregue R2/S3, será otra opción aquí.
+  ALMACENAMIENTO_TRANSPORTE: z.enum(['local', 'memoria']).default('local'),
+  ARCHIVOS_CARPETA: z.string().trim().min(1).default('uploads'),
+
+  // Avisos push (servicio de Expo):
+  //   expo    → https://exp.host. La de producción.
+  //   consola → no se envía nada: el aviso sale en el log (desarrollo).
+  //   memoria → se guardan en memoria para que las pruebas los lean.
+  // Sin definir: expo en producción, consola en lo demás.
+  NOTIFICACIONES_TRANSPORTE: z.enum(['expo', 'consola', 'memoria']).optional(),
+  // Solo si se activa "push security" en el proyecto de Expo.
+  EXPO_ACCESS_TOKEN: z.string().trim().min(1).optional(),
 });
 
 export type Entorno = z.infer<typeof esquemaEntorno>;
+
+export type TransporteCorreo = NonNullable<Entorno['CORREO_TRANSPORTE']>;
+
+/** El transporte que se usa de verdad, con los valores por defecto aplicados. */
+export const transporteCorreo = (entorno: Entorno): TransporteCorreo =>
+  entorno.CORREO_TRANSPORTE ?? (entorno.RESEND_API_KEY ? 'resend' : 'consola');
+
+export type TransporteNotificaciones = NonNullable<
+  Entorno['NOTIFICACIONES_TRANSPORTE']
+>;
+
+export const transporteNotificaciones = (
+  entorno: Entorno,
+): TransporteNotificaciones =>
+  entorno.NOTIFICACIONES_TRANSPORTE ??
+  (entorno.NODE_ENV === 'production' ? 'expo' : 'consola');
+
+/**
+ * Reglas entre variables, que el esquema de cada una no puede ver. Se revisan
+ * junto con las demás al arrancar.
+ */
+function problemasDelEntorno(entorno: Entorno): string[] {
+  const problemas: string[] = [];
+  const transporte = transporteCorreo(entorno);
+  if (transporte === 'resend' && !entorno.RESEND_API_KEY) {
+    problemas.push('RESEND_API_KEY: hace falta con CORREO_TRANSPORTE=resend');
+  }
+  if (transporte === 'smtp') {
+    for (const nombre of ['SMTP_HOST', 'SMTP_USUARIO', 'SMTP_CLAVE'] as const) {
+      if (!entorno[nombre]) {
+        problemas.push(`${nombre}: hace falta con CORREO_TRANSPORTE=smtp`);
+      }
+    }
+  }
+  // Con consola o memoria los códigos quedarían en el log o sin enviar.
+  if (
+    entorno.NODE_ENV === 'production' &&
+    transporte !== 'resend' &&
+    transporte !== 'smtp'
+  ) {
+    problemas.push(
+      `CORREO_TRANSPORTE: en producción tiene que ser resend o smtp (no ${transporte})`,
+    );
+  }
+  if (entorno.NODE_ENV === 'production') {
+    const inseguros = entorno.CORS_ORIGENES.filter(
+      (o) => !o.startsWith('https://'),
+    );
+    if (inseguros.length > 0) {
+      problemas.push('CORS_ORIGENES: en producción solo orígenes https://');
+    }
+  }
+  const avisos = transporteNotificaciones(entorno);
+  if (entorno.NODE_ENV === 'production' && avisos !== 'expo') {
+    problemas.push(
+      `NOTIFICACIONES_TRANSPORTE: en producción tiene que ser expo (no ${avisos})`,
+    );
+  }
+  // En memoria las fotos se perderían en cada reinicio.
+  if (
+    entorno.NODE_ENV === 'production' &&
+    entorno.ALMACENAMIENTO_TRANSPORTE === 'memoria'
+  ) {
+    problemas.push('ALMACENAMIENTO_TRANSPORTE: memoria no sirve en producción');
+  }
+  return problemas;
+}
 
 /** Token de inyección para recibir el entorno validado en los servicios. */
 export const ENTORNO = Symbol('ENTORNO');
@@ -41,13 +184,22 @@ export const ENTORNO = Symbol('ENTORNO');
 export function validarEntorno(
   variables: Record<string, string | undefined>,
 ): Entorno {
-  const resultado = esquemaEntorno.safeParse(variables);
-  if (resultado.success) {
+  // Vacía = no definida. Docker Compose pasa "" cuando la variable no está en
+  // .env.prod (EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}), y una opcional
+  // vacía no debe tumbar el arranque. Las obligatorias siguen fallando.
+  const definidas = Object.fromEntries(
+    Object.entries(variables).filter(([, valor]) => valor !== ''),
+  );
+  const resultado = esquemaEntorno.safeParse(definidas);
+  const lineas = resultado.success
+    ? problemasDelEntorno(resultado.data)
+    : resultado.error.issues.map(
+        (problema) => `${problema.path.join('.')}: ${problema.message}`,
+      );
+  if (resultado.success && lineas.length === 0) {
     return resultado.data;
   }
-  const problemas = resultado.error.issues
-    .map((problema) => `  - ${problema.path.join('.')}: ${problema.message}`)
-    .join('\n');
+  const problemas = lineas.map((linea) => `  - ${linea}`).join('\n');
   throw new Error(
     `Variables de entorno inválidas o faltantes:\n${problemas}\n` +
       'Revisa tu .env usando .env.example como guía.',

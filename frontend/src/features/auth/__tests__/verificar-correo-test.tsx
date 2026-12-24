@@ -42,7 +42,8 @@ describe('Revisa tu correo', () => {
     await renderizar(<VerificarCorreo />);
 
     expect(screen.getByText('ana@empresa.com')).toBeOnTheScreen();
-    expect(screen.getByText('Reenviar código en 0:45')).toBeOnTheScreen();
+    // Corre con el reloj real: con la PC cargada ya puede ir en 0:44.
+    expect(screen.getByText(/^Reenviar código en 0:4[0-5]$/)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Verificar' })).toBeDisabled();
   });
 

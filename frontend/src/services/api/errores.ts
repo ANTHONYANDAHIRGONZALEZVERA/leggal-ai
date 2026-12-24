@@ -30,6 +30,12 @@ const mensajes: Record<string, string> = {
   CODIGO_VENCIDO: 'Ese código ya no sirve. Pide uno nuevo al administrador de tu empresa.',
   YA_ES_MIEMBRO: 'Ya eres parte de esa empresa.',
   SIN_ACCESO_EMPRESA: 'Ya no tienes acceso a ese espacio. Elige otro.',
+  // Permisos por rol (docs/api/permisos.md) y administración (B40-B44).
+  EMPRESA_NO_ELEGIDA: 'Elige una empresa para continuar.',
+  SIN_PERMISO: 'Tu rol no tiene permiso para hacer esto.',
+  ULTIMO_ADMINISTRADOR: 'La empresa necesita al menos un Administrador activo. Nombra a otro antes de hacer este cambio.',
+  SOLICITUD_DECIDIDA: 'Otra persona ya respondió esa solicitud.',
+  PERMISO_BLOQUEADO: 'Hay permisos que no se pueden dar a este rol.',
   SOLICITUD_EXISTENTE: 'Ya pediste unirte a esa empresa. Espera la respuesta del administrador.',
   RUC_EN_USO: 'Ya hay una empresa registrada con este RUC.',
   // Onboarding (B34): otra persona tomó el @usuario mientras se llenaban los pasos.
@@ -39,6 +45,10 @@ const mensajes: Record<string, string> = {
   CODIGO_EXPIRADO: 'El código venció. Pide uno nuevo.',
   ESPERA_REENVIO: 'Espera unos segundos antes de pedir otro código.',
   CORREO_YA_VERIFICADO: 'Tu correo ya está verificado.',
+  // Asistente de IA (docs/api/ia.md).
+  IA_NO_DISPONIBLE: 'El asistente no está disponible en este momento. Inténtalo de nuevo.',
+  IA_CUOTA_AGOTADA: 'El asistente llegó a su límite de uso. Inténtalo en un minuto.',
+  IA_ERROR_PROVEEDOR: 'No se pudo generar la respuesta. Inténtalo de nuevo.',
   // Continuar con Google (B32).
   GOOGLE_TOKEN_INVALIDO: 'No pudimos confirmar tu cuenta de Google. Inténtalo de nuevo.',
   GOOGLE_CORREO_NO_VERIFICADO: 'Tu cuenta de Google no tiene el correo verificado. Verifícalo en Google o usa tu correo y contraseña.',

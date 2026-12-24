@@ -6,7 +6,8 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { hashRefresco } from './../src/auth/tokens.service';
-import { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
+import { bdAdmin } from './bd-admin';
 
 // Contrato de autenticación (docs/api/auth.md) contra PostgreSQL real.
 // Necesita Docker: docker compose up -d. Cada prueba usa correos únicos del
@@ -16,7 +17,7 @@ const CONTRASENA = 'Lunes.Claro.2026';
 
 describe('Autenticación (e2e)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let jwt: JwtService;
 
   const correoNuevo = () => `persona.${randomUUID()}${DOMINIO}`;
@@ -49,17 +50,35 @@ describe('Autenticación (e2e)', () => {
       data: { usadoEn: new Date(Date.now() - segundos * 1000) },
     });
 
+  // Para limpiar los logins fallidos con un correo sin cuenta: no tienen
+  // actor, así que se reconocen por la hora.
+  const inicio = new Date();
+
   beforeAll(async () => {
     const modulo = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
     app = modulo.createNestApplication();
     await app.init();
-    prisma = app.get(PrismaService);
+    prisma = bdAdmin();
     jwt = app.get(JwtService);
   });
 
   afterAll(async () => {
+    // Desde B46 el registro y el login dejan filas en la bitácora: se borran
+    // antes, porque al borrar a la persona quedarían sin actor.
+    await prisma.auditoria.deleteMany({
+      where: {
+        OR: [
+          { actor: { correo: { endsWith: DOMINIO } } },
+          {
+            actorId: null,
+            accion: 'auth.login_fallido',
+            creadoEn: { gte: inicio },
+          },
+        ],
+      },
+    });
     // Borrar los usuarios borra en cascada sus sesiones y aceptaciones.
     await prisma.usuario.deleteMany({
       where: { correo: { endsWith: DOMINIO } },
@@ -89,12 +108,48 @@ describe('Autenticación (e2e)', () => {
         correo, // recortado y en minúsculas
         correoVerificado: false,
         onboardingCompleto: false,
+        fotoUrl: null,
         creadoEn: expect.any(String),
       });
 
       const contenido = jwt.verify<Record<string, unknown>>(body.tokenAcceso);
       expect(contenido).toMatchObject({ sub: body.usuario.id, tid: null });
       expect(Number(contenido.exp) - Number(contenido.iat)).toBe(900);
+    });
+
+    it('la sesión guarda el dispositivo como objeto (jsonb) desde User-Agent y Client Hints', async () => {
+      const correo = correoNuevo();
+      const userAgent =
+        'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+      await http()
+        .post('/auth/register')
+        .set('User-Agent', userAgent)
+        .set(
+          'Sec-CH-UA',
+          '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"',
+        )
+        .set('Sec-CH-UA-Platform', '"Android"')
+        .set('Sec-CH-UA-Mobile', '?1')
+        // Respaldo: no pisa lo que dicen las cabeceras nativas.
+        .set('X-Dispositivo', 'ios')
+        .send({
+          nombre: 'Andrea Ruiz Mora',
+          correo,
+          contrasena: CONTRASENA,
+          aceptaTerminos: true,
+        })
+        .expect(201);
+      const sesion = await prisma.sesion.findFirstOrThrow({
+        where: { usuario: { correo } },
+      });
+      expect(sesion.dispositivo).toEqual({
+        plataforma: 'android',
+        cliente: 'navegador',
+        movil: true,
+        navegador: 'Chrome 131',
+        fuente: 'client-hints',
+        userAgent,
+      });
     });
 
     it('guarda la contraseña con argon2, las 2 aceptaciones y la sesión', async () => {
@@ -122,7 +177,11 @@ describe('Autenticación (e2e)', () => {
 
       const [sesion] = usuario.sesiones;
       expect(usuario.sesiones).toHaveLength(1);
-      expect(sesion.dispositivo).toBe('android');
+      // Sin User-Agent de la app, la plataforma sale de X-Dispositivo (respaldo).
+      expect(sesion.dispositivo).toMatchObject({
+        plataforma: 'android',
+        cliente: 'app',
+      });
       // Solo el hash: el token en claro nunca toca la base.
       expect(sesion.hashRefresco).toBe(hashRefresco(body.tokenRefresco));
       const sid = jwt.verify<{ sid: string }>(body.tokenAcceso).sid;

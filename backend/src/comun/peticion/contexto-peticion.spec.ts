@@ -1,5 +1,6 @@
 import type { Request } from 'express';
-import { extraerContexto } from './contexto-peticion';
+import { detalleConDispositivo, extraerContexto } from './contexto-peticion';
+import { DISPOSITIVO_DESCONOCIDO } from './dispositivo';
 
 function peticion(
   headers: Record<string, string | string[]>,
@@ -12,35 +13,29 @@ describe('extraerContexto', () => {
   it('lee dispositivo, versión e IP', () => {
     expect(
       extraerContexto(
-        peticion({ 'x-dispositivo': 'android', 'x-version-app': '1.0.0' }),
+        peticion({
+          'user-agent': 'okhttp/4.12.0',
+          'x-dispositivo': 'android',
+          'x-version-app': '1.0.0',
+        }),
       ),
     ).toEqual({
-      dispositivo: 'android',
+      dispositivo: expect.objectContaining({
+        plataforma: 'android',
+        cliente: 'app',
+        fuente: 'user-agent',
+      }),
       versionApp: '1.0.0',
       ip: '192.168.1.20',
     });
   });
 
-  it('acepta el dispositivo en mayúsculas o con espacios', () => {
-    expect(
-      extraerContexto(peticion({ 'x-dispositivo': ' iOS ' })).dispositivo,
-    ).toBe('ios');
-  });
-
   it('sin cabeceras: dispositivo desconocido y versión nula, sin rechazar', () => {
     expect(extraerContexto(peticion({}))).toEqual({
-      dispositivo: 'desconocido',
+      dispositivo: DISPOSITIVO_DESCONOCIDO,
       versionApp: null,
       ip: '192.168.1.20',
     });
-  });
-
-  it('un dispositivo que no es de la app se guarda como desconocido', () => {
-    // Formato del borrador del frontend ("android/1.0.0"): no coincide.
-    expect(
-      extraerContexto(peticion({ 'x-dispositivo': 'android/1.0.0' }))
-        .dispositivo,
-    ).toBe('desconocido');
   });
 
   it.each(['1.0', 'v1.0.0', '1.0.0-beta', '1.0.0; DROP TABLE'])(
@@ -51,11 +46,27 @@ describe('extraerContexto', () => {
       ).toBeNull();
     },
   );
+});
 
-  it('si la cabecera llega repetida, usa la primera', () => {
+describe('detalleConDispositivo', () => {
+  const contexto = extraerContexto(peticion({ 'x-dispositivo': 'ios' }));
+
+  it('agrega el dispositivo sin perder los datos de la acción', () => {
+    expect(detalleConDispositivo(contexto, { rolId: 'r1' })).toEqual({
+      rolId: 'r1',
+      dispositivo: contexto.dispositivo,
+    });
+  });
+
+  it('sin datos de la acción, solo el dispositivo', () => {
+    expect(detalleConDispositivo(contexto)).toEqual({
+      dispositivo: expect.objectContaining({ plataforma: 'ios' }),
+    });
+  });
+
+  it('la clave dispositivo no se puede pisar desde los datos de la acción', () => {
     expect(
-      extraerContexto(peticion({ 'x-dispositivo': ['web', 'android'] }))
-        .dispositivo,
-    ).toBe('web');
+      detalleConDispositivo(contexto, { dispositivo: 'falso' }).dispositivo,
+    ).toBe(contexto.dispositivo);
   });
 });

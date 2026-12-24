@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 
 import { sesionDePrueba, usuarioDePrueba } from '@/pruebas/sesion';
+import { configApi } from '@/services/api/config';
 
 import { CLAVE_SESION, useAcceso, useSesion } from '../sesion';
 
@@ -22,6 +23,8 @@ beforeEach(async () => {
   (SecureStore as unknown as { __vaciar: () => void }).__vaciar();
   jest.clearAllMocks();
 });
+// Deshace jest.replaceProperty (configApi) para que no pase a la prueba siguiente.
+afterEach(() => jest.restoreAllMocks());
 
 describe('useSesion: guardado', () => {
   test('al iniciar sesión guarda usuario y tokens cifrados en el teléfono', async () => {
@@ -79,6 +82,25 @@ describe('useAcceso', () => {
 
   test('con sesión y onboarding hecho es "app"', async () => {
     useSesion.getState().iniciar(SESION);
+    const { result } = await renderHook(() => useAcceso());
+    expect(result.current).toBe('app');
+  });
+
+  test('correo sin verificar: con la API simulada primero "Revisa tu correo"', async () => {
+    useSesion.getState().iniciar(sesionDePrueba({ usuario: { onboardingCompleto: false, correoVerificado: false } }));
+    const { result } = await renderHook(() => useAcceso());
+    expect(result.current).toBe('verificar');
+  });
+
+  test('con el backend real sin B27 (sin EXPO_PUBLIC_VERIFICAR_CORREO) no queda atrapada: va al onboarding', async () => {
+    jest.replaceProperty(configApi, 'verificarCorreo', false);
+    useSesion.getState().iniciar(sesionDePrueba({ usuario: { onboardingCompleto: false, correoVerificado: false } }));
+    const { result } = await renderHook(() => useAcceso());
+    expect(result.current).toBe('onboarding');
+  });
+
+  test('quien ya terminó el onboarding no se bloquea aunque el correo no esté verificado', async () => {
+    useSesion.getState().iniciar(sesionDePrueba({ usuario: { onboardingCompleto: true, correoVerificado: false } }));
     const { result } = await renderHook(() => useAcceso());
     expect(result.current).toBe('app');
   });

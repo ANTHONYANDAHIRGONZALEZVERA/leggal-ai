@@ -1,0 +1,7 @@
+# Los scripts y la configuración que corren dentro de contenedores Linux van
+# siempre con LF. Con CRLF (core.autocrlf en Windows), bash falla con
+# "$'\r': command not found".
+*.sh text eol=lf
+infra/** text eol=lf
+docker-compose*.yml text eol=lf
+backend/Dockerfile text eol=lf

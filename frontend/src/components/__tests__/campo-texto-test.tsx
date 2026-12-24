@@ -1,5 +1,7 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 
+import { sizes } from '@/theme';
+
 import { CampoTexto } from '../campo-texto';
 
 // Los íconos se dibujan con Skia (motor gráfico nativo que Jest no tiene).
@@ -19,6 +21,17 @@ describe('<CampoTexto />', () => {
     await render(<CampoTexto etiqueta="Correo electrónico" error="Ingresa un correo válido" />);
 
     expect(screen.getByText('Ingresa un correo válido')).toBeOnTheScreen();
+  });
+
+  test('con varias líneas el campo es alto, crece hasta un tope y escribe desde arriba', async () => {
+    await render(<CampoTexto etiqueta="Qué necesitas" multiline />);
+    const campo = screen.getByLabelText('Qué necesitas');
+
+    expect(campo).toHaveProp('multiline', true);
+    expect(campo).toHaveStyle({ textAlignVertical: 'top' });
+    // La altura va en el contenedor (el que lleva el borde), no en el TextInput.
+    expect(campo.parent).toHaveStyle({ minHeight: 120, maxHeight: 240 });
+    expect(campo.parent).not.toHaveStyle({ height: sizes.campo });
   });
 
   test('un campo normal no tiene el botón del ojo', async () => {

@@ -125,15 +125,39 @@ describe('Infraestructura común (e2e)', () => {
     expect(JSON.stringify(respuesta.body)).not.toContain('datos sensibles');
   });
 
-  it('lee X-Dispositivo y X-Version-App', async () => {
+  it('arma el dispositivo con User-Agent (la app en Android) y lee X-Version-App', async () => {
     const respuesta = await request(app.getHttpServer())
       .get('/prueba/contexto')
+      .set('User-Agent', 'okhttp/4.12.0')
       .set('X-Dispositivo', 'android')
       .set('X-Version-App', '1.0.0')
       .expect(200);
     expect(respuesta.body).toEqual(
-      expect.objectContaining({ dispositivo: 'android', versionApp: '1.0.0' }),
+      expect.objectContaining({
+        dispositivo: {
+          plataforma: 'android',
+          cliente: 'app',
+          movil: true,
+          navegador: null,
+          fuente: 'user-agent',
+          userAgent: 'okhttp/4.12.0',
+        },
+        versionApp: '1.0.0',
+      }),
     );
+  });
+
+  it('solo con X-Dispositivo: lo usa como respaldo', async () => {
+    const respuesta = await request(app.getHttpServer())
+      .get('/prueba/contexto')
+      .set('User-Agent', '')
+      .set('X-Dispositivo', 'ios')
+      .expect(200);
+    expect(respuesta.body.dispositivo).toMatchObject({
+      plataforma: 'ios',
+      cliente: 'app',
+      fuente: 'x-dispositivo',
+    });
   });
 
   // Necesita el PostgreSQL de Docker (docker compose up -d). En CI lo agrega B14.
