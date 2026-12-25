@@ -5,7 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { BackHandler, Modal, ScrollView, View, type TextInputInstance } from 'react-native';
+import { BackHandler, ScrollView, View, type TextInputInstance } from 'react-native';
 
 import { Aparecer } from '@/components/aparecer';
 import { AvatarEsfera } from '@/components/avatar-esfera';
@@ -16,10 +16,8 @@ import { BotonVolver } from '@/components/boton-volver';
 import { CampoTexto } from '@/components/campo-texto';
 import { Chip } from '@/components/chip';
 import { EsqueletoChips } from '@/components/esqueleto-chips';
-import { HojaOpciones } from '@/components/hoja-opciones';
 import { Icono } from '@/components/icono';
 import { PantallaConEsfera } from '@/components/pantalla-con-esfera';
-import { PantallaPermiso, type PuntoPermiso } from '@/components/pantalla-permiso';
 import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
 import { cerrarSesion } from '@/features/auth/api';
@@ -27,7 +25,8 @@ import { claveDisponibilidad, consultarUsuario } from '@/features/onboarding/api
 import { useBorradorOnboarding } from '@/features/onboarding/borrador';
 import { esquemaPerfil, type DatosPerfil, type PerfilValidado } from '@/features/onboarding/esquemas';
 import { useDisponibilidad, useSugerencias, type EstadoUsuario } from '@/features/onboarding/use-disponibilidad';
-import { useFotoPerfil } from '@/features/onboarding/use-foto-perfil';
+import { HojasFotoPerfil } from '@/features/perfil/hojas-foto';
+import { useFotoPerfil } from '@/features/perfil/use-foto-perfil';
 import { aplicarErrorApi } from '@/services/api/errores-formulario';
 import { colors, fontFamily, MARGEN_PANTALLA, spacing, vivo } from '@/theme';
 
@@ -42,37 +41,15 @@ const avisoUsuario: Partial<Record<EstadoUsuario, { texto: string; color: string
   },
 });
 
-// Para qué se usa la cámara, antes de pedir el permiso (diseño PermisoSistema).
-const PUNTOS_CAMARA: PuntoPermiso[] = vivo([
-  {
-    icono: 'camara',
-    get texto() { return t`Solo para tu foto de perfil`; },
-    get fondo() { return colors.tonos.violeta.fondo; },
-    get color() { return colors.acento; },
-  },
-  {
-    icono: 'candado',
-    get texto() { return t`Quitamos la ubicación y los datos ocultos de la foto`; },
-    get fondo() { return colors.tonos.turquesa.fondo; },
-    get color() { return colors.verdeAzuladoOscuro; },
-  },
-  {
-    icono: 'escudo',
-    get texto() { return t`Puedes desactivarla en Ajustes`; },
-    get fondo() { return colors.tonos.ambar.fondo; },
-    get color() { return colors.tonos.ambar.color; },
-  },
-]);
-
 // Onboarding 1/5 "¿Cómo te llamamos?" (F30). Los campos empiezan vacíos: al
 // escribir el nombre visible aparecen @usuarios libres armados con él, y el
 // @usuario se revisa en el servidor mientras se escribe.
 export default function Perfil() {
   const campoUsuario = useRef<TextInputInstance>(null);
   const clienteConsultas = useQueryClient();
-  const { perfil, guardarPerfil } = useBorradorOnboarding();
+  const { perfil, guardarPerfil, foto: fotoBorrador, guardarFoto } = useBorradorOnboarding();
   const [errorGeneral, setErrorGeneral] = useState<string>();
-  const foto = useFotoPerfil();
+  const foto = useFotoPerfil({ foto: fotoBorrador, alElegir: guardarFoto, alQuitar: () => guardarFoto(null) });
 
   // Si vuelve desde el paso 2, encuentra lo que ya había llenado.
   const {
@@ -144,8 +121,9 @@ export default function Perfil() {
           </Aparecer>
 
           <Aparecer retraso={100} style={{ alignItems: 'center', gap: spacing.sm, paddingTop: 28 }}>
-            {/* La foto queda en el teléfono: el backend aún no tiene dónde
-                guardarla (propuesta en docs/api/foto-perfil-propuesta.md). */}
+            {/* La foto queda en el borrador del teléfono. Falta subirla al
+                terminar el onboarding (POST /users/me/avatar, docs/api/usuarios.md);
+                hoy se sube desde "Editar perfil". */}
             <AvatarEsfera nombre={nombre} foto={foto.foto} onSubirFoto={foto.hoja.abrir} />
             {foto.error && (
               <Texto variante="nota" accessibilityLiveRegion="polite" style={{ color: colors.error, textAlign: 'center' }}>
@@ -232,24 +210,7 @@ export default function Perfil() {
         </View>
       </ScrollView>
 
-      <HojaOpciones visible={foto.hoja.visible} opciones={foto.hoja.opciones} onCerrar={foto.hoja.cerrar} />
-
-      <Modal visible={foto.permiso.aviso !== null} animationType="slide" statusBarTranslucent onRequestClose={foto.permiso.ahoraNo}>
-        <PantallaPermiso
-          icono="camara"
-          titulo={t`Activa la`}
-          destacado={t`cámara`}
-          descripcion={
-            foto.permiso.aviso === 'bloqueado'
-              ? t`La cámara está desactivada para Leggal AI. Actívala en los Ajustes del teléfono.`
-              : t`La usamos solo cuando tocas Tomar foto. No la abrimos en segundo plano.`
-          }
-          puntos={PUNTOS_CAMARA}
-          textoPermitir={foto.permiso.aviso === 'bloqueado' ? t`Abrir Ajustes` : t`Permitir cámara`}
-          onPermitir={() => void foto.permiso.permitir()}
-          onAhoraNo={foto.permiso.ahoraNo}
-        />
-      </Modal>
+      <HojasFotoPerfil flujo={foto} />
     </PantallaConEsfera>
   );
 }

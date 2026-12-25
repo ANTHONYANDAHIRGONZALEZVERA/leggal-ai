@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { AvatarPersona } from '@/components/avatar-persona';
 import { BotonCircular } from '@/components/boton-circular';
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
@@ -14,7 +15,10 @@ type Props = {
   espacio: EmpresaApi | null;
   cargando: boolean;
   /** Iniciales del avatar ("AR"). */
-  iniciales: string;
+  /** Nombre de la persona (sus iniciales, si no tiene foto). */
+  nombre: string;
+  /** Foto de perfil, o null para las iniciales. */
+  foto: string | null;
   /** Para lo que aún no existe: muestra "Próximamente". */
   onProximamente: (que: string) => void;
 };
@@ -29,7 +33,7 @@ const vidrio = vivo({
 // Encabezado del Inicio (F12): a la izquierda el espacio activo, que abre
 // "Elige tu espacio" (F38); a la derecha buscar, notificaciones y el avatar,
 // que lleva a "Más" (perfil y cuenta).
-export function EncabezadoInicio({ espacio, cargando, iniciales, onProximamente }: Props) {
+export function EncabezadoInicio({ espacio, cargando, nombre, foto, onProximamente }: Props) {
   const nombreEspacio = espacio?.nombre ?? t`Sin espacio`;
 
   return (
@@ -100,9 +104,10 @@ export function EncabezadoInicio({ espacio, cargando, iniciales, onProximamente 
             backgroundImage: 'linear-gradient(140deg, #2A2550, #4B2FE0)',
             boxShadow: '0 6px 18px -8px rgba(60,40,140,0.6)',
           }}>
-          <Texto variante="cuerpo" style={{ fontSize: 14, fontFamily: fontFamily.bold, color: colors.sobreOscuro }}>
-            {iniciales}
-          </Texto>
+          {/* El botón ya dice "Mi perfil y cuenta": el avatar no se lee aparte. */}
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <AvatarPersona nombre={nombre} foto={foto} tamano={sizes.tactilMinimo - 4} fondo="linear-gradient(140deg, #2A2550, #4B2FE0)" />
+          </View>
         </Presionable>
       </View>
     </View>

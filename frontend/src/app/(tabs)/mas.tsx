@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Alert, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AvatarPersona } from '@/components/avatar-persona';
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
@@ -11,6 +12,7 @@ import { cerrarSesion } from '@/features/auth/api';
 import { inicialesEmpresa } from '@/features/espacios/espacios';
 import { useEspacioActivo } from '@/features/inicio/espacio';
 import { type OpcionMenu, SeccionMenu } from '@/features/mas/fila-menu';
+import { fotoDePerfil } from '@/services/api';
 import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, fontFamily, gradients, MARGEN_PANTALLA, spacing } from '@/theme';
@@ -62,19 +64,7 @@ export default function Mas() {
         }}>
         {/* Perfil */}
         <View style={{ alignItems: 'center', gap: 6 }}>
-          <View
-            style={{
-              width: 76,
-              height: 76,
-              borderRadius: 38,
-              alignItems: 'center',
-              justifyContent: 'center',
-              backgroundImage: gradients.botonMorado,
-            }}>
-            <Texto variante="titulo" style={{ color: colors.sobreOscuro, fontSize: 26 }}>
-              {iniciales(nombre)}
-            </Texto>
-          </View>
+          <AvatarPersona nombre={nombre} foto={fotoDePerfil(usuario?.fotoUrl)} tamano={76} />
           <Texto variante="titulo" accessibilityRole="header" style={{ fontSize: 24, textAlign: 'center' }}>
             {nombre}
           </Texto>

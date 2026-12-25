@@ -49,6 +49,8 @@ const claro = {
   sobreOscuro: '#FFFFFF',
   /** Texto secundario sobre `inverso` (no `apagado`: en oscuro es casi igual al fondo). */
   sobreOscuroSuave: '#D6D0EA',
+  /** Capa semitransparente sobre una foto o una vista mientras algo carga. */
+  velo: 'rgba(23,20,46,0.45)',
   /** Fondo oscuro de avisos, botones negros y chips elegidos (en los dos temas). */
   inverso: '#17142E',
   /**
@@ -103,6 +105,7 @@ const oscuro: Paleta = {
   error: '#FF7A90',
   sobreOscuro: '#FFFFFF',
   sobreOscuroSuave: '#CFC8EE',
+  velo: 'rgba(0,0,0,0.5)',
   inverso: '#3A3366',
   tonos: {
     violeta: { fondo: '#2A2160', color: '#B3A4FF', texto: '#C9BEFF', fuerte: '#C9BEFF', borde: '#4A3D99' },

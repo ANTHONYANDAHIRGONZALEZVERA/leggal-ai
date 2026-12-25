@@ -3,7 +3,7 @@ import type { PerfilApi } from '@/features/perfil/contrato';
 import { esquemaEditarPerfil } from '@/features/perfil/esquemas';
 import { quitarAcentos } from '@/utils/texto';
 
-import type { RespuestaTransporte, Transporte } from './cliente';
+import type { ArchivoSubida, RespuestaTransporte, Transporte } from './cliente';
 import { RUTAS_AUTH, type UsuarioApi } from './contrato';
 import { leerCarga, leerVencimiento } from './jwt';
 import { crearRutasCodigos, emitirVerificacion, reiniciarCodigos } from './mock-codigos';
@@ -31,6 +31,8 @@ import {
 // viven en memoria y se pierden al recargar.
 
 type UsuarioSimulado = UsuarioApi & { contrasena: string };
+/** Lo que acepta el servidor (por la firma del archivo): JPEG, PNG o WEBP. */
+const TIPOS_FOTO_SERVIDOR = ['image/jpeg', 'image/png', 'image/webp'];
 type Cuerpo = Record<string, unknown>;
 
 /** Cuenta lista para probar sin registrarse (ya hizo el onboarding en modo Empresa). */
@@ -90,6 +92,7 @@ function cuentaDePrueba(
     correoVerificado: true,
     onboardingCompleto,
     creadoEn: '2026-11-11T00:00:00.000Z',
+    fotoUrl: null,
     contrasena,
   };
 }
@@ -353,6 +356,21 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
   },
 
   // "Editar perfil" (propuesta: docs/api/perfil-seguridad-borrador-frontend.md).
+  // Foto de perfil (contrato: docs/api/usuarios.md). La "URL" es el archivo del
+  // teléfono: así la app la muestra sin servidor.
+  'POST /users/me/avatar': (cuerpo, persona) => {
+    const archivo = cuerpo.archivo as ArchivoSubida | undefined;
+    if (archivo?.campo !== 'foto' || !TIPOS_FOTO_SERVIDOR.includes(archivo.tipo)) {
+      return fallar(400, 'VALIDACION', 'Revisa los datos.', { foto: 'Elige una foto en JPG, PNG o WEBP.' });
+    }
+    persona.fotoUrl = archivo.uri;
+    return responder(200, { usuario: publico(persona) });
+  },
+  'DELETE /users/me/avatar': (_cuerpo, persona) => {
+    persona.fotoUrl = null;
+    return responder(204);
+  },
+
   'GET /users/me/perfil': (_cuerpo, persona) => responder(200, { usuario: publico(persona), perfil: perfilDe(persona.id) }),
   'PATCH /users/me/perfil': (cuerpo, persona) => {
     const p = cuerpo.perfilProfesional as Partial<PerfilApi['perfilProfesional']> | undefined;
@@ -446,6 +464,7 @@ const rutas: Record<string, Manejador> = {
       correoVerificado: false,
       onboardingCompleto: false,
       creadoEn: new Date().toISOString(),
+      fotoUrl: null,
       contrasena: texto(contrasena),
     };
     usuarios.set(usuario.correo, usuario);
@@ -487,11 +506,11 @@ const rutas: Record<string, Manejador> = {
   },
 };
 
-export const transporteSimulado: Transporte = async (url, { method, headers, body }) => {
+export const transporteSimulado: Transporte = async (url, { method, headers, body, archivo }) => {
   await new Promise((resolver) => setTimeout(resolver, LATENCIA_MS));
   // Se quita el dominio (si lo hay); la consulta (?a=1) se suma al cuerpo.
   const [ruta, consulta = ''] = url.replace(/^https?:\/\/[^/]+/, '').split('?');
-  const cuerpo: Cuerpo = { ...leerConsulta(consulta), ...(body ? (JSON.parse(body) as Cuerpo) : {}) };
+  const cuerpo: Cuerpo = { ...leerConsulta(consulta), ...(body ? (JSON.parse(body) as Cuerpo) : {}), ...(archivo && { archivo }) };
   let clave = `${method} ${ruta}`;
   // Rutas con un id (DELETE /join-requests/me/sol-1, POST /join-requests/sol-1/approve):
   // se busca la plantilla con ":id" en ese lugar y el id va al cuerpo.

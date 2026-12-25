@@ -154,7 +154,9 @@ jest.mock('@expo/ui', () => {
   const { Pressable, Text, View } = require('react-native');
   const Contenedor = ({ children }: { children?: unknown }) => createElement(View, null, children);
   return {
-    Host: Contenedor,
+    // El tema que recibe la parte nativa queda a la vista de las pruebas.
+    Host: ({ colorScheme, children }: { colorScheme?: string; children?: unknown }) =>
+      createElement(View, { testID: colorScheme ? `host-${colorScheme}` : undefined }, children),
     Column: Contenedor,
     Row: Contenedor,
     Text: ({ children }: { children?: string }) => createElement(Text, null, children),

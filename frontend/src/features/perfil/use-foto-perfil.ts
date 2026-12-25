@@ -4,7 +4,6 @@ import { Linking } from 'react-native';
 
 import type { Opcion } from '@/components/hoja-opciones';
 
-import { useBorradorOnboarding } from './borrador';
 import { consultarPermisoCamara, elegirFoto, pedirPermisoCamara, type OrigenFoto } from './foto';
 
 /**
@@ -19,10 +18,19 @@ const noSePudoAbrir = () => t`No se pudo abrir la cámara ni la galería. Intén
 /** Pantalla de permiso de cámara: antes del aviso del sistema, o si quedó bloqueado. */
 export type AvisoPermiso = 'preguntar' | 'bloqueado' | null;
 
-// Flujo de la foto de perfil del onboarding 1/5: hoja de opciones, permiso de
-// cámara explicado antes de pedirlo, y la foto ya preparada en el borrador.
-export function useFotoPerfil() {
-  const { foto, guardarFoto } = useBorradorOnboarding();
+type Opciones = {
+  /** Foto que se ve ahora (archivo local o URL), o null si no hay. */
+  foto: string | null;
+  /** Qué hacer con la foto ya revisada y preparada: guardarla en el borrador o subirla. */
+  alElegir: (uri: string) => void;
+  /** Qué hacer al tocar "Quitar foto". */
+  alQuitar: () => void;
+};
+
+// Flujo de la foto de perfil (onboarding 1/5 y "Editar perfil"): hoja de
+// opciones, permiso de cámara explicado antes de pedirlo, y la foto ya
+// preparada (cuadrada, sin EXIF). Qué se hace con ella lo decide la pantalla.
+export function useFotoPerfil({ foto, alElegir, alQuitar }: Opciones) {
   const [hojaVisible, setHojaVisible] = useState(false);
   const [avisoPermiso, setAvisoPermiso] = useState<AvisoPermiso>(null);
   const [error, setError] = useState<string>();
@@ -31,13 +39,16 @@ export function useFotoPerfil() {
 
   async function abrir(origen: OrigenFoto) {
     setError(undefined);
+    let resultado: Awaited<ReturnType<typeof elegirFoto>>;
     try {
-      const resultado = await elegirFoto(origen);
-      if (resultado.estado === 'lista') guardarFoto(resultado.uri);
-      if (resultado.estado === 'invalida') setError(resultado.mensaje);
+      resultado = await elegirFoto(origen);
     } catch {
       setError(noSePudoAbrir());
+      return;
     }
+    // Fuera del try: un error al subirla lo muestra la pantalla, no "no se pudo abrir".
+    if (resultado.estado === 'lista') alElegir(resultado.uri);
+    if (resultado.estado === 'invalida') setError(resultado.mensaje);
   }
 
   async function tomarFoto() {
@@ -60,7 +71,8 @@ export function useFotoPerfil() {
             titulo: t`Quitar foto`,
             onPress: () => {
               setHojaVisible(false);
-              guardarFoto(null);
+              setError(undefined);
+              alQuitar();
             },
           },
         ]
@@ -90,3 +102,5 @@ export function useFotoPerfil() {
     permiso: { aviso: avisoPermiso, permitir, ahoraNo: () => setAvisoPermiso(null) },
   };
 }
+
+export type FlujoFotoPerfil = ReturnType<typeof useFotoPerfil>;

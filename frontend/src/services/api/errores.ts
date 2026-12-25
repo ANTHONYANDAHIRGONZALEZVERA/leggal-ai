@@ -50,6 +50,8 @@ const mensajes: Record<string, MessageDescriptor> = {
   CODIGO_EXPIRADO: msg`El código venció. Pide uno nuevo.`,
   ESPERA_REENVIO: msg`Espera unos segundos antes de pedir otro código.`,
   CORREO_YA_VERIFICADO: msg`Tu correo ya está verificado.`,
+  // Foto de perfil (docs/api/usuarios.md).
+  ARCHIVO_MUY_GRANDE: msg`La foto pesa más de 5 MB. Elige otra.`,
   // Asistente de IA (docs/api/ia.md).
   SIN_CONSENTIMIENTO_IA: msg`Apagaste "IA con mis documentos". Enciéndelo en Privacidad para usar la IA con ellos.`,
   IA_NO_DISPONIBLE: msg`El asistente no está disponible en este momento. Inténtalo de nuevo.`,

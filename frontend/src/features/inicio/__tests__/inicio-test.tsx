@@ -60,7 +60,7 @@ describe('Inicio', () => {
     await renderizar(<Inicio />);
 
     expect(screen.getByRole('header', { name: 'Hola, Usuario' })).toBeOnTheScreen();
-    expect(screen.getByText('UD')).toBeOnTheScreen();
+    expect(screen.getByText('UD', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByText('¿En qué proceso trabajamos hoy?')).toBeOnTheScreen();
   });
 
@@ -81,7 +81,7 @@ describe('Inicio', () => {
     expect(await screen.findByText('Espacio personal')).toBeOnTheScreen();
     expect(screen.getByText('Personalizado para ti')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Hola, Andrea' })).toBeOnTheScreen();
-    expect(screen.getByText('AR')).toBeOnTheScreen();
+    expect(screen.getByText('AR', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   test('si creó su empresa, muestra esa empresa', async () => {

@@ -45,6 +45,7 @@ describe('API simulada: inicio de sesión', () => {
         correoVerificado: true,
         onboardingCompleto: true,
         creadoEn: '2026-11-11T00:00:00.000Z',
+        fotoUrl: null,
       },
     });
     // Nunca devuelve la contraseña.

@@ -498,7 +498,7 @@ Según la propuesta de `docs/api/empresas-borrador-frontend.md` (B35 y B39).
 | @usuario tomado | 409 `USUARIO_EN_USO` |
 | Onboarding incompleto | 400 `VALIDACION` señalando cada campo |
 
-### Foto de perfil: `src/features/onboarding/__tests__/foto-test.ts` (17)
+### Foto de perfil: `src/features/perfil/__tests__/foto-test.ts` (17)
 `revisarFoto`, `elegirFoto` y el permiso de cámara (onboarding 1/5).
 | Prueba | Qué asegura |
 |---|---|
@@ -832,6 +832,32 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Una sola activa | Sin empresa en el token, entra sola a esa (`switch-tenant`) |
 | Ninguna activa | Crea su espacio personal y entra |
 | Con empresa | No hace nada |
+
+### Foto en Editar perfil: `src/features/perfil/__tests__/foto-perfil-test.tsx` (9)
+Contrato de Joel (`docs/api/usuarios.md`, #47): `POST /users/me/avatar` (campo "foto", multipart) y `DELETE /users/me/avatar`. El selector y el recorte del sistema son dobles. El flujo (hoja, permiso de cámara, recorte cuadrado sin EXIF) es el mismo del onboarding (`features/perfil/use-foto-perfil.ts`).
+| Prueba | Qué asegura |
+|---|---|
+| Elegir de la galería | Sube la foto ya preparada (no la original), se ve en lugar de las iniciales, queda en la sesión y el servidor la devuelve después. Control 25 dic: no poner al día la consulta del perfil, falla |
+| Quitar foto | La borra en el servidor y vuelven las iniciales |
+| Servidor la rechaza | 413: "La foto pesa más de 5 MB"; 400 con `campos.foto`: "Elige una foto en JPG, PNG o WEBP". La foto de antes se queda |
+| Mientras sube | Rueda sobre el avatar y el botón de cámara desactivado |
+| Más | Muestra la foto de la sesión; sin foto, las iniciales |
+| Servidor simulado | Acepta JPEG, PNG o WEBP en "foto"; otro tipo u otro campo: 400 `VALIDACION`; sin sesión: 401. Control 25 dic: aceptar cualquier tipo, falla |
+
+### Subir archivos: `src/services/api/__tests__/subida-test.ts` (3)
+| Prueba | Qué asegura |
+|---|---|
+| Cliente | El archivo va aparte (sin cuerpo ni `Content-Type` JSON) y con el token; así pasa por la misma renovación de sesión que el resto. Control 25 dic: no pasar el archivo al transporte, falla |
+| Transporte real | Arma un `FormData` con `{ uri, name, type }` en el campo del contrato y usa el `fetch` de React Native (el de `expo/fetch` no entiende esa forma); `fetch` pone el `Content-Type` con su boundary |
+| Dirección de la foto | Relativa (almacenamiento local) se cuelga del dominio de la API; absoluta (R2/S3) o local, tal cual |
+
+### Hoja de opciones: `src/components/__tests__/hoja-opciones-test.tsx` (3)
+| Prueba | Qué asegura |
+|---|---|
+| Tema de la app | La hoja nativa (@expo/ui) recibe el tema de la app en su `Host`; sin eso seguía el del celular y salía clara con la app en oscuro (visto en el emulador). Control 25 dic: quitar `colorScheme`, falla |
+| Cerrada no existe | Su `Host` ocupa toda la pantalla: solo está mientras se ve y lo que dura el cierre (500 ms), para no tapar los toques. Control 25 dic: desmontarla de inmediato, falla |
+
+Emulador (25 dic, modo desarrollo, tema oscuro): Editar perfil → cámara → Elegir de la galería → recorte del sistema → la rueda y luego la foto; Inicio y Más la muestran. Hojas de foto y de cargo en oscuro; al cerrarlas, el campo de nombre responde al toque.
 
 ### Seguridad y Editar perfil: `src/features/perfil/__tests__/perfil-test.tsx` (7)
 | Prueba | Qué asegura |

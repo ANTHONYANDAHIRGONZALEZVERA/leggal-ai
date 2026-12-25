@@ -495,10 +495,10 @@ msgstr "Abre el detalle"
 msgid "Abrir"
 msgstr "Abrir"
 
-#: src/app/(onboarding)/perfil.tsx
 #: src/app/(onboarding)/preferencias.tsx
 #: src/app/(onboarding)/solicitud.tsx
 #: src/features/microfono/modal-permiso.tsx
+#: src/features/perfil/hojas-foto.tsx
 msgid "Abrir Ajustes"
 msgstr "Abrir Ajustes"
 
@@ -540,7 +540,7 @@ msgstr "Activa"
 msgid "Activa el"
 msgstr "Activa el"
 
-#: src/app/(onboarding)/perfil.tsx
+#: src/features/perfil/hojas-foto.tsx
 msgid "Activa la"
 msgstr "Activa la"
 
@@ -916,8 +916,10 @@ msgstr "Aún no tienes conversaciones."
 msgid "Avatar"
 msgstr "Avatar"
 
+#. placeholder {0}: iniciales(nombre).split('').join(' ')
 #. placeholder {0}: letras.split('').join(' ')
 #: src/components/avatar-esfera.tsx
+#: src/components/avatar-persona.tsx
 msgid "Avatar con las iniciales {0}"
 msgstr "Avatar con las iniciales {0}"
 
@@ -1060,7 +1062,7 @@ msgstr "Cada persona entra con el rol de su código."
 msgid "Cada respuesta dice de qué documento sale"
 msgstr "Cada respuesta dice de qué documento sale"
 
-#: src/app/(onboarding)/perfil.tsx
+#: src/features/perfil/hojas-foto.tsx
 msgid "cámara"
 msgstr "cámara"
 
@@ -1082,6 +1084,7 @@ msgid "Cambiar de espacio"
 msgstr "Cambiar de espacio"
 
 #: src/components/avatar-esfera.tsx
+#: src/components/avatar-persona.tsx
 msgid "Cambiar foto"
 msgstr "Cambiar foto"
 
@@ -2043,7 +2046,7 @@ msgstr "El visor de documentos llega pronto"
 msgid "Elegir caso"
 msgstr "Elegir caso"
 
-#: src/features/onboarding/use-foto-perfil.ts
+#: src/features/perfil/use-foto-perfil.ts
 msgid "Elegir de la galería"
 msgstr "Elegir de la galería"
 
@@ -2108,7 +2111,11 @@ msgstr "Elige tu rol"
 msgid "Elige una empresa para continuar."
 msgstr "Elige una empresa para continuar."
 
-#: src/features/onboarding/foto.ts
+#: src/app/editar-perfil.tsx
+msgid "Elige una foto en JPG, PNG o WEBP."
+msgstr "Elige una foto en JPG, PNG o WEBP."
+
+#: src/features/perfil/foto.ts
 msgid "Elige una foto en JPG, PNG, WEBP o HEIC."
 msgstr "Elige una foto en JPG, PNG, WEBP o HEIC."
 
@@ -2472,6 +2479,14 @@ msgstr "Fechas clave"
 msgid "Femenina"
 msgstr "Femenina"
 
+#: src/app/editar-perfil.tsx
+msgid "Foto actualizada"
+msgstr "Foto actualizada"
+
+#: src/app/editar-perfil.tsx
+msgid "Foto quitada"
+msgstr "Foto quitada"
+
 #: src/features/auth/seguridad-contrasena.ts
 msgid "Fuerte"
 msgstr "Fuerte"
@@ -2508,6 +2523,10 @@ msgstr "Google"
 #: src/app/caso/[id].tsx
 msgid "Grafo del caso: llega pronto"
 msgstr "Grafo del caso: llega pronto"
+
+#: src/components/avatar-persona.tsx
+msgid "Guardando la foto"
+msgstr "Guardando la foto"
 
 #: src/features/agenda/formulario-actividad.tsx
 msgid "Guardar"
@@ -2751,7 +2770,7 @@ msgstr "Juzgado, oficina o enlace"
 msgid "La app se vuelve a dibujar con el cambio. Tarda un momento."
 msgstr "La app se vuelve a dibujar con el cambio. Tarda un momento."
 
-#: src/app/(onboarding)/perfil.tsx
+#: src/features/perfil/hojas-foto.tsx
 msgid "La cámara está desactivada para Leggal AI. Actívala en los Ajustes del teléfono."
 msgstr "La cámara está desactivada para Leggal AI. Actívala en los Ajustes del teléfono."
 
@@ -2771,13 +2790,17 @@ msgstr "la empresa"
 msgid "La empresa necesita al menos un Administrador activo. Nombra a otro antes de hacer este cambio."
 msgstr "La empresa necesita al menos un Administrador activo. Nombra a otro antes de hacer este cambio."
 
-#: src/features/onboarding/foto.ts
+#: src/features/perfil/foto.ts
 msgid "La foto es muy pequeña. Elige una de al menos 200 × 200."
 msgstr "La foto es muy pequeña. Elige una de al menos 200 × 200."
 
-#: src/features/onboarding/foto.ts
+#: src/features/perfil/foto.ts
 msgid "La foto pesa más de 15 MB. Elige otra."
 msgstr "La foto pesa más de 15 MB. Elige otra."
+
+#: src/services/api/errores.ts
+msgid "La foto pesa más de 5 MB. Elige otra."
+msgstr "La foto pesa más de 5 MB. Elige otra."
 
 #: src/app/revision.tsx
 msgid "La IA asiste; la decisión final es del profesional responsable."
@@ -2795,7 +2818,7 @@ msgstr "La IA lee el documento y te muestra el resumen, las partes, las fechas c
 msgid "La IA no puede leer tus documentos"
 msgstr "La IA no puede leer tus documentos"
 
-#: src/app/(onboarding)/perfil.tsx
+#: src/features/perfil/hojas-foto.tsx
 msgid "La usamos solo cuando tocas Tomar foto. No la abrimos en segundo plano."
 msgstr "La usamos solo cuando tocas Tomar foto. No la abrimos en segundo plano."
 
@@ -3241,7 +3264,7 @@ msgstr "No hay solicitudes por responder."
 msgid "No podrá entrar a la empresa hasta que le devuelvas el acceso. Su historial se conserva."
 msgstr "No podrá entrar a la empresa hasta que le devuelvas el acceso. Su historial se conserva."
 
-#: src/features/onboarding/foto.ts
+#: src/features/perfil/foto.ts
 msgid "No pudimos abrir esa imagen. Prueba con otra."
 msgstr "No pudimos abrir esa imagen. Prueba con otra."
 
@@ -3273,7 +3296,7 @@ msgstr "No se pudieron cargar los registros anteriores."
 msgid "No se pudieron ver los documentos del caso."
 msgstr "No se pudieron ver los documentos del caso."
 
-#: src/features/onboarding/use-foto-perfil.ts
+#: src/features/perfil/use-foto-perfil.ts
 msgid "No se pudo abrir la cámara ni la galería. Inténtalo de nuevo."
 msgstr "No se pudo abrir la cámara ni la galería. Inténtalo de nuevo."
 
@@ -3288,6 +3311,10 @@ msgstr "No se pudo completar. Inténtalo de nuevo."
 #: src/services/api/errores.ts
 msgid "No se pudo generar la respuesta. Inténtalo de nuevo."
 msgstr "No se pudo generar la respuesta. Inténtalo de nuevo."
+
+#: src/app/editar-perfil.tsx
+msgid "No se pudo guardar la foto."
+msgstr "No se pudo guardar la foto."
 
 #: src/app/voz.tsx
 msgid "No se pudo leer la grabación. Inténtalo de nuevo."
@@ -3617,7 +3644,7 @@ msgstr "Permisos"
 msgid "Permisos guardados"
 msgstr "Permisos guardados"
 
-#: src/app/(onboarding)/perfil.tsx
+#: src/features/perfil/hojas-foto.tsx
 msgid "Permitir cámara"
 msgstr "Permitir cámara"
 
@@ -3876,7 +3903,7 @@ msgstr "Prueba con otra búsqueda o pestaña."
 msgid "Puedes cambiarlo después o pertenecer a varias empresas."
 msgstr "Puedes cambiarlo después o pertenecer a varias empresas."
 
-#: src/app/(onboarding)/perfil.tsx
+#: src/features/perfil/hojas-foto.tsx
 msgid "Puedes desactivarla en Ajustes"
 msgstr "Puedes desactivarla en Ajustes"
 
@@ -3908,7 +3935,7 @@ msgstr "Quedó en espera de aprobación"
 msgid "Quien lo envió verá el motivo."
 msgstr "Quien lo envió verá el motivo."
 
-#: src/app/(onboarding)/perfil.tsx
+#: src/features/perfil/hojas-foto.tsx
 msgid "Quitamos la ubicación y los datos ocultos de la foto"
 msgstr "Quitamos la ubicación y los datos ocultos de la foto"
 
@@ -3934,7 +3961,7 @@ msgstr "Quitar el dato {0}"
 msgid "Quitar filtros"
 msgstr "Quitar filtros"
 
-#: src/features/onboarding/use-foto-perfil.ts
+#: src/features/perfil/use-foto-perfil.ts
 msgid "Quitar foto"
 msgstr "Quitar foto"
 
@@ -4493,7 +4520,7 @@ msgstr "Solo letras, números, punto y guion bajo"
 msgid "Solo los miembros de tu empresa con permiso sobre ese caso. Cada empresa tiene su información aislada."
 msgstr "Solo los miembros de tu empresa con permiso sobre ese caso. Cada empresa tiene su información aislada."
 
-#: src/app/(onboarding)/perfil.tsx
+#: src/features/perfil/hojas-foto.tsx
 msgid "Solo para tu foto de perfil"
 msgstr "Solo para tu foto de perfil"
 
@@ -4523,6 +4550,7 @@ msgid "Subir documento"
 msgstr "Subir documento"
 
 #: src/components/avatar-esfera.tsx
+#: src/components/avatar-persona.tsx
 msgid "Subir foto"
 msgstr "Subir foto"
 
@@ -4724,7 +4752,7 @@ msgstr "Tokens usados este mes"
 msgid "Toma menos de un minuto."
 msgstr "Toma menos de un minuto."
 
-#: src/features/onboarding/use-foto-perfil.ts
+#: src/features/perfil/use-foto-perfil.ts
 msgid "Tomar foto"
 msgstr "Tomar foto"
 
@@ -4775,6 +4803,7 @@ msgid "Tu empresa aún no tiene un código. Crear códigos llega pronto."
 msgstr "Tu empresa aún no tiene un código. Crear códigos llega pronto."
 
 #: src/components/avatar-esfera.tsx
+#: src/components/avatar-persona.tsx
 msgid "Tu foto de perfil"
 msgstr "Tu foto de perfil"
 
