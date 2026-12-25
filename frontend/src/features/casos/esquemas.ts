@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { mesCorto } from '@/utils/calendario';
-import { colors } from '@/theme';
+import { colors, vivo } from '@/theme';
 
 import { z } from 'zod';
 
@@ -44,11 +44,11 @@ export const tituloEstado = (estado: EstadoCaso) => ESTADOS_CASO.find((e) => e.v
 export const tituloMateria = (materia: string) => MATERIAS.find((m) => m.valor === materia)?.titulo ?? materia;
 
 /** Colores de la etiqueta de estado, como en el diseño. */
-export const TONOS_ESTADO: Record<EstadoCaso, { fondo: string; texto: string }> = {
+export const TONOS_ESTADO: Record<EstadoCaso, { fondo: string; texto: string }> = vivo({
   en_tramite: { get fondo() { return colors.tonos.turquesa.fondo; }, get texto() { return colors.exito; } },
   pendiente: { get fondo() { return colors.tonos.ambar.fondo; }, get texto() { return colors.tonos.ambar.texto; } },
   cerrado: { get fondo() { return colors.superficieSuave; }, get texto() { return colors.textoSecundario; } },
-};
+});
 
 const DIA = 24 * 60 * 60 * 1000;
 const soloFecha = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());

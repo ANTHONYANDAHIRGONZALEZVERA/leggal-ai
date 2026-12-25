@@ -1,12 +1,12 @@
 import { t } from '@lingui/core/macro';
-import { colors } from '@/theme';
+import { colors, vivo } from '@/theme';
 
 import { quitarAcentos } from '@/utils/texto';
 
 import { TAMANO_MAXIMO, type DocumentoResumen, type EstadoDocumento, type TipoArchivo } from './contrato';
 
 /** Etiqueta y colores del tipo de archivo, como en el diseño. */
-export const TONOS_ARCHIVO: Record<TipoArchivo, { etiqueta: string; fondo: string; color: string }> = {
+export const TONOS_ARCHIVO: Record<TipoArchivo, { etiqueta: string; fondo: string; color: string }> = vivo({
   pdf: {
     etiqueta: 'PDF',
     get fondo() { return colors.tonos.rosa.fondo; },
@@ -22,9 +22,9 @@ export const TONOS_ARCHIVO: Record<TipoArchivo, { etiqueta: string; fondo: strin
     get fondo() { return colors.tonos.turquesa.fondo; },
     get color() { return colors.exito; },
   },
-};
+});
 
-export const ESTADOS_DOCUMENTO: Record<EstadoDocumento, { titulo: string; fondo: string; color: string }> = {
+export const ESTADOS_DOCUMENTO: Record<EstadoDocumento, { titulo: string; fondo: string; color: string }> = vivo({
   analizado: {
     get titulo() { return t`Analizado`; },
     get fondo() { return colors.tonos.turquesa.fondo; },
@@ -40,7 +40,7 @@ export const ESTADOS_DOCUMENTO: Record<EstadoDocumento, { titulo: string; fondo:
     get fondo() { return colors.superficieSuave; },
     get color() { return colors.etiqueta; },
   },
-};
+});
 
 export const FILTROS_DOCUMENTO: { titulo: string; estado: EstadoDocumento | null }[] = [
   { get titulo() { return t`Todos`; }, estado: null },

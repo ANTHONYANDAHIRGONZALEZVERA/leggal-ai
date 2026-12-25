@@ -30,7 +30,7 @@ import { AvisoRevision, Generando, TextoConMarcadores } from '@/features/asisten
 import { CLAVES_CASOS, consultarCaso } from '@/features/casos/api';
 import { enviarARevision } from '@/features/revision/api';
 import { avisar } from '@/services/avisos';
-import { colors, fontFamily, gradients, spacing, type } from '@/theme';
+import { colors, fontFamily, gradients, spacing, type, vivo } from '@/theme';
 
 /** Ajustes rápidos del diseño: vuelven a pedir el borrador con una indicación más. */
 const AJUSTES = [
@@ -385,7 +385,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
                         value={p.clave}
                         maxLength={MAXIMOS_IA.claveParte}
                         onChangeText={(t) => cambiarParte(i, 'clave', t)}
-                        style={[estiloFila, { flex: 1 }]}
+                        style={[type.cuerpo, estiloFila, { flex: 1 }]}
                       />
                       <TextInput
                         accessibilityLabel={t`Valor del dato ${i + 1}`}
@@ -394,7 +394,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
                         value={p.valor}
                         maxLength={MAXIMOS_IA.valorParte}
                         onChangeText={(t) => cambiarParte(i, 'valor', t)}
-                        style={[estiloFila, { flex: 1.4 }]}
+                        style={[type.cuerpo, estiloFila, { flex: 1.4 }]}
                       />
                       <Presionable
                         accessibilityLabel={t`Quitar el dato ${i + 1}`}
@@ -476,15 +476,15 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
   );
 }
 
-const estiloFila = {
-  ...type.cuerpo,
+// Va junto a `type.cuerpo` en el style (copiarlo aquí dejaría su color fijo).
+const estiloFila = vivo({
   height: 48,
   paddingHorizontal: 12,
   borderRadius: 14,
   borderWidth: 1.5,
   get borderColor() { return colors.borde; },
   get backgroundColor() { return colors.superficie; },
-};
+});
 
 /** Lo que hay dentro de "Más datos", para verlo sin abrirlo. */
 function resumenMasDatos({ jurisdiccion, partes }: DatosRedaccion) {

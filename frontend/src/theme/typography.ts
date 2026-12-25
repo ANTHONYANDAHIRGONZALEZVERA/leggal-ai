@@ -1,6 +1,7 @@
 import type { TextStyle } from 'react-native';
 
 import { colors, type Paleta } from './colors';
+import { vivo } from './vivo';
 
 // Nombres con los que se registran las fuentes en useFonts (ver fonts.ts).
 // Se usa una familia por peso: con archivos estáticos, fontWeight haría que
@@ -17,7 +18,8 @@ export const fontFamily = {
 // El diseño usa letter-spacing -0.03em en los títulos: en RN va en puntos.
 const ajusteTitulo = (tamano: number) => tamano * -0.03;
 
-export const type = {
+// Sellados con `vivo`: en desarrollo React Native congelaría su color (theme/vivo.ts).
+export const type = vivo({
   titulo: {
     fontFamily: fontFamily.extrabold,
     fontSize: 32,
@@ -61,15 +63,15 @@ export const type = {
     textTransform: 'uppercase',
     color: colors.textoSecundario,
   },
-} as const satisfies Record<string, TextStyle>;
+} as const satisfies Record<string, TextStyle>);
 
 // La palabra destacada en serif cursiva es ~6 pt más grande que el título
 // que la acompaña (32 → 38, 28 → 34, 34 → 40), siempre en color de acento.
-export const destacado = {
+export const destacado = vivo({
   fontFamily: fontFamily.serifItalic,
   letterSpacing: 0,
   color: colors.acento,
-} as const satisfies TextStyle;
+} as const satisfies TextStyle);
 
 export const AUMENTO_DESTACADO = 6;
 

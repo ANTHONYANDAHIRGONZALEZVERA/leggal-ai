@@ -1065,13 +1065,15 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 |---|---|
 | No se encoge | `flexGrow: 0` y `flexShrink: 0`: los filtros no salen cortados por abajo cuando la lista de abajo ocupa todo el alto |
 
-### Tema claro y oscuro: `src/theme/__tests__/tema-test.ts` (5)
+### Tema claro y oscuro: `src/theme/__tests__/tema-test.ts` (7)
 | Prueba | Qué asegura |
 |---|---|
 | Cambiar de tema | Cambia colores, degradados y estilos de texto; los objetos anidados (`colors.tonos.violeta`) son los mismos, así lo guardado fuera de un componente ve el color nuevo; al volver a Claro queda idéntico. Control 23 dic: reemplazar los objetos en vez de cambiarlos adentro, falla; no recolorear la tipografía, falla |
 | Paletas completas | Claro y Oscuro tienen exactamente los mismos colores |
 | Tema guardado | Un valor viejo o desconocido ("sistema" de una versión anterior) se lee como Claro. Control 23 dic: aceptar cualquier valor, falla |
 | Guardia | Ningún archivo de `src` lee `colors.x` o `gradients.x` fuera de una función (se quedaría con el color de al abrir la app). Solo valen objetos o un `get`. Control 23 dic: una constante `colors.texto` en un componente, falla |
+| Estilos congelados en desarrollo | En Expo Go (desarrollo) React Native congela el `style` de cada vista al dibujarla: al pasar a oscuro, cambiar el color de `type.x` y `destacado` lanzaba un error y los textos quedaban con la tinta del tema claro (visto en el celular en Más e Inicio; en la app publicada no pasa). La prueba los congela igual que React Native y cambia de tema. Control 25 dic: sin `vivo()` en la tipografía, fallan 2 ("has been frozen"); un `get` sin `vivo()`, falla |
+| Guardia: `vivo()` | Toda constante del módulo con un `get` de color va en `vivo(...)` (la sella, y React Native no congela lo sellado) y ninguna copia `type.x` al cargar el archivo (Redactar copiaba `type.cuerpo`). Control 25 dic: quitar `vivo` de los botones y copiar `type.cuerpo` en Redactar, falla |
 | Raíz sin volver a montar | Lo que `app/_layout.tsx` dibuja sin `key` (la capa "Aplicando…") y usa colores lleva `'use no memo'`: si no, el compilador de React guarda los colores de la primera vez (en el emulador, la capa salía clara en oscuro). Jest no corre el compilador, por eso se revisa el código. Control 25 dic: quitar `'use no memo'`, falla |
 
 Revisión en el emulador (25 dic), con el tema oscuro elegido desde Ajustes: 33 rutas por enlace directo más inicio de sesión, crear cuenta, recuperar contraseña, onboarding 1/5 a 5/5, tour, voz, chat y hojas de Inicio. Solo fallaban dos textos sobre la tarjeta oscura de Consumo de IA y de Administrar empresa: usaban `colors.apagado` (en oscuro #3D3766, casi igual al fondo #3A3366). Ahora usan `colors.sobreOscuroSuave`.

@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { colors } from '@/theme';
+import { colors, vivo } from '@/theme';
 
 import type { RevisionIa, TipoRevision, VistaRevision } from './contrato';
 
@@ -10,7 +10,7 @@ export const VISTAS: readonly { valor: VistaRevision; titulo: string }[] = [
 ];
 
 /** Colores del diseño (BandejaRevision) para la etiqueta de cada tipo. */
-export const TIPOS: Record<TipoRevision, { titulo: string; fondo: string; texto: string }> = {
+export const TIPOS: Record<TipoRevision, { titulo: string; fondo: string; texto: string }> = vivo({
   escrito: {
     get titulo() { return t`Borrador de escrito`; },
     get fondo() { return colors.tonos.ambar.fondo; },
@@ -21,7 +21,7 @@ export const TIPOS: Record<TipoRevision, { titulo: string; fondo: string; texto:
     get fondo() { return colors.tonos.turquesa.fondo; },
     get texto() { return colors.exito; },
   },
-};
+});
 
 export const textoPendientesRevision = (n: number) =>
   n === 0 ? t`Nada pendiente de revisión` : n === 1 ? t`1 pendiente de revisión` : t`${n} pendientes de revisión`;

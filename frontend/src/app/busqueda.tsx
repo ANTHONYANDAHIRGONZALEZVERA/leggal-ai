@@ -16,7 +16,7 @@ import { MINIMO_BUSQUEDA, type GrupoBusqueda, type ResultadoBusqueda } from '@/f
 import { resaltar } from '@/features/busqueda/resaltar';
 import { esErrorDeRed } from '@/services/conexion';
 import { usePreferencias } from '@/services/preferencias';
-import { colors, fontFamily, gradients, spacing, type } from '@/theme';
+import { colors, fontFamily, gradients, spacing, type, vivo } from '@/theme';
 import { useConRetraso } from '@/utils/use-con-retraso';
 
 const GRUPOS: {
@@ -26,7 +26,7 @@ const GRUPOS: {
   fondo: string;
   color: string;
   ruta: (id: string) => Href;
-}[] = [
+}[] = vivo([
   {
     clave: 'casos',
     get titulo() { return t`Casos`; },
@@ -59,7 +59,7 @@ const GRUPOS: {
     get color() { return colors.tonos.azul.color; },
     ruta: (id) => ({ pathname: '/actividad/[id]', params: { id } }),
   },
-];
+]);
 
 // "Buscar" (diseño Busqueda): en casos, clientes, documentos y actividades a
 // la vez, solo en lo que su rol puede ver. Pide al servidor cuando deja de

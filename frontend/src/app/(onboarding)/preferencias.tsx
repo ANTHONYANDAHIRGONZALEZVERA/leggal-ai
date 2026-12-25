@@ -32,10 +32,10 @@ import {
   type PreferenciasValidadas,
   type Uso,
 } from '@/features/onboarding/esquemas';
-import { colors, fontFamily, MARGEN_PANTALLA, spacing } from '@/theme';
+import { colors, fontFamily, MARGEN_PANTALLA, spacing, vivo } from '@/theme';
 
 // Ícono y colores de cada uso, como en el diseño.
-const ESTILO_USO: Record<Uso, { icono: NombreIcono; fondo: string; color: string }> = {
+const ESTILO_USO: Record<Uso, { icono: NombreIcono; fondo: string; color: string }> = vivo({
   resumir_documentos: {
     icono: 'documento',
     get fondo() { return colors.tonos.violeta.fondo; },
@@ -66,7 +66,7 @@ const ESTILO_USO: Record<Uso, { icono: NombreIcono; fondo: string; color: string
     get fondo() { return colors.superficieSuave; },
     get color() { return colors.etiqueta; },
   },
-};
+});
 const FILAS_USOS = [USOS.slice(0, 2), USOS.slice(2, 4), USOS.slice(4, 6)];
 
 type Aviso = 'plazos' | 'resumenDiario';

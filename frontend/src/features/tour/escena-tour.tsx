@@ -15,7 +15,7 @@ import Animated, {
 import { DespuesDeTransicion } from '@/components/despues-de-transicion';
 import { Esfera } from '@/components/esfera';
 import { Texto } from '@/components/texto';
-import { colors, fontFamily, gradients, motion } from '@/theme';
+import { colors, fontFamily, gradients, motion, vivo } from '@/theme';
 import { bucleDesde } from '@/utils/animacion';
 import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
@@ -65,7 +65,7 @@ const ecualizar: CSSAnimationKeyframes = {
 };
 
 const BARRAS = [18, 34, 26, 42, 22, 36, 16];
-const NODOS = [
+const NODOS = vivo([
   {
     get texto() { return t`Cliente`; },
     get color() { return colors.tonos.turquesa.fondo; },
@@ -80,13 +80,13 @@ const NODOS = [
     izquierda: 18,
     arriba: 272,
   },
-];
-const EVENTOS = [
+]);
+const EVENTOS = vivo([
   { get texto() { return t`IA analizó Demanda.pdf`; }, get color() { return colors.tonos.rosa.color; } },
   { get texto() { return t`Pendiente de revisión`; }, get color() { return colors.tonos.ambar.color; } },
   { get texto() { return t`Aprobado por el abogado`; }, get color() { return colors.verdeAzulado; } },
   { get texto() { return t`Vinculado al proceso`; }, get color() { return colors.acento; } },
-];
+]);
 
 type Props = { diapositiva: number };
 

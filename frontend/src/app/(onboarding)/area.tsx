@@ -29,10 +29,10 @@ import {
   type DatosArea,
   type Rol,
 } from '@/features/onboarding/esquemas';
-import { colors, MARGEN_PANTALLA, spacing } from '@/theme';
+import { colors, MARGEN_PANTALLA, spacing, vivo } from '@/theme';
 
 // Ícono y colores de cada rol, como en el diseño.
-const ESTILO_ROL: Record<Rol, { icono: NombreIcono; fondo: string; color: string }> = {
+const ESTILO_ROL: Record<Rol, { icono: NombreIcono; fondo: string; color: string }> = vivo({
   abogado: {
     icono: 'balanza',
     get fondo() { return colors.tonos.violeta.fondo; },
@@ -59,7 +59,7 @@ const ESTILO_ROL: Record<Rol, { icono: NombreIcono; fondo: string; color: string
     get color() { return colors.tonos.azul.color; },
   },
   otro: { icono: 'puntos', get fondo() { return colors.superficieSuave; }, get color() { return colors.etiqueta; } },
-};
+});
 
 // Los roles van de a dos por fila.
 const FILAS_ROLES = [ROLES.slice(0, 2), ROLES.slice(2, 4), ROLES.slice(4, 6)];

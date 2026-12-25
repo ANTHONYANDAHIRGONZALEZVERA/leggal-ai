@@ -6,20 +6,20 @@ import { BotonVolver } from '@/components/boton-volver';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
-import { colors, fontFamily, sizes, spacing } from '@/theme';
+import { colors, fontFamily, sizes, spacing, vivo } from '@/theme';
 import { iniciales } from '@/utils/texto';
 
 // Piezas que comparten las pantallas de administración (diseño EmpresaDatos,
 // Miembros, MiembroDetalle, Solicitudes y Permisos).
 
 /** Colores de cada rol, como en el diseño de Miembros. */
-export const TONOS_ROL: Record<string, { fondo: string; texto: string; degradado: string }> = {
+export const TONOS_ROL: Record<string, { fondo: string; texto: string; degradado: string }> = vivo({
   administrador: { get fondo() { return colors.tonos.violeta.fondo; }, get texto() { return colors.tonos.violeta.fuerte; }, degradado: 'linear-gradient(140deg, #4B2FE0, #7C5CFF)' },
   abogado: { get fondo() { return colors.tonos.turquesa.fondo; }, get texto() { return colors.exito; }, degradado: 'linear-gradient(140deg, #0B7A8B, #2BB3C4)' },
   asistente_legal: { get fondo() { return colors.tonos.ambar.fondo; }, get texto() { return colors.tonos.ambar.texto; }, degradado: 'linear-gradient(140deg, #A15C00, #D98A1E)' },
   contador: { get fondo() { return colors.tonos.rosa.fondo; }, get texto() { return colors.tonos.rosa.fuerte; }, degradado: 'linear-gradient(140deg, #B0287A, #D9579E)' },
   solo_lectura: { get fondo() { return colors.superficieSuave; }, get texto() { return colors.etiqueta; }, degradado: 'linear-gradient(140deg, #5E5A78, #8F8AAD)' },
-};
+});
 export const tonoRol = (clave: string) => TONOS_ROL[clave] ?? TONOS_ROL.solo_lectura;
 
 /** Volver + título ("Miembros y roles"), con una línea debajo si hace falta. */
@@ -155,4 +155,4 @@ export function GrupoFilas({ children }: { children: ReactNode }) {
   );
 }
 
-export const SEPARADOR_FILA = { borderTopWidth: 1, get borderTopColor() { return colors.superficieSuave; } } as const;
+export const SEPARADOR_FILA = vivo({ borderTopWidth: 1, get borderTopColor() { return colors.superficieSuave; } } as const);

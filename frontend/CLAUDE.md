@@ -5,7 +5,8 @@
   `gradients` de `@/theme` (si falta uno, agregarlo a las DOS paletas en
   `theme/colors.ts`). Leer `colors.x` al dibujar: en una constante del módulo
   solo objetos (`colors.tonos.violeta`) o un `get`, si no queda el color de al
-  abrir la app. La prueba `theme/__tests__/tema-test.ts` lo revisa. Fondo con
+  abrir la app. Esa constante va envuelta en `vivo(...)` de `@/theme`: en
+  desarrollo React Native congela los estilos y el `get` quedaría fijo. La prueba `theme/__tests__/tema-test.ts` lo revisa. Fondo con
   letra blanca: `colors.inverso` o `colors.acentoFondo`, nunca `colors.texto`
   ni `colors.acento` (en oscuro son claros).
 - Español e inglés con Lingui: los textos se escriben en español con `t` de

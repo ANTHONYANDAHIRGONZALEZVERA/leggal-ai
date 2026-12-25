@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { colors } from '@/theme';
+import { colors, vivo } from '@/theme';
 import { mesCorto, nombreDia, nombreMes } from '@/utils/calendario';
 
 import { z } from 'zod';
@@ -42,12 +42,12 @@ export const esquemaActividad = z
 export type DatosActividad = z.input<typeof esquemaActividad>;
 
 /** Colores de cada tipo, como en el diseño. */
-export const TONOS_ACTIVIDAD: Record<TipoActividad, { color: string; fondo: string }> = {
+export const TONOS_ACTIVIDAD: Record<TipoActividad, { color: string; fondo: string }> = vivo({
   audiencia: { get color() { return colors.tonos.azul.color; }, get fondo() { return colors.tonos.azul.fondo; } },
   plazo: { get color() { return colors.tonos.ambar.color; }, get fondo() { return colors.tonos.ambar.fondo; } },
   tarea: { get color() { return colors.acento; }, get fondo() { return colors.tonos.violeta.fondo; } },
   reunion: { get color() { return colors.tonos.turquesa.color; }, get fondo() { return colors.tonos.turquesa.fondo; } },
-};
+});
 
 export const tituloTipo = (tipo: TipoActividad) => TIPOS_ACTIVIDAD.find((t) => t.valor === tipo)?.titulo ?? tipo;
 

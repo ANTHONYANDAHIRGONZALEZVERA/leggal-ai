@@ -1,9 +1,9 @@
 import { t } from '@lingui/core/macro';
 import type { PuntoPermiso } from '@/components/pantalla-permiso';
-import { colors } from '@/theme';
+import { colors, vivo } from '@/theme';
 
 /** Para qué son las notificaciones, en la pantalla antes del aviso del sistema (diseño PermisoSistema). */
-export const PUNTOS_NOTIFICACIONES: PuntoPermiso[] = [
+export const PUNTOS_NOTIFICACIONES: PuntoPermiso[] = vivo([
   {
     icono: 'reloj',
     get texto() { return t`Plazos y audiencias antes de que venzan`; },
@@ -22,4 +22,4 @@ export const PUNTOS_NOTIFICACIONES: PuntoPermiso[] = [
     get fondo() { return colors.tonos.ambar.fondo; },
     get color() { return colors.tonos.ambar.color; },
   },
-];
+]);

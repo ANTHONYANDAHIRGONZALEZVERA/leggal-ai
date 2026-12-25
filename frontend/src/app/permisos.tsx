@@ -19,7 +19,7 @@ import type { RolConPermisos } from '@/features/administracion/contrato';
 import { ChipFiltro, EncabezadoAdmin, FilaFiltros, GrupoFilas, SEPARADOR_FILA } from '@/features/administracion/piezas';
 import { avisarFallo } from '@/features/administracion/use-acciones';
 import { avisar } from '@/services/avisos';
-import { colors, fontFamily, gradients, spacing } from '@/theme';
+import { colors, fontFamily, gradients, spacing, vivo } from '@/theme';
 
 const NIVELES: { nivel: Nivel; titulo: string }[] = [
   { nivel: 'ver', get titulo() { return t`Ver`; } },
@@ -28,11 +28,11 @@ const NIVELES: { nivel: Nivel; titulo: string }[] = [
 ];
 
 // Color de la opción elegida, como en el diseño (.sb.on, .ed y .no).
-const ELEGIDO: Record<Nivel, { fondo: string; texto: string }> = {
+const ELEGIDO: Record<Nivel, { fondo: string; texto: string }> = vivo({
   ver: { get fondo() { return colors.superficie; }, get texto() { return colors.texto; } },
   editar: { get fondo() { return colors.acentoFondo; }, get texto() { return colors.sobreOscuro; } },
   ninguno: { get fondo() { return colors.tonos.rosa.fondo; }, get texto() { return colors.tonos.rosa.fuerte; } },
-};
+});
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/administrar-empresa'));
 const iguales = (a: Permisos, b: Permisos) => MODULOS.every(({ clave }) => a[clave] === b[clave]);

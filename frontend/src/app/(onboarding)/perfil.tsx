@@ -29,10 +29,10 @@ import { esquemaPerfil, type DatosPerfil, type PerfilValidado } from '@/features
 import { useDisponibilidad, useSugerencias, type EstadoUsuario } from '@/features/onboarding/use-disponibilidad';
 import { useFotoPerfil } from '@/features/onboarding/use-foto-perfil';
 import { aplicarErrorApi } from '@/services/api/errores-formulario';
-import { colors, fontFamily, MARGEN_PANTALLA, spacing } from '@/theme';
+import { colors, fontFamily, MARGEN_PANTALLA, spacing, vivo } from '@/theme';
 
 // Texto y color bajo el @usuario según lo que respondió el servidor.
-const avisoUsuario: Partial<Record<EstadoUsuario, { texto: string; color: string }>> = {
+const avisoUsuario: Partial<Record<EstadoUsuario, { texto: string; color: string }>> = vivo({
   revisando: { get texto() { return t`Revisando…`; }, get color() { return colors.textoSecundario; } },
   disponible: { get texto() { return t`Disponible`; }, get color() { return colors.exito; } },
   ocupado: { get texto() { return t`Ya está en uso. Prueba una sugerencia.`; }, get color() { return colors.error; } },
@@ -40,10 +40,10 @@ const avisoUsuario: Partial<Record<EstadoUsuario, { texto: string; color: string
     get texto() { return t`No se pudo revisar ahora. Se revisará al continuar.`; },
     get color() { return colors.textoSecundario; },
   },
-};
+});
 
 // Para qué se usa la cámara, antes de pedir el permiso (diseño PermisoSistema).
-const PUNTOS_CAMARA: PuntoPermiso[] = [
+const PUNTOS_CAMARA: PuntoPermiso[] = vivo([
   {
     icono: 'camara',
     get texto() { return t`Solo para tu foto de perfil`; },
@@ -62,7 +62,7 @@ const PUNTOS_CAMARA: PuntoPermiso[] = [
     get fondo() { return colors.tonos.ambar.fondo; },
     get color() { return colors.tonos.ambar.color; },
   },
-];
+]);
 
 // Onboarding 1/5 "¿Cómo te llamamos?" (F30). Los campos empiezan vacíos: al
 // escribir el nombre visible aparecen @usuarios libres armados con él, y el

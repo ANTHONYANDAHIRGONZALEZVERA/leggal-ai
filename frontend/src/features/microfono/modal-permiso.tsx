@@ -2,12 +2,12 @@ import { t } from '@lingui/core/macro';
 import { Modal } from 'react-native';
 
 import { PantallaPermiso, type PuntoPermiso } from '@/components/pantalla-permiso';
-import { colors } from '@/theme';
+import { colors, vivo } from '@/theme';
 
 import type { useMicrofono } from './use-microfono';
 
 // Para qué se usa el micrófono, antes de pedir el permiso (diseño PermisoSistema).
-const PUNTOS_MICROFONO: PuntoPermiso[] = [
+const PUNTOS_MICROFONO: PuntoPermiso[] = vivo([
   {
     icono: 'microfono',
     get texto() { return t`Consultas por voz al asistente`; },
@@ -26,7 +26,7 @@ const PUNTOS_MICROFONO: PuntoPermiso[] = [
     get fondo() { return colors.tonos.ambar.fondo; },
     get color() { return colors.tonos.ambar.color; },
   },
-];
+]);
 
 /** La pantalla de permiso del micrófono, igual desde Inicio y desde el chat. */
 export function ModalPermisoMicrofono({ microfono }: { microfono: ReturnType<typeof useMicrofono> }) {

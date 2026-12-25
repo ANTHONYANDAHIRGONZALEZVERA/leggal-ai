@@ -6,7 +6,7 @@ import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 import { Icono } from '@/components/icono';
 import { Texto } from '@/components/texto';
 import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
-import { colors, fontFamily } from '@/theme';
+import { colors, fontFamily, vivo } from '@/theme';
 
 import type { Mensaje, NivelRiesgo } from './contrato';
 
@@ -65,7 +65,7 @@ export function AvisoRevision({ texto }: { texto: string }) {
   );
 }
 
-export const TONO_RIESGO: Record<NivelRiesgo, { titulo: string; fondo: string; texto: string }> = {
+export const TONO_RIESGO: Record<NivelRiesgo, { titulo: string; fondo: string; texto: string }> = vivo({
   alto: {
     get titulo() { return t`Alto`; },
     get fondo() { return colors.tonos.rosa.fondo; },
@@ -81,7 +81,7 @@ export const TONO_RIESGO: Record<NivelRiesgo, { titulo: string; fondo: string; t
     get fondo() { return colors.tonos.turquesa.fondo; },
     get texto() { return colors.tonos.turquesa.texto; },
   },
-};
+});
 
 /** Una burbuja del chat. Sin animación por mensaje (la lista puede ser larga). */
 export function Burbuja({ mensaje }: { mensaje: Mensaje }) {

@@ -22,7 +22,7 @@ import { CLAVES_DOCUMENTOS, consultarDocumentos } from '@/features/documentos/ap
 import { FilaDocumento } from '@/features/documentos/piezas';
 import { useSubirDocumento } from '@/features/documentos/use-subir-documento';
 import { avisar } from '@/services/avisos';
-import { colors, fontFamily, gradients, spacing } from '@/theme';
+import { colors, fontFamily, gradients, spacing, vivo } from '@/theme';
 
 type Pestana = 'resumen' | 'trazabilidad' | 'documentos';
 const PESTANAS = [
@@ -32,14 +32,14 @@ const PESTANAS = [
 ] as const;
 
 /** Color del punto de cada evento, como en el diseño. */
-const COLOR_EVENTO: Record<TipoEvento, string> = {
+const COLOR_EVENTO: Record<TipoEvento, string> = vivo({
   get creado() { return colors.textoSecundario; },
   get estado() { return colors.acento; },
   get plazo() { return colors.tonos.rosa.color; },
   get audiencia() { return colors.tonos.ambar.color; },
   get documento() { return colors.verdeAzulado; },
   get nota() { return colors.textoSecundario; },
-};
+});
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/casos'));
 

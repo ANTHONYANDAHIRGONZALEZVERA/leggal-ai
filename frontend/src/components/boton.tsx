@@ -1,6 +1,6 @@
 import { ActivityIndicator, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, gradients, radius, shadows, sizes, spacing, type } from '@/theme';
+import { colors, gradients, radius, shadows, sizes, spacing, type, vivo } from '@/theme';
 
 import { Icono, type NombreIcono } from './icono';
 import { Presionable } from './presionable';
@@ -8,7 +8,7 @@ import { Texto } from './texto';
 
 // Cada variante es un botón concreto del diseño. Si una pantalla necesita
 // cambiar colores, falta una variante aquí; no se sobreescribe desde fuera.
-const variantes = {
+const variantes = vivo({
   // "Iniciar sesión", "Crear cuenta": botón principal azul marino.
   oscuro: {
     contenedor: { height: sizes.boton, borderRadius: radius.boton, get backgroundColor() { return colors.inverso; } },
@@ -77,7 +77,7 @@ const variantes = {
     get texto() { return colors.sobreOscuro; },
     tipo: 'boton',
   },
-} as const satisfies Record<string, { contenedor: ViewStyle; texto: string; tipo: keyof typeof type }>;
+} as const satisfies Record<string, { contenedor: ViewStyle; texto: string; tipo: keyof typeof type }>);
 
 type Props = {
   titulo: string;

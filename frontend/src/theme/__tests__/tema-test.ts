@@ -6,7 +6,10 @@ import ts from 'typescript';
 
 import { temaGuardado } from '@/services/tema';
 
-import { aplicarTema, colors, destacado, gradients, temaActual, type } from '..';
+import { aplicarTema, colors, destacado, gradients, temaActual, type, vivo } from '..';
+
+// Lo que hace React Native en desarrollo con el `style` de cada vista al dibujarla.
+const congelar: (o: object) => void = require('react-native/Libraries/Utilities/deepFreezeAndThrowOnMutationInDev').default;
 
 afterEach(() => aplicarTema('claro'));
 
@@ -28,6 +31,21 @@ describe('Tema claro y oscuro', () => {
 
     aplicarTema('claro');
     expect(JSON.stringify({ colors, gradients, type, destacado })).toBe(claros);
+  });
+
+  test('en desarrollo React Native congela los estilos dibujados: igual cambian de color', () => {
+    // Antes, al pasar a oscuro en Expo Go, cambiar el color de un estilo congelado
+    // lanzaba un error y los textos quedaban con la tinta del tema claro.
+    const boton = vivo({ alto: 50, contenedor: { get backgroundColor() { return colors.superficie; } } });
+    congelar([type.cuerpo, destacado, type.titulo]);
+    congelar(boton.contenedor);
+
+    expect(() => aplicarTema('oscuro')).not.toThrow();
+    expect(type.cuerpo.color).toBe(colors.texto);
+    expect(type.titulo.color).toBe(colors.texto);
+    expect(destacado.color).toBe(colors.acento);
+    expect(boton.contenedor.backgroundColor).toBe(colors.superficie);
+    expect(colors.texto).not.toBe('#17142E');
   });
 
   test('las dos paletas tienen los mismos colores (ninguno queda sin su versión oscura)', () => {
@@ -84,6 +102,39 @@ describe('Guardia del tema', () => {
   // el compilador de React guardaría sus estilos con los colores de la primera
   // vez (la capa "Aplicando…" se vio clara en oscuro). En Jest el compilador no
   // corre, por eso se revisa el código.
+  // En desarrollo React Native congela los estilos al dibujarlos (theme/vivo.ts):
+  // una constante con un `get` de color queda fija si no está sellada con `vivo`,
+  // y una copia de `type.x` hecha al cargar el archivo se queda con su color.
+  test('las constantes del módulo con colores del tema van en vivo() y no copian type', () => {
+    const raiz = join(__dirname, '..', '..');
+    const archivos = (d: string): string[] =>
+      readdirSync(d, { withFileTypes: true }).flatMap((e): string[] => {
+        const p = join(d, e.name);
+        if (e.isDirectory()) return e.name === '__tests__' || e.name === 'theme' ? [] : archivos(p);
+        return /\.tsx?$/.test(e.name) ? [p] : [];
+      });
+    const malas: string[] = [];
+    for (const f of archivos(raiz)) {
+      const src = ts.createSourceFile(f, readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true);
+      const donde = (n: ts.Node) => `${relative(raiz, f)}:${src.getLineAndCharacterOfPosition(n.getStart()).line + 1}`;
+      for (const st of src.statements) {
+        if (!ts.isVariableStatement(st)) continue;
+        for (const d of st.declarationList.declarations) {
+          const init = d.initializer;
+          if (!init || ts.isArrowFunction(init) || ts.isFunctionExpression(init)) continue;
+          const envuelta = ts.isCallExpression(init) && init.expression.getText(src) === 'vivo';
+          const visitar = (n: ts.Node) => {
+            if (ts.isGetAccessor(n) && /\b(colors|gradients)\./.test(n.getText(src)) && !envuelta) malas.push(`${donde(n)} get sin vivo()`);
+            if (ts.isSpreadAssignment(n) && /^(type\.\w+|destacado)$/.test(n.expression.getText(src))) malas.push(`${donde(n)} copia ${n.expression.getText(src)}`);
+            if (!ts.isArrowFunction(n) && !ts.isFunctionExpression(n) && !ts.isGetAccessor(n)) ts.forEachChild(n, visitar);
+          };
+          visitar(init);
+        }
+      }
+    }
+    expect(malas).toEqual([]);
+  });
+
   test('los componentes de la raíz que no se vuelven a montar y usan colores no se memorizan', () => {
     const raiz = join(__dirname, '..', '..');
     const layout = readFileSync(join(raiz, 'app', '_layout.tsx'), 'utf8');

@@ -7,7 +7,7 @@ import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import type { EmpresaApi } from '@/services/api/contrato';
-import { colors, fontFamily, gradients, sizes } from '@/theme';
+import { colors, fontFamily, gradients, sizes, vivo } from '@/theme';
 import { conPunto } from '@/utils/texto';
 
 type Props = {
@@ -19,12 +19,12 @@ type Props = {
   onProximamente: (que: string) => void;
 };
 
-const vidrio = {
+const vidrio = vivo({
   get backgroundColor() { return colors.superficieVidrio; },
   borderWidth: 1,
   get borderColor() { return colors.superficie; },
   boxShadow: '0 6px 18px -10px rgba(60,40,140,0.35)',
-} as const;
+} as const);
 
 // Encabezado del Inicio (F12): a la izquierda el espacio activo, que abre
 // "Elige tu espacio" (F38); a la derecha buscar, notificaciones y el avatar,

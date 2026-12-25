@@ -43,7 +43,7 @@ import { useAjustesAsistente } from '@/features/cuenta/use-cuenta';
 import { useEspacioActivo } from '@/features/inicio/espacio';
 import { ErrorApi } from '@/services/api';
 import { avisar } from '@/services/avisos';
-import { colors, destacado, gradients, spacing, type } from '@/theme';
+import { colors, destacado, gradients, spacing, type, vivo } from '@/theme';
 
 /** La esfera del diseño mide 210; en pantallas bajas o angostas se achica para que los botones no se salgan. */
 const ESFERA_MAX = 210;
@@ -52,13 +52,13 @@ const MARGEN_ARO = 34;
 // para que las barras sigan la voz sin cargar el celular.
 const MEDIR_CADA_MS = 100;
 
-const PUNTO: Record<EstadoVoz, string> = {
+const PUNTO: Record<EstadoVoz, string> = vivo({
   get preparando() { return colors.textoSecundario; },
   get escuchando() { return colors.verdeAzulado; },
   get pensando() { return colors.acento; },
   get respondiendo() { return colors.acento; },
   get listo() { return colors.textoSecundario; },
-};
+});
 
 // Consulta por voz (diseño "Voz"). Al abrir ya escucha: el permiso se pidió
 // antes, en el botón del micrófono (Inicio o chat). La esfera y el aro laten
