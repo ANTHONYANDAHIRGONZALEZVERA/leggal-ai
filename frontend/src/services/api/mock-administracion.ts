@@ -22,6 +22,7 @@ import { quitarAcentos } from '@/utils/texto';
 import type { RespuestaTransporte } from './cliente';
 import type { EmpresaApi } from './contrato';
 import { anotarAuditoria } from './mock-bitacora';
+import { registrarEstado } from './mock-guardado';
 
 // Administración de la empresa en la API simulada (B40-B44), según
 // docs/api/administracion-borrador-frontend.md. Cada ruta revisa el permiso
@@ -123,6 +124,9 @@ export function reiniciarAdministracion() {
   contador = 0;
 }
 reiniciarAdministracion();
+registrarEstado('administracion', () => ({ miembros, quitados, roles, recibidas, contador }), (e) => {
+  ({ miembros, quitados, roles, recibidas, contador } = e);
+});
 
 /**
  * Lo que la administración cambió de la membresía de una persona: su rol, si

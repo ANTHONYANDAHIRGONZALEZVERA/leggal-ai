@@ -1,4 +1,5 @@
 import type { EventoAuditoria } from '@/features/auditoria/contrato';
+import { registrarEstado } from './mock-guardado';
 
 // Lo que guarda la tabla `auditoria` en la API simulada. Va aparte de sus
 // rutas (mock-auditoria.ts) para que mock-administracion pueda anotar sin que
@@ -106,3 +107,6 @@ export function reiniciarBitacora() {
   });
 }
 reiniciarBitacora();
+registrarEstado('bitacora', () => ({ filas, contador }), (e) => {
+  ({ filas, contador } = e);
+});

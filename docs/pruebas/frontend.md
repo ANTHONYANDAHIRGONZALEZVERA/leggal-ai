@@ -851,6 +851,20 @@ Contrato de Joel (`docs/api/usuarios.md`, #47): `POST /users/me/avatar` (campo "
 | Transporte real | Arma un `FormData` con `{ uri, name, type }` en el campo del contrato y usa el `fetch` de React Native (el de `expo/fetch` no entiende esa forma); `fetch` pone el `Content-Type` con su boundary |
 | Dirección de la foto | Relativa (almacenamiento local) se cuelga del dominio de la API; absoluta (R2/S3) o local, tal cual |
 
+### Guardar lo último de la API simulada: `src/services/api/__tests__/mock-guardado-test.ts` (6)
+Sin servidor (sin `EXPO_PUBLIC_API_URL`, como en el celular con Expo Go) la app usa la API simulada, que vivía solo en memoria: al cerrar la app volvían la voz femenina, la foto de antes y se perdían los casos nuevos, aunque la sesión siguiera abierta. Ahora cada parte del mock registra sus datos (`registrarEstado` en `mock-guardado.ts`) y se escriben juntos en un archivo del teléfono (`almacenArchivo`) 400 ms después del último cambio; al abrir la app la primera petición espera a que se lean. Las sesiones, los códigos y los intentos de canje no se guardan.
+
+| Prueba | Qué asegura |
+|---|---|
+| Voz y foto | Cambiar la voz y subir una foto, "cerrar y abrir la app": siguen, y el refresco guardado antes sigue sirviendo. Control 25 dic: no registrar los ajustes, fallan 2 |
+| Datos de trabajo | Un caso nuevo de ACCONS sigue al abrir la app |
+| Otra versión o archivo dañado | Se descarta y quedan los datos iniciales (subir `VERSION_GUARDADO` si cambian los datos iniciales o su forma). Control 25 dic: no revisar la versión, falla |
+| Una sola escritura | Tres cambios seguidos escriben el archivo una vez y una consulta (GET) no escribe. Control 25 dic: guardar también en GET y aunque nada cambie, falla |
+| Pruebas limpias | En Jest no hay almacén: ninguna otra prueba guarda ni carga nada |
+| Map con su propio `toJSON` | En Expo Go algo le da a `Map` un `toJSON` que devuelve `{}` y corre antes que el nuestro: el archivo quedaba vacío y la app se quedaba en "Preparando tu espacio" (visto en el emulador). Se lee el valor original (`this[clave]`). Control 25 dic: usar el valor que llega, falla. Por ese archivo vacío la versión pasó a 2 |
+
+Revisión en el emulador (25 dic): Ajustes → voz Masculina y velocidad Rápida, cerrar Expo Go a la fuerza (`am force-stop`) y abrirlo: siguen Masculina y Rápida.
+
 ### Hoja de opciones: `src/components/__tests__/hoja-opciones-test.tsx` (3)
 | Prueba | Qué asegura |
 |---|---|

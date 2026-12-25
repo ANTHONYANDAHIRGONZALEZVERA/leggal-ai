@@ -1,3 +1,4 @@
+import { almacenArchivo } from '@/services/almacen-archivo';
 import { esquemaUsuario } from '@/features/onboarding/usuario';
 import type { PerfilApi } from '@/features/perfil/contrato';
 import { esquemaEditarPerfil } from '@/features/perfil/esquemas';
@@ -24,11 +25,12 @@ import {
   pendientesDeEmpresa,
   reiniciarEmpresas,
 } from './mock-empresas';
+import { cargarEstado, programarGuardado, registrarEstado, usarAlmacen } from './mock-guardado';
 
 // API simulada (F11): responde dentro de la app como el backend según su
 // contrato (B03, docs/api/auth.md), para avanzar sin servidor. Se activa con
 // EXPO_PUBLIC_API_MOCK=true o cuando no hay EXPO_PUBLIC_API_URL. Los datos
-// viven en memoria y se pierden al recargar.
+// viven en memoria y se guardan en el teléfono (mock-guardado.ts).
 
 type UsuarioSimulado = UsuarioApi & { contrasena: string };
 /** Lo que acepta el servidor (por la firma del archivo): JPEG, PNG o WEBP. */
@@ -128,6 +130,15 @@ export function reiniciarMock() {
   reiniciarSubidas();
 }
 reiniciarMock();
+// Las sesiones y los refrescos no se guardan: al abrir la app, recordarRefresco
+// devuelve la sesión si su dueño sigue existiendo.
+registrarEstado('mock', () => ({ usuarios, contador, ultimaEmpresa, usuariosTomados, perfiles }), (e) => {
+  ({ usuarios, contador, ultimaEmpresa, usuariosTomados, perfiles } = e);
+});
+// En el teléfono se recupera lo que la persona cambió antes de cerrar la app.
+// En Jest no: cada prueba arranca con los datos iniciales.
+if (process.env.NODE_ENV !== 'test') usarAlmacen(almacenArchivo);
+const estadoCargado = cargarEstado();
 
 /**
  * Deja la cuenta nueva como recién creada (onboarding pendiente), sin tocar
@@ -144,6 +155,7 @@ export function reiniciarCuentaNueva() {
   olvidarEmpresasDe('usr-nuevo');
   olvidarMiembro('usr-nuevo');
   olvidarCuenta('usr-nuevo');
+  programarGuardado();
 }
 
 function responder(estado: number, cuerpo?: unknown): RespuestaTransporte {
@@ -506,7 +518,16 @@ const rutas: Record<string, Manejador> = {
   },
 };
 
-export const transporteSimulado: Transporte = async (url, { method, headers, body, archivo }) => {
+export const transporteSimulado: Transporte = async (url, init) => {
+  // La primera petición espera a que se lea lo guardado (una sola vez, al abrir la app).
+  await estadoCargado;
+  const respuesta = await atender(url, init);
+  // Solo lo que cambia datos: las consultas (GET) no escriben el archivo.
+  if (init.method !== 'GET') programarGuardado();
+  return respuesta;
+};
+
+const atender: Transporte = async (url, { method, headers, body, archivo }) => {
   await new Promise((resolver) => setTimeout(resolver, LATENCIA_MS));
   // Se quita el dominio (si lo hay); la consulta (?a=1) se suma al cuerpo.
   const [ruta, consulta = ''] = url.replace(/^https?:\/\/[^/]+/, '').split('?');
