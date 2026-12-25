@@ -1,7 +1,7 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { AppState, type AppStateStatus, View } from 'react-native';
+import { AppState, type AppStateStatus, Platform, View } from 'react-native';
 
 import Voz from '@/app/voz';
 import { iniciarSesion } from '@/features/auth/api';
@@ -15,7 +15,16 @@ import { useSesion } from '@/services/sesion';
 import { transcribirConIa } from '../api';
 import { MAXIMOS_IA } from '../contrato';
 import { useHistorialAsistente } from '../historial-local';
-import { movimientoEsfera, nivelDesdeDb, opcionesDeVoz, partirPregunta, textoParaLeer } from '../voz';
+import {
+  elegirVoz,
+  movimientoEsfera,
+  nivelDesdeDb,
+  opcionesDeHabla,
+  opcionesDeVoz,
+  partirPregunta,
+  prepararVoz,
+  textoParaLeer,
+} from '../voz';
 
 jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
@@ -283,5 +292,42 @@ describe('Reglas de la voz', () => {
 
     expect(textoParaLeer('**Plazo:** 10 días.\n\n# Nota')).toBe('Plazo: 10 días. Nota');
     expect(textoParaLeer('a'.repeat(5000))).toHaveLength(3900);
+  });
+});
+
+describe('Voz del teléfono', () => {
+  const voz = (identifier: string, language: string) => ({ identifier, name: identifier, language, quality: 'Default' }) as Speech.Voice;
+  const VOCES = [
+    voz('es-es-x-eea-network', 'es-ES'),
+    voz('es-es-x-eed-local', 'es-ES'),
+    voz('es-us-x-esf-network', 'es-US'),
+    voz('es-us-x-esd-local', 'es-US'),
+    voz('en-us-x-iol-local', 'en-US'),
+    voz('en-gb-x-gbb-local', 'en_GB'),
+  ];
+
+  test('elige una voz instalada (no "por internet") con el acento preferido del idioma', () => {
+    expect(elegirVoz(VOCES, 'es')?.identifier).toBe('es-us-x-esd-local');
+    expect(elegirVoz(VOCES, 'en')?.identifier).toBe('en-us-x-iol-local');
+    // Sin el acento preferido, cualquiera instalada del idioma.
+    expect(elegirVoz([VOCES[0], VOCES[1]], 'es')?.identifier).toBe('es-es-x-eed-local');
+    // Si solo hay voces por internet, se usa una antes que ninguna.
+    expect(elegirVoz([VOCES[2]], 'es')?.identifier).toBe('es-us-x-esf-network');
+    expect(elegirVoz([], 'es')).toBeUndefined();
+  });
+
+  test('en Android el idioma va como código ("es", "en"): con "es-ES" Android lo descarta', async () => {
+    jest.mocked(Speech.getAvailableVoicesAsync).mockResolvedValueOnce(VOCES);
+    await prepararVoz();
+    const original = Platform.OS;
+    try {
+      Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
+      expect(opcionesDeHabla('en', undefined)).toEqual({ language: 'en', voice: 'en-us-x-iol-local', rate: 1, pitch: 1 });
+      expect(opcionesDeHabla('es', undefined)).toMatchObject({ language: 'es', voice: 'es-us-x-esd-local' });
+    } finally {
+      Object.defineProperty(Platform, 'OS', { value: original, configurable: true });
+    }
+    // En iOS, el idioma completo de la voz elegida.
+    expect(opcionesDeHabla('es', undefined)).toMatchObject({ language: 'es-US', voice: 'es-us-x-esd-local' });
   });
 });

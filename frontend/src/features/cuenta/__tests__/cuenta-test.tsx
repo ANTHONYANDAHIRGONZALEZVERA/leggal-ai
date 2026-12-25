@@ -103,6 +103,8 @@ describe('Ajustes', () => {
     const user = userEvent.setup();
     await renderizar(<Ajustes />);
     const ejemplo = 'Hola, soy tu asistente legal. Así sonará cuando te lea una respuesta.';
+    // El motor de voz se enciende al abrir Ajustes, antes del primer toque (Android tarda en encenderlo).
+    expect(Speech.getAvailableVoicesAsync).toHaveBeenCalled();
 
     await user.press(await screen.findByRole('button', { name: 'Escuchar un ejemplo de la voz' }));
     expect(Speech.speak).toHaveBeenLastCalledWith(ejemplo, expect.objectContaining({ language: 'es-ES', rate: 1 }));

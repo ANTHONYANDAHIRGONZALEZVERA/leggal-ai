@@ -85,7 +85,11 @@ jest.mock('expo-audio', () => {
 });
 
 // Lectura en voz alta: no suena; cada prueba termina la lectura con onDone.
-jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn(async () => undefined) }));
+jest.mock('expo-speech', () => ({
+  speak: jest.fn(),
+  stop: jest.fn(async () => undefined),
+  getAvailableVoicesAsync: jest.fn(async () => []),
+}));
 
 // Las pruebas leen los textos en español (el original): el "celular" de Jest
 // está en español. Una prueba puede cambiarlo para probar el inglés.

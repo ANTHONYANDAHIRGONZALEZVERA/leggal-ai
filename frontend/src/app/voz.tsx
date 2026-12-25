@@ -34,7 +34,8 @@ import {
   type EstadoVoz,
   movimientoEsfera,
   nivelDesdeDb,
-  opcionesDeVoz,
+  opcionesDeHabla,
+  prepararVoz,
   partirPregunta,
   textoParaLeer,
 } from '@/features/asistente/voz';
@@ -145,9 +146,9 @@ export default function Voz() {
       calmar();
       setEstado('listo');
     };
+    // Las respuestas llegan del servidor en español: se leen con la voz en español.
     Speech.speak(textoParaLeer(texto), {
-      language: 'es-ES',
-      ...opcionesDeVoz(asistente),
+      ...opcionesDeHabla('es', asistente),
       onDone: fin,
       onStopped: fin,
       onError: fin,
@@ -231,6 +232,8 @@ export default function Voz() {
   useEffect(() => {
     abierta.current = true;
     void grabar();
+    // Mientras la persona habla se enciende el motor de voz: la respuesta suena sin demora.
+    void prepararVoz();
     return () => {
       abierta.current = false;
       // Es un contador, no un nodo de la pantalla: tiene que ser el valor de ahora.

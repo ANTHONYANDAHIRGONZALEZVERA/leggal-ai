@@ -877,7 +877,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 |---|---|
 | Ajustes guardan | Voz, velocidad, citar y los 3 avisos se guardan en la cuenta al tocarlos |
 | Muestra de voz | Al cambiar la voz o la velocidad dice "Hola, soy tu asistente legal. Así sonará cuando te lea una respuesta." con ese tono y ritmo; cada toque corta la muestra anterior y al salir se calla. Control 23 dic: sin callarla al salir, falla |
-| Escuchar ejemplo | El botón suena con la voz elegida sin guardar nada, pasa a "Detener" mientras suena y vuelve a "Escuchar" al terminar; el aviso de un ejemplo ya cortado no lo cambia. Control 25 dic: aceptar el aviso de cualquier ejemplo, falla; no marcarlo al tocar, falla |
+| Escuchar ejemplo | El motor de voz se enciende al abrir Ajustes (Android lo enciende recién al primer uso y en el celular tardaba en sonar). El botón suena con la voz elegida sin guardar nada, pasa a "Detener" mientras suena y vuelve a "Escuchar" al terminar; el aviso de un ejemplo ya cortado no lo cambia. Control 25 dic: aceptar el aviso de cualquier ejemplo, falla; no marcarlo al tocar, falla; no encender el motor al abrir, falla |
 | Toques seguidos | Si el servidor contesta en desorden, la respuesta tardía de un toque anterior no hace retroceder la velocidad. Control 23 dic: copiando toda respuesta, falla |
 | Falla al guardar | El interruptor vuelve a como estaba y avisa el error |
 | Animaciones reducidas | Es de este teléfono (no viaja al servidor) y `useMovimientoReducido` pasa a quieto en toda la app |
@@ -960,7 +960,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Servidor (búsqueda) | Menos de 2 letras es 400; solo busca en lo que su rol puede ver |
 | Resaltar | Sin importar tildes ni mayúsculas |
 
-### Consulta por voz: `src/features/asistente/__tests__/voz-test.tsx` (12)
+### Consulta por voz: `src/features/asistente/__tests__/voz-test.tsx` (14)
 Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `jest.setup.ts`; esfera, íconos y ondas (Skia) no se dibujan.
 | Prueba | Qué asegura |
 |---|---|
@@ -975,6 +975,8 @@ Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `je
 | Servidor simulado | `/ia/transcribir` valida base64, m4a, hasta un minuto y campos de más (tenantId) |
 | Reglas | Nivel del micrófono (dB → 0..1), pregunta partida en dos, texto sin marcas para leer, y ritmo y tono de cada voz y velocidad (sin ajustes, la voz del teléfono tal cual) |
 | Esfera mientras escucha o responde | Quieta (sin deformarse) y late con la voz, más fuerte que en los demás estados, donde vuelve a moverse. Control 15 dic: sin dejarla quieta al escuchar o al responder, falla |
+| Elegir la voz | Usa una voz instalada en el teléfono (no las "por internet" de Android, que tardan en arrancar) con el acento preferido: español latino, si no cualquiera. Control 25 dic: aceptar voces por internet, falla |
+| Idioma en Android | Va como código ("es", "en"): con "es-ES" Android lo descarta y lee con la voz por defecto del celular (en inglés salía la voz en español). En iOS, el idioma de la voz elegida. Control 25 dic: mandar "es-ES" en Android, falla |
 
 ### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (24)
 Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del historial es un doble en memoria de `expo-file-system`.

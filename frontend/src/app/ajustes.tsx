@@ -15,7 +15,7 @@ import { Presionable } from '@/components/presionable';
 import { SelectorPestanas } from '@/components/selector-pestanas';
 import { Texto } from '@/components/texto';
 import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
-import { opcionesDeVoz } from '@/features/asistente/voz';
+import { opcionesDeHabla, prepararVoz } from '@/features/asistente/voz';
 import { EncabezadoAdmin, GrupoFilas, Seccion, SEPARADOR_FILA } from '@/features/administracion/piezas';
 import { CLAVES_CUENTA, consultarAjustes } from '@/features/cuenta/api';
 import { type AjustesApi, VELOCIDADES, VOCES } from '@/features/cuenta/contrato';
@@ -219,7 +219,11 @@ function useMuestraVoz() {
   // Al cortar un ejemplo, su aviso de "terminó" puede llegar después de que
   // empezó el nuevo: solo cuenta el aviso del último.
   const ultimo = useRef(0);
-  useEffect(() => () => void Speech.stop(), []);
+  useEffect(() => {
+    // El motor de voz se enciende al abrir Ajustes, no al primer toque.
+    void prepararVoz();
+    return () => void Speech.stop();
+  }, []);
 
   function escuchar(asistente: AjustesApi['asistente']) {
     void Speech.stop();
@@ -230,10 +234,8 @@ function useMuestraVoz() {
     // Se marca al tocar, sin esperar al sintetizador (en un celular lento tarda en arrancar).
     setSonando(true);
     // El ejemplo va en el idioma de la app; las respuestas del asistente siguen en español.
-    const ingles = i18n.locale === 'en';
     Speech.speak(t`Hola, soy tu asistente legal. Así sonará cuando te lea una respuesta.`, {
-      language: ingles ? 'en-US' : 'es-ES',
-      ...opcionesDeVoz(asistente),
+      ...opcionesDeHabla(i18n.locale === 'en' ? 'en' : 'es', asistente),
       onDone: termino,
       onStopped: termino,
       onError: termino,
