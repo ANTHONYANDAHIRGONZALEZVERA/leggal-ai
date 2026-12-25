@@ -421,6 +421,8 @@ Pantalla "¿Para qué usarás Leggal AI?" (F31) y `esquemaPreferencias`.
 | Sin foto | No sube nada |
 | Foto que no sube | La cuenta igual queda lista (Tour pendiente) y sale el aviso "No se pudo subir tu foto. Súbela desde Editar perfil.". Control 25 dic: dejar pasar el error, falla |
 
+Revisión en el emulador (25 dic): cuenta nueva del acceso rápido, foto de la galería recortada en 1/5, modo Personal, "Empezar" en 5/5 → tour → la foto sale en el avatar de Inicio, y sigue después de cerrar Expo Go a la fuerza y abrirlo.
+
 ### Permiso de notificaciones: `src/features/notificaciones/__tests__/permiso-test.ts` (6)
 | Prueba | Qué asegura |
 |---|---|
