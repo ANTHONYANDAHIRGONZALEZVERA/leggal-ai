@@ -53,7 +53,7 @@ export default function ConsumoIa() {
                 borderCurve: 'continuous',
                 backgroundColor: colors.inverso,
               }}>
-              <Texto variante="nota" style={{ color: colors.apagado }}>
+              <Texto variante="nota" style={{ color: colors.sobreOscuroSuave }}>
                 {t`Tokens usados este mes`}
               </Texto>
               <Texto
@@ -61,7 +61,7 @@ export default function ConsumoIa() {
                 style={{ color: colors.sobreOscuro, fontSize: 34, lineHeight: 40, fontVariant: ['tabular-nums'] }}>
                 {conMiles(datos.tokensTotales)}
               </Texto>
-              <Texto variante="nota" style={{ color: colors.apagado }}>
+              <Texto variante="nota" style={{ color: colors.sobreOscuroSuave }}>
                 {textoPeticiones(datos.peticiones)}{' '}{t`· entrada`}{' '}{conMiles(datos.tokensEntrada)}{' '}{t`· salida`}{' '}{conMiles(datos.tokensSalida)}
               </Texto>
             </View>

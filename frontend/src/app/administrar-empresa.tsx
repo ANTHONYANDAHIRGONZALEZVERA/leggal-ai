@@ -43,7 +43,7 @@ export default function AdministrarEmpresa() {
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
       <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ paddingTop: top + spacing.xs, paddingBottom: spacing.xl }}>
-        <EncabezadoAdmin texto={t`Administrar`} destacado="empresa" respaldo="/mas" />
+        <EncabezadoAdmin texto={t`Administrar`} destacado={t`empresa`} respaldo="/mas" />
         {!datos ? (
           <Texto variante="nota" style={{ paddingHorizontal: spacing.lg }}>
             {t`Cargando tu empresa…`}
@@ -106,7 +106,7 @@ function Portada({ datos }: { datos: ResumenEmpresa }) {
         <Texto variante="cuerpo" numberOfLines={2} style={{ color: colors.sobreOscuro, fontFamily: fontFamily.extrabold, fontSize: 17 }}>
           {razonSocial}
         </Texto>
-        <Texto variante="nota" style={{ color: colors.apagado }}>
+        <Texto variante="nota" style={{ color: colors.sobreOscuroSuave }}>
           {[ruc && `RUC ${ruc}`, verificada ? t`Verificada` : t`Sin verificar`].filter(Boolean).join(' · ')}
         </Texto>
       </View>

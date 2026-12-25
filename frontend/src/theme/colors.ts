@@ -47,6 +47,8 @@ const claro = {
   error: '#C2334D',
   /** Texto e íconos sobre `inverso`, el morado o un degradado: siempre blanco. */
   sobreOscuro: '#FFFFFF',
+  /** Texto secundario sobre `inverso` (no `apagado`: en oscuro es casi igual al fondo). */
+  sobreOscuroSuave: '#D6D0EA',
   /** Fondo oscuro de avisos, botones negros y chips elegidos (en los dos temas). */
   inverso: '#17142E',
   /**
@@ -100,6 +102,7 @@ const oscuro: Paleta = {
   exito: '#5FD0C0',
   error: '#FF7A90',
   sobreOscuro: '#FFFFFF',
+  sobreOscuroSuave: '#CFC8EE',
   inverso: '#3A3366',
   tonos: {
     violeta: { fondo: '#2A2160', color: '#B3A4FF', texto: '#C9BEFF', fuerte: '#C9BEFF', borde: '#4A3D99' },
