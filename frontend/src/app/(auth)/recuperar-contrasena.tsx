@@ -132,7 +132,7 @@ export default function RecuperarContrasena() {
                   render={({ field: { onChange, onBlur, value } }) => (
                     <CampoTexto
                       etiqueta={t`Correo electrónico`}
-                      placeholder="nombre@empresa.com"
+                      placeholder={t`nombre@empresa.com`}
                       keyboardType="email-address"
                       autoCapitalize="none"
                       autoComplete="email"
@@ -152,7 +152,7 @@ export default function RecuperarContrasena() {
 
           {paso === 'codigo' && (
             <Aparecer key="codigo" style={{ gap: 8 }}>
-              <TituloDestacado texto={t`Crea una`} destacado="nueva" />
+              <TituloDestacado texto={t`Crea una`} destacado={t`nueva`} />
               <Texto variante="subtitulo">
                 {t`Si hay una cuenta con`}{' '}
                 <Texto variante="subtitulo" style={{ color: colors.texto, fontFamily: fontFamily.bold }}>
@@ -226,7 +226,7 @@ export default function RecuperarContrasena() {
 
           {paso === 'listo' && (
             <Aparecer key="listo" style={{ alignItems: 'center', gap: 8 }}>
-              <TituloDestacado texto={t`Contraseña`} destacado="actualizada" />
+              <TituloDestacado texto={t`Contraseña`} destacado={t`actualizada`} />
               <Texto variante="subtitulo" style={{ textAlign: 'center' }}>
                 {t`Ya puedes iniciar sesión con tu contraseña nueva. Por seguridad, cerramos tu sesión en los demás dispositivos.`}
               </Texto>

@@ -418,6 +418,10 @@ msgstr "1. Data we process"
 msgid "1. Uso del servicio"
 msgstr "1. Use of the service"
 
+#: src/features/empresas/pestana-crear.tsx
+msgid "13 dígitos"
+msgstr "13 digits"
+
 #: src/features/legal/textos.ts
 msgid "2. Contenido generado por IA"
 msgstr "2. AI-generated content"
@@ -554,6 +558,10 @@ msgid "Activar"
 msgstr "Turn on"
 
 #: src/features/agenda/formulario-actividad.tsx
+msgid "actividad"
+msgstr "activity"
+
+#: src/features/agenda/formulario-actividad.tsx
 msgid "Actividad creada"
 msgstr "Activity created"
 
@@ -578,6 +586,10 @@ msgstr "active"
 #: src/app/miembros.tsx
 msgid "Activo"
 msgstr "Active"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "actualizada"
+msgstr "updated"
 
 #: src/features/casos/formulario-caso.tsx
 msgid "Adjuntar documentos"
@@ -615,6 +627,10 @@ msgstr "Manage company"
 #: src/features/onboarding/esquemas.ts
 msgid "Administrativo"
 msgstr "Administrative"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "agenda"
+msgstr "calendar"
 
 #: src/app/(tabs)/_layout.tsx
 msgid "Agenda"
@@ -922,6 +938,10 @@ msgstr "Help"
 msgid "Ayuda con Leggal AI"
 msgstr "Help with Leggal AI"
 
+#: src/app/ayuda.tsx
+msgid "ayudamos?"
+msgstr "help you?"
+
 #: src/features/asistente/piezas.tsx
 msgid "Bajo"
 msgstr "Low"
@@ -1150,6 +1170,10 @@ msgstr "Position"
 msgid "Cargo: {cargo}. Cambiar"
 msgstr "Position: {cargo}. Change"
 
+#: src/features/casos/formulario-caso.tsx
+msgid "caso"
+msgstr "case"
+
 #: src/app/documento/[id].tsx
 #: src/features/agenda/formulario-actividad.tsx
 msgid "Caso"
@@ -1198,6 +1222,10 @@ msgstr "Case: Proceeding {0} · {1}"
 #: src/features/agenda/formulario-actividad.tsx
 msgid "Caso: Proceso {0}. Cambiar"
 msgstr "Case: Proceeding {0}. Change"
+
+#: src/app/(tabs)/casos.tsx
+msgid "casos"
+msgstr "cases"
 
 #: src/app/(tabs)/_layout.tsx
 #: src/app/busqueda.tsx
@@ -1256,6 +1284,10 @@ msgstr "Light"
 msgid "cláusulas de riesgo"
 msgstr "risky clauses"
 
+#: src/features/clientes/formulario-cliente.tsx
+msgid "cliente"
+msgstr "client"
+
 #: src/app/caso/[id].tsx
 #: src/features/asistente/contexto.ts
 #: src/features/casos/formulario-caso.tsx
@@ -1275,6 +1307,10 @@ msgstr "Client: {0}"
 #: src/features/casos/formulario-caso.tsx
 msgid "Cliente: {nombreCliente}. Cambiar"
 msgstr "Client: {nombreCliente}. Change"
+
+#: src/app/clientes.tsx
+msgid "clientes"
+msgstr "clients"
 
 #: src/app/(tabs)/mas.tsx
 #: src/app/busqueda.tsx
@@ -1314,6 +1350,11 @@ msgstr "Code: {codigo}"
 #: src/features/auditoria/reglas.ts
 msgid "Códigos"
 msgstr "Codes"
+
+#: src/app/(tabs)/casos.tsx
+#: src/app/(tabs)/docs.tsx
+msgid "coincide"
+msgstr "matches"
 
 #: src/app/(onboarding)/modo.tsx
 msgid "Colaborativo · Empresa"
@@ -1362,6 +1403,10 @@ msgstr "With a document"
 #: src/features/asistente/historial.ts
 msgid "Con documentos"
 msgstr "With documents"
+
+#: src/app/tour.tsx
+msgid "conectado"
+msgstr "connected"
 
 #: src/app/(onboarding)/empresa.tsx
 msgid "Conéctate a tu"
@@ -1475,6 +1520,10 @@ msgstr "Contract"
 msgid "Controlar plazos"
 msgstr "Track deadlines"
 
+#: src/app/historial-chats.tsx
+msgid "conversaciones"
+msgstr "conversations"
+
 #: src/app/revision.tsx
 msgid "Corrección guardada"
 msgstr "Correction saved"
@@ -1500,6 +1549,10 @@ msgstr "Correct {0}"
 #: src/app/revision.tsx
 msgid "Corregir el escrito"
 msgstr "Correct the document"
+
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "correo"
+msgstr "email"
 
 #: src/app/cliente/[id].tsx
 #: src/app/editar-perfil.tsx
@@ -1593,6 +1646,10 @@ msgstr "When your team creates one, it will show up here."
 #: src/app/(tabs)/docs.tsx
 msgid "Cuando tu equipo suba uno, aparecerá aquí."
 msgstr "When your team uploads one, it will show up here."
+
+#: src/app/(auth)/registro.tsx
+msgid "cuenta"
+msgstr "account"
 
 #: src/app/(tabs)/mas.tsx
 #: src/features/ayuda/preguntas.ts
@@ -1759,7 +1816,7 @@ msgstr "From"
 
 #: src/app/(onboarding)/area.tsx
 msgid "desempeñas?"
-msgstr "hold?"
+msgstr "work in?"
 
 #: src/app/auditoria.tsx
 msgid "Detalle del registro"
@@ -1821,6 +1878,10 @@ msgstr "Docs"
 #: src/app/terminos.tsx
 msgid "Documento"
 msgstr "Document"
+
+#: src/app/(tabs)/docs.tsx
+msgid "documentos"
+msgstr "documents"
 
 #: src/app/actividad/[id].tsx
 #: src/app/busqueda.tsx
@@ -2068,6 +2129,11 @@ msgstr "Deleting your account removes your access to all your companies. Each co
 msgid "Empezar"
 msgstr "Start"
 
+#: src/app/(onboarding)/empresa.tsx
+#: src/app/administrar-empresa.tsx
+msgid "empresa"
+msgstr "company"
+
 #: src/app/(tabs)/mas.tsx
 #: src/app/cliente/[id].tsx
 #: src/features/auditoria/reglas.ts
@@ -2094,6 +2160,10 @@ msgstr "verified company"
 #: src/components/tarjeta-empresa.tsx
 msgid "Empresa verificada"
 msgstr "Verified company"
+
+#: src/app/mis-empresas.tsx
+msgid "empresas"
+msgstr "companies"
 
 #: src/app/clientes.tsx
 #: src/features/ayuda/preguntas.ts
@@ -2166,6 +2236,10 @@ msgstr "Joined as"
 #: src/features/auditoria/reglas.ts
 msgid "Entró directo"
 msgstr "Joined directly"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "enviada"
+msgstr "sent"
 
 #: src/app/privacidad.tsx
 msgid "Enviado"
@@ -2272,6 +2346,10 @@ msgstr "That code no longer works. Ask your company's administrator for a new on
 #: src/app/(onboarding)/perfil.tsx
 msgid "Ese nombre de usuario ya está en uso"
 msgstr "That username is already taken"
+
+#: src/app/espacios.tsx
+msgid "espacio"
+msgstr "workspace"
 
 #: src/app/(tabs)/mas.tsx
 msgid "Espacio activo"
@@ -2792,6 +2870,10 @@ msgstr "Slow"
 msgid "Ley Orgánica de Protección de Datos Personales: puedes ver, corregir, llevarte y eliminar tus datos, y retirar tu consentimiento cuando quieras."
 msgstr "Organic Law on Personal Data Protection: you can view, correct, take with you and delete your data, and withdraw your consent whenever you want."
 
+#: src/app/(tabs)/agenda.tsx
+msgid "libre"
+msgstr "off"
+
 #: src/app/(tabs)/docs.tsx
 msgid "Lista"
 msgstr "List"
@@ -2812,6 +2894,10 @@ msgstr "Done: 4 key dates"
 #: src/app/privacidad.tsx
 msgid "Listo. Te enviamos el enlace de descarga a tu correo."
 msgstr "Done. We sent the download link to your email."
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "llamamos?"
+msgstr "name?"
 
 #: src/app/cliente/[id].tsx
 msgid "Llamar"
@@ -2840,6 +2926,10 @@ msgstr "The client's documents come with the Docs library."
 #: src/features/agenda/formulario-actividad.tsx
 msgid "Lugar (opcional)"
 msgstr "Place (optional)"
+
+#: src/components/pantallas-estado.tsx
+msgid "mal"
+msgstr "wrong"
 
 #: src/features/casos/esquemas.ts
 msgid "Mañana"
@@ -3070,6 +3160,10 @@ msgstr "No one matches your search."
 msgid "Navegador"
 msgstr "Browser"
 
+#: src/app/redactar.tsx
+msgid "necesitas?"
+msgstr "do you need?"
+
 #: src/features/cuenta/contrato.ts
 msgid "Neutra"
 msgstr "Neutral"
@@ -3244,6 +3338,13 @@ msgstr "Company's legal name"
 msgid "Nombre visible"
 msgstr "Display name"
 
+#: src/app/(auth)/iniciar-sesion.tsx
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(auth)/registro.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "nombre@empresa.com"
+msgstr "name@company.com"
+
 #: src/app/(auth)/registro.tsx
 #: src/features/clientes/formulario-cliente.tsx
 msgid "Nombres y apellidos"
@@ -3272,6 +3373,11 @@ msgid "Notificación"
 msgstr "Notice"
 
 #: src/app/(onboarding)/preferencias.tsx
+#: src/features/empresas/pestana-unirme.tsx
+msgid "notificaciones"
+msgstr "notifications"
+
+#: src/app/(onboarding)/preferencias.tsx
 #: src/app/(tabs)/mas.tsx
 #: src/app/ajustes.tsx
 #: src/features/inicio/encabezado-inicio.tsx
@@ -3281,6 +3387,10 @@ msgstr "Notifications"
 #: src/app/privacidad.tsx
 msgid "Novedades por correo"
 msgstr "News by email"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "nueva"
+msgstr "new one"
 
 #: src/features/agenda/formulario-actividad.tsx
 msgid "Nueva"
@@ -3482,12 +3592,20 @@ msgid "Pensando la respuesta"
 msgstr "Thinking about the answer"
 
 #: src/app/editar-perfil.tsx
+msgid "perfil"
+msgstr "profile"
+
+#: src/app/editar-perfil.tsx
 msgid "Perfil guardado"
 msgstr "Profile saved"
 
 #: src/app/privacidad.tsx
 msgid "Perfil, casos y documentos en un archivo"
 msgstr "Profile, cases and documents in one file"
+
+#: src/components/pantallas-estado.tsx
+msgid "permiso"
+msgstr "permission"
 
 #: src/app/administrar-empresa.tsx
 #: src/app/permisos.tsx
@@ -4181,6 +4299,10 @@ msgstr "Client sections"
 msgid "Seguir editando"
 msgstr "Keep editing"
 
+#: src/app/seguridad.tsx
+msgid "seguridad"
+msgstr "security"
+
 #: src/app/(tabs)/mas.tsx
 msgid "Seguridad"
 msgstr "Security"
@@ -4610,6 +4732,10 @@ msgstr "Take photo"
 msgid "Trabaja con tu equipo: casos compartidos, roles y permisos."
 msgstr "Work with your team: shared cases, roles and permissions."
 
+#: src/app/(onboarding)/modo.tsx
+msgid "trabajar?"
+msgstr "work?"
+
 #: src/app/espacios.tsx
 msgid "Trabajas en modo personal. Para trabajar con tu equipo, únete a una empresa o regístrala."
 msgstr "You're working in personal mode. To work with your team, join a company or register it."
@@ -4697,6 +4823,10 @@ msgstr "your phone"
 #: src/app/tour.tsx
 msgid "Tú tienes la"
 msgstr "You have the"
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "tu.usuario"
+msgstr "your.username"
 
 #: src/app/(tabs)/casos.tsx
 #: src/app/(tabs)/docs.tsx

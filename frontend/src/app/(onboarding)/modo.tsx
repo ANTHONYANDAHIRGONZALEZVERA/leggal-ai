@@ -74,7 +74,7 @@ export default function Modo() {
 
         <View style={{ flex: 1, paddingHorizontal: 20 }}>
           <Aparecer style={{ paddingTop: 26, paddingHorizontal: MARGEN_PANTALLA - 20, gap: 6 }}>
-            <TituloDestacado texto={t`¿Cómo vas a`} destacado="trabajar?" variante="tituloPaso" />
+            <TituloDestacado texto={t`¿Cómo vas a`} destacado={t`trabajar?`} variante="tituloPaso" />
             <Texto variante="subtitulo">{t`Puedes cambiarlo después o pertenecer a varias empresas.`}</Texto>
           </Aparecer>
 

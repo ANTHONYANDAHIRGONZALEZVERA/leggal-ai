@@ -37,7 +37,7 @@ export default function Seguridad() {
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
       <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
-        <EncabezadoAdmin texto={t`Tu`} destacado="seguridad" respaldo="/mas" />
+        <EncabezadoAdmin texto={t`Tu`} destacado={t`seguridad`} respaldo="/mas" />
 
         <Aparecer style={{ alignItems: 'center', gap: 14, paddingTop: spacing.md, paddingHorizontal: 28 }}>
           <View

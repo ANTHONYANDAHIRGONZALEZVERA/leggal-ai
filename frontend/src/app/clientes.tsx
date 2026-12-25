@@ -46,7 +46,7 @@ export default function Clientes() {
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
       <StatusBar style="auto" />
-      <EncabezadoAdmin texto={t`Tus`} destacado="clientes" respaldo="/mas" />
+      <EncabezadoAdmin texto={t`Tus`} destacado={t`clientes`} respaldo="/mas" />
       <View style={{ gap: spacing.sm }}>
         <CampoBusqueda
           valor={busqueda}

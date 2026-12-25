@@ -418,6 +418,10 @@ msgstr "1. Datos que tratamos"
 msgid "1. Uso del servicio"
 msgstr "1. Uso del servicio"
 
+#: src/features/empresas/pestana-crear.tsx
+msgid "13 dígitos"
+msgstr "13 dígitos"
+
 #: src/features/legal/textos.ts
 msgid "2. Contenido generado por IA"
 msgstr "2. Contenido generado por IA"
@@ -554,6 +558,10 @@ msgid "Activar"
 msgstr "Activar"
 
 #: src/features/agenda/formulario-actividad.tsx
+msgid "actividad"
+msgstr "actividad"
+
+#: src/features/agenda/formulario-actividad.tsx
 msgid "Actividad creada"
 msgstr "Actividad creada"
 
@@ -578,6 +586,10 @@ msgstr "activo"
 #: src/app/miembros.tsx
 msgid "Activo"
 msgstr "Activo"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "actualizada"
+msgstr "actualizada"
 
 #: src/features/casos/formulario-caso.tsx
 msgid "Adjuntar documentos"
@@ -615,6 +627,10 @@ msgstr "Administrar empresa"
 #: src/features/onboarding/esquemas.ts
 msgid "Administrativo"
 msgstr "Administrativo"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "agenda"
+msgstr "agenda"
 
 #: src/app/(tabs)/_layout.tsx
 msgid "Agenda"
@@ -922,6 +938,10 @@ msgstr "Ayuda"
 msgid "Ayuda con Leggal AI"
 msgstr "Ayuda con Leggal AI"
 
+#: src/app/ayuda.tsx
+msgid "ayudamos?"
+msgstr "ayudamos?"
+
 #: src/features/asistente/piezas.tsx
 msgid "Bajo"
 msgstr "Bajo"
@@ -1150,6 +1170,10 @@ msgstr "Cargo"
 msgid "Cargo: {cargo}. Cambiar"
 msgstr "Cargo: {cargo}. Cambiar"
 
+#: src/features/casos/formulario-caso.tsx
+msgid "caso"
+msgstr "caso"
+
 #: src/app/documento/[id].tsx
 #: src/features/agenda/formulario-actividad.tsx
 msgid "Caso"
@@ -1198,6 +1222,10 @@ msgstr "Caso: Proceso {0} · {1}"
 #: src/features/agenda/formulario-actividad.tsx
 msgid "Caso: Proceso {0}. Cambiar"
 msgstr "Caso: Proceso {0}. Cambiar"
+
+#: src/app/(tabs)/casos.tsx
+msgid "casos"
+msgstr "casos"
 
 #: src/app/(tabs)/_layout.tsx
 #: src/app/busqueda.tsx
@@ -1256,6 +1284,10 @@ msgstr "Claro"
 msgid "cláusulas de riesgo"
 msgstr "cláusulas de riesgo"
 
+#: src/features/clientes/formulario-cliente.tsx
+msgid "cliente"
+msgstr "cliente"
+
 #: src/app/caso/[id].tsx
 #: src/features/asistente/contexto.ts
 #: src/features/casos/formulario-caso.tsx
@@ -1275,6 +1307,10 @@ msgstr "Cliente: {0}"
 #: src/features/casos/formulario-caso.tsx
 msgid "Cliente: {nombreCliente}. Cambiar"
 msgstr "Cliente: {nombreCliente}. Cambiar"
+
+#: src/app/clientes.tsx
+msgid "clientes"
+msgstr "clientes"
 
 #: src/app/(tabs)/mas.tsx
 #: src/app/busqueda.tsx
@@ -1314,6 +1350,11 @@ msgstr "Código: {codigo}"
 #: src/features/auditoria/reglas.ts
 msgid "Códigos"
 msgstr "Códigos"
+
+#: src/app/(tabs)/casos.tsx
+#: src/app/(tabs)/docs.tsx
+msgid "coincide"
+msgstr "coincide"
 
 #: src/app/(onboarding)/modo.tsx
 msgid "Colaborativo · Empresa"
@@ -1362,6 +1403,10 @@ msgstr "Con documento"
 #: src/features/asistente/historial.ts
 msgid "Con documentos"
 msgstr "Con documentos"
+
+#: src/app/tour.tsx
+msgid "conectado"
+msgstr "conectado"
 
 #: src/app/(onboarding)/empresa.tsx
 msgid "Conéctate a tu"
@@ -1475,6 +1520,10 @@ msgstr "Contrato"
 msgid "Controlar plazos"
 msgstr "Controlar plazos"
 
+#: src/app/historial-chats.tsx
+msgid "conversaciones"
+msgstr "conversaciones"
+
 #: src/app/revision.tsx
 msgid "Corrección guardada"
 msgstr "Corrección guardada"
@@ -1500,6 +1549,10 @@ msgstr "Corregir {0}"
 #: src/app/revision.tsx
 msgid "Corregir el escrito"
 msgstr "Corregir el escrito"
+
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "correo"
+msgstr "correo"
 
 #: src/app/cliente/[id].tsx
 #: src/app/editar-perfil.tsx
@@ -1593,6 +1646,10 @@ msgstr "Cuando tu equipo cree uno, aparecerá aquí."
 #: src/app/(tabs)/docs.tsx
 msgid "Cuando tu equipo suba uno, aparecerá aquí."
 msgstr "Cuando tu equipo suba uno, aparecerá aquí."
+
+#: src/app/(auth)/registro.tsx
+msgid "cuenta"
+msgstr "cuenta"
 
 #: src/app/(tabs)/mas.tsx
 #: src/features/ayuda/preguntas.ts
@@ -1821,6 +1878,10 @@ msgstr "Docs"
 #: src/app/terminos.tsx
 msgid "Documento"
 msgstr "Documento"
+
+#: src/app/(tabs)/docs.tsx
+msgid "documentos"
+msgstr "documentos"
 
 #: src/app/actividad/[id].tsx
 #: src/app/busqueda.tsx
@@ -2068,6 +2129,11 @@ msgstr "Eliminar tu cuenta te quita el acceso a todas tus empresas. Los registro
 msgid "Empezar"
 msgstr "Empezar"
 
+#: src/app/(onboarding)/empresa.tsx
+#: src/app/administrar-empresa.tsx
+msgid "empresa"
+msgstr "empresa"
+
 #: src/app/(tabs)/mas.tsx
 #: src/app/cliente/[id].tsx
 #: src/features/auditoria/reglas.ts
@@ -2094,6 +2160,10 @@ msgstr "empresa verificada"
 #: src/components/tarjeta-empresa.tsx
 msgid "Empresa verificada"
 msgstr "Empresa verificada"
+
+#: src/app/mis-empresas.tsx
+msgid "empresas"
+msgstr "empresas"
 
 #: src/app/clientes.tsx
 #: src/features/ayuda/preguntas.ts
@@ -2166,6 +2236,10 @@ msgstr "Entró como"
 #: src/features/auditoria/reglas.ts
 msgid "Entró directo"
 msgstr "Entró directo"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "enviada"
+msgstr "enviada"
 
 #: src/app/privacidad.tsx
 msgid "Enviado"
@@ -2272,6 +2346,10 @@ msgstr "Ese código ya no sirve. Pide uno nuevo al administrador de tu empresa."
 #: src/app/(onboarding)/perfil.tsx
 msgid "Ese nombre de usuario ya está en uso"
 msgstr "Ese nombre de usuario ya está en uso"
+
+#: src/app/espacios.tsx
+msgid "espacio"
+msgstr "espacio"
 
 #: src/app/(tabs)/mas.tsx
 msgid "Espacio activo"
@@ -2792,6 +2870,10 @@ msgstr "Lenta"
 msgid "Ley Orgánica de Protección de Datos Personales: puedes ver, corregir, llevarte y eliminar tus datos, y retirar tu consentimiento cuando quieras."
 msgstr "Ley Orgánica de Protección de Datos Personales: puedes ver, corregir, llevarte y eliminar tus datos, y retirar tu consentimiento cuando quieras."
 
+#: src/app/(tabs)/agenda.tsx
+msgid "libre"
+msgstr "libre"
+
 #: src/app/(tabs)/docs.tsx
 msgid "Lista"
 msgstr "Lista"
@@ -2812,6 +2894,10 @@ msgstr "Listo: 4 fechas clave"
 #: src/app/privacidad.tsx
 msgid "Listo. Te enviamos el enlace de descarga a tu correo."
 msgstr "Listo. Te enviamos el enlace de descarga a tu correo."
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "llamamos?"
+msgstr "llamamos?"
 
 #: src/app/cliente/[id].tsx
 msgid "Llamar"
@@ -2840,6 +2926,10 @@ msgstr "Los documentos del cliente llegan con la biblioteca de Docs."
 #: src/features/agenda/formulario-actividad.tsx
 msgid "Lugar (opcional)"
 msgstr "Lugar (opcional)"
+
+#: src/components/pantallas-estado.tsx
+msgid "mal"
+msgstr "mal"
 
 #: src/features/casos/esquemas.ts
 msgid "Mañana"
@@ -3070,6 +3160,10 @@ msgstr "Nadie coincide con tu búsqueda."
 msgid "Navegador"
 msgstr "Navegador"
 
+#: src/app/redactar.tsx
+msgid "necesitas?"
+msgstr "necesitas?"
+
 #: src/features/cuenta/contrato.ts
 msgid "Neutra"
 msgstr "Neutra"
@@ -3244,6 +3338,13 @@ msgstr "Nombre legal de la empresa"
 msgid "Nombre visible"
 msgstr "Nombre visible"
 
+#: src/app/(auth)/iniciar-sesion.tsx
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(auth)/registro.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "nombre@empresa.com"
+msgstr "nombre@empresa.com"
+
 #: src/app/(auth)/registro.tsx
 #: src/features/clientes/formulario-cliente.tsx
 msgid "Nombres y apellidos"
@@ -3272,6 +3373,11 @@ msgid "Notificación"
 msgstr "Notificación"
 
 #: src/app/(onboarding)/preferencias.tsx
+#: src/features/empresas/pestana-unirme.tsx
+msgid "notificaciones"
+msgstr "notificaciones"
+
+#: src/app/(onboarding)/preferencias.tsx
 #: src/app/(tabs)/mas.tsx
 #: src/app/ajustes.tsx
 #: src/features/inicio/encabezado-inicio.tsx
@@ -3281,6 +3387,10 @@ msgstr "Notificaciones"
 #: src/app/privacidad.tsx
 msgid "Novedades por correo"
 msgstr "Novedades por correo"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "nueva"
+msgstr "nueva"
 
 #: src/features/agenda/formulario-actividad.tsx
 msgid "Nueva"
@@ -3482,12 +3592,20 @@ msgid "Pensando la respuesta"
 msgstr "Pensando la respuesta"
 
 #: src/app/editar-perfil.tsx
+msgid "perfil"
+msgstr "perfil"
+
+#: src/app/editar-perfil.tsx
 msgid "Perfil guardado"
 msgstr "Perfil guardado"
 
 #: src/app/privacidad.tsx
 msgid "Perfil, casos y documentos en un archivo"
 msgstr "Perfil, casos y documentos en un archivo"
+
+#: src/components/pantallas-estado.tsx
+msgid "permiso"
+msgstr "permiso"
 
 #: src/app/administrar-empresa.tsx
 #: src/app/permisos.tsx
@@ -4181,6 +4299,10 @@ msgstr "Secciones del cliente"
 msgid "Seguir editando"
 msgstr "Seguir editando"
 
+#: src/app/seguridad.tsx
+msgid "seguridad"
+msgstr "seguridad"
+
 #: src/app/(tabs)/mas.tsx
 msgid "Seguridad"
 msgstr "Seguridad"
@@ -4610,6 +4732,10 @@ msgstr "Tomar foto"
 msgid "Trabaja con tu equipo: casos compartidos, roles y permisos."
 msgstr "Trabaja con tu equipo: casos compartidos, roles y permisos."
 
+#: src/app/(onboarding)/modo.tsx
+msgid "trabajar?"
+msgstr "trabajar?"
+
 #: src/app/espacios.tsx
 msgid "Trabajas en modo personal. Para trabajar con tu equipo, únete a una empresa o regístrala."
 msgstr "Trabajas en modo personal. Para trabajar con tu equipo, únete a una empresa o regístrala."
@@ -4697,6 +4823,10 @@ msgstr "tu teléfono"
 #: src/app/tour.tsx
 msgid "Tú tienes la"
 msgstr "Tú tienes la"
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "tu.usuario"
+msgstr "tu.usuario"
 
 #: src/app/(tabs)/casos.tsx
 #: src/app/(tabs)/docs.tsx

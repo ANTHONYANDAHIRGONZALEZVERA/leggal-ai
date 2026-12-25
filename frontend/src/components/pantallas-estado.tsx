@@ -246,7 +246,7 @@ export function PantallaError({ codigo, onReintentar, reintentando, onReportar, 
     <PantallaEstado
       escena="error"
       titulo={t`Algo salió`}
-      destacado="mal"
+      destacado={t`mal`}
       descripcion={t`No pudimos completar la acción. Tu información está a salvo; intenta de nuevo.`}
       onVolver={onVolver}
       extra={
@@ -357,7 +357,7 @@ export function PantallaSinPermiso({ empresa, rol, permisos = [], onSolicitar, o
     <PantallaEstado
       escena="sinPermiso"
       titulo={t`No tienes`}
-      destacado="permiso"
+      destacado={t`permiso`}
       descripcion={
         empresa ? t`Este contenido está restringido para tu rol en ${empresa}.` : t`Este contenido está restringido para tu rol.`
       }

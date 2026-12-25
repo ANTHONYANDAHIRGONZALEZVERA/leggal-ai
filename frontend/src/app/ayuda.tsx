@@ -34,7 +34,7 @@ export default function Ayuda() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
-        <EncabezadoAdmin texto={t`¿En qué te`} destacado="ayudamos?" respaldo="/mas" />
+        <EncabezadoAdmin texto={t`¿En qué te`} destacado={t`ayudamos?`} respaldo="/mas" />
         <CampoBusqueda
           valor={busqueda}
           onCambiar={setBusqueda}

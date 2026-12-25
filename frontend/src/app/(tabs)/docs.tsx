@@ -62,7 +62,7 @@ export default function Docs() {
     <View style={{ flex: 1, paddingTop: top + spacing.sm, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
       <StatusBar style="auto" />
       <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
-        <TituloDestacado texto={t`Tus`} destacado="documentos" variante="tituloBarra" />
+        <TituloDestacado texto={t`Tus`} destacado={t`documentos`} variante="tituloBarra" />
       </View>
       {/* Buscar y cómo verlos en una fila; los filtros debajo, con todo el ancho (no se cruzan). */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md }}>
@@ -106,14 +106,14 @@ export default function Docs() {
             <EstadoVacio
               tema="documentos"
               texto={t`Aún no hay`}
-              destacado="documentos"
+              destacado={t`documentos`}
               descripcion={puedeSubir ? t`Toca + para subir el primero.` : t`Cuando tu equipo suba uno, aparecerá aquí.`}
             />
           ) : (
             <EstadoVacio
               tema="documentos"
               texto={t`Ningún documento`}
-              destacado="coincide"
+              destacado={t`coincide`}
               descripcion={t`Prueba con otra búsqueda o filtro.`}
               accion={{ titulo: t`Quitar filtros`, onPress: quitarFiltros }}
             />

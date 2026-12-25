@@ -110,7 +110,7 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
         contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
         <EncabezadoAdmin
           texto={actual ? t`Editar` : t`Nuevo`}
-          destacado="caso"
+          destacado={t`caso`}
           respaldo="/casos"
           subtitulo={actual ? t`N.º ${actual.numero}` : undefined}
         />

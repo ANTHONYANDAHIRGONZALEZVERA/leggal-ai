@@ -101,7 +101,7 @@ export function PestanaCrear() {
             <CampoTexto
               ref={campoRuc}
               etiqueta="RUC"
-              placeholder="13 dígitos"
+              placeholder={t`13 dígitos`}
               keyboardType="number-pad"
               maxLength={LARGO_RUC}
               value={value}

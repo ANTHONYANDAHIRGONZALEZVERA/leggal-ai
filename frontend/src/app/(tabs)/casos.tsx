@@ -56,7 +56,7 @@ export default function Casos() {
         <Texto variante="nota" numberOfLines={1}>
           {espacio?.nombre ?? ' '}
         </Texto>
-        <TituloDestacado texto={t`Tus`} destacado="casos" variante="tituloBarra" />
+        <TituloDestacado texto={t`Tus`} destacado={t`casos`} variante="tituloBarra" />
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md }}>
@@ -104,13 +104,13 @@ export default function Casos() {
           !casos.data ? undefined : todos.length === 0 ? (
             <EstadoVacio
               texto={t`Aún no tienes`}
-              destacado="casos"
+              destacado={t`casos`}
               descripcion={puedeEditar ? t`Toca + para crear tu primer caso.` : t`Cuando tu equipo cree uno, aparecerá aquí.`}
             />
           ) : (
             <EstadoVacio
               texto={t`Ningún caso`}
-              destacado="coincide"
+              destacado={t`coincide`}
               descripcion={describirFiltro(diferida, estado)}
               accion={{ titulo: t`Quitar filtros`, onPress: quitarFiltros }}
             />

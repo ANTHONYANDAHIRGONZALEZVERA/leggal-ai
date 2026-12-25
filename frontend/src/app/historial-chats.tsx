@@ -29,7 +29,7 @@ export default function HistorialChats() {
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
       <StatusBar style="auto" />
-      <EncabezadoAdmin texto={t`Tus`} destacado="conversaciones" respaldo="/mas" />
+      <EncabezadoAdmin texto={t`Tus`} destacado={t`conversaciones`} respaldo="/mas" />
       <CampoBusqueda
         valor={busqueda}
         onCambiar={setBusqueda}

@@ -23,7 +23,7 @@ const TEXTOS = [
   },
   {
     get titulo() { return t`Todo`; },
-    destacado: 'conectado',
+    get destacado() { return t`conectado`; },
     get descripcion() {
       return t`Clientes, procesos, documentos y actividades se enlazan en un grafo que recorres con un toque.`;
     },

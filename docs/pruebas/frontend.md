@@ -960,7 +960,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Servidor (búsqueda) | Menos de 2 letras es 400; solo busca en lo que su rol puede ver |
 | Resaltar | Sin importar tildes ni mayúsculas |
 
-### Consulta por voz: `src/features/asistente/__tests__/voz-test.tsx` (14)
+### Consulta por voz: `src/features/asistente/__tests__/voz-test.tsx` (16)
 Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `jest.setup.ts`; esfera, íconos y ondas (Skia) no se dibujan.
 | Prueba | Qué asegura |
 |---|---|
@@ -977,6 +977,7 @@ Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `je
 | Esfera mientras escucha o responde | Quieta (sin deformarse) y late con la voz, más fuerte que en los demás estados, donde vuelve a moverse. Control 15 dic: sin dejarla quieta al escuchar o al responder, falla |
 | Elegir la voz | Usa una voz instalada en el teléfono (no las "por internet" de Android, que tardan en arrancar) con el acento preferido: español latino, si no cualquiera. Control 25 dic: aceptar voces por internet, falla |
 | Idioma en Android | Va como código ("es", "en"): con "es-ES" Android lo descarta y lee con la voz por defecto del celular (en inglés salía la voz en español). En iOS, el idioma de la voz elegida. Control 25 dic: mandar "es-ES" en Android, falla |
+| Voz de hombre o de mujer | Masculina y Femenina eligen una voz real de ese género instalada en el teléfono (Google la nombra con un código, p. ej. `es-us-x-esd-local` = hombre; tabla según github.com/readium/speech) y la leen con tono normal. Si el teléfono no tiene una voz de ese género, se usa la que haya con el tono bajado o subido (antes la masculina era una voz de mujer con tono 0,75 y seguía sonando a mujer). Control 25 dic: no filtrar por género, fallan 2 |
 
 ### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (24)
 Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del historial es un doble en memoria de `expo-file-system`.
@@ -1073,7 +1074,9 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 | Guardia | Ningún archivo de `src` lee `colors.x` o `gradients.x` fuera de una función (se quedaría con el color de al abrir la app). Solo valen objetos o un `get`. Control 23 dic: una constante `colors.texto` en un componente, falla |
 | Raíz sin volver a montar | Lo que `app/_layout.tsx` dibuja sin `key` (la capa "Aplicando…") y usa colores lleva `'use no memo'`: si no, el compilador de React guarda los colores de la primera vez (en el emulador, la capa salía clara en oscuro). Jest no corre el compilador, por eso se revisa el código. Control 25 dic: quitar `'use no memo'`, falla |
 
-### Idioma: `src/services/__tests__/idioma-test.ts` (10)
+Revisión en el emulador (25 dic), con el tema oscuro elegido desde Ajustes: 33 rutas por enlace directo más inicio de sesión, crear cuenta, recuperar contraseña, onboarding 1/5 a 5/5, tour, voz, chat y hojas de Inicio. Solo fallaban dos textos sobre la tarjeta oscura de Consumo de IA y de Administrar empresa: usaban `colors.apagado` (en oscuro #3D3766, casi igual al fondo #3A3366). Ahora usan `colors.sobreOscuroSuave`.
+
+### Idioma: `src/services/__tests__/idioma-test.ts` (11)
 | Prueba | Qué asegura |
 |---|---|
 | Sigue al celular | Inglés si el celular está en inglés; cualquier otro idioma (o ninguno), español. Control 23 dic: no leer el idioma del celular, falla |
@@ -1086,6 +1089,7 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 | Guardia: `t` al cargar | Ningún `t` se lee fuera de una función o un `get`. Control 23 dic: una constante con `t` en un archivo, falla |
 | Guardia: sin `plural` | Nadie importa `plural` de Lingui: usa `Intl.PluralRules`, que el Hermes de Expo Go no trae, y la pantalla se cae ("undefined cannot be used as a constructor", visto en Casos). Control 23 dic: importarlo, falla |
 | Palabra suelta | En un `? :` con un t`...` de un lado, el otro también va traducido (se veía "I'm listening, pregunta" en la pantalla de voz; también "peticiones", "pendientes", "activo/suspendido"). Control 25 dic: devolver 'pregunta' sin traducir, falla |
+| Guardia: textos fijos | Los textos que se ven (`destacado`, `titulo`, `placeholder`, `accessibilityLabel`…) no se escriben como texto fijo en español: en inglés quedaban palabras como "agenda", "espacio" o "conectado" en los títulos. Control 25 dic: devolver el `destacado` de Casos a texto fijo, falla |
 
 Las pruebas leen la app en español: `jest.setup.ts` simula un celular en español y activa el idioma. Lingui 6 solo publica ESM: Jest lo transforma (`transform` de `.mjs` y `transformIgnorePatterns` con `@lingui` y `@messageformat` en `package.json`).
 

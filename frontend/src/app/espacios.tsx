@@ -60,7 +60,7 @@ export default function Espacios() {
           <BotonVolver respaldo="/inicio" />
         </View>
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA, gap: 8, paddingTop: spacing.md }}>
-          <TituloDestacado texto={t`Elige tu`} destacado="espacio" />
+          <TituloDestacado texto={t`Elige tu`} destacado={t`espacio`} />
           <Texto variante="subtitulo">{t`Cada empresa tiene su información aislada y permisos según tu rol.`}</Texto>
 
           <View accessibilityRole="radiogroup" style={{ gap: 10, paddingTop: 18 }}>

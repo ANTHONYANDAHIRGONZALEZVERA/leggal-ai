@@ -137,7 +137,7 @@ export default function Perfil() {
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ paddingTop: 30, gap: 6 }}>
-            <TituloDestacado texto={t`¿Cómo te`} destacado="llamamos?" variante="tituloPaso" />
+            <TituloDestacado texto={t`¿Cómo te`} destacado={t`llamamos?`} variante="tituloPaso" />
             <Texto variante="subtitulo">
               {t`Tu nombre de usuario te identifica dentro de cada empresa y en la trazabilidad de los casos.`}
             </Texto>
@@ -185,7 +185,7 @@ export default function Perfil() {
                     ref={campoUsuario}
                     etiqueta={t`Nombre de usuario`}
                     prefijo="@"
-                    placeholder="tu.usuario"
+                    placeholder={t`tu.usuario`}
                     autoCapitalize="none"
                     autoCorrect={false}
                     autoComplete="username-new"

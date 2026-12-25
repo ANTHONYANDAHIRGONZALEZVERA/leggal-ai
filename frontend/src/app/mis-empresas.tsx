@@ -48,7 +48,7 @@ export default function MisEmpresas() {
           <BotonVolver respaldo="/mas" />
         </View>
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA, gap: 8, paddingTop: spacing.md }}>
-          <TituloDestacado texto={t`Mis`} destacado="empresas" />
+          <TituloDestacado texto={t`Mis`} destacado={t`empresas`} />
 
           <View style={{ gap: 10, paddingTop: 18 }}>
             {yo.isPending && <Texto variante="nota">{t`Cargando tus empresas…`}</Texto>}

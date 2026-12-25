@@ -111,7 +111,7 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
-        <EncabezadoAdmin texto={actual ? t`Editar` : t`Nueva`} destacado="actividad" respaldo="/agenda" />
+        <EncabezadoAdmin texto={actual ? t`Editar` : t`Nueva`} destacado={t`actividad`} respaldo="/agenda" />
 
         <View style={{ gap: spacing.md, paddingHorizontal: MARGEN_PANTALLA, paddingTop: spacing.sm }}>
           <Controller

@@ -63,7 +63,7 @@ export default function Registro() {
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ paddingTop: spacing.xxl, gap: 6 }}>
-            <TituloDestacado texto={t`Crea tu`} destacado="cuenta" style={{ transform: [{ translateY: -7 }] }} />
+            <TituloDestacado texto={t`Crea tu`} destacado={t`cuenta`} style={{ transform: [{ translateY: -7 }] }} />
             <Texto variante="subtitulo" style={{ transform: [{ translateY: -16 }] }}>
               {t`Toma menos de un minuto.`}
             </Texto>
@@ -103,7 +103,7 @@ export default function Registro() {
                 <CampoTexto
                   ref={campoCorreo}
                   etiqueta={t`Correo electrónico`}
-                  placeholder="nombre@empresa.com"
+                  placeholder={t`nombre@empresa.com`}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoComplete="email"

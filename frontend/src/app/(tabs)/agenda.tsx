@@ -83,7 +83,7 @@ export default function Agenda() {
           <Texto variante="nota" numberOfLines={1}>
             {`${semanaRelativa(lunes, hoy)} · ${rangoDeLaSemana(lunes, hoy)}`}
           </Texto>
-          <TituloDestacado texto={t`Tu`} destacado="agenda" variante="tituloBarra" />
+          <TituloDestacado texto={t`Tu`} destacado={t`agenda`} variante="tituloBarra" />
         </View>
         {!enHoy && (
           <Presionable
@@ -228,7 +228,7 @@ export default function Agenda() {
               tema="agenda"
               anchoIlustracion={190}
               texto={t`Día`}
-              destacado="libre"
+              destacado={t`libre`}
               descripcion={(puedeCrear ? t`Nada agendado el ${fechaLarga(dia)}. Toca + para agendar.` : t`Nada agendado el ${fechaLarga(dia)}.`)}
             />
           )

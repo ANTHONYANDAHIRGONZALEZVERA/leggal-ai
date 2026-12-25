@@ -115,7 +115,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
-        <EncabezadoAdmin texto={t`Editar`} destacado="perfil" respaldo="/mas" />
+        <EncabezadoAdmin texto={t`Editar`} destacado={t`perfil`} respaldo="/mas" />
 
         <Aparecer style={{ alignItems: 'center', paddingVertical: spacing.sm }}>
           <View

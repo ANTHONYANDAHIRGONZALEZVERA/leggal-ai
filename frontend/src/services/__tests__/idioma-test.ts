@@ -124,4 +124,23 @@ describe('Guardia del idioma', () => {
     }
     expect(sueltos).toEqual([]);
   });
+  // "Your casos", "Choose your espacio": la palabra destacada de los títulos
+  // quedó escrita fija. Lo que se ve (títulos, textos, ayudas de un campo) se traduce.
+  test('los textos visibles de un componente no se escriben fijos en español', () => {
+    const VISIBLES = new Set(['destacado', 'texto', 'titulo', 'subtitulo', 'descripcion', 'detalle', 'placeholder', 'accessibilityLabel', 'accessibilityHint']);
+    const fijos: string[] = [];
+    for (const f of archivos(raiz).filter((a) => a.endsWith('.tsx'))) {
+      const src = ts.createSourceFile(f, readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+      const visitar = (n: ts.Node) => {
+        const nombre =
+          ts.isJsxAttribute(n) ? n.name.getText(src) : ts.isPropertyAssignment(n) ? n.name.getText(src) : undefined;
+        const valor = ts.isJsxAttribute(n) ? n.initializer : ts.isPropertyAssignment(n) ? n.initializer : undefined;
+        if (nombre && VISIBLES.has(nombre) && valor && ts.isStringLiteral(valor) && /[a-záéíóúñ]{2}/.test(valor.text))
+          fijos.push(`${relative(raiz, f)}:${src.getLineAndCharacterOfPosition(n.getStart()).line + 1} ${nombre}="${valor.text}"`);
+        ts.forEachChild(n, visitar);
+      };
+      visitar(src);
+    }
+    expect(fijos).toEqual([]);
+  });
 });

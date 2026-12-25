@@ -109,7 +109,7 @@ export default function VerificarCorreo() {
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ alignItems: 'center', gap: 8 }}>
-            <TituloDestacado texto={t`Revisa tu`} destacado="correo" />
+            <TituloDestacado texto={t`Revisa tu`} destacado={t`correo`} />
             <Texto variante="subtitulo" style={{ textAlign: 'center' }}>
               {t`Enviamos un código de 6 dígitos a`}{' '}
               <Texto variante="subtitulo" style={{ color: colors.texto, fontFamily: fontFamily.bold }}>
@@ -126,7 +126,7 @@ export default function VerificarCorreo() {
                 render={({ field: { onChange, onBlur, value } }) => (
                   <CampoTexto
                     etiqueta={t`Correo electrónico`}
-                    placeholder="nombre@empresa.com"
+                    placeholder={t`nombre@empresa.com`}
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoComplete="email"

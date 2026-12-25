@@ -51,7 +51,7 @@ export default function Empresa() {
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ paddingTop: 24, gap: 16 }}>
-            <TituloDestacado texto={t`Conéctate a tu`} destacado="empresa" variante="tituloPaso" />
+            <TituloDestacado texto={t`Conéctate a tu`} destacado={t`empresa`} variante="tituloPaso" />
             <SelectorPestanas opciones={PESTANAS} valor={pestana} onCambiar={setPestana} />
           </Aparecer>
 

@@ -276,7 +276,7 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
         ) : (
           <>
             <View style={{ gap: 6 }}>
-              <TituloDestacado texto={t`¿Qué escrito`} destacado="necesitas?" variante="tituloPaso" />
+              <TituloDestacado texto={t`¿Qué escrito`} destacado={t`necesitas?`} variante="tituloPaso" />
               <Texto variante="nota">
                 {t`Elige el escrito y cuéntame el caso. Te armo un borrador para que lo revises; lo que me falte lo dejo marcado [ASÍ] para que lo completes.`}
               </Texto>

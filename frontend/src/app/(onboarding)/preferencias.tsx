@@ -287,7 +287,7 @@ export default function Preferencias() {
         <PantallaPermiso
           icono="campana"
           titulo={t`Activa las`}
-          destacado="notificaciones"
+          destacado={t`notificaciones`}
           descripcion={
             permiso?.estado === 'bloqueado'
               ? t`Las notificaciones están desactivadas para Leggal AI. Actívalas en los Ajustes del teléfono.`

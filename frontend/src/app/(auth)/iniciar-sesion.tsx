@@ -81,7 +81,7 @@ export default function IniciarSesion() {
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
                   etiqueta={t`Correo electrónico`}
-                  placeholder="nombre@empresa.com"
+                  placeholder={t`nombre@empresa.com`}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoComplete="email"

@@ -81,7 +81,7 @@ export function FormularioCliente({ actual, tipoInicial = 'persona' }: { actual?
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
-        <EncabezadoAdmin texto={actual ? t`Editar` : t`Nuevo`} destacado="cliente" respaldo="/clientes" />
+        <EncabezadoAdmin texto={actual ? t`Editar` : t`Nuevo`} destacado={t`cliente`} respaldo="/clientes" />
 
         <View style={{ gap: spacing.md, paddingHorizontal: MARGEN_PANTALLA, paddingTop: spacing.sm }}>
           <SelectorPestanas

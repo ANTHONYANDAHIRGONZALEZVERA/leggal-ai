@@ -145,7 +145,7 @@ export function PestanaUnirme() {
         <PantallaPermiso
           icono="campana"
           titulo={t`Activa las`}
-          destacado="notificaciones"
+          destacado={t`notificaciones`}
           descripcion={conPunto(ofrecerAvisos ? t`Te avisamos cuando ${ofrecerAvisos} apruebe tu solicitud` : t`Te avisamos cuando tu empresa apruebe tu solicitud`)}
           puntos={PUNTOS_NOTIFICACIONES}
           textoPermitir={t`Permitir notificaciones`}

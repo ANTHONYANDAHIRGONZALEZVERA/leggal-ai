@@ -198,7 +198,7 @@ export default function Solicitud() {
         </View>
 
         <Aparecer style={{ alignItems: 'center', gap: 6, paddingHorizontal: 28 }}>
-          <TituloDestacado texto={t`Solicitud`} destacado="enviada" style={{ justifyContent: 'center' }} />
+          <TituloDestacado texto={t`Solicitud`} destacado={t`enviada`} style={{ justifyContent: 'center' }} />
           <Texto variante="subtitulo" style={{ textAlign: 'center' }}>
             {t`Pediste unirte a`}{' '}
             <Texto variante="subtitulo" style={{ fontFamily: fontFamily.bold, color: colors.texto }}>
