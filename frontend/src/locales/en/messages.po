@@ -206,6 +206,11 @@ msgstr "What are the requirements for a child support claim?"
 msgid "¿Qué riesgos ves?"
 msgstr "What risks do you see?"
 
+#. placeholder {0}: nodo.etiqueta
+#: src/app/grafo.tsx
+msgid "¿Qué sabes de {0} en mis casos?"
+msgstr "What do you know about {0} in my cases?"
+
 #: src/features/ayuda/preguntas.ts
 msgid "¿Quién ve mis documentos?"
 msgstr "Who can see my documents?"
@@ -347,6 +352,10 @@ msgstr "{lugar} · no party details"
 msgid "{n} casos"
 msgstr "{n} cases"
 
+#: src/features/grafos/tipos.ts
+msgid "{n} nodos"
+msgstr "{n} nodes"
+
 #: src/features/revision/reglas.ts
 msgid "{n} pendientes de revisión"
 msgstr "{n} pending review"
@@ -358,6 +367,10 @@ msgstr "{n} requests"
 #: src/app/(tabs)/agenda.tsx
 msgid "{n} plazos vencidos sin completar"
 msgstr "{n} overdue deadlines not completed"
+
+#: src/features/grafos/tipos.ts
+msgid "{n} relaciones"
+msgstr "{n} relations"
 
 #: src/features/agenda/formulario-actividad.tsx
 msgid "{titulo} antes"
@@ -390,6 +403,10 @@ msgstr "1 case"
 msgid "1 día"
 msgstr "1 day"
 
+#: src/features/grafos/tipos.ts
+msgid "1 nodo"
+msgstr "1 node"
+
 #: src/app/administrar-empresa.tsx
 msgid "1 pendiente"
 msgstr "1 pending"
@@ -405,6 +422,10 @@ msgstr "1 request"
 #: src/app/(tabs)/agenda.tsx
 msgid "1 plazo vencido sin completar"
 msgstr "1 overdue deadline not completed"
+
+#: src/features/grafos/tipos.ts
+msgid "1 relación"
+msgstr "1 relation"
 
 #: src/features/agenda/contrato.ts
 msgid "1 semana"
@@ -491,6 +512,7 @@ msgstr "Open the case and choose Export report. You can create a PDF to share wi
 msgid "Abre el detalle"
 msgstr "Opens the details"
 
+#: src/app/grafo.tsx
 #: src/app/privacidad.tsx
 msgid "Abrir"
 msgstr "Open"
@@ -1158,6 +1180,7 @@ msgstr "Loading your spaces…"
 #: src/app/cliente/[id].tsx
 #: src/app/clientes.tsx
 #: src/app/consumo-ia.tsx
+#: src/app/grafo.tsx
 #: src/app/miembro/[id].tsx
 #: src/app/miembros.tsx
 #: src/app/revision.tsx
@@ -1179,6 +1202,7 @@ msgstr "case"
 
 #: src/app/documento/[id].tsx
 #: src/features/agenda/formulario-actividad.tsx
+#: src/features/grafos/tipos.ts
 msgid "Caso"
 msgstr "Case"
 
@@ -1192,6 +1216,10 @@ msgstr "Case {0}"
 #: src/features/casos/piezas.tsx
 msgid "Caso {0}, {1}"
 msgstr "Case {0}, {1}"
+
+#: src/features/grafos/tipos.ts
+msgid "Caso del cliente"
+msgstr "Client's case"
 
 #: src/features/casos/formulario-caso.tsx
 msgid "Caso guardado"
@@ -1246,6 +1274,16 @@ msgstr "ID number"
 msgid "Cédula (10 dígitos)"
 msgstr "ID number (10 digits)"
 
+#: src/app/grafo.tsx
+msgid "Centrar aquí"
+msgstr "Center here"
+
+#. placeholder {0}: ESTILO_TIPO[nodo.tipo].nombre
+#. placeholder {1}: nodo.etiqueta
+#: src/features/grafos/lienzo.tsx
+msgid "Centro del mapa, {0}: {1}"
+msgstr "Map center, {0}: {1}"
+
 #: src/features/casos/contrato.ts
 msgid "Cerrado"
 msgstr "Closed"
@@ -1271,6 +1309,10 @@ msgstr "Sign out of other devices"
 msgid "Cerrar sesiones"
 msgstr "Sign out"
 
+#: src/features/grafos/tipos.ts
+msgid "Cita la norma"
+msgstr "Cites the law"
+
 #: src/app/ajustes.tsx
 msgid "Citar siempre el documento"
 msgstr "Always cite the document"
@@ -1283,6 +1325,10 @@ msgstr "Civil"
 msgid "Claro"
 msgstr "Light"
 
+#: src/features/grafos/tipos.ts
+msgid "Cláusula"
+msgstr "Clause"
+
 #: src/features/inicio/sugerencias-asistente.tsx
 msgid "cláusulas de riesgo"
 msgstr "risky clauses"
@@ -1294,6 +1340,7 @@ msgstr "client"
 #: src/app/caso/[id].tsx
 #: src/features/asistente/contexto.ts
 #: src/features/casos/formulario-caso.tsx
+#: src/features/grafos/tipos.ts
 #: src/features/tour/escena-tour.tsx
 msgid "Cliente"
 msgstr "Client"
@@ -1488,6 +1535,10 @@ msgstr "Context: general"
 #: src/app/chat.tsx
 msgid "Contexto: Proceso {0} · {1}"
 msgstr "Context: Proceeding {0} · {1}"
+
+#: src/features/grafos/tipos.ts
+msgid "Contiene la cláusula"
+msgstr "Contains the clause"
 
 #: src/app/(onboarding)/area.tsx
 #: src/app/(onboarding)/modo.tsx
@@ -1773,6 +1824,14 @@ msgstr "You must accept the Terms and the Policy to continue"
 msgid "Débil"
 msgstr "Weak"
 
+#: src/app/grafo.tsx
+msgid "del caso"
+msgstr "of the case"
+
+#: src/app/grafo.tsx
+msgid "del cliente"
+msgstr "of the client"
+
 #: src/features/inicio/sugerencias-asistente.tsx
 msgid "del proceso"
 msgstr "of the proceeding"
@@ -1879,6 +1938,7 @@ msgid "Docs"
 msgstr "Docs"
 
 #: src/app/terminos.tsx
+#: src/features/grafos/tipos.ts
 msgid "Documento"
 msgstr "Document"
 
@@ -2014,6 +2074,10 @@ msgstr "The code isn't correct. Check it and try again."
 msgid "El código venció. Pide uno nuevo."
 msgstr "The code expired. Request a new one."
 
+#: src/app/grafo.tsx
+msgid "El mapa se arma cuando se analizan documentos con la IA. Sube o analiza un documento de este caso y vuelve."
+msgstr "The map is built when documents are analyzed with AI. Upload or analyze a document from this case and come back."
+
 #: src/features/microfono/modal-permiso.tsx
 msgid "El micrófono está desactivado para Leggal AI. Actívalo en los Ajustes del teléfono."
 msgstr "The microphone is turned off for Leggal AI. Turn it on in your phone's Settings."
@@ -2145,6 +2209,7 @@ msgstr "company"
 #: src/app/cliente/[id].tsx
 #: src/features/auditoria/reglas.ts
 #: src/features/clientes/contrato.ts
+#: src/features/grafos/tipos.ts
 msgid "Empresa"
 msgstr "Company"
 
@@ -2479,6 +2544,10 @@ msgstr "Key dates"
 msgid "Femenina"
 msgstr "Female"
 
+#: src/features/grafos/tipos.ts
+msgid "Firma"
+msgstr "Signs"
+
 #: src/app/editar-perfil.tsx
 msgid "Foto actualizada"
 msgstr "Photo updated"
@@ -2519,10 +2588,6 @@ msgstr "Manager / Admin."
 #: src/app/(auth)/registro.tsx
 msgid "Google"
 msgstr "Google"
-
-#: src/app/caso/[id].tsx
-msgid "Grafo del caso: llega pronto"
-msgstr "Case graph: coming soon"
 
 #: src/components/avatar-persona.tsx
 msgid "Guardando la foto"
@@ -2962,7 +3027,12 @@ msgstr "Tomorrow"
 msgid "Mantén tus credenciales seguras, verifica la información antes de usarla y reporta cualquier acceso no autorizado."
 msgstr "Keep your credentials safe, verify information before using it, and report any unauthorized access."
 
+#: src/app/grafo.tsx
+msgid "mapa"
+msgstr "map"
+
 #: src/app/cliente/[id].tsx
+#: src/app/grafo.tsx
 #: src/features/inicio/sugerencias-asistente.tsx
 msgid "Mapa"
 msgstr "Map"
@@ -3381,6 +3451,10 @@ msgstr "name@company.com"
 msgid "Nombres y apellidos"
 msgstr "First and last names"
 
+#: src/features/grafos/tipos.ts
+msgid "Norma"
+msgstr "Law"
+
 #: src/features/cuenta/contrato.ts
 msgid "Normal"
 msgstr "Normal"
@@ -3662,6 +3736,7 @@ msgid "Permitir notificaciones"
 msgstr "Allow notifications"
 
 #: src/app/auditoria.tsx
+#: src/features/grafos/tipos.ts
 msgid "Persona"
 msgstr "Person"
 
@@ -3689,6 +3764,10 @@ msgstr "Personalized for your firm"
 #: src/app/clientes.tsx
 msgid "Personas"
 msgstr "People"
+
+#: src/features/grafos/tipos.ts
+msgid "Pertenece a"
+msgstr "Belongs to"
 
 #: src/features/auditoria/reglas.ts
 msgid "Pidió entrar como"
@@ -3795,6 +3874,7 @@ msgid "Pregunta sobre tus casos…"
 msgstr "Ask about your cases…"
 
 #: src/app/caso/[id].tsx
+#: src/app/grafo.tsx
 msgid "Preguntar a la IA"
 msgstr "Ask the AI"
 
@@ -4104,6 +4184,10 @@ msgstr "Fair"
 msgid "Reintentar"
 msgstr "Retry"
 
+#: src/features/grafos/tipos.ts
+msgid "Relacionado con"
+msgstr "Related to"
+
 #: src/components/pantallas-estado.tsx
 msgid "Reportar problema"
 msgstr "Report a problem"
@@ -4112,6 +4196,10 @@ msgstr "Report a problem"
 #: src/features/ayuda/soporte.ts
 msgid "Reportar un problema"
 msgstr "Report a problem"
+
+#: src/features/grafos/tipos.ts
+msgid "Representa a"
+msgstr "Represents"
 
 #: src/components/tarjeta-empresa.tsx
 msgid "requiere aprobación"
@@ -4254,6 +4342,10 @@ msgstr "Administrator review"
 msgid "revocó"
 msgstr "revoked"
 
+#: src/features/grafos/tipos.ts
+msgid "Riesgo"
+msgstr "Risk"
+
 #. placeholder {0}: tono.titulo.toLowerCase()
 #: src/app/analizar.tsx
 msgid "Riesgo {0}"
@@ -4317,6 +4409,10 @@ msgstr "Leave and go back to sign in"
 #: src/app/seguridad.tsx
 msgid "Se cerró la sesión en tus otros dispositivos"
 msgstr "You were signed out of your other devices"
+
+#: src/app/grafo.tsx
+msgid "Se muestran los más cercanos. Toca un nodo y \"Centrar aquí\" para ver lo que hay alrededor."
+msgstr "Showing the closest ones. Tap a node and \"Center here\" to see what is around it."
 
 #: src/app/caso/[id].tsx
 msgid "Secciones del caso"
@@ -4680,6 +4776,10 @@ msgstr "Corrected text"
 msgid "Texto del documento"
 msgstr "Document text"
 
+#: src/features/grafos/tipos.ts
+msgid "Tiene el riesgo"
+msgstr "Has the risk"
+
 #: src/features/agenda/formulario-actividad.tsx
 msgid "Tipo de actividad"
 msgstr "Activity type"
@@ -4721,6 +4821,10 @@ msgstr "All"
 #: src/app/auditoria.tsx
 msgid "Todas las personas"
 msgstr "Everyone"
+
+#: src/app/grafo.tsx
+msgid "Todavía no hay"
+msgstr "There is no"
 
 #: src/app/auditoria.tsx
 msgid "Todavía no hay registros en esta empresa."
@@ -5006,6 +5110,10 @@ msgstr "Voice speed"
 msgid "Vence"
 msgstr "Due"
 
+#: src/features/grafos/tipos.ts
+msgid "Vence en"
+msgstr "Expires on"
+
 #: src/app/(tabs)/agenda.tsx
 msgid "Vencidas sin completar"
 msgstr "Overdue, not completed"
@@ -5043,6 +5151,10 @@ msgstr "View graph"
 #: src/features/administracion/catalogo.ts
 msgid "Ver la bitácora de auditoría"
 msgstr "View the audit log"
+
+#: src/app/cliente/[id].tsx
+msgid "Ver mapa del cliente"
+msgstr "View client map"
 
 #: src/app/privacidad.tsx
 msgid "Ver política de privacidad"
@@ -5113,6 +5225,10 @@ msgstr "Back to today"
 #: src/app/(tabs)/agenda.tsx
 msgid "Volver al día"
 msgstr "Back to the day"
+
+#: src/app/grafo.tsx
+msgid "Volver al inicio"
+msgstr "Back to start"
 
 #: src/app/ajustes.tsx
 #: src/features/onboarding/esquemas.ts

@@ -12,6 +12,7 @@ import { crearRutasAdministracion, olvidarMiembro, otrosAdministradores, reinici
 import { crearRutasCuenta, olvidarCuenta, recordarAvisosOnboarding, reiniciarCuenta } from './mock-cuenta';
 import { crearRutasAsistente } from './mock-asistente';
 import { crearRutasAuditoria } from './mock-auditoria';
+import { crearRutasGrafos } from './mock-grafos';
 import { reiniciarBitacora } from './mock-bitacora';
 import { crearRutasDocumentosAgenda, reiniciarSubidas } from './mock-documentos-agenda';
 import { crearRutasRevision } from './mock-revisiones';
@@ -316,6 +317,7 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
   ...crearRutasRevision(trabajo),
   // Bitácora de la empresa (B47, docs/api/auditoria.md).
   ...crearRutasAuditoria(trabajo),
+  ...crearRutasGrafos(trabajo),
   // Elegir el espacio (B45, docs/api/auth.md): la misma sesión pasa a esa empresa y
   // entrega tokens nuevos con su tid. Solo a un espacio donde es miembro activo.
   [`POST ${RUTAS_AUTH.cambiarEspacio}`]: ({ empresaId }, persona, sid) => {

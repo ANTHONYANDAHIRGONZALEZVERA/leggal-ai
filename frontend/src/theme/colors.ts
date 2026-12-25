@@ -51,6 +51,9 @@ const claro = {
   sobreOscuroSuave: '#D6D0EA',
   /** Capa semitransparente sobre una foto o una vista mientras algo carga. */
   velo: 'rgba(23,20,46,0.45)',
+  /** Texto sobre una esfera (el centro del grafo): la esfera es clara en los dos temas. */
+  sobreEsfera: '#17142E',
+  sobreEsferaSuave: '#3A3560',
   /** Fondo oscuro de avisos, botones negros y chips elegidos (en los dos temas). */
   inverso: '#17142E',
   /**
@@ -63,6 +66,8 @@ const claro = {
     rosa: { fondo: '#FCE7F3', color: '#B0287A', texto: '#B0287A', fuerte: '#9A1F69', borde: '#F2C6DA' },
     azul: { fondo: '#E4ECFF', color: '#2B55C9', texto: '#2B55C9', fuerte: '#2B55C9', borde: '#C5D4FF' },
     ambar: { fondo: '#FFF1DC', color: '#A15C00', texto: '#7A4300', fuerte: '#7A4300', borde: '#F5D9A8' },
+    /** Riesgos del grafo: el mismo rojo que los errores. */
+    rojo: { fondo: '#FDE8EC', color: '#C2334D', texto: '#A82840', fuerte: '#A82840', borde: '#F5C2CC' },
   },
   splash: {
     fondo: '#120F26',
@@ -106,6 +111,8 @@ const oscuro: Paleta = {
   sobreOscuro: '#FFFFFF',
   sobreOscuroSuave: '#CFC8EE',
   velo: 'rgba(0,0,0,0.5)',
+  sobreEsfera: '#17142E',
+  sobreEsferaSuave: '#3A3560',
   inverso: '#3A3366',
   tonos: {
     violeta: { fondo: '#2A2160', color: '#B3A4FF', texto: '#C9BEFF', fuerte: '#C9BEFF', borde: '#4A3D99' },
@@ -113,6 +120,7 @@ const oscuro: Paleta = {
     rosa: { fondo: '#3B1530', color: '#F27BC0', texto: '#F59BD0', fuerte: '#F59BD0', borde: '#6B2A54' },
     azul: { fondo: '#17264D', color: '#86A6FF', texto: '#A3BBFF', fuerte: '#A3BBFF', borde: '#2C407A' },
     ambar: { fondo: '#38280F', color: '#F2B04D', texto: '#F5C26B', fuerte: '#F5C26B', borde: '#5E4519' },
+    rojo: { fondo: '#3D1620', color: '#FF7A90', texto: '#FF95A7', fuerte: '#FF95A7', borde: '#6E2A39' },
   },
   splash: claro.splash,
 };

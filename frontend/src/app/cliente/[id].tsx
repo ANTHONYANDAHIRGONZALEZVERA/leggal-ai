@@ -95,6 +95,15 @@ export default function FichaCliente() {
               {cliente.casos.map((c) => (
                 <TarjetaCaso key={c.id} caso={c} sinCliente />
               ))}
+              {cliente.casos.length > 0 && (
+                <Boton
+                  titulo={t`Ver mapa del cliente`}
+                  variante="blanco"
+                  icono="red"
+                  iconoAlInicio
+                  onPress={() => router.push({ pathname: '/grafo', params: { tipo: 'cliente', id: cliente.id } })}
+                />
+              )}
               {puedeCrearCaso && (
                 <Boton
                   titulo={t`Nuevo caso para este cliente`}

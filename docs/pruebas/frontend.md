@@ -870,6 +870,54 @@ Sin servidor (sin `EXPO_PUBLIC_API_URL`, como en el celular con Expo Go) la app 
 
 Revisión en el emulador (25 dic): Ajustes → voz Masculina y velocidad Rápida, cerrar Expo Go a la fuerza (`am force-stop`) y abrirlo: siguen Masculina y Rápida.
 
+### Mapa del cliente y del caso (grafo)
+Pantalla `app/grafo.tsx`, abierta desde "Ver mapa del cliente" (ficha del cliente) y "Ver grafo" (detalle del caso). Contrato de Joel (PR #68, `GET /grafos/red`) con lo que le pedimos en esa PR: tipo `cliente`, `centralTipo` + `centralReferenciaId` y las relaciones `DEL_CLIENTE` y `PERTENECE_A`. Mientras no esté, lo arma la API simulada (`mock-grafos.ts`) con los clientes, casos y documentos de cada empresa. Dibujo propio, sin bibliotecas nuevas: las líneas en un solo `Path` de Skia y las píldoras encima. Arrastrar y pellizcar mueven todo en el hilo de UI.
+
+#### Acomodo: `src/features/grafos/__tests__/acomodo-test.ts` (6)
+| Prueba | Qué asegura |
+|---|---|
+| Sin taparse | Ninguna píldora pisa a otra ni a la esfera central (25 nodos). Control 25 dic: quitar el paso que las separa, falla |
+| Anillos | El central en el medio, cada nivel más afuera, todo dentro del lienzo |
+| Junto a su caso | Cada documento queda más cerca de su caso que de los otros |
+| Sin azar | El mismo grafo sale siempre igual |
+| Casos raros | Sin central elige el más conectado; un nodo suelto tiene lugar; vacío no falla |
+| Abanico | Con un solo caso, sus documentos quedan en abanico junto a él. Antes se abrían en casi toda la vuelta y en el emulador dos quedaban fuera de la pantalla. Control 25 dic: repartirlos en toda la porción, fallan 2 |
+
+#### Encuadre: `src/features/grafos/__tests__/lienzo-test.ts` (3)
+| Prueba | Qué asegura |
+|---|---|
+| Mide lo dibujado | La escala inicial no cuenta el margen del lienzo (es para arrastrar): el mapa de Pedro Salinas ocupa al menos el 85 % del ancho. Control 25 dic: contar el margen, falla |
+| Qué va al medio | Si todo cabe, el centro del mapa; si no cabe, el nodo central. Control 25 dic: siempre el central, falla |
+| Límites | Nunca menos de 0,6 (no se leería) ni más de 1 |
+
+#### API simulada: `src/services/api/__tests__/mock-grafos-test.ts` (6)
+| Prueba | Qué asegura |
+|---|---|
+| Red del cliente | Cliente al centro, sus casos y lo que cuelga de cada caso, con `DEL_CLIENTE` y `PERTENECE_A` |
+| Una parte, un nodo | La misma parte en dos documentos es un solo nodo que los une |
+| Profundidad, tipos y límite | Recortan la red como en el backend; con `limite` marca `truncado`. Control 25 dic: no filtrar por `tipos`, falla |
+| Caso nuevo | Aparece solo en el mapa de su cliente |
+| Sin nodo y validación | Un cliente sin nodo da 200 con la red vacía (no 404); un `nodoCentralId` que no existe, 404; parámetros de más, 400 |
+| Otra empresa | Otra empresa no ve el mapa de ACCONS |
+
+#### Pantalla: `src/features/grafos/__tests__/grafo-test.tsx` (6)
+| Prueba | Qué asegura |
+|---|---|
+| Mapa del cliente | El cliente al centro, con sus casos y documentos; cuenta nodos y relaciones |
+| Tarjeta | Tocar una píldora la elige: la tarjeta dice qué es y con qué se relaciona, y "Abrir" lleva a su ficha |
+| Filtros | Esconden un tipo sin volver a pedir el mapa. Control 25 dic: que no escondan, falla |
+| Centrar aquí | Pide la red alrededor de ese nodo; "Volver al inicio" regresa al caso |
+| Solo en el grafo | Un nodo sin ficha (una parte, una norma) no tiene "Abrir" y "Preguntar a la IA" lo pregunta por su nombre |
+| Vacío | Un cliente sin nada analizado muestra "Todavía no hay mapa" |
+
+Skia no corre en Jest: las líneas se revisaron en el emulador.
+
+Emulador (25 dic, modo desarrollo, tema oscuro, inglés, cuenta demo de empresa): Pedro Salinas → "View client map" muestra 5 nodos y 4 relaciones. Dos arreglos salieron de esa revisión:
+- Las líneas no se veían: medían 1,6 px con opacidad 0,55 y el mapa se achica hasta 0,6. Ahora miden 2,6 px con opacidad 0,75.
+- Dos documentos quedaban fuera de la pantalla: abanico y encuadre (pruebas de arriba).
+
+Tocar el caso resalta sus líneas y muestra la tarjeta. "Center here" pide su red: 11 nodos, 13 relaciones, con partes, cláusulas, normas y riesgos. Al crecer la tarjeta, el mapa ya no se vuelve a encuadrar: se corre lo justo y conserva el zoom.
+
 ### Hoja de opciones: `src/components/__tests__/hoja-opciones-test.tsx` (3)
 | Prueba | Qué asegura |
 |---|---|

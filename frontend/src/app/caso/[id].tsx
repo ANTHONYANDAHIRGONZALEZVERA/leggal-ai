@@ -44,8 +44,8 @@ const COLOR_EVENTO: Record<TipoEvento, string> = vivo({
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/casos'));
 
 // "Detalle del proceso" (diseño Caso): la cabecera oscura con estado,
-// cliente y responsable, y tres pestañas. Documentos, el grafo, exportar y
-// preguntar a la IA llegan con sus tareas: por ahora avisan "pronto".
+// cliente y responsable, y tres pestañas. "Ver grafo" abre el mapa del caso
+// (app/grafo.tsx); exportar el informe todavía avisa "pronto".
 export default function DetalleCaso() {
   const { top, bottom } = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -108,7 +108,7 @@ export default function DetalleCaso() {
               variante="blanco"
               icono="red"
               iconoAlInicio
-              onPress={() => avisar(t`Grafo del caso: llega pronto`)}
+              onPress={() => router.push({ pathname: '/grafo', params: { tipo: 'caso', id: caso.id } })}
               style={{ flex: 1 }}
             />
             <Boton

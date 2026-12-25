@@ -144,7 +144,7 @@ describe('Tus casos', () => {
 });
 
 describe('Detalle del caso', () => {
-  test('cabecera, resumen y trazabilidad; lo que falta avisa "pronto"', async () => {
+  test('cabecera, resumen y trazabilidad; "Ver grafo" abre el mapa del caso', async () => {
     const user = userEvent.setup();
     conParametros({ id: 'cas-0142' });
     await renderizar(<DetalleCaso />);
@@ -157,7 +157,7 @@ describe('Detalle del caso', () => {
     expect(screen.getByText('Audiencia preliminar fijada')).toBeOnTheScreen();
 
     await user.press(screen.getByRole('button', { name: 'Ver grafo' }));
-    expect(await screen.findByText('Grafo del caso: llega pronto')).toBeOnTheScreen();
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/grafo', params: { tipo: 'caso', id: 'cas-0142' } });
     await user.press(screen.getByRole('button', { name: 'Preguntar a la IA' }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/chat', params: { casoId: 'cas-0142' } });
 
@@ -294,6 +294,8 @@ describe('Tus clientes', () => {
     await user.press(screen.getByRole('tab', { name: 'Casos' }));
     await user.press(screen.getByRole('button', { name: 'Nuevo caso para este cliente' }));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/caso/nuevo', params: { clienteId: 'cli-1' } });
+    await user.press(screen.getByRole('button', { name: 'Ver mapa del cliente' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/grafo', params: { tipo: 'cliente', id: 'cli-1' } });
   });
 
   test('sin el dato, la acción rápida avisa qué falta', async () => {
