@@ -17,8 +17,10 @@ import { MAXIMOS_IA } from '../contrato';
 import { useHistorialAsistente } from '../historial-local';
 import {
   elegirVoz,
+  generoDeVoz,
   movimientoEsfera,
   nivelDesdeDb,
+  olvidarVoces,
   opcionesDeHabla,
   opcionesDeVoz,
   partirPregunta,
@@ -296,6 +298,7 @@ describe('Reglas de la voz', () => {
 });
 
 describe('Voz del teléfono', () => {
+  beforeEach(olvidarVoces);
   const voz = (identifier: string, language: string) => ({ identifier, name: identifier, language, quality: 'Default' }) as Speech.Voice;
   const VOCES = [
     voz('es-es-x-eea-network', 'es-ES'),
@@ -314,6 +317,37 @@ describe('Voz del teléfono', () => {
     // Si solo hay voces por internet, se usa una antes que ninguna.
     expect(elegirVoz([VOCES[2]], 'es')?.identifier).toBe('es-us-x-esf-network');
     expect(elegirVoz([], 'es')).toBeUndefined();
+  });
+
+  test('Masculina usa una voz de hombre real y Femenina una de mujer, con su tono natural', async () => {
+    const voces = [
+      voz('es-us-x-sfb-local', 'es-US'),
+      voz('es-us-x-esd-local', 'es-US'),
+      voz('en-us-x-tpc-local', 'en-US'),
+      voz('en-us-x-iom-local', 'en-US'),
+    ];
+    expect(generoDeVoz(voz('es-us-x-esf-local', 'es-US'))).toBe('hombre');
+    expect(generoDeVoz(voz('es-US-SMTf00-female', 'es-US'))).toBe('mujer');
+    expect(generoDeVoz(voz('es-US-language', 'es-US'))).toBeUndefined();
+    expect(elegirVoz(voces, 'es', 'hombre')?.identifier).toBe('es-us-x-esd-local');
+    expect(elegirVoz(voces, 'es', 'mujer')?.identifier).toBe('es-us-x-sfb-local');
+    expect(elegirVoz(voces, 'en', 'hombre')?.identifier).toBe('en-us-x-iom-local');
+
+    jest.mocked(Speech.getAvailableVoicesAsync).mockResolvedValueOnce(voces);
+    await prepararVoz();
+    const ajustes = { velocidad: 2, citarSiempre: true } as const;
+    // Voz real de hombre: tono natural (1), no la de mujer más grave.
+    expect(opcionesDeHabla('es', { ...ajustes, voz: 'masculina' })).toMatchObject({ voice: 'es-us-x-esd-local', pitch: 1 });
+    expect(opcionesDeHabla('es', { ...ajustes, voz: 'femenina' })).toMatchObject({ voice: 'es-us-x-sfb-local', pitch: 1 });
+  });
+
+  test('si el celular no tiene voz de hombre, se baja el tono como aproximación', async () => {
+    jest.mocked(Speech.getAvailableVoicesAsync).mockResolvedValueOnce([voz('es-us-x-sfb-local', 'es-US')]);
+    await prepararVoz();
+    expect(opcionesDeHabla('es', { velocidad: 2, citarSiempre: true, voz: 'masculina' })).toMatchObject({
+      voice: 'es-us-x-sfb-local',
+      pitch: 0.75,
+    });
   });
 
   test('en Android el idioma va como código ("es", "en"): con "es-ES" Android lo descarta', async () => {

@@ -83,14 +83,46 @@ const ACENTOS: Record<Idioma, string[]> = { es: ['es-us', 'es-419', 'es-mx', 'es
 
 const normalizar = (idioma: string) => idioma.toLowerCase().replace('_', '-');
 
+type Genero = 'mujer' | 'hombre';
+
+// Android no dice si una voz es de hombre o de mujer. Las voces de Google (el
+// motor de casi todos los Android) se llaman "es-us-x-esd-local": el código
+// del medio ("esd") identifica la voz. Géneros según los datos de voces del
+// proyecto Readium (github.com/readium/speech, json/es.json y json/en.json).
+const VOCES_GOOGLE: Record<string, Genero> = {
+  // Español latino (Estados Unidos) y de España.
+  esc: 'mujer', sfb: 'mujer', esd: 'hombre', esf: 'hombre',
+  eea: 'mujer', eec: 'mujer', eee: 'mujer', eed: 'hombre', eef: 'hombre',
+  // Inglés de Estados Unidos.
+  iob: 'mujer', iog: 'mujer', tpc: 'mujer', tpf: 'mujer', sfg: 'mujer', iol: 'hombre', iom: 'hombre', tpd: 'hombre',
+};
+
+/** Si la voz es de hombre o de mujer: por su nombre (otros motores lo dicen) o por la lista de Google. */
+export function generoDeVoz(voz: Speech.Voice): Genero | undefined {
+  const nombre = voz.identifier.toLowerCase();
+  if (/female|mujer|femenin/.test(nombre)) return 'mujer';
+  if (/male|hombre|masculin/.test(nombre)) return 'hombre';
+  const codigo = /-x-([a-z]{3})/.exec(nombre)?.[1];
+  return codigo ? VOCES_GOOGLE[codigo] : undefined;
+}
+
+const GENERO_DE: Record<AjustesApi['asistente']['voz'], Genero | undefined> = {
+  femenina: 'mujer',
+  masculina: 'hombre',
+  neutra: undefined,
+};
+
 /**
- * La voz instalada en el teléfono para ese idioma. Se evitan las voces "por
- * internet" de Android: tardan en arrancar y sin señal no suenan.
+ * La voz instalada en el teléfono para ese idioma y, si se pide, de hombre o
+ * de mujer. Se evitan las voces "por internet" de Android: tardan en arrancar
+ * y sin señal no suenan.
  */
-export function elegirVoz(voces: Speech.Voice[], idioma: Idioma): Speech.Voice | undefined {
+export function elegirVoz(voces: Speech.Voice[], idioma: Idioma, genero?: Genero): Speech.Voice | undefined {
   const delIdioma = voces.filter((v) => normalizar(v.language).startsWith(idioma));
   const locales = delIdioma.filter((v) => !/network/i.test(v.identifier));
-  const candidatas = locales.length ? locales : delIdioma;
+  const instaladas = locales.length ? locales : delIdioma;
+  const delGenero = genero ? instaladas.filter((v) => generoDeVoz(v) === genero) : [];
+  const candidatas = delGenero.length ? delGenero : instaladas;
   for (const acento of ACENTOS[idioma]) {
     const voz = candidatas.find((v) => normalizar(v.language) === acento);
     if (voz) return voz;
@@ -119,13 +151,25 @@ export function prepararVoz() {
   return preparando;
 }
 
+/** Para las pruebas: olvida las voces leídas (cada prueba prepara las suyas). */
+export function olvidarVoces() {
+  vocesDelTelefono = [];
+  preparando = null;
+}
+
 /**
  * Opciones para leer en voz alta en ese idioma, con la voz y el ritmo de Ajustes.
  * Android solo acepta el código del idioma ("es"); con "es-ES" lo descarta y
  * usa la voz por defecto del celular (en inglés se leía con la voz en español).
  */
 export function opcionesDeHabla(idioma: Idioma, asistente: AjustesApi['asistente'] | undefined) {
-  const voz = elegirVoz(vocesDelTelefono, idioma);
+  const genero = asistente ? GENERO_DE[asistente.voz] : undefined;
+  const voz = elegirVoz(vocesDelTelefono, idioma, genero);
   const language = Platform.OS === 'android' ? idioma : (voz?.language ?? (idioma === 'en' ? 'en-US' : 'es-ES'));
-  return { language, ...(voz && { voice: voz.identifier }), ...opcionesDeVoz(asistente) };
+  const opciones = opcionesDeVoz(asistente);
+  // Con una voz real de hombre o de mujer, su tono natural. Cambiar el tono
+  // queda solo para cuando el celular no la tiene (una voz de mujer grave
+  // sigue sonando a mujer).
+  const vozReal = genero !== undefined && voz !== undefined && generoDeVoz(voz) === genero;
+  return { language, ...(voz && { voice: voz.identifier }), ...opciones, ...(vozReal && { pitch: 1 }) };
 }
