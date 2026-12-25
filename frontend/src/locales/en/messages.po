@@ -53,6 +53,22 @@ msgstr "Approve the request?"
 msgid "¿Aprobar las {n} solicitudes?"
 msgstr "Approve the {n} requests?"
 
+#: src/app/ajustes.tsx
+msgid "¿Cambiar al tema claro?"
+msgstr "Switch to the light theme?"
+
+#: src/app/ajustes.tsx
+msgid "¿Cambiar al tema oscuro?"
+msgstr "Switch to the dark theme?"
+
+#: src/app/ajustes.tsx
+msgid "¿Cambiar el idioma a English?"
+msgstr "Change the language to English?"
+
+#: src/app/ajustes.tsx
+msgid "¿Cambiar el idioma a Español?"
+msgstr "Change the language to Español?"
+
 #: src/app/(onboarding)/solicitud.tsx
 msgid "¿Cancelar la solicitud?"
 msgstr "Cancel the request?"
@@ -491,6 +507,7 @@ msgstr "Access enabled"
 msgid "Acceso, rectificación, eliminación, oposición y portabilidad, conforme a la Ley Orgánica de Protección de Datos Personales."
 msgstr "Access, rectification, deletion, objection and portability, under the Organic Law on Personal Data Protection."
 
+#: src/app/ajustes.tsx
 #: src/app/terminos.tsx
 msgid "Aceptar"
 msgstr "Accept"
@@ -707,6 +724,14 @@ msgstr "Appearance"
 #: src/features/legal/textos.ts
 msgid "Aplicamos cifrado y controles de acceso. Conservamos la información el tiempo que exija la ley o tu empresa."
 msgstr "We use encryption and access controls. We keep information for as long as the law or your company requires."
+
+#: src/components/capa-cambio-apariencia.tsx
+msgid "Aplicando el tema claro"
+msgstr "Applying the light theme"
+
+#: src/components/capa-cambio-apariencia.tsx
+msgid "Aplicando el tema oscuro"
+msgstr "Applying the dark theme"
 
 #: src/features/auditoria/reglas.ts
 msgid "App"
@@ -1046,6 +1071,7 @@ msgstr "changed permissions"
 
 #: src/app/(tabs)/mas.tsx
 #: src/app/(verificacion)/verificar-correo.tsx
+#: src/app/ajustes.tsx
 #: src/app/editar-perfil.tsx
 #: src/app/miembro/[id].tsx
 #: src/app/privacidad.tsx
@@ -2614,6 +2640,10 @@ msgstr "Jurisdiction"
 #: src/features/agenda/formulario-actividad.tsx
 msgid "Juzgado, oficina o enlace"
 msgstr "Court, office or link"
+
+#: src/app/ajustes.tsx
+msgid "La app se vuelve a dibujar con el cambio. Tarda un momento."
+msgstr "The app redraws itself with the change. It takes a moment."
 
 #: src/app/(onboarding)/perfil.tsx
 msgid "La cámara está desactivada para Leggal AI. Actívala en los Ajustes del teléfono."

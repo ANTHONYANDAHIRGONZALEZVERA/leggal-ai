@@ -1,7 +1,7 @@
 import { act, renderHook, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { Appearance, Linking } from 'react-native';
+import { Alert, type AlertButton, Appearance, Linking } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import Ajustes from '@/app/ajustes';
@@ -14,6 +14,7 @@ import { filtrarPreguntas } from '@/features/ayuda/preguntas';
 import { renderizar } from '@/pruebas/renderizar';
 import { api } from '@/services/api';
 import { reiniciarMock, USUARIO_DEMO, USUARIO_PERSONAL } from '@/services/api/mock';
+import { MINIMO_CAPA_MS, useCambioApariencia } from '@/services/cambio-apariencia';
 import { aplicarIdioma } from '@/services/idioma';
 import { usePreferencias } from '@/services/preferencias';
 import { useSesion } from '@/services/sesion';
@@ -32,6 +33,14 @@ jest.mock('react-native-reanimated', () => {
   const real = jest.requireActual('react-native-reanimated');
   return { __esModule: true, ...real, default: real.default, useReducedMotion: jest.fn(() => false) };
 });
+
+// Toca un botón del aviso de confirmación (Alert de React Native).
+async function tocarEnAviso(aviso: jest.SpyInstance, texto: string) {
+  const botones = aviso.mock.lastCall?.[2] as AlertButton[];
+  await act(async () => botones.find((b) => b.text === texto)?.onPress?.());
+  // Hasta que se quita la capa "Aplicando…" (si no, el siguiente cambio se ignoraría).
+  await waitFor(() => expect(useCambioApariencia.getState().aplicando).toBeNull());
+}
 
 const entrar = async (cuenta: { correo: string; contrasena: string }) =>
   useSesion.getState().iniciar(await iniciarSesion(cuenta));
@@ -164,15 +173,31 @@ describe('Ajustes', () => {
     await renderizar(<Ajustes />);
     expect(await screen.findByRole('radio', { name: 'Claro' })).toBeChecked();
 
+    const aviso = jest.spyOn(Alert, 'alert');
     await user.press(screen.getByRole('radio', { name: 'Oscuro' }));
+    // Primero se confirma: hasta aceptar no cambia nada.
+    expect(aviso).toHaveBeenLastCalledWith('¿Cambiar al tema oscuro?', expect.any(String), expect.any(Array));
+    expect(usePreferencias.getState().tema).toBe('claro');
+    await tocarEnAviso(aviso, 'Aceptar');
+    await waitFor(() => expect(usePreferencias.getState().tema).toBe('oscuro'));
     expect(screen.getByRole('radio', { name: 'Oscuro' })).toBeChecked();
-    expect(usePreferencias.getState().tema).toBe('oscuro');
     expect(sistema).toHaveBeenLastCalledWith('dark');
 
     expect(screen.queryByRole('radio', { name: 'Sistema' })).toBeNull();
 
+    // Tocar el que ya está elegido no pregunta nada.
+    aviso.mockClear();
+    await user.press(screen.getByRole('radio', { name: 'Oscuro' }));
+    expect(aviso).not.toHaveBeenCalled();
+
+    // Cancelar deja todo como estaba.
     await user.press(screen.getByRole('radio', { name: 'Claro' }));
-    expect(usePreferencias.getState().tema).toBe('claro');
+    await tocarEnAviso(aviso, 'Cancelar');
+    expect(usePreferencias.getState().tema).toBe('oscuro');
+
+    await user.press(screen.getByRole('radio', { name: 'Claro' }));
+    await tocarEnAviso(aviso, 'Aceptar');
+    await waitFor(() => expect(usePreferencias.getState().tema).toBe('claro'));
     expect(sistema).toHaveBeenLastCalledWith('light');
     // No viaja al servidor.
     expect(await consultarAjustes()).not.toHaveProperty('tema');
@@ -184,8 +209,12 @@ describe('Ajustes', () => {
     // El "celular" de las pruebas está en español (jest.setup.ts).
     expect(await screen.findByRole('radio', { name: 'Español' })).toBeChecked();
 
+    const aviso = jest.spyOn(Alert, 'alert');
     await user.press(screen.getByRole('radio', { name: 'English' }));
-    expect(usePreferencias.getState().idioma).toBe('en');
+    expect(aviso).toHaveBeenLastCalledWith('¿Cambiar el idioma a English?', expect.any(String), expect.any(Array));
+    expect(usePreferencias.getState().idioma).toBeNull();
+    await tocarEnAviso(aviso, 'Aceptar');
+    await waitFor(() => expect(usePreferencias.getState().idioma).toBe('en'));
     expect(screen.getByRole('radio', { name: 'English' })).toBeChecked();
 
     // La raíz activa el idioma y vuelve a montar las pantallas (app/_layout.tsx).
@@ -199,6 +228,32 @@ describe('Ajustes', () => {
     expect(screen.queryByText('Apariencia')).toBeNull();
     // No viaja al servidor.
     expect(await consultarAjustes()).not.toHaveProperty('idioma');
+  });
+
+  test('al aceptar, primero se ve "Aplicando…", después cambia y la capa se va; un segundo toque no hace nada', async () => {
+    const { CapaCambioApariencia } = require('@/components/capa-cambio-apariencia');
+    const { aplicarCambioApariencia } = require('@/services/cambio-apariencia');
+    await renderizar(<CapaCambioApariencia />);
+    expect(screen.queryByText('Aplicando el tema oscuro')).toBeNull();
+
+    const inicio = Date.now();
+    let termino!: Promise<void>;
+    await act(async () => {
+      termino = aplicarCambioApariencia({ tipo: 'tema', valor: 'oscuro' });
+      // Otro toque mientras se aplica el primero: se ignora.
+      void aplicarCambioApariencia({ tipo: 'tema', valor: 'claro' });
+    });
+    // La capa ya está a la vista y el tema todavía no cambió (se cambia detrás de ella).
+    expect(screen.getByText('Aplicando el tema oscuro')).toBeOnTheScreen();
+    expect(usePreferencias.getState().tema).toBe('claro');
+
+    await act(() => termino);
+    expect(usePreferencias.getState().tema).toBe('oscuro');
+    expect(useCambioApariencia.getState().aplicando).toBeNull();
+    expect(screen.queryByText('Aplicando el tema oscuro')).toBeNull();
+    // Se vio lo suficiente para leerla (no un parpadeo): casi medio segundo.
+    expect(MINIMO_CAPA_MS).toBeGreaterThanOrEqual(400);
+    expect(Date.now() - inicio).toBeGreaterThanOrEqual(MINIMO_CAPA_MS - 20);
   });
 
   test('el servidor simulado rechaza valores fuera de rango (400 VALIDACION)', async () => {

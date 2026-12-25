@@ -872,7 +872,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | No se pudo comprobar | Se trata como un no y deja reintentar |
 | Apagado en otro teléfono | El servidor simulado responde 403, no analiza y la pantalla lo explica |
 
-### Ajustes, Privacidad, Términos y Ayuda: `src/features/cuenta/__tests__/cuenta-test.tsx` (20)
+### Ajustes, Privacidad, Términos y Ayuda: `src/features/cuenta/__tests__/cuenta-test.tsx` (21)
 | Prueba | Qué asegura |
 |---|---|
 | Ajustes guardan | Voz, velocidad, citar y los 3 avisos se guardan en la cuenta al tocarlos |
@@ -881,8 +881,9 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Falla al guardar | El interruptor vuelve a como estaba y avisa el error |
 | Animaciones reducidas | Es de este teléfono (no viaja al servidor) y `useMovimientoReducido` pasa a quieto en toda la app |
 | Sistema | Si el teléfono pide menos movimiento, también cuenta |
-| Tema | Solo Claro y Oscuro (sin "Sistema"); empieza en Claro aunque el celular esté en oscuro. Se guarda en el teléfono (no viaja al servidor) y avisa al sistema (`light` / `dark`) para que las alertas y las hojas nativas también cambien. Control 23 dic: sin avisar al sistema, falla; volver a mostrar "Sistema", falla |
-| Idioma | Sigue al celular hasta elegirlo; Español o English (cada uno escrito en su idioma) se guarda en el teléfono, no viaja al servidor, y al volver a montar la pantalla queda en inglés (títulos, opciones de voz y velocidad). Control 23 dic: dejar un título fijo en español, falla |
+| Tema | Solo Claro y Oscuro (sin "Sistema"); empieza en Claro aunque el celular esté en oscuro. Se guarda en el teléfono (no viaja al servidor) y avisa al sistema (`light` / `dark`) para que las alertas y las hojas nativas también cambien. Antes de cambiar pregunta ("¿Cambiar al tema oscuro?"); Cancelar deja todo igual y tocar el que ya está elegido no pregunta. Control 23 dic: sin avisar al sistema, falla; volver a mostrar "Sistema", falla. Control 25 dic: cambiar sin preguntar, falla |
+| Idioma | Sigue al celular hasta elegirlo; Español o English (cada uno escrito en su idioma) se guarda en el teléfono, no viaja al servidor, y al volver a montar la pantalla queda en inglés (títulos, opciones de voz y velocidad). También pregunta antes de cambiar. Control 23 dic: dejar un título fijo en español, falla |
+| Capa "Aplicando…" | Al aceptar, primero se ve la capa ("Aplicando el tema oscuro") y recién después cambia el tema, detrás de ella; se queda al menos 0,4 s y luego se va; un segundo toque mientras se aplica no hace nada. Control 25 dic: cambiar antes de mostrar la capa, falla; quitarla sin esperar los 0,4 s, falla |
 | Servidor (ajustes) | La API simulada rechaza una velocidad fuera de 0 a 4 (400) |
 | Consentimientos | Se guardan al tocarlos; solo están los dos que existen (sin "Métricas de uso": la app no recoge métricas) |
 | Descargar mis datos | Avisa que el enlace llega al correo |
@@ -1060,13 +1061,14 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 |---|---|
 | No se encoge | `flexGrow: 0` y `flexShrink: 0`: los filtros no salen cortados por abajo cuando la lista de abajo ocupa todo el alto |
 
-### Tema claro y oscuro: `src/theme/__tests__/tema-test.ts` (4)
+### Tema claro y oscuro: `src/theme/__tests__/tema-test.ts` (5)
 | Prueba | Qué asegura |
 |---|---|
 | Cambiar de tema | Cambia colores, degradados y estilos de texto; los objetos anidados (`colors.tonos.violeta`) son los mismos, así lo guardado fuera de un componente ve el color nuevo; al volver a Claro queda idéntico. Control 23 dic: reemplazar los objetos en vez de cambiarlos adentro, falla; no recolorear la tipografía, falla |
 | Paletas completas | Claro y Oscuro tienen exactamente los mismos colores |
 | Tema guardado | Un valor viejo o desconocido ("sistema" de una versión anterior) se lee como Claro. Control 23 dic: aceptar cualquier valor, falla |
 | Guardia | Ningún archivo de `src` lee `colors.x` o `gradients.x` fuera de una función (se quedaría con el color de al abrir la app). Solo valen objetos o un `get`. Control 23 dic: una constante `colors.texto` en un componente, falla |
+| Raíz sin volver a montar | Lo que `app/_layout.tsx` dibuja sin `key` (la capa "Aplicando…") y usa colores lleva `'use no memo'`: si no, el compilador de React guarda los colores de la primera vez (en el emulador, la capa salía clara en oscuro). Jest no corre el compilador, por eso se revisa el código. Control 25 dic: quitar `'use no memo'`, falla |
 
 ### Idioma: `src/services/__tests__/idioma-test.ts` (9)
 | Prueba | Qué asegura |
@@ -1372,6 +1374,14 @@ Las pruebas leen la app en español: `jest.setup.ts` simula un celular en españ
   En el emulador (celular en inglés) se vieron en inglés Splash, login,
   Inicio, Casos, Agenda, Docs, un caso, Más y el chat. Lo que llega del
   servidor (títulos, roles, estados) sigue en español.
+
+- 25 dic 2026 (confirmar el tema y el idioma): en Ajustes, al tocar la otra
+  opción sale un aviso y, al aceptar, la capa "Aplicando…" tapa la app
+  mientras se vuelve a armar, para que no parezca trabada. Los 4 controles de
+  arriba hicieron fallar su prueba y se restauró. En el emulador de gama baja
+  se vio: el aviso, la capa en claro al pasar a Oscuro, la capa en oscuro al
+  pasar a Español (antes del arreglo salía clara) y la vuelta a Claro; siempre
+  se queda en Ajustes.
 
 ## Pendiente
 - Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la

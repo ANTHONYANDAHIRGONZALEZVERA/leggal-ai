@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Alert, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aparecer } from '@/components/aparecer';
@@ -21,11 +21,29 @@ import { CLAVES_CUENTA, consultarAjustes } from '@/features/cuenta/api';
 import { type AjustesApi, VELOCIDADES, VOCES } from '@/features/cuenta/contrato';
 import { useGuardarAjustes } from '@/features/cuenta/use-cuenta';
 import { usePreferencias } from '@/services/preferencias';
-import { elegirIdioma, type Idioma, useIdioma } from '@/services/idioma';
-import { elegirTema } from '@/services/tema';
-import { colors, fontFamily, gradients, spacing } from '@/theme';
+import { aplicarCambioApariencia, type CambioApariencia } from '@/services/cambio-apariencia';
+import { type Idioma, useIdioma } from '@/services/idioma';
+import { colors, fontFamily, gradients, type ModoTema, spacing } from '@/theme';
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/mas'));
+
+// Cambiar el tema o el idioma rearma toda la app y tarda un momento: se
+// confirma primero y luego se ve "Aplicando…" (services/cambio-apariencia.ts),
+// para que no parezca que se trabó.
+function confirmarCambio(cambio: CambioApariencia, titulo: string) {
+  Alert.alert(titulo, t`La app se vuelve a dibujar con el cambio. Tarda un momento.`, [
+    { text: t`Cancelar`, style: 'cancel' },
+    { text: t`Aceptar`, onPress: () => void aplicarCambioApariencia(cambio) },
+  ]);
+}
+
+function confirmarTema(valor: ModoTema) {
+  confirmarCambio({ tipo: 'tema', valor }, valor === 'oscuro' ? t`¿Cambiar al tema oscuro?` : t`¿Cambiar al tema claro?`);
+}
+
+function confirmarIdioma(valor: Idioma) {
+  confirmarCambio({ tipo: 'idioma', valor }, valor === 'en' ? t`¿Cambiar el idioma a English?` : t`¿Cambiar el idioma a Español?`);
+}
 
 // Cada idioma se escribe en su propio idioma: así lo encuentra quien no lee el otro.
 const IDIOMAS: { valor: Idioma; titulo: string }[] = [
@@ -75,7 +93,7 @@ export default function Ajustes() {
                 accessibilityLabel={t`Tema`}
                 opciones={temas}
                 valor={tema}
-                onCambiar={elegirTema}
+                onCambiar={(valor) => valor !== tema && confirmarTema(valor)}
               />
             </View>
             <View style={[{ padding: 14, gap: 10 }, SEPARADOR_FILA]}>
@@ -87,7 +105,7 @@ export default function Ajustes() {
                 accessibilityLabel={t`Idioma`}
                 opciones={IDIOMAS}
                 valor={idioma}
-                onCambiar={elegirIdioma}
+                onCambiar={(valor) => valor !== idioma && confirmarIdioma(valor)}
               />
             </View>
           </GrupoFilas>

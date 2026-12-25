@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AvisosAnfitrion } from '@/components/aviso-flotante';
+import { CapaCambioApariencia } from '@/components/capa-cambio-apariencia';
 import { conectarConsultasALaRed } from '@/services/conexion';
 import { crearClienteConsultas, vaciarAlCambiarDeCuenta } from '@/services/consultas';
 import { marcarAppAbierta } from '@/services/entrada';
@@ -70,6 +71,8 @@ export default function RootLayout() {
           <Navegacion key={clave} />
           {/* Avisos breves de toda la app (services/avisos.ts), encima de todo. */}
           <AvisosAnfitrion key={`avisos-${clave}`} />
+          {/* "Aplicando…" al cambiar el tema o el idioma: sin clave, sigue a la vista mientras todo se rearma. */}
+          <CapaCambioApariencia />
         </QueryClientProvider>
       </I18nProvider>
     </GestureHandlerRootView>

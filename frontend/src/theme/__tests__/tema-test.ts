@@ -79,4 +79,26 @@ describe('Guardia del tema', () => {
     }
     expect(fijos).toEqual([]);
   });
+
+  // Lo que la raíz dibuja sin `key` no se vuelve a montar al cambiar el tema, y
+  // el compilador de React guardaría sus estilos con los colores de la primera
+  // vez (la capa "Aplicando…" se vio clara en oscuro). En Jest el compilador no
+  // corre, por eso se revisa el código.
+  test('los componentes de la raíz que no se vuelven a montar y usan colores no se memorizan', () => {
+    const raiz = join(__dirname, '..', '..');
+    const layout = readFileSync(join(raiz, 'app', '_layout.tsx'), 'utf8');
+    const importados = new Map(
+      [...layout.matchAll(/import \{ ([\w, ]+) \} from '@\/components\/([\w-]+)'/g)].flatMap(([, nombres, archivo]) =>
+        nombres.split(',').map((n) => [n.trim(), archivo] as const),
+      ),
+    );
+    const sinClave = [...layout.matchAll(/<(\w+)(?![^>]*\bkey=)[^>]*\/>/g)].map(([, nombre]) => nombre);
+    const revisados = sinClave.filter((n) => importados.has(n));
+    expect(revisados).toContain('CapaCambioApariencia');
+    const conMemo = revisados.filter((n) => {
+      const codigo = readFileSync(join(raiz, 'components', `${importados.get(n)}.tsx`), 'utf8');
+      return /\bcolors\./.test(codigo) && !codigo.includes("'use no memo'");
+    });
+    expect(conMemo).toEqual([]);
+  });
 });
