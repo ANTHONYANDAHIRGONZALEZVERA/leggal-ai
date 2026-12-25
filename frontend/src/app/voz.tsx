@@ -374,7 +374,7 @@ export default function Voz() {
           ) : (
             <Text style={[type.titulo, { fontSize: 24, textAlign: 'center' }]}>
               {estado === 'listo' ? t`Toca el micrófono ` : t`Te escucho, `}
-              <Text style={[destacado, { fontSize: 28 }]}>{estado === 'listo' ? t`y pregunta` : 'pregunta'}</Text>
+              <Text style={[destacado, { fontSize: 28 }]}>{estado === 'listo' ? t`y pregunta` : t`pregunta`}</Text>
             </Text>
           )}
           {respuesta ? (

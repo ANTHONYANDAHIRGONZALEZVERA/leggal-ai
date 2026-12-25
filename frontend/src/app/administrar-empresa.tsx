@@ -184,7 +184,7 @@ function TarjetaCodigo({ empresa, invitacion }: { empresa: string; invitacion: R
 }
 
 function MosaicoAdmin({ titulo, icono, color, fondo, detalle, insignia, ir }: Mosaico) {
-  const pendientes = insignia ? `, ${insignia} ${insignia === 1 ? 'pendiente' : 'pendientes'}` : '';
+  const pendientes = insignia ? `, ${insignia === 1 ? t`1 pendiente` : t`${insignia} pendientes`}` : '';
   return (
     <Presionable
       accessibilityLabel={`${titulo}${detalle ? `, ${detalle}` : ''}${pendientes}`}

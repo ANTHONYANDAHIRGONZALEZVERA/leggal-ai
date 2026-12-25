@@ -62,7 +62,7 @@ export default function ConsumoIa() {
                 {conMiles(datos.tokensTotales)}
               </Texto>
               <Texto variante="nota" style={{ color: colors.apagado }}>
-                {datos.peticiones} {datos.peticiones === 1 ? t`petición` : 'peticiones'}{' '}{t`· entrada`}{' '}{conMiles(datos.tokensEntrada)}{' '}{t`· salida`}{' '}{conMiles(datos.tokensSalida)}
+                {textoPeticiones(datos.peticiones)}{' '}{t`· entrada`}{' '}{conMiles(datos.tokensEntrada)}{' '}{t`· salida`}{' '}{conMiles(datos.tokensSalida)}
               </Texto>
             </View>
 
@@ -110,7 +110,7 @@ export default function ConsumoIa() {
                       />
                     </View>
                     <Texto variante="nota">
-                      {o.peticiones} {o.peticiones === 1 ? t`petición` : 'peticiones'}
+                      {textoPeticiones(o.peticiones)}
                     </Texto>
                   </View>
                 ))}

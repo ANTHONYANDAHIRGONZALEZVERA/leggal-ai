@@ -76,7 +76,7 @@ function FilaMiembro({ miembro }: { miembro: Miembro }) {
   const linea = [nombreUsuario && `@${nombreUsuario}`, activo ? t`Activo` : t`Suspendido`].filter(Boolean).join(' · ');
   return (
     <Presionable
-      accessibilityLabel={`${nombre}${esYo ? t` (tú)` : ''}, ${rol.nombre}, ${activo ? 'activo' : 'suspendido'}`}
+      accessibilityLabel={`${nombre}${esYo ? t` (tú)` : ''}, ${rol.nombre}, ${activo ? t`activo` : t`suspendido`}`}
       onPress={() => router.push({ pathname: '/miembro/[id]', params: { id } })}
       style={{
         flexDirection: 'row',

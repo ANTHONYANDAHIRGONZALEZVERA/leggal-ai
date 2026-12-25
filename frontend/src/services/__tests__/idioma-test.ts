@@ -102,4 +102,26 @@ describe('Guardia del idioma', () => {
     const conPlural = archivos(raiz).filter((f) => /import \{[^}]*\bplural\b[^}]*\} from '@lingui/.test(readFileSync(f, 'utf8')));
     expect(conPlural.map((f) => relative(raiz, f))).toEqual([]);
   });
+
+  // "I'm listening, pregunta": un lado del `? :` traducido y el otro no. En
+  // inglés se ve una palabra suelta en español. Siglas como 'RUC' sí valen.
+  test('en un `? :` con un t`...` de un lado, el otro también se traduce', () => {
+    const sueltos: string[] = [];
+    const esT = (n: ts.Node) => ts.isTaggedTemplateExpression(n) && n.tag.getText() === 't';
+    const enEspanol = (n: ts.Node) =>
+      (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) && /[a-záéíóúñ]{2}/.test(n.text);
+    for (const f of archivos(raiz)) {
+      const src = ts.createSourceFile(f, readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true);
+      const visitar = (n: ts.Node) => {
+        if (ts.isConditionalExpression(n)) {
+          const [si, no] = [n.whenTrue, n.whenFalse];
+          if ((esT(si) && enEspanol(no)) || (esT(no) && enEspanol(si)))
+            sueltos.push(`${relative(raiz, f)}:${src.getLineAndCharacterOfPosition(n.getStart()).line + 1} ${n.getText(src)}`);
+        }
+        ts.forEachChild(n, visitar);
+      };
+      visitar(src);
+    }
+    expect(sueltos).toEqual([]);
+  });
 });
