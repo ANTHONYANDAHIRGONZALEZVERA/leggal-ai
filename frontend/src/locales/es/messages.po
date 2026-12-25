@@ -327,6 +327,10 @@ msgstr "{con} en {donde}"
 msgid "{dia} {numero} de {mes}"
 msgstr "{dia} {numero} de {mes}"
 
+#: src/app/administrar-empresa.tsx
+msgid "{insignia} pendientes"
+msgstr "{insignia} pendientes"
+
 #: src/app/redactar.tsx
 msgid "{lugar} · {cuantos} datos de las partes"
 msgstr "{lugar} · {cuantos} datos de las partes"
@@ -385,6 +389,10 @@ msgstr "1 caso"
 #: src/features/agenda/contrato.ts
 msgid "1 día"
 msgstr "1 día"
+
+#: src/app/administrar-empresa.tsx
+msgid "1 pendiente"
+msgstr "1 pendiente"
 
 #: src/features/revision/reglas.ts
 msgid "1 pendiente de revisión"
@@ -561,6 +569,10 @@ msgstr "Actividad guardada"
 #: src/features/administracion/catalogo.ts
 msgid "Actividades"
 msgstr "Actividades"
+
+#: src/app/miembros.tsx
+msgid "activo"
+msgstr "activo"
 
 #: src/app/miembro/[id].tsx
 #: src/app/miembros.tsx
@@ -816,10 +828,6 @@ msgstr "aprobó"
 #: src/app/(onboarding)/area.tsx
 msgid "Así el asistente adapta sus respuestas y sugerencias."
 msgstr "Así el asistente adapta sus respuestas y sugerencias."
-
-#: src/app/ajustes.tsx
-msgid "Así sonará tu asistente."
-msgstr "Así sonará tu asistente."
 
 #: src/app/ajustes.tsx
 msgid "Asignaciones"
@@ -1757,6 +1765,14 @@ msgstr "desempeñas?"
 msgid "Detalle del registro"
 msgstr "Detalle del registro"
 
+#: src/app/ajustes.tsx
+msgid "Detener"
+msgstr "Detener"
+
+#: src/app/ajustes.tsx
+msgid "Detener el ejemplo"
+msgstr "Detener el ejemplo"
+
 #: src/app/voz.tsx
 msgid "Detener la respuesta"
 msgstr "Detener la respuesta"
@@ -2237,6 +2253,14 @@ msgstr "Escrito rechazado"
 msgid "Escuchando"
 msgstr "Escuchando"
 
+#: src/app/ajustes.tsx
+msgid "Escuchar ejemplo"
+msgstr "Escuchar ejemplo"
+
+#: src/app/ajustes.tsx
+msgid "Escuchar un ejemplo de la voz"
+msgstr "Escuchar un ejemplo de la voz"
+
 #: src/services/api/errores.ts
 msgid "Ese código no existe. Revisa que esté bien escrito."
 msgstr "Ese código no existe. Revisa que esté bien escrito."
@@ -2525,6 +2549,10 @@ msgstr "Hola, {0}"
 #: src/app/chat.tsx
 msgid "Hola, {nombre}"
 msgstr "Hola, {nombre}"
+
+#: src/app/ajustes.tsx
+msgid "Hola, soy tu asistente legal. Así sonará cuando te lea una respuesta."
+msgstr "Hola, soy tu asistente legal. Así sonará cuando te lea una respuesta."
 
 #: src/components/selector-fecha-hora.tsx
 msgid "Hora"
@@ -3513,10 +3541,6 @@ msgstr "Personalizado para tu despacho"
 msgid "Personas"
 msgstr "Personas"
 
-#: src/app/consumo-ia.tsx
-msgid "petición"
-msgstr "petición"
-
 #: src/features/auditoria/reglas.ts
 msgid "Pidió entrar como"
 msgstr "Pidió entrar como"
@@ -3600,6 +3624,10 @@ msgstr "por rol"
 #: src/features/asistente/historial.ts
 msgid "Por voz"
 msgstr "Por voz"
+
+#: src/app/voz.tsx
+msgid "pregunta"
+msgstr "pregunta"
 
 #: src/app/tour.tsx
 msgid "Pregunta por texto"
@@ -4391,6 +4419,10 @@ msgstr "Suspender"
 #: src/app/miembro/[id].tsx
 msgid "Suspender acceso"
 msgstr "Suspender acceso"
+
+#: src/app/miembros.tsx
+msgid "suspendido"
+msgstr "suspendido"
 
 #: src/app/miembro/[id].tsx
 #: src/app/miembros.tsx

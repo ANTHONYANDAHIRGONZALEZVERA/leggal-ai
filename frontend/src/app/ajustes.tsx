@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -63,8 +63,7 @@ export default function Ajustes() {
   const idioma = useIdioma();
   const reducidas = usePreferencias((p) => p.animacionesReducidas);
   const cambiarReducidas = usePreferencias((p) => p.cambiarAnimacionesReducidas);
-  // La muestra de voz no sigue sonando al salir de Ajustes.
-  useEffect(() => () => void Speech.stop(), []);
+  const muestra = useMuestraVoz();
   const estado = usePantallaDeEstado(consulta, { onVolver: volver });
   if (estado) return estado;
   const ajustes = consulta.data;
@@ -126,7 +125,7 @@ export default function Ajustes() {
                   valor={ajustes.asistente.voz}
                   onCambiar={(voz) => {
                     guardar.mutate({ asistente: { voz } });
-                    probarVoz({ ...ajustes.asistente, voz });
+                    muestra.escuchar({ ...ajustes.asistente, voz });
                   }}
                 />
               </View>
@@ -134,9 +133,31 @@ export default function Ajustes() {
                 valor={ajustes.asistente.velocidad}
                 onCambiar={(velocidad) => {
                   guardar.mutate({ asistente: { velocidad } });
-                  probarVoz({ ...ajustes.asistente, velocidad });
+                  muestra.escuchar({ ...ajustes.asistente, velocidad });
                 }}
               />
+              {/* Para escuchar la voz elegida sin tener que cambiarla. */}
+              <View style={[{ paddingHorizontal: 14, paddingVertical: 10 }, SEPARADOR_FILA]}>
+                <Presionable
+                  accessibilityRole="button"
+                  accessibilityLabel={muestra.sonando ? t`Detener el ejemplo` : t`Escuchar un ejemplo de la voz`}
+                  onPress={() => (muestra.sonando ? muestra.detener() : muestra.escuchar(ajustes.asistente))}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    alignSelf: 'flex-start',
+                    gap: 8,
+                    height: 40,
+                    paddingHorizontal: 16,
+                    borderRadius: 999,
+                    backgroundColor: colors.tonos.violeta.fondo,
+                  }}>
+                  <Icono nombre={muestra.sonando ? 'detener' : 'altavoz'} tamano={18} color={colors.acento} />
+                  <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14, color: colors.acento }}>
+                    {muestra.sonando ? t`Detener` : t`Escuchar ejemplo`}
+                  </Texto>
+                </Presionable>
+              </View>
               <FilaInterruptor
                 separada
                 titulo={t`Citar siempre el documento`}
@@ -189,14 +210,43 @@ export default function Ajustes() {
 }
 
 /**
- * Al cambiar la voz o la velocidad se escucha una frase corta, como la leerá
- * el asistente. Un toque nuevo corta la muestra anterior.
+ * Ejemplo de la voz del asistente: suena al cambiar la voz o la velocidad, o
+ * con "Escuchar ejemplo". La frase es de dos oraciones para que se note el
+ * ritmo. Un toque nuevo corta el ejemplo anterior, y al salir de Ajustes se calla.
  */
-function probarVoz(asistente: AjustesApi['asistente']) {
-  void Speech.stop();
-  // La muestra va en el idioma de la app; las respuestas del asistente siguen en español.
-  const ingles = i18n.locale === 'en';
-  Speech.speak(t`Así sonará tu asistente.`, { language: ingles ? 'en-US' : 'es-ES', ...opcionesDeVoz(asistente) });
+function useMuestraVoz() {
+  const [sonando, setSonando] = useState(false);
+  // Al cortar un ejemplo, su aviso de "terminó" puede llegar después de que
+  // empezó el nuevo: solo cuenta el aviso del último.
+  const ultimo = useRef(0);
+  useEffect(() => () => void Speech.stop(), []);
+
+  function escuchar(asistente: AjustesApi['asistente']) {
+    void Speech.stop();
+    const id = ++ultimo.current;
+    const termino = () => {
+      if (id === ultimo.current) setSonando(false);
+    };
+    // Se marca al tocar, sin esperar al sintetizador (en un celular lento tarda en arrancar).
+    setSonando(true);
+    // El ejemplo va en el idioma de la app; las respuestas del asistente siguen en español.
+    const ingles = i18n.locale === 'en';
+    Speech.speak(t`Hola, soy tu asistente legal. Así sonará cuando te lea una respuesta.`, {
+      language: ingles ? 'en-US' : 'es-ES',
+      ...opcionesDeVoz(asistente),
+      onDone: termino,
+      onStopped: termino,
+      onError: termino,
+    });
+  }
+
+  function detener() {
+    ultimo.current++;
+    void Speech.stop();
+    setSonando(false);
+  }
+
+  return { sonando, escuchar, detener };
 }
 
 /** Velocidad de la voz: − y + con 5 pasos. La barra es fija (sin animación). */

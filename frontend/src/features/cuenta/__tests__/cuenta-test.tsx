@@ -77,27 +77,52 @@ describe('Ajustes', () => {
     expect(screen.getByRole('radio', { name: 'Masculina' })).toBeChecked();
   });
 
-  test('al cambiar la voz o la velocidad se escucha una muestra con ese tono y ritmo; al salir se calla', async () => {
+  test('al cambiar la voz o la velocidad se escucha un ejemplo con ese tono y ritmo; al salir se calla', async () => {
     const user = userEvent.setup();
     const { unmount } = await renderizar(<Ajustes />);
+    const ejemplo = 'Hola, soy tu asistente legal. Así sonará cuando te lea una respuesta.';
 
     await user.press(await screen.findByRole('radio', { name: 'Masculina' }));
-    expect(Speech.speak).toHaveBeenLastCalledWith('Así sonará tu asistente.', {
-      language: 'es-ES',
-      rate: 1,
-      pitch: 0.75,
-    });
+    expect(Speech.speak).toHaveBeenLastCalledWith(
+      ejemplo,
+      expect.objectContaining({ language: 'es-ES', rate: 1, pitch: 0.75 }),
+    );
     await user.press(screen.getByRole('button', { name: 'Más rápida' }));
-    expect(Speech.speak).toHaveBeenLastCalledWith('Así sonará tu asistente.', {
-      language: 'es-ES',
-      rate: 1.2,
-      pitch: 0.75,
-    });
-    // Cada muestra corta la anterior.
+    expect(Speech.speak).toHaveBeenLastCalledWith(
+      ejemplo,
+      expect.objectContaining({ language: 'es-ES', rate: 1.2, pitch: 0.75 }),
+    );
+    // Cada ejemplo corta el anterior.
     expect(Speech.stop).toHaveBeenCalledTimes(2);
 
     await unmount();
     expect(Speech.stop).toHaveBeenCalledTimes(3);
+  });
+
+  test('"Escuchar ejemplo" suena con la voz elegida sin cambiarla, pasa a "Detener" y vuelve al terminar', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Ajustes />);
+    const ejemplo = 'Hola, soy tu asistente legal. Así sonará cuando te lea una respuesta.';
+
+    await user.press(await screen.findByRole('button', { name: 'Escuchar un ejemplo de la voz' }));
+    expect(Speech.speak).toHaveBeenLastCalledWith(ejemplo, expect.objectContaining({ language: 'es-ES', rate: 1 }));
+    // No guarda nada: solo se escucha.
+    expect(screen.getByRole('radio', { name: 'Femenina' })).toBeChecked();
+
+    // Mientras suena, el mismo botón lo detiene.
+    await user.press(screen.getByRole('button', { name: 'Detener el ejemplo' }));
+    expect(Speech.stop).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('button', { name: 'Escuchar un ejemplo de la voz' })).toBeOnTheScreen();
+
+    // Al terminar solo, vuelve a "Escuchar"; el aviso de un ejemplo ya cortado no cuenta.
+    await user.press(screen.getByRole('button', { name: 'Escuchar un ejemplo de la voz' }));
+    const primero = jest.mocked(Speech.speak).mock.lastCall![1]!;
+    await user.press(screen.getByRole('radio', { name: 'Masculina' }));
+    const segundo = jest.mocked(Speech.speak).mock.lastCall![1]!;
+    await act(async () => primero.onStopped?.());
+    expect(screen.getByRole('button', { name: 'Detener el ejemplo' })).toBeOnTheScreen();
+    await act(async () => segundo.onDone?.());
+    expect(screen.getByRole('button', { name: 'Escuchar un ejemplo de la voz' })).toBeOnTheScreen();
   });
 
   test('con dos toques seguidos, la respuesta tardía del primero no hace retroceder la velocidad', async () => {
