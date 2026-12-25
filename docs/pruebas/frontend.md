@@ -883,12 +883,13 @@ Pantalla `app/grafo.tsx`, abierta desde "Ver mapa del cliente" (ficha del client
 | Casos raros | Sin central elige el más conectado; un nodo suelto tiene lugar; vacío no falla |
 | Abanico | Con un solo caso, sus documentos quedan en abanico junto a él. Antes se abrían en casi toda la vuelta y en el emulador dos quedaban fuera de la pantalla. Control 25 dic: repartirlos en toda la porción, fallan 2 |
 
-#### Encuadre: `src/features/grafos/__tests__/lienzo-test.ts` (3)
+#### Encuadre: `src/features/grafos/__tests__/lienzo-test.ts` (4)
 | Prueba | Qué asegura |
 |---|---|
 | Mide lo dibujado | La escala inicial no cuenta el margen del lienzo (es para arrastrar): el mapa de Pedro Salinas ocupa al menos el 85 % del ancho. Control 25 dic: contar el margen, falla |
 | Qué va al medio | Si todo cabe, el centro del mapa; si no cabe, el nodo central. Control 25 dic: siempre el central, falla |
 | Límites | Nunca menos de 0,6 (no se leería) ni más de 1 |
+| La mira | El botón de la mira vuelve exactamente a como se abrió el mapa (el punto del medio queda en el medio de la pantalla) |
 
 #### API simulada: `src/services/api/__tests__/mock-grafos-test.ts` (6)
 | Prueba | Qué asegura |
@@ -900,15 +901,16 @@ Pantalla `app/grafo.tsx`, abierta desde "Ver mapa del cliente" (ficha del client
 | Sin nodo y validación | Un cliente sin nodo da 200 con la red vacía (no 404); un `nodoCentralId` que no existe, 404; parámetros de más, 400 |
 | Otra empresa | Otra empresa no ve el mapa de ACCONS |
 
-#### Pantalla: `src/features/grafos/__tests__/grafo-test.tsx` (6)
+#### Pantalla: `src/features/grafos/__tests__/grafo-test.tsx` (7)
 | Prueba | Qué asegura |
 |---|---|
 | Mapa del cliente | El cliente al centro, con sus casos y documentos; cuenta nodos y relaciones |
 | Tarjeta | Tocar una píldora la elige: la tarjeta dice qué es y con qué se relaciona, y "Abrir" lleva a su ficha |
 | Filtros | Esconden un tipo sin volver a pedir el mapa. Control 25 dic: que no escondan, falla |
-| Centrar aquí | Pide la red alrededor de ese nodo; "Volver al inicio" regresa al caso |
+| Centrar aquí y volver | Pide la red alrededor de ese nodo. "Volver al caso" va fijo sobre el mapa (no en la tarjeta), solo cuando hay a dónde volver, y regresa al caso. Antes se llamaba "Volver al inicio", solo salía con el central elegido y no se entendía. Control 25 dic: quitar la píldora, fallan 2 |
 | Solo en el grafo | Un nodo sin ficha (una parte, una norma) no tiene "Abrir" y "Preguntar a la IA" lo pregunta por su nombre |
 | Vacío | Un cliente sin nada analizado muestra "Todavía no hay mapa" |
+| Mira y volver al cliente | Siempre está el botón "Ver todo el mapa" (la mira); desde el mapa del cliente, "Volver al cliente" regresa a él. Control 25 dic: quitar la mira, falla |
 
 Skia no corre en Jest: las líneas se revisaron en el emulador.
 
@@ -917,6 +919,8 @@ Emulador (25 dic, modo desarrollo, tema oscuro, inglés, cuenta demo de empresa)
 - Dos documentos quedaban fuera de la pantalla: abanico y encuadre (pruebas de arriba).
 
 Tocar el caso resalta sus líneas y muestra la tarjeta. "Center here" pide su red: 11 nodos, 13 relaciones, con partes, cláusulas, normas y riesgos. Al crecer la tarjeta, el mapa ya no se vuelve a encuadrar: se corre lo justo y conserva el zoom.
+
+Emulador (25 dic, tema claro, español): al arrastrar el mapa hasta que no se veía nada, la mira (abajo a la derecha) lo trae de vuelta completo y centrado, con un deslizamiento de 300 ms (al instante con "reducir movimiento"). Tras "Centrar aquí" en Demanda.pdf aparece "Volver al cliente" abajo a la izquierda; al tocarlo vuelve el mapa de Pedro Salinas y la píldora desaparece. La píldora tiene fondo sólido y sombra (con el fondo de vidrio se veía un nodo detrás). En español, con tres botones en la tarjeta, "Centrar aquí" se encimaba con "Preguntar a la IA": ahora la IA va en su propia fila. Con `flexWrap` Yoga medía solo la primera fila y la escondía, así que son dos filas armadas a mano. Es solo visual: se revisó en el emulador.
 
 ### Hoja de opciones: `src/components/__tests__/hoja-opciones-test.tsx` (3)
 | Prueba | Qué asegura |

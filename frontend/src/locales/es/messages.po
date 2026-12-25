@@ -5168,6 +5168,10 @@ msgstr "Ver respuestas de la IA por aprobar"
 msgid "Ver solicitud"
 msgstr "Ver solicitud"
 
+#: src/features/grafos/lienzo.tsx
+msgid "Ver todo el mapa"
+msgstr "Ver todo el mapa"
+
 #: src/app/auditoria.tsx
 msgid "Ver todo lo de {quien}"
 msgstr "Ver todo lo de {quien}"
@@ -5222,13 +5226,17 @@ msgstr "Volver"
 msgid "Volver a hoy"
 msgstr "Volver a hoy"
 
+#: src/app/grafo.tsx
+msgid "Volver al caso"
+msgstr "Volver al caso"
+
+#: src/app/grafo.tsx
+msgid "Volver al cliente"
+msgstr "Volver al cliente"
+
 #: src/app/(tabs)/agenda.tsx
 msgid "Volver al día"
 msgstr "Volver al día"
-
-#: src/app/grafo.tsx
-msgid "Volver al inicio"
-msgstr "Volver al inicio"
 
 #: src/app/ajustes.tsx
 #: src/features/onboarding/esquemas.ts

@@ -67,6 +67,8 @@ const trazos = {
   menos: { d: 'M5 12h14', grosor: 2.4 },
   telefono: { d: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z', grosor: 1.9 },
   mensaje: { d: 'M4 5h16v11H9l-5 4z', grosor: 1.9 },
+  // Volver a ver todo el mapa (grafo).
+  centrar: { d: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2v3M12 19v3M2 12h3M19 12h3M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z', grosor: 2 },
   ubicacion: { d: 'M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', grosor: 1.9 },
   clip: { d: 'M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5', grosor: 1.9 },
   descargar: { d: 'M12 4v11M7 10l5 5 5-5M5 20h14', grosor: 2 },

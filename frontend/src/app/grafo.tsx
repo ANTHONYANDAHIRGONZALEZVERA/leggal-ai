@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Boton } from '@/components/boton';
 import { EstadoVacio } from '@/components/estado-vacio';
 import { Icono } from '@/components/icono';
+import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
 import { ChipFiltro, EncabezadoAdmin, FilaFiltros } from '@/features/administracion/piezas';
@@ -17,7 +18,7 @@ import { claveRed, consultarRed } from '@/features/grafos/api';
 import type { CentroGrafo, NodoGrafo, RedGrafo, TipoNodo } from '@/features/grafos/contrato';
 import { LienzoGrafo } from '@/features/grafos/lienzo';
 import { ESTILO_TIPO, nombreRelacion, rutaDeNodo, textoNodos, textoRelaciones } from '@/features/grafos/tipos';
-import { colors, fontFamily, gradients, spacing } from '@/theme';
+import { colors, fontFamily, gradients, sizes, spacing } from '@/theme';
 
 /** Cuántas relaciones del nodo elegido caben en la tarjeta sin tapar el mapa. */
 const RELACIONES_EN_TARJETA = 3;
@@ -61,7 +62,7 @@ export default function Grafo() {
           red={red.data}
           cargando={red.isPlaceholderData}
           bottom={bottom}
-          esElInicial={!('nodoId' in centro)}
+          volverA={'nodoId' in centro ? (inicial.tipo === 'caso' ? t`Volver al caso` : t`Volver al cliente`) : null}
           onCentrar={(nodoId) => setCentro({ nodoId })}
           onVolverAlInicial={() => setCentro(inicial)}
         />
@@ -74,14 +75,15 @@ function Mapa({
   red,
   cargando,
   bottom,
-  esElInicial,
+  volverA,
   onCentrar,
   onVolverAlInicial,
 }: {
   red: RedGrafo;
   cargando: boolean;
   bottom: number;
-  esElInicial: boolean;
+  /** Texto del botón para regresar al mapa con el que se abrió; null si ya es ese. */
+  volverA: string | null;
   onCentrar: (nodoId: string) => void;
   onVolverAlInicial: () => void;
 }) {
@@ -123,6 +125,34 @@ function Mapa({
       </FilaFiltros>
       <View style={{ flex: 1, opacity: cargando ? 0.5 : 1 }}>
         <LienzoGrafo nodos={visibles} aristas={aristas} acomodo={acomodo} elegidoId={elegido?.id ?? null} onElegir={setElegidoId} />
+        {/* Tras "Centrar aquí" en otros nodos, un toque regresa al cliente (o
+            caso) del que se partió. Fijo sobre el mapa para no perderlo. */}
+        {volverA && (
+          <Presionable
+            accessibilityRole="button"
+            accessibilityLabel={volverA}
+            onPress={onVolverAlInicial}
+            style={{
+              position: 'absolute',
+              left: 16,
+              bottom: 16,
+              height: sizes.tactilMinimo,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 6,
+              paddingLeft: 12,
+              paddingRight: 16,
+              borderRadius: sizes.tactilMinimo / 2,
+              // Sólido y con sombra: flota sobre las píldoras y debe leerse siempre.
+              backgroundColor: colors.superficie,
+              boxShadow: '0 6px 20px -8px rgba(60,40,140,0.45)',
+            }}>
+            <Icono nombre="volver" tamano={18} />
+            <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
+              {volverA}
+            </Texto>
+          </Presionable>
+        )}
       </View>
       {red.truncado && (
         <Texto variante="nota" style={{ textAlign: 'center', paddingHorizontal: spacing.md }}>
@@ -134,10 +164,8 @@ function Mapa({
           nodo={elegido}
           red={red}
           esCentro={elegido.id === acomodo.centroId}
-          esElInicial={esElInicial}
           bottom={bottom}
           onCentrar={() => onCentrar(elegido.id)}
-          onVolverAlInicial={onVolverAlInicial}
         />
       )}
     </>
@@ -148,18 +176,14 @@ function TarjetaNodo({
   nodo,
   red,
   esCentro,
-  esElInicial,
   bottom,
   onCentrar,
-  onVolverAlInicial,
 }: {
   nodo: NodoGrafo;
   red: RedGrafo;
   esCentro: boolean;
-  esElInicial: boolean;
   bottom: number;
   onCentrar: () => void;
-  onVolverAlInicial: () => void;
 }) {
   const estilo = ESTILO_TIPO[nodo.tipo];
   const porId = new Map(red.nodos.map((n) => [n.id, n]));
@@ -173,6 +197,10 @@ function TarjetaNodo({
       return router.push({ pathname: '/chat', params: { documentoId: nodo.referenciaId } });
     router.push({ pathname: '/chat', params: { pregunta: t`¿Qué sabes de ${nodo.etiqueta} en mis casos?` } });
   }
+
+  const abrir = ruta && <Boton titulo={t`Abrir`} variante="oscuro" onPress={() => router.push(ruta)} style={{ flex: 1 }} />;
+  const centrar = <Boton titulo={t`Centrar aquí`} variante="blanco" icono="red" iconoAlInicio onPress={onCentrar} style={{ flex: 1 }} />;
+  const preguntarIA = <Boton titulo={t`Preguntar a la IA`} variante="morado" icono="chispa" iconoAlInicio onPress={preguntar} />;
 
   return (
     <View
@@ -224,14 +252,24 @@ function TarjetaNodo({
         );
       })}
 
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        {ruta && <Boton titulo={t`Abrir`} variante="oscuro" onPress={() => router.push(ruta)} style={{ flex: 1 }} />}
-        {!esCentro && <Boton titulo={t`Centrar aquí`} variante="blanco" icono="red" iconoAlInicio onPress={onCentrar} style={{ flex: 1 }} />}
-        {esCentro && !esElInicial && (
-          <Boton titulo={t`Volver al inicio`} variante="blanco" onPress={onVolverAlInicial} style={{ flex: 1 }} />
-        )}
-        <Boton titulo={t`Preguntar a la IA`} variante="morado" icono="chispa" iconoAlInicio onPress={preguntar} style={{ flex: 1.3 }} />
-      </View>
+      {/* Con tres botones no caben en una fila (en español "Centrar aquí" se
+          encimaba con "Preguntar a la IA"): la IA baja a su propia fila. Dos
+          filas armadas a mano: con flexWrap, Yoga medía solo la primera. */}
+      {ruta && !esCentro ? (
+        <>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {abrir}
+            {centrar}
+          </View>
+          {preguntarIA}
+        </>
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {ruta && abrir}
+          {!esCentro && centrar}
+          <View style={{ flex: 1.3 }}>{preguntarIA}</View>
+        </View>
+      )}
     </View>
   );
 }

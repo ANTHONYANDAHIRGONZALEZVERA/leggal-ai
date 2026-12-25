@@ -79,9 +79,11 @@ test('los filtros esconden un tipo sin volver a pedir el mapa', async () => {
   expect(pedidas()).toHaveLength(antes);
 });
 
-test('"Centrar aquí" pide la red alrededor de ese nodo; "Volver al inicio" regresa al caso', async () => {
+test('"Centrar aquí" pide la red alrededor de ese nodo; "Volver al caso" (fijo sobre el mapa) regresa al caso', async () => {
   const user = userEvent.setup();
   await abrir('caso', 'cas-0142');
+  // En el mapa con el que se abrió no hay a dónde volver.
+  expect(screen.queryByRole('button', { name: 'Volver al caso' })).toBeNull();
 
   await user.press(await screen.findByLabelText('Documento: Contrato de trabajo.pdf'));
   await user.press(tarjeta().getByRole('button', { name: 'Centrar aquí' }));
@@ -91,7 +93,9 @@ test('"Centrar aquí" pide la red alrededor de ese nodo; "Volver al inicio" regr
   // Lo que la IA sacó del contrato (cláusula, norma y riesgo) cuelga de él.
   expect(screen.getByLabelText('Riesgo: Despido sin desahucio')).toBeOnTheScreen();
 
-  await user.press(tarjeta().getByRole('button', { name: 'Volver al inicio' }));
+  // Se ve aunque el elegido no sea el central: no depende de la tarjeta.
+  await user.press(screen.getByLabelText('Riesgo: Despido sin desahucio'));
+  await user.press(screen.getByRole('button', { name: 'Volver al caso' }));
   expect(await screen.findByLabelText('Centro del mapa, Caso: 0142 · Despido intempestivo')).toBeOnTheScreen();
 });
 
@@ -112,4 +116,17 @@ test('un cliente sin nada analizado muestra "Todavía no hay mapa"', async () =>
   await abrir('cliente', 'cli-que-no-tiene-nodo');
   expect(await screen.findByText('Todavía no hay')).toBeOnTheScreen();
   expect(screen.getByText('0 nodos · 0 relaciones')).toBeOnTheScreen();
+});
+
+test('el mapa del cliente vuelve con "Volver al cliente" y siempre tiene la mira para ver todo el mapa', async () => {
+  const user = userEvent.setup();
+  await abrir('cliente', 'cli-1');
+
+  expect(await screen.findByRole('button', { name: 'Ver todo el mapa' })).toBeOnTheScreen();
+  await user.press(screen.getByLabelText('Documento: Demanda.pdf'));
+  await user.press(tarjeta().getByRole('button', { name: 'Centrar aquí' }));
+  expect(await screen.findByLabelText('Centro del mapa, Documento: Demanda.pdf')).toBeOnTheScreen();
+
+  await user.press(screen.getByRole('button', { name: 'Volver al cliente' }));
+  expect(await screen.findByLabelText('Centro del mapa, Cliente: Pedro Salinas')).toBeOnTheScreen();
 });

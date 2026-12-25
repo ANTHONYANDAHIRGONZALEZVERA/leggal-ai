@@ -3,12 +3,14 @@ import { t } from '@lingui/core/macro';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { BotonCircular } from '@/components/boton-circular';
 import { DespuesDeTransicion } from '@/components/despues-de-transicion';
 import { Esfera } from '@/components/esfera';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 import { colors, fontFamily } from '@/theme';
 
 import { CENTRAL, MARGEN, PILDORA, type Acomodo } from './acomodo';
@@ -26,6 +28,10 @@ type Props = {
   elegidoId: string | null;
   onElegir: (id: string) => void;
 };
+
+/** Volver a ver todo el mapa: movimiento en pantalla, corto. */
+const RECENTRAR_MS = 300;
+const DESLIZAR = Easing.bezier(0.77, 0, 0.175, 1);
 
 /** Aire entre el mapa y el borde de la pantalla al abrirlo. */
 const AIRE = 16;
@@ -50,6 +56,13 @@ export function puntoAlMedio(acomodo: Acomodo, vista: { ancho: number; alto: num
   const centro = acomodo.centroId ? acomodo.posiciones.get(acomodo.centroId) : undefined;
   if (cabe || !centro) return { x: acomodo.ancho / 2, y: acomodo.alto / 2 };
   return centro;
+}
+
+/** Cómo se ve el mapa al abrirlo: escala y corrimiento para que todo quede a la vista. */
+export function encuadre(acomodo: Acomodo, vista: { ancho: number; alto: number }) {
+  const escala = escalaInicial(acomodo, vista);
+  const medio = puntoAlMedio(acomodo, vista, escala);
+  return { escala, x: vista.ancho / 2 - medio.x * escala, y: vista.alto / 2 - medio.y * escala };
 }
 
 /** Las líneas como un solo trazo SVG: un Path de Skia para todas, no uno por línea. */
@@ -86,12 +99,24 @@ export function LienzoGrafo({ nodos, aristas, acomodo, elegidoId, onElegir }: Pr
       ty.set(ty.get() + (vista.alto - antes.vista.alto) / 2);
       return;
     }
-    const s = escalaInicial(acomodo, vista);
-    const medio = puntoAlMedio(acomodo, vista, s);
-    escala.set(s);
-    tx.set(vista.ancho / 2 - medio.x * s);
-    ty.set(vista.alto / 2 - medio.y * s);
+    const inicio = encuadre(acomodo, vista);
+    escala.set(inicio.escala);
+    tx.set(inicio.x);
+    ty.set(inicio.y);
   }, [acomodo, vista, escala, tx, ty]);
+
+  // El botón de la mira: si la persona se fue lejos arrastrando o acercó
+  // mucho, vuelve a ver todo el mapa como al abrirlo. Se desliza (no salta)
+  // para que se entienda adónde volvió; con "reducir movimiento", al instante.
+  const reducido = useMovimientoReducido();
+  const recentrar = () => {
+    if (!acomodo.centroId || !vista.ancho) return;
+    const inicio = encuadre(acomodo, vista);
+    const ir = (v: number) => (reducido ? v : withTiming(v, { duration: RECENTRAR_MS, easing: DESLIZAR }));
+    escala.set(ir(inicio.escala));
+    tx.set(ir(inicio.x));
+    ty.set(ir(inicio.y));
+  };
 
   const arrastre = usePanGesture({
     onUpdate: (e) => {
@@ -159,6 +184,9 @@ export function LienzoGrafo({ nodos, aristas, acomodo, elegidoId, onElegir }: Pr
             );
           })}
         </Animated.View>
+        <View style={{ position: 'absolute', right: 16, bottom: 16 }}>
+          <BotonCircular icono="centrar" accessibilityLabel={t`Ver todo el mapa`} onPress={recentrar} />
+        </View>
       </View>
     </GestureDetector>
   );

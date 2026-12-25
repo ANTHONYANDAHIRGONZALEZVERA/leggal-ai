@@ -1,6 +1,6 @@
 import { acomodarGrafo, MARGEN } from '../acomodo';
 import type { AristaGrafo, NodoGrafo } from '../contrato';
-import { escalaInicial, puntoAlMedio } from '../lienzo';
+import { encuadre, escalaInicial, puntoAlMedio } from '../lienzo';
 
 jest.mock('@shopify/react-native-skia', () => ({}));
 jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
@@ -47,4 +47,15 @@ test('nunca se achica de 0,6 ni se agranda de 1', () => {
   );
   expect(escalaInicial(grande, vista)).toBe(0.6);
   expect(escalaInicial(acomodarGrafo([nodo('c', 0)], []), { ancho: 2000, alto: 2000 })).toBe(1);
+});
+
+test('la mira vuelve exactamente a como se abrió el mapa', () => {
+  const mapa = acomodarGrafo([nodo('c', 0), nodo('a', 1), nodo('b', 2)], [arista('a', 'c'), arista('b', 'a')]);
+  const inicio = encuadre(mapa, vista);
+  const s = escalaInicial(mapa, vista);
+  const medio = puntoAlMedio(mapa, vista, s);
+  expect(inicio).toEqual({ escala: s, x: vista.ancho / 2 - medio.x * s, y: vista.alto / 2 - medio.y * s });
+  // El punto que va al medio queda, en pantalla, justo en el medio.
+  expect(medio.x * inicio.escala + inicio.x).toBeCloseTo(vista.ancho / 2);
+  expect(medio.y * inicio.escala + inicio.y).toBeCloseTo(vista.alto / 2);
 });
