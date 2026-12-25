@@ -121,9 +121,8 @@ export default function Perfil() {
           </Aparecer>
 
           <Aparecer retraso={100} style={{ alignItems: 'center', gap: spacing.sm, paddingTop: 28 }}>
-            {/* La foto queda en el borrador del teléfono. Falta subirla al
-                terminar el onboarding (POST /users/me/avatar, docs/api/usuarios.md);
-                hoy se sube desde "Editar perfil". */}
+            {/* La foto queda en el borrador del teléfono y se sube al terminar
+                el paso 5/5 (enviarOnboarding → POST /users/me/avatar). */}
             <AvatarEsfera nombre={nombre} foto={foto.foto} onSubirFoto={foto.hoja.abrir} />
             {foto.error && (
               <Texto variante="nota" accessibilityLiveRegion="polite" style={{ color: colors.error, textAlign: 'center' }}>

@@ -405,7 +405,7 @@ Pantalla "¿Para qué usarás Leggal AI?" (F31) y `esquemaPreferencias`.
 | Pasos anteriores (2) | Sin el 1/5 vuelve al 1/5; Colaborativo sin empresa ni solicitud vuelve al 4/5 |
 | Usos | Sin repetir y en el orden de la lista; rechaza usos o canales inventados |
 
-### Envío del onboarding: `src/features/onboarding/__tests__/envio-test.ts` (11)
+### Envío del onboarding: `src/features/onboarding/__tests__/envio-test.ts` (14)
 `enviarOnboarding` y `necesitaEspacioPersonal` (F31, B34 y B35), contra la API simulada.
 | Prueba | Qué asegura |
 |---|---|
@@ -417,6 +417,9 @@ Pantalla "¿Para qué usarás Leggal AI?" (F31) y `esquemaPreferencias`.
 | @usuario tomado | Falla con su mensaje y no pierde el borrador |
 | Reintento | No crea un segundo espacio personal |
 | Sin pasos | No envía nada |
+| Foto del paso 1/5 | Al terminar el 5/5 sube la foto elegida (después de guardar el onboarding) y la cuenta queda con su `fotoUrl`. Control 25 dic: no subirla, fallan 2 |
+| Sin foto | No sube nada |
+| Foto que no sube | La cuenta igual queda lista (Tour pendiente) y sale el aviso "No se pudo subir tu foto. Súbela desde Editar perfil.". Control 25 dic: dejar pasar el error, falla |
 
 ### Permiso de notificaciones: `src/features/notificaciones/__tests__/permiso-test.ts` (6)
 | Prueba | Qué asegura |

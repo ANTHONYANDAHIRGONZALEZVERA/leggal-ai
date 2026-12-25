@@ -3328,6 +3328,10 @@ msgstr "No se pudo revisar ahora. Se revisará al continuar."
 msgid "No se pudo subir el archivo. Inténtalo de nuevo."
 msgstr "No se pudo subir el archivo. Inténtalo de nuevo."
 
+#: src/features/onboarding/envio.ts
+msgid "No se pudo subir tu foto. Súbela desde Editar perfil."
+msgstr "No se pudo subir tu foto. Súbela desde Editar perfil."
+
 #: src/app/voz.tsx
 msgid "No se pudo usar el micrófono. Inténtalo de nuevo."
 msgstr "No se pudo usar el micrófono. Inténtalo de nuevo."
