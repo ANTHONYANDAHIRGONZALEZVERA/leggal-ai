@@ -11,7 +11,10 @@ import { esquemaInicioSesion } from '@/features/auth/esquemas';
 import { ErrorApi } from '@/services/api/errores';
 import { diaCorto, inicialesSemana, nombreMes } from '@/utils/calendario';
 
-import { aplicarIdioma, idiomaDelTelefono, idiomaGuardado } from '../idioma';
+import { i18n } from '@lingui/core';
+
+import { aplicarIdioma, elegirIdioma, idiomaDelTelefono, idiomaGuardado } from '../idioma';
+import { usePreferencias } from '../preferencias';
 
 const celular = getLocales as jest.Mock;
 
@@ -142,5 +145,31 @@ describe('Guardia del idioma', () => {
       visitar(src);
     }
     expect(fijos).toEqual([]);
+  });
+});
+
+describe('Activar el idioma fuera del dibujo', () => {
+  afterEach(() => usePreferencias.setState({ idioma: null }));
+
+  test('elegir inglés en Ajustes lo activa en ese momento, antes de que la raíz vuelva a dibujar', () => {
+    elegirIdioma('en');
+    expect(i18n.locale).toBe('en');
+    expect(t`Cerrar sesión`).toBe('Sign out');
+
+    elegirIdioma('es');
+    expect(i18n.locale).toBe('es');
+  });
+
+  test('al leer el idioma guardado (al abrir la app) también se activa', () => {
+    usePreferencias.setState({ idioma: 'en' });
+    expect(i18n.locale).toBe('en');
+  });
+
+  test('guardia: la raíz no activa el idioma mientras dibuja', () => {
+    // Activarlo al dibujar hace que Lingui actualice su proveedor en medio del
+    // dibujo de RootLayout: React mostraba "Cannot update a component while
+    // rendering a different component" al pasar a inglés (visto en Expo Go).
+    const raiz = readFileSync(join(__dirname, '../../app/_layout.tsx'), 'utf8');
+    expect(raiz).not.toMatch(/aplicarIdioma\(|loadAndActivate\(|i18n\.activate\(/);
   });
 });

@@ -24,15 +24,24 @@ export function useIdioma(): Idioma {
 }
 
 /**
- * Activa el idioma antes de dibujar. Los textos (t`...`) se leen al dibujar,
- * por eso la raíz vuelve a montar las pantallas al cambiarlo (app/_layout.tsx).
+ * Activa el idioma. Los textos (t`...`) se leen al dibujar, por eso la raíz
+ * vuelve a montar las pantallas al cambiarlo (app/_layout.tsx).
  */
 export function aplicarIdioma(idioma: Idioma) {
   if (i18n.locale !== idioma) i18n.loadAndActivate({ locale: idioma, messages: CATALOGOS[idioma] });
 }
 
-// Español desde el arranque: lo que se lea antes de la raíz (y las pruebas) no queda sin idioma.
-aplicarIdioma('es');
+const idiomaElegido = () => idiomaGuardado(usePreferencias.getState().idioma) ?? idiomaDelTelefono();
+
+// Se activa apenas cambia la preferencia (al elegirla en Ajustes o al leer la
+// guardada), antes de que React vuelva a dibujar. Antes se activaba mientras
+// se dibujaba la raíz: Lingui avisa del cambio a su proveedor y React mostraba
+// "Cannot update a component while rendering a different component" al pasar
+// a inglés.
+aplicarIdioma(idiomaElegido());
+usePreferencias.subscribe((actual, anterior) => {
+  if (actual.idioma !== anterior.idioma) aplicarIdioma(idiomaElegido());
+});
 
 /** Cambia el idioma desde Ajustes. */
 export function elegirIdioma(idioma: Idioma) {

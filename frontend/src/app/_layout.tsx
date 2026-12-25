@@ -13,7 +13,7 @@ import { CapaCambioApariencia } from '@/components/capa-cambio-apariencia';
 import { conectarConsultasALaRed } from '@/services/conexion';
 import { crearClienteConsultas, vaciarAlCambiarDeCuenta } from '@/services/consultas';
 import { marcarAppAbierta } from '@/services/entrada';
-import { aplicarIdioma, useIdioma } from '@/services/idioma';
+import { useIdioma } from '@/services/idioma';
 import { useAcceso, useSesionLeida } from '@/services/sesion';
 import { useSesionAlDia } from '@/services/sesion-al-abrir';
 import { avisarTemaAlSistema, useModoTema, usePreferenciasLeidas } from '@/services/tema';
@@ -51,11 +51,12 @@ export default function RootLayout() {
   }, [listo]);
 
   if (!listo) return null;
-  // Los colores y el idioma se cambian antes de dibujar (theme/colors.ts,
-  // services/idioma.ts). La clave con los dos vuelve a montar las pantallas
-  // para que lean los nuevos; la navegación queda donde estaba.
+  // Los colores se cambian antes de dibujar (theme/colors.ts); el idioma ya
+  // quedó activo al cambiar la preferencia (services/idioma.ts), no aquí: al
+  // dibujar, Lingui avisaría a su proveedor en medio del dibujo. La clave con
+  // los dos vuelve a montar las pantallas para que lean los nuevos; la
+  // navegación queda donde estaba.
   aplicarTema(modo);
-  aplicarIdioma(idioma);
   const clave = `${modo}-${idioma}`;
 
   // GestureHandlerRootView: sin él los gestos (arrastrar las sugerencias del

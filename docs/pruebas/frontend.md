@@ -1121,7 +1121,7 @@ Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 
 Revisión en el emulador (25 dic), con el tema oscuro elegido desde Ajustes: 33 rutas por enlace directo más inicio de sesión, crear cuenta, recuperar contraseña, onboarding 1/5 a 5/5, tour, voz, chat y hojas de Inicio. Solo fallaban dos textos sobre la tarjeta oscura de Consumo de IA y de Administrar empresa: usaban `colors.apagado` (en oscuro #3D3766, casi igual al fondo #3A3366). Ahora usan `colors.sobreOscuroSuave`.
 
-### Idioma: `src/services/__tests__/idioma-test.ts` (11)
+### Idioma: `src/services/__tests__/idioma-test.ts` (14)
 | Prueba | Qué asegura |
 |---|---|
 | Sigue al celular | Inglés si el celular está en inglés; cualquier otro idioma (o ninguno), español. Control 23 dic: no leer el idioma del celular, falla |
@@ -1135,6 +1135,8 @@ Revisión en el emulador (25 dic), con el tema oscuro elegido desde Ajustes: 33 
 | Guardia: sin `plural` | Nadie importa `plural` de Lingui: usa `Intl.PluralRules`, que el Hermes de Expo Go no trae, y la pantalla se cae ("undefined cannot be used as a constructor", visto en Casos). Control 23 dic: importarlo, falla |
 | Palabra suelta | En un `? :` con un t`...` de un lado, el otro también va traducido (se veía "I'm listening, pregunta" en la pantalla de voz; también "peticiones", "pendientes", "activo/suspendido"). Control 25 dic: devolver 'pregunta' sin traducir, falla |
 | Guardia: textos fijos | Los textos que se ven (`destacado`, `titulo`, `placeholder`, `accessibilityLabel`…) no se escriben como texto fijo en español: en inglés quedaban palabras como "agenda", "espacio" o "conectado" en los títulos. Control 25 dic: devolver el `destacado` de Casos a texto fijo, falla |
+| Activar al elegir | Elegir inglés en Ajustes (o leer el idioma guardado al abrir la app) lo activa en ese momento, no mientras se dibuja la raíz. Al activarlo dibujando, Lingui actualizaba su proveedor en medio del dibujo y Expo Go mostraba "Cannot update a component while rendering a different component" al pasar a inglés. Control 25 dic: no activarlo al cambiar la preferencia, fallan 2 |
+| Guardia: la raíz no activa el idioma | `app/_layout.tsx` no llama a `aplicarIdioma`, `loadAndActivate` ni `i18n.activate`. Control 25 dic: volver a llamarlo al dibujar, falla. En el emulador (25 dic): Español → English sin errores en Metro |
 
 Las pruebas leen la app en español: `jest.setup.ts` simula un celular en español y activa el idioma. Lingui 6 solo publica ESM: Jest lo transforma (`transform` de `.mjs` y `transformIgnorePatterns` con `@lingui` y `@messageformat` en `package.json`).
 
