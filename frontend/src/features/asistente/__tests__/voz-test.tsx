@@ -102,7 +102,8 @@ describe('Consulta por voz', () => {
     await renderizar(<Voz />);
 
     expect(await screen.findByText('Escuchando')).toBeOnTheScreen();
-    expect(screen.getByText('Espacio: ACCONS S.A.S.')).toBeOnTheScreen();
+    // El espacio llega con su propia consulta, a veces después de "Escuchando" (en CI falló con getBy).
+    expect(await screen.findByText('Espacio: ACCONS S.A.S.')).toBeOnTheScreen();
     expect(grabadora.record).toHaveBeenCalledTimes(1);
 
     await user.press(screen.getByRole('button', { name: 'Terminar de hablar' }));
