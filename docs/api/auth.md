@@ -9,7 +9,8 @@
 Cubre `register`, `login`, `refresh`, `logout`, `logout-others` (B30),
 `me`, `switch-tenant` (cambio de empresa, B45) y los códigos por correo
 (B27, B28 y B29). Crear empresas, unirse con un código y el onboarding están
-en [`empresas.md`](empresas.md). Google se documenta aquí cuando llegue.
+en [`empresas.md`](empresas.md). Entrar con Google (B32) está en
+[`POST /auth/google`](#post-authgoogle-b32).
 
 ## Convenciones generales
 
@@ -58,7 +59,7 @@ siempre dice "Android 10; K"); el `User-Agent` completa lo que falte; y
 
 ## Tokens
 
-Las formas de entrar (correo, y más adelante Google y Facebook) terminan igual:
+Las formas de entrar (correo, Google y, más adelante, Facebook) terminan igual:
 el backend crea una fila en `sesiones` y entrega dos tokens.
 
 | Token | Qué es | Dónde lo guarda la app | Vence |
@@ -157,7 +158,9 @@ Códigos del formato de error. El backend los usa en todas las rutas, no solo en
 | 401 | `CREDENCIALES_INVALIDAS` | Correo o contraseña incorrectos. Es el mismo mensaje en los dos casos, para no revelar qué correos existen. |
 | 401 | `REFRESCO_INVALIDO` | El refresh no existe o venció. La app vuelve al login. |
 | 401 | `SESION_REVOCADA` | La sesión fue cerrada, se reutilizó un refresh ya usado o la cuenta se suspendió mientras la sesión estaba abierta. La app vuelve al login. |
+| 401 | `GOOGLE_TOKEN_INVALIDO` | `POST /auth/google`: Google no confirma el idToken (firma, vencido o emitido para otra app). La app vuelve a abrir el selector de Google. |
 | 403 | `USUARIO_INACTIVO` | La cuenta está suspendida o dada de baja. |
+| 403 | `GOOGLE_CORREO_NO_VERIFICADO` | `POST /auth/google`: la cuenta de Google no tiene el correo verificado. |
 | 403 | `EMPRESA_NO_ELEGIDA` | La ruta es de una empresa, pero el token no trae ninguna (`tid: null`). La app lleva a "Elige tu espacio". Detalle en [permisos.md](permisos.md). |
 | 403 | `SIN_ACCESO_EMPRESA` | La persona no es miembro de la empresa (la del token, la que pide en `switch-tenant`, o una ruta `/tenants/:id` con otra empresa que la del token) o su membresía no está activa (en espera, suspendida, rechazada o cancelada). También al canjear un código de una empresa donde está suspendida. La app refresca `/auth/me` para actualizar sus empresas. |
 | 403 | `SIN_PERMISO` | Es miembro activo, pero su rol no tiene el nivel pedido en ese módulo. La app muestra "No tienes permiso". |
@@ -173,12 +176,14 @@ Códigos del formato de error. El backend los usa en todas las rutas, no solo en
 | 409 | `SOLICITUD_EXISTENTE` | Ya hay una solicitud en espera para esa empresa. |
 | 409 | `ULTIMO_ADMINISTRADOR` | Se intentó quitar el rol, suspender o quitar al último Administrador activo de la empresa ([empresas.md](empresas.md#regla-del-último-administrador)). |
 | 409 | `SOLICITUD_NO_PENDIENTE` | El administrador intentó aprobar o rechazar una solicitud que ya se decidió o que la persona canceló. La app refresca la lista. |
+| 422 | `TERMINOS_REQUERIDOS` | `POST /auth/google` con un correo sin cuenta y sin `aceptaTerminos`. La app muestra los Términos y repite con `aceptaTerminos: true`. |
 | 413 | `ARCHIVO_MUY_GRANDE` | La foto de perfil pesa más de 5 MB ([usuarios.md](usuarios.md#post-usersmeavatar)). |
 | 410 | `CODIGO_VENCIDO` | El código **de invitación** venció, se revocó o ya no tiene usos. |
 | 410 | `CODIGO_EXPIRADO` | El código **del correo** venció, ya se usó o nunca se pidió. La app ofrece pedir otro. |
 | 4xx | `SOLICITUD_INVALIDA` | Cualquier otro error 4xx sin código propio, por ejemplo un **cuerpo que no es JSON válido** (400), 405 o 415. Lleva `campos: null`: `VALIDACION` se usa solo cuando hay campos que marcar. La app muestra el mensaje genérico. |
 | 429 | `DEMASIADOS_INTENTOS` | Se superó el límite de peticiones. La respuesta trae la cabecera `Retry-After` en segundos. También: 5 intentos fallidos con un código del correo (sin `Retry-After`: hay que pedir otro código). |
 | 429 | `ESPERA_REENVIO` | Se pidió otro código del correo antes de 45 s, o ya van 5 en la hora. Trae `Retry-After` en segundos. |
+| 503 | `GOOGLE_NO_DISPONIBLE` | `POST /auth/google` cuando el servidor no tiene `GOOGLE_CLIENT_ID` o no pudo consultar a Google. La app ofrece entrar con el correo. |
 | 500 | `ERROR_INTERNO` | Error no esperado. El mensaje es genérico y no trae detalles del servidor. |
 
 ## Objeto usuario
@@ -366,6 +371,68 @@ También sale `401 CREDENCIALES_INVALIDAS` si la cuenta solo entra con Google
 
 Un correo **sin verificar sí puede iniciar sesión** en la beta. La app usa
 `correoVerificado` para mostrar "Revisa tu correo".
+
+---
+
+## POST /auth/google (B32)
+
+"Continuar con Google" en "Bienvenido de nuevo" y "Crea tu cuenta". La app
+abre el selector de cuentas de Google, recibe un **idToken** y lo manda aquí.
+La app nunca decide quién es la persona: el backend verifica el idToken con
+`google-auth-library` (firma con las llaves de Google, vencimiento, emisor
+`accounts.google.com` y que el destinatario sea **nuestro ID de cliente web**,
+`GOOGLE_CLIENT_ID`), y exige que Google marque el correo como verificado.
+
+**Protegida:** no. **Límite:** el global por IP.
+
+### Petición
+
+```json
+{
+  "idToken": "eyJhbGciOiJSUzI1NiIs...",
+  "aceptaTerminos": true
+}
+```
+
+| Campo | Obligatorio | Detalle |
+|---|---|---|
+| `idToken` | sí | El que entrega Google a la app (hasta 4096 caracteres). |
+| `aceptaTerminos` | solo si no hay cuenta con ese correo | `true`. Igual que en `register`, la versión la guarda el servidor. |
+
+### Qué hace
+
+1. Busca la identidad de Google por su id (`sub`) en `identidades_externas`.
+   Si existe, entra a esa cuenta (aunque el correo de Google haya cambiado).
+2. Si no, busca una cuenta con ese **correo** y le vincula Google:
+   - **Correo ya verificado:** solo vincula. La contraseña y las sesiones
+     siguen como estaban.
+   - **Correo sin verificar:** Google acaba de probar que el correo es de quien
+     entra, y la contraseña pudo ponerla otra persona que registró ese correo
+     antes que su dueño. Se marca el correo como verificado, **se borra la
+     contraseña y se cierran todas las sesiones** de la cuenta. Si la
+     contraseña era del dueño, la recupera con "¿Olvidaste tu contraseña?".
+3. Si no hay cuenta: con `aceptaTerminos: true` la crea **sin contraseña** y
+   con el correo verificado (no se envía código), con el nombre de Google;
+   sin `aceptaTerminos` responde `422 TERMINOS_REQUERIDOS` sin crear nada.
+4. Abre la sesión **igual que el login** (incluida la última empresa).
+
+En la bitácora: `auth.registro` y `auth.login` con `detalle.metodo: "google"`,
+y `auth.google_vinculado` (con `detalle.correoSinVerificar`) al vincular.
+
+### Respuestas
+
+**200 OK**: la [respuesta de sesión](#respuesta-de-sesión), con
+`correoVerificado: true`. Una cuenta nueva llega con `tid: null` y
+`onboardingCompleto: false`, igual que después de `register`.
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `VALIDACION` | Falta `idToken`, `aceptaTerminos` no es `true` o sobra un campo. |
+| 401 | `GOOGLE_TOKEN_INVALIDO` | Google no confirma el idToken. |
+| 403 | `GOOGLE_CORREO_NO_VERIFICADO` | El correo de la cuenta de Google no está verificado. |
+| 403 | `USUARIO_INACTIVO` | La cuenta está suspendida (queda `auth.login_fallido` con `metodo: "google"`). |
+| 422 | `TERMINOS_REQUERIDOS` | No hay cuenta con ese correo y falta `aceptaTerminos`. |
+| 503 | `GOOGLE_NO_DISPONIBLE` | El servidor no tiene `GOOGLE_CLIENT_ID` o no pudo consultar a Google. |
 
 ---
 

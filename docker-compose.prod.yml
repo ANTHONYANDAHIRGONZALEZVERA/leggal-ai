@@ -135,6 +135,7 @@ services:
       ARCHIVOS_CARPETA: /app/uploads
       NOTIFICACIONES_TRANSPORTE: expo
       EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?falta GOOGLE_CLIENT_ID}
     volumes:
       - archivos:/app/uploads
     # interna: base y Redis. web: Caddy, y salida a Brevo (SMTP) y Expo.
