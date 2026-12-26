@@ -1,4 +1,5 @@
 import { screen, userEvent, waitFor, within } from '@testing-library/react-native';
+import * as DocumentPicker from 'expo-document-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Linking } from 'react-native';
 
@@ -13,6 +14,7 @@ import { guardarPermisos } from '@/features/administracion/api';
 import { PERMISOS_BASE } from '@/features/administracion/catalogo';
 import { iniciarSesion } from '@/features/auth/api';
 import { consultarClientes } from '@/features/clientes/api';
+import { consultarDocumentos } from '@/features/documentos/api';
 import { agruparPorLetra, esquemaCliente, numeroWhatsApp, problemaIdentificacion } from '@/features/clientes/esquemas';
 import { renderizar } from '@/pruebas/renderizar';
 import { reiniciarAcceso } from '@/services/acceso';
@@ -36,6 +38,11 @@ jest.mock('expo-router', () => ({
 const entrar = async (cuenta: { correo: string; contrasena: string }) =>
   useSesion.getState().iniciar(await iniciarSesion(cuenta));
 const conParametros = (p: Record<string, string>) => jest.mocked(useLocalSearchParams).mockReturnValue(p);
+const elegirArchivos = (...archivos: { name: string; size: number }[]) =>
+  jest.mocked(DocumentPicker.getDocumentAsync).mockResolvedValueOnce({
+    canceled: false,
+    assets: archivos.map((a) => ({ uri: `file:///cache/${a.name}`, lastModified: 0, ...a })),
+  });
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -212,6 +219,91 @@ describe('Nuevo y editar caso', () => {
     conParametros({ clienteId: 'cli-2' });
     await renderizar(<NuevoCaso />);
     expect(await screen.findByRole('button', { name: 'Cliente: Inmobiliaria Los Andes Cía. Ltda.. Cambiar' })).toBeOnTheScreen();
+  });
+
+  test('adjunta documentos al crear: esperan en el teléfono, se pueden quitar y se suben al caso al guardar', async () => {
+    const user = userEvent.setup();
+    const subidas = jest.spyOn(api, 'peticion');
+    elegirArchivos({ name: 'Demanda firmada.pdf', size: 300_000 }, { name: 'virus.exe', size: 10 }, { name: 'Cédula.jpg', size: 90_000 });
+    elegirArchivos({ name: 'Demanda firmada.pdf', size: 300_000 }, { name: 'Poder.docx', size: 40_000 });
+    await renderizar(<NuevoCaso />);
+
+    await user.press(await screen.findByRole('button', { name: 'Adjuntar documentos' }));
+    // Lo que no se acepta se descarta con su motivo; el resto queda en la lista.
+    expect(await screen.findByText('"virus.exe": Solo PDF, Word (DOCX) o fotos (JPG, PNG)')).toBeOnTheScreen();
+    expect(screen.getByText('Demanda firmada.pdf')).toBeOnTheScreen();
+    expect(screen.getByText('293 KB')).toBeOnTheScreen();
+    expect(screen.getByText('Se suben al guardar el caso')).toBeOnTheScreen();
+    // Elegir otra vez el mismo archivo no lo duplica.
+    await user.press(await screen.findByRole('button', { name: 'Adjuntar documentos' }));
+    expect(await screen.findByText('Poder.docx')).toBeOnTheScreen();
+    expect(screen.getAllByText('Demanda firmada.pdf')).toHaveLength(1);
+    await user.press(screen.getByRole('button', { name: 'Quitar Cédula.jpg' }));
+    expect(screen.queryByText('Cédula.jpg')).not.toBeOnTheScreen();
+    // Nada se sube antes de guardar: un caso que no se guarda no deja archivos sueltos.
+    expect(subidas.mock.calls.some(([ruta]) => ruta === '/documents/upload-url')).toBe(false);
+
+    await user.type(screen.getByLabelText('Título'), 'Despido con adjuntos');
+    await user.press(screen.getByRole('checkbox', { name: 'Laboral' }));
+    await user.press(screen.getByRole('button', { name: 'Guardar caso' }));
+
+    expect(await screen.findByText('Caso N.º 0143 creado')).toBeOnTheScreen();
+    const destino = jest.mocked(router.replace).mock.calls[0]?.[0] as unknown as { params: { id: string } };
+    const documentos = await consultarDocumentos(destino.params.id);
+    expect(documentos.map((d) => d.nombre).sort()).toEqual(['Demanda firmada.pdf', 'Poder.docx']);
+    expect(documentos.every((d) => d.caso?.numero === '0143')).toBe(true);
+  });
+
+  test('al editar, adjuntar solo un documento habilita guardar y no reescribe el caso', async () => {
+    const user = userEvent.setup();
+    const peticiones = jest.spyOn(api, 'peticion');
+    elegirArchivos({ name: 'Contestación.pdf', size: 120_000 });
+    conParametros({ id: 'cas-0138' });
+    await renderizar(<EditarCaso />);
+
+    expect(await screen.findByDisplayValue('Terminación de arrendamiento')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeDisabled();
+    await user.press(await screen.findByRole('button', { name: 'Adjuntar documentos' }));
+    await screen.findByText('Contestación.pdf');
+    await user.press(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(await screen.findByText('Caso guardado')).toBeOnTheScreen();
+    expect(router.back).toHaveBeenCalled();
+    expect(peticiones.mock.calls.some(([, opciones]) => opciones?.metodo === 'PATCH')).toBe(false);
+    expect((await consultarDocumentos('cas-0138')).some((d) => d.nombre === 'Contestación.pdf')).toBe(true);
+    expect((await consultarCaso('cas-0138')).eventos[0].titulo).toBe('Se agregó "Contestación.pdf"');
+  });
+
+  test('si un documento no se sube, el caso igual queda guardado y dice cuántos faltan', async () => {
+    const user = userEvent.setup();
+    elegirArchivos({ name: 'Uno.pdf', size: 1000 }, { name: 'Dos.pdf', size: 1000 });
+    const real = api.peticion.bind(api);
+    let primera = true;
+    jest.spyOn(api, 'peticion').mockImplementation((ruta, opciones) => {
+      if (ruta === '/documents/upload-url' && primera) {
+        primera = false;
+        return Promise.reject(new Error('sin red'));
+      }
+      return real(ruta, opciones);
+    });
+    conParametros({ id: 'cas-0138' });
+    await renderizar(<EditarCaso />);
+    await screen.findByDisplayValue('Terminación de arrendamiento');
+    await user.press(await screen.findByRole('button', { name: 'Adjuntar documentos' }));
+    await screen.findByText('Dos.pdf');
+    await user.press(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+    expect(await screen.findByText('El caso se guardó, pero 1 documento no se subió. Súbelo desde el caso.')).toBeOnTheScreen();
+    const nombres = (await consultarDocumentos('cas-0138')).map((d) => d.nombre);
+    expect(nombres).toContain('Dos.pdf');
+    expect(nombres).not.toContain('Uno.pdf');
+  });
+
+  test('quien no puede editar documentos no ve "Adjuntar documentos"', async () => {
+    await guardarPermisos('administrador', { ...PERMISOS_BASE.administrador, documentos: 'ver' });
+    await renderizar(<NuevoCaso />);
+    expect(await screen.findByLabelText('Título')).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Adjuntar documentos' })).not.toBeOnTheScreen());
   });
 
   test('editar el estado lo guarda y queda en la trazabilidad', async () => {

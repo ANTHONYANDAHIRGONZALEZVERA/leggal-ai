@@ -11,6 +11,24 @@ import type { Documento } from './contrato';
 import { MIME_PERMITIDOS, problemaArchivo } from './esquemas';
 
 /**
+ * Abre el selector de archivos del teléfono y devuelve los que se pueden subir.
+ * Los que no (tipo o tamaño) se descartan con un aviso, antes de gastar datos.
+ */
+export async function elegirArchivos({ varios = false }: { varios?: boolean } = {}): Promise<ArchivoElegido[]> {
+  const r = await DocumentPicker.getDocumentAsync({ type: MIME_PERMITIDOS, copyToCacheDirectory: true, multiple: varios });
+  if (r.canceled) return [];
+  const validos: ArchivoElegido[] = [];
+  let problema: string | null = null;
+  for (const archivo of r.assets) {
+    const motivo = problemaArchivo(archivo.name, archivo.size);
+    if (motivo) problema = varios ? t`"${archivo.name}": ${motivo}` : motivo;
+    else validos.push(archivo);
+  }
+  if (problema) avisar(problema, 'error');
+  return validos;
+}
+
+/**
  * "Subir documento": abre el selector de archivos del teléfono y lo sube.
  * Si `casoId` viene (desde un caso), va a ese caso; con `null` se sube sin
  * caso y sin preguntar (Analizar del asistente: se vincula al aprobarlo). Si
@@ -36,14 +54,8 @@ export function useSubirDocumento({
   });
 
   async function elegir() {
-    const r = await DocumentPicker.getDocumentAsync({ type: MIME_PERMITIDOS, copyToCacheDirectory: true, multiple: false });
-    if (r.canceled || !r.assets[0]) return;
-    const archivo = r.assets[0];
-    const problema = problemaArchivo(archivo.name, archivo.size);
-    if (problema) {
-      avisar(problema, 'error');
-      return;
-    }
+    const [archivo] = await elegirArchivos();
+    if (!archivo) return;
     if (casoId !== undefined) subir.mutate({ archivo, caso: casoId });
     else setArchivoSinCaso(archivo);
   }

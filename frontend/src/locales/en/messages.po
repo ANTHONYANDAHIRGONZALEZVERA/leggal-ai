@@ -252,6 +252,11 @@ msgstr "· out"
 msgid "\"{0}\" se subió"
 msgstr "\"{0}\" was uploaded"
 
+#. placeholder {0}: archivo.name
+#: src/features/documentos/use-subir-documento.ts
+msgid "\"{0}\": {motivo}"
+msgstr "\"{0}\": {motivo}"
+
 #: src/app/miembros.tsx
 msgid "(tú)"
 msgstr "(you)"
@@ -628,14 +633,6 @@ msgstr "updated"
 #: src/features/casos/formulario-caso.tsx
 msgid "Adjuntar documentos"
 msgstr "Attach documents"
-
-#: src/features/casos/formulario-caso.tsx
-msgid "Adjuntar documentos, llega pronto"
-msgstr "Attach documents, coming soon"
-
-#: src/features/casos/formulario-caso.tsx
-msgid "Adjuntar documentos: llega pronto"
-msgstr "Attach documents: coming soon"
 
 #: src/app/(tabs)/mas.tsx
 msgid "Admin"
@@ -2077,6 +2074,14 @@ msgstr "The assistant isn't available right now. Please try again."
 #: src/app/tour.tsx
 msgid "El asistente resume documentos, extrae datos y responde sobre tus casos."
 msgstr "The assistant summarizes documents, extracts details and answers questions about your cases."
+
+#: src/features/casos/formulario-caso.tsx
+msgid "El caso se guardó, pero {fallidos} documentos no se subieron. Súbelos desde el caso."
+msgstr "The case was saved, but {fallidos} documents were not uploaded. Upload them from the case."
+
+#: src/features/casos/formulario-caso.tsx
+msgid "El caso se guardó, pero 1 documento no se subió. Súbelo desde el caso."
+msgstr "The case was saved, but 1 document was not uploaded. Upload it from the case."
 
 #: src/services/api/errores.ts
 msgid "El código no es correcto. Revísalo e inténtalo de nuevo."
@@ -3667,13 +3672,13 @@ msgstr "Step {0} of {DIAPOSITIVAS}"
 msgid "Paso {actual} de {total}"
 msgstr "Step {actual} of {total}"
 
-#: src/features/casos/formulario-caso.tsx
-msgid "PDF, foto o escaneo"
-msgstr "PDF, photo or scan"
-
 #: src/features/asistente/hoja-analizar.tsx
 msgid "PDF, Word o foto, hasta 20 MB. Queda guardado en Docs para revisarlo y vincularlo a un caso."
 msgstr "PDF, Word or photo, up to 20 MB. It's saved in Docs so you can review it and link it to a case."
+
+#: src/features/casos/formulario-caso.tsx
+msgid "PDF, Word o fotos, hasta 20 MB"
+msgstr "PDF, Word or photos, up to 20 MB"
 
 #: src/app/privacidad.tsx
 msgid "Pedir"
@@ -4028,6 +4033,10 @@ msgstr "Try another search or filter."
 msgid "Prueba con otra búsqueda o pestaña."
 msgstr "Try another search or tab."
 
+#: src/features/casos/formulario-caso.tsx
+msgid "Puedes adjuntar hasta {MAXIMO_ADJUNTOS} documentos a la vez"
+msgstr "You can attach up to {MAXIMO_ADJUNTOS} documents at a time"
+
 #: src/app/(onboarding)/modo.tsx
 msgid "Puedes cambiarlo después o pertenecer a varias empresas."
 msgstr "You can change it later or belong to several companies."
@@ -4079,6 +4088,11 @@ msgstr "Removing…"
 #: src/app/miembro/[id].tsx
 msgid "Quitar"
 msgstr "Remove"
+
+#. placeholder {0}: archivo.name
+#: src/features/casos/formulario-caso.tsx
+msgid "Quitar {0}"
+msgstr "Remove {0}"
 
 #: src/app/miembro/[id].tsx
 msgid "Quitar de la empresa"
@@ -4459,6 +4473,10 @@ msgstr "You were signed out of your other devices"
 #: src/app/grafo.tsx
 msgid "Se muestran los más cercanos. Toca un nodo y \"Centrar aquí\" para ver lo que hay alrededor."
 msgstr "Showing the closest ones. Tap a node and \"Center here\" to see what is around it."
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Se suben al guardar el caso"
+msgstr "They upload when you save the case"
 
 #: src/app/caso/[id].tsx
 msgid "Secciones del caso"

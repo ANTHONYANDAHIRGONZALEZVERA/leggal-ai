@@ -1053,7 +1053,7 @@ Emulador (25 dic, modo desarrollo, tema oscuro): Editar perfil → cámara → E
 | Escribir a soporte | Abre el correo; si no hay app, dice a dónde escribir |
 | Buscar en la respuesta | La búsqueda mira pregunta y respuesta |
 
-### Casos y Clientes: `src/features/casos/__tests__/casos-clientes-test.tsx` (20)
+### Casos y Clientes: `src/features/casos/__tests__/casos-clientes-test.tsx` (24)
 | Prueba | Qué asegura |
 |---|---|
 | Tus casos | Lista los de la empresa; busca por "N.º 0138"; filtra Cerrados; abre el detalle |
@@ -1066,6 +1066,10 @@ Emulador (25 dic, modo desarrollo, tema oscuro): Editar perfil → cámara → E
 | Nuevo caso | Revisa lo obligatorio y crea el N.º 0143 con cliente y responsable; el cliente suma 1 caso |
 | Desde el cliente | Llega con el cliente ya elegido |
 | Editar estado | Se guarda y queda en la trazabilidad ("Pendiente → Cerrado") |
+| Adjuntar al crear | Los archivos esperan en el teléfono (nada se sube antes de guardar); descarta el .exe con su motivo, no duplica el mismo archivo, "Quitar" lo saca; al guardar quedan en el caso N.º 0143 |
+| Adjuntar al editar | Solo agregar un documento habilita "Guardar cambios", no manda PATCH del caso y suma "Se agregó …" a la trazabilidad |
+| Adjunto que falla | El caso igual se guarda, sube el resto y dice "1 documento no se subió. Súbelo desde el caso." |
+| Sin permiso de documentos | Con "Ver" documentos no aparece "Adjuntar documentos" |
 | Servidor (casos) | Mismas reglas, cliente y responsable deben existir (400 con los campos) |
 | Tus clientes | Personas y empresas por separado; busca por RUC; "Nuevo cliente" en la pestaña elegida |
 | Ficha | Datos, WhatsApp y Llamar con las apps del teléfono, contactos y "Nuevo caso para este cliente" |
@@ -1076,6 +1080,11 @@ Emulador (25 dic, modo desarrollo, tema oscuro): Editar perfil → cámara → E
 | Buscar casos | Sin tildes ni "N.º"; orden por número |
 | Reglas de cliente | Cédula o RUC según el tipo; correo y teléfono opcionales; contacto solo en empresa |
 | WhatsApp y letras | Número con 593; grupos por letra sin tilde |
+
+Controles de "Adjuntar documentos" (cada uno hizo fallar al menos una prueba y
+se restauró): no subir al guardar, duplicar el mismo archivo, no habilitar
+"Guardar cambios" con solo adjuntos, reescribir el caso sin cambios, cortar en
+el primer fallo y mostrar el botón sin permiso de documentos.
 
 ### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (19)
 | Prueba | Qué asegura |
