@@ -12,6 +12,7 @@ import { cerrarSesion } from '@/features/auth/api';
 import { inicialesEmpresa } from '@/features/espacios/espacios';
 import { useEspacioActivo } from '@/features/inicio/espacio';
 import { type OpcionMenu, SeccionMenu } from '@/features/mas/fila-menu';
+import { useNoLeidas } from '@/features/notificaciones/use-avisos';
 import { fotoDePerfil } from '@/services/api';
 import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
@@ -31,6 +32,7 @@ export default function Mas() {
 
   const nombre = usuario?.nombreVisible ?? usuario?.nombre ?? '';
   const enEmpresa = espacio?.tipo === 'empresa';
+  const { data: noLeidas = 0 } = useNoLeidas(!!espacio);
   const opcion = (
     titulo: string,
     icono: OpcionMenu['icono'],
@@ -144,7 +146,10 @@ export default function Mas() {
           titulo={t`Trabajo`}
           opciones={[
             opcion(t`Clientes`, 'personas', TURQUESA, { onPress: () => router.push('/clientes') }),
-            opcion(t`Notificaciones`, 'campana', ROSA),
+            opcion(t`Notificaciones`, 'campana', ROSA, {
+              onPress: () => router.push('/notificaciones'),
+              ...(noLeidas > 0 && { insignia: noLeidas > 99 ? '99+' : String(noLeidas) }),
+            }),
           ]}
         />
         {enEmpresa && (

@@ -126,6 +126,30 @@ export function fechaLarga(fecha: string | Date) {
   return t`${dia} ${numero} de ${mes}`;
 }
 
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** "Hoy", "Ayer", "Lunes 14 de diciembre"; de otro año, también el año. */
+export function tituloDia(fecha: string, ahora = new Date()) {
+  const ayer = new Date(ahora);
+  ayer.setDate(ahora.getDate() - 1);
+  if (claveDia(fecha) === claveDia(ahora)) return t`Hoy`;
+  if (claveDia(fecha) === claveDia(ayer)) return t`Ayer`;
+  const anio = new Date(fecha).getFullYear();
+  return mayuscula(fechaLarga(fecha)) + (anio === ahora.getFullYear() ? '' : t` de ${anio}`);
+}
+
+/** Por día, en el orden en que llegan del servidor (lo más nuevo primero). Bitácora y notificaciones. */
+export function agruparPorDia<T extends { creadoEn: string }>(eventos: T[], ahora = new Date()) {
+  const dias: { clave: string; title: string; data: T[] }[] = [];
+  for (const e of eventos) {
+    const clave = claveDia(e.creadoEn);
+    const ultimo = dias.at(-1);
+    if (ultimo?.clave === clave) ultimo.data.push(e);
+    else dias.push({ clave, title: tituloDia(e.creadoEn, ahora), data: [e] });
+  }
+  return dias;
+}
+
 /** Actividades de ese día, por hora. */
 export const delDia = (actividades: ActividadResumen[], dia: Date) =>
   actividades.filter((a) => mismoDia(new Date(a.fecha), dia)).sort((a, b) => a.fecha.localeCompare(b.fecha));

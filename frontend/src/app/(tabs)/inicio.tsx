@@ -22,7 +22,6 @@ import { SugerenciasAsistente } from '@/features/inicio/sugerencias-asistente';
 import { ModalPermisoMicrofono } from '@/features/microfono/modal-permiso';
 import { useMicrofono } from '@/features/microfono/use-microfono';
 import { fotoDePerfil } from '@/services/api';
-import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, destacado, fontFamily, gradients, motion } from '@/theme';
 import { primerNombre } from '@/utils/texto';
@@ -76,7 +75,7 @@ export default function Inicio() {
             }),
           }}>
           <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: top + 10 }}>
-            <EncabezadoInicio espacio={espacio} cargando={cargando} nombre={nombre} foto={fotoDePerfil(usuario?.fotoUrl)} onProximamente={avisar} />
+            <EncabezadoInicio espacio={espacio} cargando={cargando} nombre={nombre} foto={fotoDePerfil(usuario?.fotoUrl)} />
 
             {/* Escena decorativa: esfera grande, anillo, esfera chica y ondas. */}
             <View

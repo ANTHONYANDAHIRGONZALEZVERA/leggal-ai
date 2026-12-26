@@ -1,7 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { MODULOS, type Nivel } from '@/features/administracion/catalogo';
 import type { Miembro, RolConPermisos } from '@/features/administracion/contrato';
-import { claveDia, fechaLarga, hora, inicioDelDia } from '@/features/agenda/esquemas';
+import { hora, inicioDelDia, tituloDia } from '@/features/agenda/esquemas';
 import { fechaCorta } from '@/features/casos/esquemas';
 
 import type { EventoAuditoria } from './contrato';
@@ -186,28 +186,6 @@ export function datosDelCambio(e: EventoAuditoria, nombres: Nombres): Dato[] {
   return datos;
 }
 
-const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-
-/** "Hoy", "Ayer", "Lunes 14 de diciembre"; de otro año, también el año. */
-export function tituloDia(fecha: string, ahora = new Date()) {
-  const ayer = new Date(ahora);
-  ayer.setDate(ahora.getDate() - 1);
-  if (claveDia(fecha) === claveDia(ahora)) return t`Hoy`;
-  if (claveDia(fecha) === claveDia(ayer)) return t`Ayer`;
-  const anio = new Date(fecha).getFullYear();
-  return mayuscula(fechaLarga(fecha)) + (anio === ahora.getFullYear() ? '' : t` de ${anio}`);
-}
-
-/** Por día, en el orden en que llegan del servidor (lo más nuevo primero). */
-export function agruparPorDia(eventos: EventoAuditoria[], ahora = new Date()) {
-  const dias: { clave: string; title: string; data: EventoAuditoria[] }[] = [];
-  for (const e of eventos) {
-    const clave = claveDia(e.creadoEn);
-    const ultimo = dias.at(-1);
-    if (ultimo?.clave === clave) ultimo.data.push(e);
-    else dias.push({ clave, title: tituloDia(e.creadoEn, ahora), data: [e] });
-  }
-  return dias;
-}
+export { agruparPorDia, tituloDia } from '@/features/agenda/esquemas';
 
 export const cuandoFue = (e: EventoAuditoria) => `${tituloDia(e.creadoEn)}, ${hora(e.creadoEn)}`;

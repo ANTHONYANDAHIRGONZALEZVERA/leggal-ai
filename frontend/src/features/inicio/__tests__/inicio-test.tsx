@@ -1,10 +1,9 @@
-import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from 'expo-audio';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
 
 import Inicio from '@/app/(tabs)/inicio';
-import { DURACION_AVISO_MS } from '@/components/aviso-flotante';
 import { iniciarSesion } from '@/features/auth/api';
 import { crearEmpresa, solicitarAcceso } from '@/features/empresas/api';
 import { useBorradorOnboarding } from '@/features/onboarding/borrador';
@@ -137,33 +136,14 @@ describe('Inicio', () => {
     expect(router.push).toHaveBeenCalledWith('/busqueda');
   });
 
-  test('la campana avisa que llega pronto', async () => {
+  test('la campana dice cuántos avisos hay sin leer y abre la bandeja', async () => {
     await entrar(USUARIO_DEMO);
     const user = userEvent.setup();
     await renderizar(<Inicio />);
-    await screen.findByText('ACCONS S.A.S.');
 
-    await user.press(screen.getByRole('button', { name: 'Notificaciones' }));
+    await user.press(await screen.findByRole('button', { name: 'Notificaciones, 3 sin leer' }));
 
-    expect(await screen.findByText('Las notificaciones llegan pronto')).toBeOnTheScreen();
-  });
-
-  test('el aviso se va solo', async () => {
-    await entrar(USUARIO_DEMO);
-    await renderizar(<Inicio />);
-    await screen.findByText('ACCONS S.A.S.');
-    // Relojes simulados recién aquí: la API simulada también usa setTimeout.
-    jest.useFakeTimers();
-    try {
-      await fireEvent.press(screen.getByRole('button', { name: 'Notificaciones' }));
-      expect(screen.getByText('Las notificaciones llegan pronto')).toBeOnTheScreen();
-
-      await act(() => jest.advanceTimersByTime(DURACION_AVISO_MS));
-
-      expect(screen.queryByText('Las notificaciones llegan pronto')).not.toBeOnTheScreen();
-    } finally {
-      jest.useRealTimers();
-    }
+    expect(router.push).toHaveBeenCalledWith('/notificaciones');
   });
 
   test('el avatar lleva a Más (perfil y cuenta)', async () => {

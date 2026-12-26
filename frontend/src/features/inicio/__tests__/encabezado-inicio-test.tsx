@@ -18,7 +18,7 @@ const conAncho = (width: number) => ventana.mockReturnValue({ width, height: 800
 
 test('en un celular angosto el chip muestra solo el espacio, en una línea (antes "Leggal AI" se partía en tres)', async () => {
   conAncho(ANCHO_ANGOSTO - 40);
-  await renderizar(<EncabezadoInicio espacio={espacio} cargando={false} nombre="Ana Ruiz" foto={null} onProximamente={jest.fn()} />);
+  await renderizar(<EncabezadoInicio espacio={espacio} cargando={false} nombre="Ana Ruiz" foto={null} />);
 
   expect(screen.queryByText('Leggal AI')).toBeNull();
   expect(screen.getByText('ACCONS S.A.S.')).toHaveProp('numberOfLines', 1);
@@ -28,7 +28,7 @@ test('en un celular angosto el chip muestra solo el espacio, en una línea (ante
 
 test('en un celular común se ven "Leggal AI" y el espacio, cada uno en una línea', async () => {
   conAncho(411);
-  await renderizar(<EncabezadoInicio espacio={espacio} cargando={false} nombre="Ana Ruiz" foto={null} onProximamente={jest.fn()} />);
+  await renderizar(<EncabezadoInicio espacio={espacio} cargando={false} nombre="Ana Ruiz" foto={null} />);
 
   expect(screen.getByText('Leggal AI')).toHaveProp('numberOfLines', 1);
   expect(screen.getByText('ACCONS S.A.S.')).toHaveProp('numberOfLines', 1);

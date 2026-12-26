@@ -589,7 +589,7 @@ Según `docs/api/codigos-borrador-frontend.md` (B27 y B28).
 | Errores | Sin código pedido 410, incorrecto 400, contraseña corta 400 |
 | Cuenta inexistente | Nunca puede restablecer |
 
-### Inicio: `src/features/inicio/__tests__/inicio-test.tsx` (23)
+### Inicio: `src/features/inicio/__tests__/inicio-test.tsx` (22)
 Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión real.
 | Prueba | Qué asegura |
 |---|---|
@@ -600,8 +600,7 @@ Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión rea
 | Solicitud pendiente | Trabaja en su espacio personal, no en la empresa |
 | Acceso inmediato | La empresa a la que entró con `DIR-8M3` |
 | Selector de espacio | Abre "Elige tu espacio" (F38) |
-| Lupa y campana (2) | La lupa abre la búsqueda; la campana avisa que llega pronto |
-| El aviso se va solo | A los 2,2 s desaparece |
+| Lupa y campana (2) | La lupa abre la búsqueda; la campana dice cuántos avisos hay sin leer ("Notificaciones, 3 sin leer") y abre la bandeja. Antes avisaba que llegaba pronto; que el aviso flotante se va solo ya lo prueba `avisos-test.tsx` |
 | Avatar | Lleva a Más |
 | Asistente | Se ven las sugerencias, la caja y el micrófono; las sugerencias todavía no se tocan; sin "Continuar chat" (no hay chats reales) |
 | Caja de pregunta | Tocarla abre el chat del asistente |
@@ -773,7 +772,7 @@ Contra la API simulada con sesión real (F38, B45).
 | Espacio personal | Sin sección Empresa |
 | Navegación | "Cambiar" abre Elige tu espacio y "Mis empresas" su pantalla |
 | Validación y consumo de IA | "Validación de la IA" abre la bandeja y "Consumo de IA" su panel |
-| Próximamente | Lo que aún no existe (Notificaciones) lo avisa |
+| Notificaciones | Abre la bandeja y muestra cuántas hay sin leer (antes avisaba que llegaba pronto) |
 | Abren su pantalla | Editar perfil, Clientes, Ajustes, Seguridad, Privacidad, Ayuda y Términos |
 | Cerrar sesión | Pide confirmación: con Cancelar sigue dentro, con Cerrar sesión sale |
 | Mis empresas | Todas con su estado y el espacio personal al final |
@@ -937,6 +936,36 @@ Emulador (25 dic), recorrido completo del mapa del caso 0142 a 411 dp y a 320 dp
 - Controles del mapa: filtro Documento (apagar y prender), arrastrar lejos y la mira, "Volver al caso" y la flecha del encabezado (vuelve al detalle del caso).
 - Lo que se arregló: "Centrar aquí" no parecía botón (variante blanco sobre la tarjeta blanca; ahora variante `borde`, del mismo alto que los demás). A 320 dp la tarjeta ocupaba más de la mitad de la pantalla y cortaba el nombre del nodo. "Centrar aquí" tocaba los bordes del botón: ahora tiene más ancho que "Abrir".
 - Sin probar: pellizcar para acercar (adb no hace dos dedos).
+
+### Bandeja de notificaciones: `src/features/notificaciones/__tests__/bandeja-test.tsx` (19)
+Pantalla `app/notificaciones.tsx` (diseño Notificaciones), abierta desde la campana del Inicio y desde Más → Notificaciones. El backend todavía no guarda los avisos (solo envía push): el contrato propuesto está en `docs/api/notificaciones-bandeja-borrador-frontend.md` y lo cumple la API simulada (`mock-notificaciones.ts`). Cada bandeja es de una persona en una empresa. El "agrupar por día" de la Bitácora pasó a `features/agenda/esquemas.ts` para usarlo en las dos.
+
+| Prueba | Qué asegura |
+|---|---|
+| Por día | Avisos agrupados en "Hoy", "Ayer"…; los sin leer llevan el punto y el lector dice "Sin leer."; arriba "3 sin leer" |
+| Tocar uno | Se marca leído al instante (sin esperar al servidor), baja la cuenta de la pantalla y de la campana, el servidor lo guarda y lleva a su actividad. Control 25 dic: no marcarlo en la caché, falla |
+| Ya leído | Volver a tocarlo no gasta otra petición. Control 25 dic: marcarlo igual, falla |
+| Si falla | Si el servidor no lo guarda, se vuelve a pedir la lista y el aviso queda sin leer otra vez. Control 25 dic: no volver a pedir, falla |
+| Plazos y Equipo (2) | Cada pestaña pide sus `tipos` al servidor y solo muestra esos. Control 25 dic: no mandar el filtro, fallan 2 |
+| Marcar todo | Todo queda leído, dice "Todo leído" y el botón se apaga; el servidor queda en 0 |
+| Más de una página | Al llegar al final pide la siguiente con el cursor (de a 30) |
+| Vacía | "Todo al día" y el botón apagado |
+| Otra empresa | No ve ni cuenta los avisos de ACCONS |
+| Aviso de otra empresa | No aparece y marcarlo da 404 |
+| Otra persona | En la misma empresa no ve los míos ni yo los suyos; marcar uno ajeno da 404. Control 25 dic: guardar la bandeja solo por empresa, falla |
+| Marcar todo en una empresa | No toca los de otra empresa |
+| `tenantId` | La empresa sale de la sesión: el parámetro se rechaza con 400 |
+| Campana (2) | El Inicio muestra el número en un globito y la campana abre la bandeja; sin avisos sin leer no hay globito. Control 25 dic: no pasar la cantidad, falla |
+| Enlaces | Cada `enlace` lleva a su pantalla; uno incompleto o desconocido no navega |
+| Tipo nuevo | Un tipo que la app no conoce igual se muestra, con la campana |
+| Cuándo | Hoy "Hace 10 min"; otro día solo la hora (el día ya está en la sección) |
+
+Emulador (25 dic, cuenta demo en ACCONS): la campana del Inicio muestra el 3; la bandeja se ve como en el diseño. Tocar "Plazo próximo a vencer" abre "Contestar la demanda" y al volver dice "2 sin leer". La pestaña Plazos deja solo plazos y audiencias. "Marcar todo como leído" deja todo leído y el globito del Inicio desaparece. Se revisó en tema claro y oscuro, a 411 dp y a 320 dp. Lo que se arregló en esa revisión:
+- "Marcar todo como leído" junto al título partía "Tus notificaciones" en dos líneas: pasó a una fila bajo las pestañas, junto a "3 sin leer".
+- Los leídos se veían casi igual que los sin leer: ahora usan `superficieTenue`, como el blanco al 50 % del diseño.
+- El título del diseño ("Notifi" + "caciones") no se puede partir con `TituloDestacado`: el lector decía "Notifi caciones". Quedó "Tus notificaciones", como "Tus ajustes".
+
+Del diseño se dejó fuera, para celulares lentos: la entrada animada de cada fila, el punto que late y la esfera decorativa.
 
 ### Hoja de opciones: `src/components/__tests__/hoja-opciones-test.tsx` (3)
 | Prueba | Qué asegura |

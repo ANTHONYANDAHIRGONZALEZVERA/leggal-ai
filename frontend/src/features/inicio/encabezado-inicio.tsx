@@ -7,6 +7,7 @@ import { BotonCircular } from '@/components/boton-circular';
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
+import { useNoLeidas } from '@/features/notificaciones/use-avisos';
 import type { EmpresaApi } from '@/services/api/contrato';
 import { colors, fontFamily, gradients, sizes, vivo } from '@/theme';
 import { conPunto } from '@/utils/texto';
@@ -20,7 +21,6 @@ type Props = {
   /** Foto de perfil, o null para las iniciales. */
   foto: string | null;
   /** Para lo que aún no existe: muestra "Próximamente". */
-  onProximamente: (que: string) => void;
 };
 
 const vidrio = vivo({
@@ -40,7 +40,9 @@ export const ANCHO_ANGOSTO = 360;
 // Encabezado del Inicio (F12): a la izquierda el espacio activo, que abre
 // "Elige tu espacio" (F38); a la derecha buscar, notificaciones y el avatar,
 // que lleva a "Más" (perfil y cuenta).
-export function EncabezadoInicio({ espacio, cargando, nombre, foto, onProximamente }: Props) {
+export function EncabezadoInicio({ espacio, cargando, nombre, foto }: Props) {
+  // Sin espacio elegido el servidor no sabe de qué empresa contar.
+  const { data: noLeidas = 0 } = useNoLeidas(!!espacio);
   const nombreEspacio = espacio?.nombre ?? t`Sin espacio`;
   const angosto = useWindowDimensions().width < ANCHO_ANGOSTO;
   const separacion = angosto ? 6 : 8;
@@ -101,8 +103,9 @@ export function EncabezadoInicio({ espacio, cargando, nombre, foto, onProximamen
         <BotonCircular icono="lupa" accessibilityLabel={t`Buscar`} onPress={() => router.push('/busqueda')} />
         <BotonCircular
           icono="campana"
-          accessibilityLabel={t`Notificaciones`}
-          onPress={() => onProximamente(t`Las notificaciones llegan pronto`)}
+          accessibilityLabel={noLeidas ? (noLeidas === 1 ? t`Notificaciones, 1 sin leer` : t`Notificaciones, ${noLeidas} sin leer`) : t`Notificaciones`}
+          cantidad={noLeidas}
+          onPress={() => router.push('/notificaciones')}
         />
         <Presionable
           accessibilityLabel={t`Mi perfil y cuenta`}

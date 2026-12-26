@@ -20,7 +20,7 @@ msgstr " · you approve each request"
 msgid " (tú)"
 msgstr " (you)"
 
-#: src/features/auditoria/reglas.ts
+#: src/features/agenda/esquemas.ts
 msgid " de {anio}"
 msgstr " {anio}"
 
@@ -372,6 +372,10 @@ msgstr "{n} overdue deadlines not completed"
 msgid "{n} relaciones"
 msgstr "{n} relations"
 
+#: src/app/notificaciones.tsx
+msgid "{noLeidas} sin leer"
+msgstr "{noLeidas} unread"
+
 #: src/features/agenda/formulario-actividad.tsx
 msgid "{titulo} antes"
 msgstr "{titulo} before"
@@ -430,6 +434,10 @@ msgstr "1 relation"
 #: src/features/agenda/contrato.ts
 msgid "1 semana"
 msgstr "1 week"
+
+#: src/app/notificaciones.tsx
+msgid "1 sin leer"
+msgstr "1 unread"
 
 #: src/features/legal/textos.ts
 msgid "1. Datos que tratamos"
@@ -693,6 +701,7 @@ msgid "Ajustes"
 msgstr "Settings"
 
 #: src/app/(tabs)/agenda.tsx
+#: src/app/notificaciones.tsx
 msgid "al día"
 msgstr "up to date"
 
@@ -863,6 +872,10 @@ msgstr "You approved 1 request"
 msgid "aprobó"
 msgstr "approved"
 
+#: src/app/notificaciones.tsx
+msgid "Aquí te avisamos de plazos, audiencias y novedades de tu equipo."
+msgstr "We will let you know about deadlines, hearings and news from your team here."
+
 #: src/app/(onboarding)/area.tsx
 msgid "Así el asistente adapta sus respuestas y sugerencias."
 msgstr "So the assistant can tailor its answers and suggestions."
@@ -950,7 +963,7 @@ msgid "Avisos"
 msgstr "Notifications"
 
 #: src/features/administracion/solicitudes.ts
-#: src/features/auditoria/reglas.ts
+#: src/features/agenda/esquemas.ts
 msgid "Ayer"
 msgstr "Yesterday"
 
@@ -1152,6 +1165,7 @@ msgid "Cargando el contexto…"
 msgstr "Loading the context…"
 
 #: src/app/auditoria.tsx
+#: src/app/notificaciones.tsx
 msgid "Cargando más…"
 msgstr "Loading more…"
 
@@ -1183,6 +1197,7 @@ msgstr "Loading your spaces…"
 #: src/app/grafo.tsx
 #: src/app/miembro/[id].tsx
 #: src/app/miembros.tsx
+#: src/app/notificaciones.tsx
 #: src/app/revision.tsx
 #: src/app/solicitudes.tsx
 msgid "Cargando…"
@@ -2347,6 +2362,10 @@ msgstr "Send for review"
 msgid "Enviar código"
 msgstr "Send code"
 
+#: src/features/notificaciones/reglas.ts
+msgid "Equipo"
+msgstr "Team"
+
 #: src/app/privacidad.tsx
 msgid "Eres el único Administrador de una empresa. Pasa la administración a otra persona (Miembros › Cambiar rol) antes de eliminar tu cuenta."
 msgstr "You're the only Administrator of a company. Hand over administration to someone else (Members › Change role) before deleting your account."
@@ -2721,6 +2740,7 @@ msgid "Hora"
 msgstr "Time"
 
 #: src/app/(tabs)/agenda.tsx
+#: src/features/agenda/esquemas.ts
 #: src/features/asistente/historial.ts
 #: src/features/auditoria/reglas.ts
 #: src/features/casos/esquemas.ts
@@ -2895,10 +2915,6 @@ msgstr "Labor"
 msgid "Las notificaciones están desactivadas para Leggal AI. Actívalas en los Ajustes del teléfono."
 msgstr "Notifications are turned off for Leggal AI. Turn them on in your phone's Settings."
 
-#: src/features/inicio/encabezado-inicio.tsx
-msgid "Las notificaciones llegan pronto"
-msgstr "Notifications are coming soon"
-
 #: src/app/chat.tsx
 msgid "Las respuestas son de apoyo y no reemplazan la revisión de un abogado. Tus conversaciones se guardan solo en este teléfono."
 msgstr "Answers are for support and don't replace a lawyer's review. Your conversations are saved only on this phone."
@@ -3040,6 +3056,10 @@ msgstr "Map"
 #: src/app/actividad/[id].tsx
 msgid "Marcar como completada"
 msgstr "Mark as completed"
+
+#: src/app/notificaciones.tsx
+msgid "Marcar todo como leído"
+msgstr "Mark all as read"
 
 #: src/app/(tabs)/_layout.tsx
 msgid "Más"
@@ -3322,6 +3342,10 @@ msgstr "No connection. Check your internet and try again."
 msgid "No hay elementos en esta vista."
 msgstr "There are no items in this view."
 
+#: src/app/notificaciones.tsx
+msgid "No hay notificaciones de este tipo."
+msgstr "There are no notifications of this kind."
+
 #: src/app/auditoria.tsx
 msgid "No hay registros con esos filtros."
 msgstr "No entries match those filters."
@@ -3357,6 +3381,10 @@ msgstr "Can't end with a period or underscore"
 #: src/app/(tabs)/agenda.tsx
 msgid "No quedan plazos ni audiencias vencidos."
 msgstr "No overdue deadlines or hearings left."
+
+#: src/app/notificaciones.tsx
+msgid "No se pudieron cargar las notificaciones anteriores."
+msgstr "Older notifications could not be loaded."
 
 #: src/app/auditoria.tsx
 msgid "No se pudieron cargar los registros anteriores."
@@ -3478,6 +3506,7 @@ msgid "Notificación"
 msgstr "Notice"
 
 #: src/app/(onboarding)/preferencias.tsx
+#: src/app/notificaciones.tsx
 #: src/features/empresas/pestana-unirme.tsx
 msgid "notificaciones"
 msgstr "notifications"
@@ -3488,6 +3517,14 @@ msgstr "notifications"
 #: src/features/inicio/encabezado-inicio.tsx
 msgid "Notificaciones"
 msgstr "Notifications"
+
+#: src/features/inicio/encabezado-inicio.tsx
+msgid "Notificaciones, {noLeidas} sin leer"
+msgstr "Notifications, {noLeidas} unread"
+
+#: src/features/inicio/encabezado-inicio.tsx
+msgid "Notificaciones, 1 sin leer"
+msgstr "Notifications, 1 unread"
 
 #: src/app/privacidad.tsx
 msgid "Novedades por correo"
@@ -3803,6 +3840,7 @@ msgid "Plazo más cercano"
 msgstr "Nearest deadline"
 
 #: src/features/inicio/sugerencias-asistente.tsx
+#: src/features/notificaciones/reglas.ts
 msgid "Plazos"
 msgstr "Deadlines"
 
@@ -4003,6 +4041,10 @@ msgstr "You can turn it off in Settings"
 msgid "Qué necesitas"
 msgstr "What you need"
 
+#: src/app/notificaciones.tsx
+msgid "Qué notificaciones ver"
+msgstr "Which notifications to show"
+
 #: src/app/revision.tsx
 msgid "Qué revisiones ver"
 msgstr "Which reviews to see"
@@ -4179,6 +4221,7 @@ msgid "Regular"
 msgstr "Fair"
 
 #: src/app/auditoria.tsx
+#: src/app/notificaciones.tsx
 #: src/components/pantallas-estado.tsx
 #: src/features/cuenta/aviso-ia-documentos.tsx
 msgid "Reintentar"
@@ -4541,6 +4584,10 @@ msgstr "No space"
 msgid "sin jurisdicción"
 msgstr "no jurisdiction"
 
+#: src/app/notificaciones.tsx
+msgid "Sin leer. "
+msgstr "Unread. "
+
 #: src/features/auditoria/reglas.ts
 msgid "Sin límite"
 msgstr "No limit"
@@ -4815,6 +4862,7 @@ msgid "Toca el micrófono en Inicio y habla con normalidad. Verás la transcripc
 msgstr "Tap the microphone on Home and speak normally. You'll see the live transcript and can switch to text whenever you want."
 
 #: src/app/auditoria.tsx
+#: src/features/notificaciones/reglas.ts
 msgid "Todas"
 msgstr "All"
 
@@ -4836,6 +4884,7 @@ msgstr "The AI hasn't been used this month yet."
 
 #: src/app/(tabs)/agenda.tsx
 #: src/app/busqueda.tsx
+#: src/app/notificaciones.tsx
 #: src/app/tour.tsx
 #: src/features/auditoria/reglas.ts
 msgid "Todo"
@@ -4844,6 +4893,10 @@ msgstr "All"
 #: src/features/administracion/solicitudes.ts
 msgid "Todo al día"
 msgstr "All caught up"
+
+#: src/app/notificaciones.tsx
+msgid "Todo leído"
+msgstr "All read"
 
 #: src/features/administracion/miembros.ts
 #: src/features/asistente/historial.ts
@@ -4970,6 +5023,7 @@ msgstr "your.username"
 #: src/app/ajustes.tsx
 #: src/app/clientes.tsx
 #: src/app/historial-chats.tsx
+#: src/app/notificaciones.tsx
 msgid "Tus"
 msgstr "Your"
 

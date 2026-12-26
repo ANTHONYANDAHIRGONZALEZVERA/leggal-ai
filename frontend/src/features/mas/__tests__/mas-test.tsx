@@ -84,13 +84,14 @@ describe('Más', () => {
     expect(router.push).toHaveBeenNthCalledWith(3, '/auditoria');
   });
 
-  test('lo que aún no existe avisa que llega pronto', async () => {
+  test('Notificaciones abre la bandeja y dice cuántas hay sin leer', async () => {
     const user = userEvent.setup();
     await renderizar(<Mas />);
 
-    await user.press(screen.getByRole('button', { name: 'Notificaciones' }));
+    expect(await screen.findByText('3')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: /^Notificaciones/ }));
 
-    expect(await screen.findByText('Notificaciones: llega pronto')).toBeOnTheScreen();
+    expect(router.push).toHaveBeenCalledWith('/notificaciones');
   });
 
   test('Editar perfil, Clientes y las opciones de Cuenta abren sus pantallas', async () => {
