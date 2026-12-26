@@ -1,7 +1,7 @@
 import { screen, userEvent, within } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 
-import GrafoPantalla from '@/app/grafo';
+import GrafoPantalla, { tamanoTarjeta } from '@/app/grafo';
 import { iniciarSesion } from '@/features/auth/api';
 import { renderizar } from '@/pruebas/renderizar';
 import { reiniciarAcceso } from '@/services/acceso';
@@ -55,6 +55,8 @@ test('tocar una píldora la elige: la tarjeta dice qué es, con qué se relacion
 
   await user.press(await screen.findByLabelText('Caso: 0142 · Despido intempestivo'));
   expect(tarjeta().getByText('CASO')).toBeOnTheScreen();
+  // Las relaciones van junto al tipo, no en una etiqueta que le quite ancho al nombre.
+  expect(tarjeta().getByText('CASO · 4 relaciones')).toBeOnTheScreen();
   expect(tarjeta().getByText('Caso del cliente → Pedro Salinas')).toBeOnTheScreen();
   expect(screen.getByLabelText('Caso: 0142 · Despido intempestivo')).toBeSelected();
 
@@ -129,4 +131,25 @@ test('el mapa del cliente vuelve con "Volver al cliente" y siempre tiene la mira
 
   await user.press(screen.getByRole('button', { name: 'Volver al cliente' }));
   expect(await screen.findByLabelText('Centro del mapa, Cliente: Pedro Salinas')).toBeOnTheScreen();
+});
+
+test('"Preguntar a la IA" nunca comparte fila con otro botón (en un celular angosto se encimaban)', async () => {
+  const user = userEvent.setup();
+  await abrir('caso', 'cas-0142');
+  const filaDe = (nombre: string) => tarjeta().getByRole('button', { name: nombre }).parent;
+
+  // Documento: Abrir, Centrar aquí y la IA.
+  await user.press(await screen.findByLabelText('Documento: Demanda.pdf'));
+  expect(filaDe('Abrir')).toBe(filaDe('Centrar aquí'));
+  expect(filaDe('Preguntar a la IA')).not.toBe(filaDe('Abrir'));
+
+  // Persona (sin ficha): Centrar aquí y la IA.
+  await user.press(screen.getAllByLabelText('Persona: Pedro Salinas')[0]);
+  expect(filaDe('Preguntar a la IA')).not.toBe(filaDe('Centrar aquí'));
+});
+
+test('en un celular bajo la tarjeta se achica para no comerse el mapa', () => {
+  // 320 x 711 (el emulador con densidad 360) y un celular común de 411 x 914.
+  expect(tamanoTarjeta(711)).toEqual({ relaciones: 1, lineasDescripcion: 1 });
+  expect(tamanoTarjeta(914)).toEqual({ relaciones: 3, lineasDescripcion: 2 });
 });

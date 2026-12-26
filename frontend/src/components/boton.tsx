@@ -59,6 +59,19 @@ const variantes = vivo({
     get texto() { return colors.texto; },
     tipo: 'botonPequeno',
   },
+  // Secundario sobre una tarjeta blanca ("Centrar aquí" del mapa): la variante
+  // blanco ahí no se distinguía del fondo. Mismo alto que oscuro y morado.
+  borde: {
+    contenedor: {
+      height: sizes.boton,
+      borderRadius: radius.boton,
+      get backgroundColor() { return colors.superficie; },
+      borderWidth: 1.5,
+      get borderColor() { return colors.borde; },
+    },
+    get texto() { return colors.texto; },
+    tipo: 'boton',
+  },
   // "Cancelar solicitud": solo texto, en rojo (acción que deshace algo).
   textoPeligro: {
     contenedor: { height: sizes.botonPequeno, borderRadius: radius.boton },

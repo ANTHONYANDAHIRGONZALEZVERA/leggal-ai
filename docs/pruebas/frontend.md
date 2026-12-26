@@ -901,16 +901,18 @@ Pantalla `app/grafo.tsx`, abierta desde "Ver mapa del cliente" (ficha del client
 | Sin nodo y validación | Un cliente sin nodo da 200 con la red vacía (no 404); un `nodoCentralId` que no existe, 404; parámetros de más, 400 |
 | Otra empresa | Otra empresa no ve el mapa de ACCONS |
 
-#### Pantalla: `src/features/grafos/__tests__/grafo-test.tsx` (7)
+#### Pantalla: `src/features/grafos/__tests__/grafo-test.tsx` (9)
 | Prueba | Qué asegura |
 |---|---|
 | Mapa del cliente | El cliente al centro, con sus casos y documentos; cuenta nodos y relaciones |
-| Tarjeta | Tocar una píldora la elige: la tarjeta dice qué es y con qué se relaciona, y "Abrir" lleva a su ficha |
+| Tarjeta | Tocar una píldora la elige: la tarjeta dice qué es y con qué se relaciona ("CASO · 4 relaciones", en la misma línea: la etiqueta aparte cortaba el nombre a 320 dp), y "Abrir" lleva a su ficha |
 | Filtros | Esconden un tipo sin volver a pedir el mapa. Control 25 dic: que no escondan, falla |
 | Centrar aquí y volver | Pide la red alrededor de ese nodo. "Volver al caso" va fijo sobre el mapa (no en la tarjeta), solo cuando hay a dónde volver, y regresa al caso. Antes se llamaba "Volver al inicio", solo salía con el central elegido y no se entendía. Control 25 dic: quitar la píldora, fallan 2 |
 | Solo en el grafo | Un nodo sin ficha (una parte, una norma) no tiene "Abrir" y "Preguntar a la IA" lo pregunta por su nombre |
 | Vacío | Un cliente sin nada analizado muestra "Todavía no hay mapa" |
 | Mira y volver al cliente | Siempre está el botón "Ver todo el mapa" (la mira); desde el mapa del cliente, "Volver al cliente" regresa a él. Control 25 dic: quitar la mira, falla |
+| La IA en su fila | "Preguntar a la IA" nunca comparte fila con otro botón: junto a "Centrar aquí" se encimaba (lo vio Anthony en su celular). Control 25 dic: ponerla en la misma fila, falla |
+| Tarjeta compacta | En un celular bajo (menos de 760 dp de alto) muestra 1 relación y la descripción en 1 línea; si no, 3 y 2. Control 25 dic: siempre grande, falla |
 
 Skia no corre en Jest: las líneas se revisaron en el emulador.
 
@@ -921,6 +923,12 @@ Emulador (25 dic, modo desarrollo, tema oscuro, inglés, cuenta demo de empresa)
 Tocar el caso resalta sus líneas y muestra la tarjeta. "Center here" pide su red: 11 nodos, 13 relaciones, con partes, cláusulas, normas y riesgos. Al crecer la tarjeta, el mapa ya no se vuelve a encuadrar: se corre lo justo y conserva el zoom.
 
 Emulador (25 dic, tema claro, español): al arrastrar el mapa hasta que no se veía nada, la mira (abajo a la derecha) lo trae de vuelta completo y centrado, con un deslizamiento de 300 ms (al instante con "reducir movimiento"). Tras "Centrar aquí" en Demanda.pdf aparece "Volver al cliente" abajo a la izquierda; al tocarlo vuelve el mapa de Pedro Salinas y la píldora desaparece. La píldora tiene fondo sólido y sombra (con el fondo de vidrio se veía un nodo detrás). En español, con tres botones en la tarjeta, "Centrar aquí" se encimaba con "Preguntar a la IA": ahora la IA va en su propia fila. Con `flexWrap` Yoga medía solo la primera fila y la escondía, así que son dos filas armadas a mano. Es solo visual: se revisó en el emulador.
+
+Emulador (25 dic), recorrido completo del mapa del caso 0142 a 411 dp y a 320 dp (densidad 360, el celular más angosto común):
+- Botones de la tarjeta: "Abrir" en un documento (lleva a la ficha), "Preguntar a la IA" en un documento (asistente con Demanda.pdf de contexto) y en una persona (pregunta escrita), "Centrar aquí" en una persona y en un documento.
+- Controles del mapa: filtro Documento (apagar y prender), arrastrar lejos y la mira, "Volver al caso" y la flecha del encabezado (vuelve al detalle del caso).
+- Lo que se arregló: "Centrar aquí" no parecía botón (variante blanco sobre la tarjeta blanca; ahora variante `borde`, del mismo alto que los demás). A 320 dp la tarjeta ocupaba más de la mitad de la pantalla y cortaba el nombre del nodo. "Centrar aquí" tocaba los bordes del botón: ahora tiene más ancho que "Abrir".
+- Sin probar: pellizcar para acercar (adb no hace dos dedos).
 
 ### Hoja de opciones: `src/components/__tests__/hoja-opciones-test.tsx` (3)
 | Prueba | Qué asegura |

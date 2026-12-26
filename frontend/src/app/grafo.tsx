@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '@/components/boton';
@@ -20,8 +20,14 @@ import { LienzoGrafo } from '@/features/grafos/lienzo';
 import { ESTILO_TIPO, nombreRelacion, rutaDeNodo, textoNodos, textoRelaciones } from '@/features/grafos/tipos';
 import { colors, fontFamily, gradients, sizes, spacing } from '@/theme';
 
-/** Cuántas relaciones del nodo elegido caben en la tarjeta sin tapar el mapa. */
-const RELACIONES_EN_TARJETA = 3;
+/**
+ * La tarjeta no debe comerse el mapa: en un celular bajo (menos de 760 de
+ * alto, como uno de 320 de ancho) muestra una relación y la descripción en
+ * una línea; en los demás, tres y dos líneas.
+ */
+export function tamanoTarjeta(altoPantalla: number) {
+  return altoPantalla < 760 ? { relaciones: 1, lineasDescripcion: 1 } : { relaciones: 3, lineasDescripcion: 2 };
+}
 
 // "Mapa del cliente" o "Mapa del caso" (diseño Grafo, GET /grafos/red,
 // docs/api/grafos.md). Se abre desde la ficha del cliente o del caso; el
@@ -198,8 +204,10 @@ function TarjetaNodo({
     router.push({ pathname: '/chat', params: { pregunta: t`¿Qué sabes de ${nodo.etiqueta} en mis casos?` } });
   }
 
+  const tamano = tamanoTarjeta(useWindowDimensions().height);
+  // "Centrar aquí" lleva ícono y es más largo que "Abrir": a 320 de ancho, con partes iguales tocaba los bordes.
   const abrir = ruta && <Boton titulo={t`Abrir`} variante="oscuro" onPress={() => router.push(ruta)} style={{ flex: 1 }} />;
-  const centrar = <Boton titulo={t`Centrar aquí`} variante="blanco" icono="red" iconoAlInicio onPress={onCentrar} style={{ flex: 1 }} />;
+  const centrar = !esCentro && <Boton titulo={t`Centrar aquí`} variante="borde" icono="red" iconoAlInicio onPress={onCentrar} style={{ flex: 1.5 }} />;
   const preguntarIA = <Boton titulo={t`Preguntar a la IA`} variante="morado" icono="chispa" iconoAlInicio onPress={preguntar} />;
 
   return (
@@ -221,26 +229,26 @@ function TarjetaNodo({
           <Icono nombre={estilo.icono} tamano={20} color={estilo.tono.color} />
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Texto variante="nota" style={{ fontFamily: fontFamily.extrabold, fontSize: 11, letterSpacing: 0.6 }}>
-            {estilo.nombre.toUpperCase()}
+          {/* Las relaciones van junto al tipo y no en una etiqueta aparte: en
+              un celular angosto la etiqueta cortaba el nombre del nodo. */}
+          <Texto variante="nota" numberOfLines={1} style={{ fontSize: 11 }}>
+            <Texto variante="nota" style={{ fontFamily: fontFamily.extrabold, fontSize: 11, letterSpacing: 0.6 }}>
+              {estilo.nombre.toUpperCase()}
+            </Texto>
+            {` · ${textoRelaciones(suyas.length)}`}
           </Texto>
           <Texto variante="cuerpo" numberOfLines={2} style={{ fontFamily: fontFamily.extrabold, fontSize: 16 }}>
             {nodo.etiqueta}
           </Texto>
         </View>
-        <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.fondo }}>
-          <Texto variante="nota" style={{ fontFamily: fontFamily.bold }}>
-            {textoRelaciones(suyas.length)}
-          </Texto>
-        </View>
       </View>
 
       {nodo.descripcion ? (
-        <Texto variante="nota" numberOfLines={2}>
+        <Texto variante="nota" numberOfLines={tamano.lineasDescripcion}>
           {nodo.descripcion}
         </Texto>
       ) : null}
-      {suyas.slice(0, RELACIONES_EN_TARJETA).map((a) => {
+      {suyas.slice(0, tamano.relaciones).map((a) => {
         const otro = porId.get(a.origenId === nodo.id ? a.destinoId : a.origenId);
         if (!otro) return null;
         // Leída desde el nodo elegido: "Firma → Demanda.pdf" o, al revés, "Demanda.pdf · Firma".
@@ -252,24 +260,17 @@ function TarjetaNodo({
         );
       })}
 
-      {/* Con tres botones no caben en una fila (en español "Centrar aquí" se
-          encimaba con "Preguntar a la IA"): la IA baja a su propia fila. Dos
-          filas armadas a mano: con flexWrap, Yoga medía solo la primera. */}
-      {ruta && !esCentro ? (
-        <>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {abrir}
-            {centrar}
-          </View>
-          {preguntarIA}
-        </>
-      ) : (
+      {/* "Preguntar a la IA" va siempre en su propia fila: junto a otro botón
+          no cabía en un celular angosto ("Centrar aquí" se encimaba con ella
+          y su texto salía cortado). Dos filas armadas a mano: con flexWrap,
+          Yoga medía solo la primera. */}
+      {(abrir || centrar) && (
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          {ruta && abrir}
-          {!esCentro && centrar}
-          <View style={{ flex: 1.3 }}>{preguntarIA}</View>
+          {abrir}
+          {centrar}
         </View>
       )}
+      {preguntarIA}
     </View>
   );
 }
