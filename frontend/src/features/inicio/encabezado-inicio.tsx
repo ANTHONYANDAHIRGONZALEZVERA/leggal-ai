@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 
 import { AvatarPersona } from '@/components/avatar-persona';
 import { BotonCircular } from '@/components/boton-circular';
@@ -30,14 +30,23 @@ const vidrio = vivo({
   boxShadow: '0 6px 18px -10px rgba(60,40,140,0.35)',
 } as const);
 
+/**
+ * Por debajo de este ancho (un celular de 320) el chip del espacio no cabe con
+ * dos líneas: "Leggal AI" se partía en "Leg / gal / AI". Ahí queda el logo y
+ * solo el nombre del espacio, en una línea.
+ */
+export const ANCHO_ANGOSTO = 360;
+
 // Encabezado del Inicio (F12): a la izquierda el espacio activo, que abre
 // "Elige tu espacio" (F38); a la derecha buscar, notificaciones y el avatar,
 // que lleva a "Más" (perfil y cuenta).
 export function EncabezadoInicio({ espacio, cargando, nombre, foto, onProximamente }: Props) {
   const nombreEspacio = espacio?.nombre ?? t`Sin espacio`;
+  const angosto = useWindowDimensions().width < ANCHO_ANGOSTO;
+  const separacion = angosto ? 6 : 8;
 
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 20 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: separacion, paddingHorizontal: angosto ? 16 : 20 }}>
       <Presionable
         accessibilityLabel={
           cargando ? t`Leggal AI, cargando tu espacio` : t`Leggal AI, espacio ${conPunto(nombreEspacio)} Cambiar de espacio`
@@ -48,10 +57,10 @@ export function EncabezadoInicio({ espacio, cargando, nombre, foto, onProximamen
           flexShrink: 1,
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 8,
+          gap: separacion,
           height: sizes.tactilMinimo,
           paddingLeft: 6,
-          paddingRight: 14,
+          paddingRight: angosto ? 10 : 14,
           borderRadius: 999,
         }}>
         <View
@@ -66,16 +75,21 @@ export function EncabezadoInicio({ espacio, cargando, nombre, foto, onProximamen
           <Icono nombre="balanza" tamano={18} color={colors.superficie} />
         </View>
         <View style={{ flexShrink: 1 }}>
-          <Texto variante="cuerpo" style={{ fontSize: 14, fontFamily: fontFamily.extrabold, lineHeight: 16 }}>
-            {t`Leggal AI`}
-          </Texto>
+          {!angosto && (
+            <Texto variante="cuerpo" numberOfLines={1} style={{ fontSize: 14, fontFamily: fontFamily.extrabold, lineHeight: 16 }}>
+              {t`Leggal AI`}
+            </Texto>
+          )}
           {cargando ? (
             <View
               accessibilityElementsHidden
               style={{ width: 86, height: 10, marginTop: 3, borderRadius: 5, backgroundColor: colors.borde }}
             />
           ) : (
-            <Texto variante="nota" numberOfLines={1} style={{ fontSize: 11, lineHeight: 14 }}>
+            <Texto
+              variante={angosto ? 'cuerpo' : 'nota'}
+              numberOfLines={1}
+              style={angosto ? { fontSize: 13, fontFamily: fontFamily.bold, lineHeight: 16 } : { fontSize: 11, lineHeight: 14 }}>
               {nombreEspacio}
             </Texto>
           )}
@@ -83,7 +97,7 @@ export function EncabezadoInicio({ espacio, cargando, nombre, foto, onProximamen
         <Icono nombre="abajo" tamano={14} color={colors.textoSecundario} />
       </Presionable>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: separacion }}>
         <BotonCircular icono="lupa" accessibilityLabel={t`Buscar`} onPress={() => router.push('/busqueda')} />
         <BotonCircular
           icono="campana"

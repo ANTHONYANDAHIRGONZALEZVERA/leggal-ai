@@ -870,6 +870,14 @@ Sin servidor (sin `EXPO_PUBLIC_API_URL`, como en el celular con Expo Go) la app 
 
 Revisión en el emulador (25 dic): Ajustes → voz Masculina y velocidad Rápida, cerrar Expo Go a la fuerza (`am force-stop`) y abrirlo: siguen Masculina y Rápida.
 
+### Encabezado del Inicio: `src/features/inicio/__tests__/encabezado-inicio-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Celular angosto | Por debajo de 360 dp el chip del espacio muestra solo el nombre del espacio, en una línea: a 320 dp "Leggal AI" se partía en "Leg / gal / AI". El lector de pantalla sigue leyendo "Leggal AI, espacio …". Control 25 dic: sin el modo angosto, falla |
+| Celular común | "Leggal AI" y el espacio, cada uno en una línea |
+
+Emulador (25 dic) a 320 dp (densidad 360): el chip dice "ACCON…" en una línea y abre "Elige tu espacio"; a 411 dp sigue igual que antes.
+
 ### Mapa del cliente y del caso (grafo)
 Pantalla `app/grafo.tsx`, abierta desde "Ver mapa del cliente" (ficha del cliente) y "Ver grafo" (detalle del caso). Contrato de Joel (PR #68, `GET /grafos/red`) con lo que le pedimos en esa PR: tipo `cliente`, `centralTipo` + `centralReferenciaId` y las relaciones `DEL_CLIENTE` y `PERTENECE_A`. Mientras no esté, lo arma la API simulada (`mock-grafos.ts`) con los clientes, casos y documentos de cada empresa. Dibujo propio, sin bibliotecas nuevas: las líneas en un solo `Path` de Skia y las píldoras encima. Arrastrar y pellizcar mueven todo en el hilo de UI.
 
