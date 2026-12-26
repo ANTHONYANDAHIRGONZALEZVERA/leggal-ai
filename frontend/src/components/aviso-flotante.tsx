@@ -4,7 +4,7 @@ import Animated, { FadeInDown, FadeOut } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { useAvisos, type TipoAviso } from '@/services/avisos';
-import { colors, fontFamily } from '@/theme';
+import { colors, fontFamily, vivo } from '@/theme';
 
 import { Icono, type NombreIcono } from './icono';
 import { Texto } from './texto';
@@ -16,10 +16,10 @@ export const DURACION_AVISO_ERROR_MS = 3500;
 /** Por encima de la barra de pestañas. */
 const SOBRE_PESTANAS = 88;
 
-const marca: Record<Exclude<TipoAviso, 'info'>, { icono: NombreIcono; fondo: string }> = {
-  exito: { icono: 'check', fondo: colors.verdeAzulado },
-  error: { icono: 'cerrar', fondo: colors.error },
-};
+const marca: Record<Exclude<TipoAviso, 'info'>, { icono: NombreIcono; fondo: string }> = vivo({
+  exito: { icono: 'check', get fondo() { return colors.verdeAzulado; } },
+  error: { icono: 'cerrar', get fondo() { return colors.error; } },
+});
 
 // Anfitrión de los avisos breves (services/avisos.ts), montado una sola vez en
 // app/_layout.tsx por encima de todas las pantallas. Aparece subiendo un poco
@@ -57,7 +57,7 @@ export function AvisosAnfitrion() {
           paddingLeft: conMarca ? 10 : 16,
           paddingRight: 16,
           borderRadius: 999,
-          backgroundColor: colors.texto,
+          backgroundColor: colors.inverso,
         }}>
         {conMarca && (
           <View

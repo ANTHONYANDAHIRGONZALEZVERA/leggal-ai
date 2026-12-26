@@ -10,7 +10,17 @@ import DetalleDocumento from '@/app/documento/[id]';
 import { guardarPermisos } from '@/features/administracion/api';
 import { PERMISOS_BASE } from '@/features/administracion/catalogo';
 import { consultarActividad, consultarActividades } from '@/features/agenda/api';
-import { claveDia, delDia, fechaLarga, lunesDe, mesDeLaSemana, porDia, vencidas } from '@/features/agenda/esquemas';
+import {
+  claveDia,
+  delDia,
+  fechaLarga,
+  lunesDe,
+  moverSemanas,
+  porDia,
+  rangoDeLaSemana,
+  semanaRelativa,
+  vencidas,
+} from '@/features/agenda/esquemas';
 import { iniciarSesion } from '@/features/auth/api';
 import { consultarCaso, consultarCasos } from '@/features/casos/api';
 import { renderizar } from '@/pruebas/renderizar';
@@ -214,8 +224,36 @@ describe('Tu agenda', () => {
     await user.press(screen.getByRole('button', { name: 'Semana siguiente' }));
 
     expect(screen.getByRole('header', { name: 'Día libre' })).toBeOnTheScreen();
-    const lunes = lunesDe(new Date(Date.now() + 14 * DIA));
-    expect(screen.getByText(`Nada agendado el ${fechaLarga(lunes)}. Toca + para agendar.`)).toBeOnTheScreen();
+    // Las flechas conservan el día de la semana: hoy + 14 días, no el lunes.
+    const dentroDeDos = new Date(Date.now() + 14 * DIA);
+    expect(screen.getByText(`Nada agendado el ${fechaLarga(dentroDeDos)}. Toca + para agendar.`)).toBeOnTheScreen();
+    expect(screen.getByText(new RegExp(`^En 2 semanas · `))).toBeOnTheScreen();
+  });
+
+  test('ir y volver de semana deja el mismo día, y "Hoy" regresa a hoy', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Agenda />);
+    await screen.findByText('Revisar contrato');
+    expect(screen.getByText(/^Esta semana · /)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Volver a hoy' })).not.toBeOnTheScreen();
+
+    // Se elige otro día de esta semana, se va a la siguiente y se vuelve.
+    const lunes = lunesDe(new Date());
+    const otro = new Date(lunes);
+    otro.setDate(lunes.getDate() + (new Date().getDay() === 4 ? 2 : 3)); // un día que no es hoy
+    await user.press(screen.getByRole('tab', { name: new RegExp(`^${fechaLarga(otro)}`) }));
+    await user.press(screen.getByRole('button', { name: 'Semana siguiente' }));
+    expect(screen.getByText(/^Próxima semana · /)).toBeOnTheScreen();
+    expect(screen.getByRole('tab', { name: new RegExp(`^${fechaLarga(moverSemanas(otro, 1))}`), selected: true })).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Semana anterior' }));
+    expect(screen.getByRole('tab', { name: new RegExp(`^${fechaLarga(otro)}`), selected: true })).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Semana anterior' }));
+    expect(screen.getByText(/^Semana pasada · /)).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Volver a hoy' }));
+    expect(screen.getByText(/^Esta semana · /)).toBeOnTheScreen();
+    expect(screen.getByText('Revisar contrato')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Volver a hoy' })).not.toBeOnTheScreen();
   });
 
   test('elegir otro día muestra lo de ese día por hora (aunque esté en la semana siguiente)', async () => {
@@ -324,7 +362,18 @@ describe('Reglas de Documentos y Agenda', () => {
   test('semana de lunes a domingo, mes y vencidos', () => {
     expect(lunesDe(new Date(2026, 11, 3)).getDate()).toBe(30); // miércoles 3 dic → lunes 30 nov
     expect(lunesDe(new Date(2026, 11, 6)).getDate()).toBe(30); // domingo
-    expect(mesDeLaSemana(new Date(2026, 10, 30))).toBe('diciembre 2026');
+    const hoy = new Date(2026, 11, 23);
+    expect(rangoDeLaSemana(new Date(2026, 11, 21), hoy)).toBe('21 – 27 dic');
+    expect(rangoDeLaSemana(new Date(2026, 10, 30), hoy)).toBe('30 nov – 6 dic');
+    // La semana que cruza a enero ya no dice solo "diciembre".
+    expect(rangoDeLaSemana(new Date(2026, 11, 28), hoy)).toBe('28 dic – 3 ene 2027');
+    expect(semanaRelativa(new Date(2026, 11, 21), hoy)).toBe('Esta semana');
+    expect(semanaRelativa(new Date(2026, 11, 28), hoy)).toBe('Próxima semana');
+    expect(semanaRelativa(new Date(2026, 11, 14), hoy)).toBe('Semana pasada');
+    expect(semanaRelativa(new Date(2027, 0, 11), hoy)).toBe('En 3 semanas');
+    expect(semanaRelativa(new Date(2026, 10, 30), hoy)).toBe('Hace 3 semanas');
+    expect(moverSemanas(new Date(2026, 11, 17), 1).getDate()).toBe(24);
+    expect(moverSemanas(new Date(2026, 11, 31), 1)).toEqual(new Date(2027, 0, 7));
     const a = (id: string, tipo: 'plazo' | 'tarea', fecha: Date, completada = false) => ({
       id,
       tipo,

@@ -68,7 +68,7 @@ describe('Administrar empresa', () => {
     await user.press(screen.getByRole('button', { name: 'Validación IA' }));
     expect(router.push).toHaveBeenCalledWith('/revision');
     await user.press(screen.getByRole('button', { name: 'Auditoría' }));
-    expect(screen.getByText('Auditoría: llega pronto')).toBeOnTheScreen();
+    expect(router.push).toHaveBeenCalledWith('/auditoria');
   });
 
   // "No tienes permiso" (F40).

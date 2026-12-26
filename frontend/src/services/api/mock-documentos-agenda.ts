@@ -12,6 +12,7 @@ import { consentimientosDe } from './mock-cuenta';
 import { equipoActivo, exigirPermiso, negado } from './mock-administracion';
 import { datosDe, nuevoId, type ActividadGuardada, type DocumentoGuardado } from './mock-datos';
 import type { HerramientasTrabajo } from './mock-trabajo';
+import { registrarEstado } from './mock-guardado';
 
 // Documentos, Agenda y Búsqueda en la API simulada, según
 // docs/api/docs-agenda-asistente-borrador-frontend.md. Los datos viven en
@@ -28,6 +29,9 @@ let subidas = new Map<string, { nombre: string; tipo: TipoArchivo; tamano: numbe
 export function reiniciarSubidas() {
   subidas = new Map();
 }
+registrarEstado('subidas', () => subidas, (e) => {
+  subidas = e;
+});
 
 /** Lo que "la IA" saca de un documento recién analizado (en el backend real lo hace el modelo). */
 function extraer(doc: DocumentoGuardado, empresaId: string): { resumen: string; datos: DatoExtraido[] } {

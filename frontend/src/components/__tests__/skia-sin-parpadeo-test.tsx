@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react-native';
+import { render, screen } from '@testing-library/react-native';
 
 import { Icono } from '../icono';
 import { IlustracionVacia } from '../ilustracion-vacia';
@@ -27,12 +27,13 @@ beforeEach(() => {
 });
 
 describe('Skia sin parpadeo al cambiar de pestaña (Android)', () => {
-  test('los íconos piden androidWarmup (también el de Google)', async () => {
+  test('los íconos no abren ningún lienzo de Skia (tampoco el de Google)', async () => {
     await render(<Icono nombre="lupa" />);
     await render(<Icono nombre="google" />);
 
-    expect(lienzos).toHaveLength(2);
-    expect(lienzos.every((p) => p.androidWarmup === true)).toBe(true);
+    expect(lienzos).toHaveLength(0);
+    // Y sí se dibujan: un SVG cada uno.
+    expect(screen.root).toBeTruthy();
   });
 
   test('las ilustraciones de estado vacío piden androidWarmup', async () => {

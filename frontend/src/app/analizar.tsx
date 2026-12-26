@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -14,7 +15,14 @@ import { ChipFiltro } from '@/features/administracion/piezas';
 import { avisarFallo } from '@/features/administracion/use-acciones';
 import { analizarConIa } from '@/features/asistente/api';
 import { MAXIMOS_IA, type RespuestaAnalisis } from '@/features/asistente/contrato';
-import { erroresDe, esquemaAnalisis, fechaAgendable, TIPOS_DOCUMENTO, type DatosAnalisis } from '@/features/asistente/esquemas';
+import {
+  erroresDe,
+  esquemaAnalisis,
+  fechaAgendable,
+  TIPOS_DOCUMENTO,
+  TITULO_TIPO_DOCUMENTO,
+  type DatosAnalisis,
+} from '@/features/asistente/esquemas';
 import { AvisoRevision, Generando, TONO_RIESGO } from '@/features/asistente/piezas';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
 
@@ -43,7 +51,7 @@ export default function Analizar() {
     <KeyboardAvoidingView
       behavior="padding"
       style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View
         style={{
           flexDirection: 'row',
@@ -56,10 +64,10 @@ export default function Analizar() {
         <BotonVolver respaldo="/chat" />
         <View style={{ flex: 1 }}>
           <Texto variante="cuerpo" accessibilityRole="header" style={{ fontFamily: fontFamily.extrabold, fontSize: 17 }}>
-            Análisis de documento
+            {t`Análisis de documento`}
           </Texto>
           <Texto variante="nota" numberOfLines={1}>
-            {r ? datos.titulo.trim() || datos.tipoDocumento : 'Pega el texto y la IA lo revisa'}
+            {r ? datos.titulo.trim() || datos.tipoDocumento : t`Pega el texto y la IA lo revisa`}
           </Texto>
         </View>
       </View>
@@ -70,28 +78,33 @@ export default function Analizar() {
         contentContainerStyle={{ gap: spacing.md, padding: spacing.md, paddingBottom: spacing.lg }}>
         {analizar.isPending ? (
           <Tarjeta>
-            <Generando texto="Analizando…" />
+            <Generando texto={t`Analizando…`} />
           </Tarjeta>
         ) : r ? (
           <Resultado r={r} />
         ) : (
           <>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-              {TIPOS_DOCUMENTO.map((t) => (
-                <ChipFiltro key={t} texto={t} elegido={datos.tipoDocumento === t} onPress={() => cambiar('tipoDocumento', t)} />
+              {TIPOS_DOCUMENTO.map((tipo) => (
+                <ChipFiltro
+                  key={tipo}
+                  texto={TITULO_TIPO_DOCUMENTO[tipo]}
+                  elegido={datos.tipoDocumento === tipo}
+                  onPress={() => cambiar('tipoDocumento', tipo)}
+                />
               ))}
             </View>
             <CampoTexto
-              etiqueta="Título (opcional)"
-              placeholder="Ej.: Contrato de arrendamiento"
+              etiqueta={t`Título (opcional)`}
+              placeholder={t`Ej.: Contrato de arrendamiento`}
               value={datos.titulo}
               onChangeText={(t) => cambiar('titulo', t)}
               maxLength={MAXIMOS_IA.titulo}
               error={errores.titulo}
             />
             <CampoTexto
-              etiqueta="Texto del documento"
-              placeholder="Pega aquí el texto completo"
+              etiqueta={t`Texto del documento`}
+              placeholder={t`Pega aquí el texto completo`}
               multiline
               value={datos.contenido}
               onChangeText={(t) => cambiar('contenido', t)}
@@ -107,10 +120,10 @@ export default function Analizar() {
 
       <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: bottom + spacing.sm }}>
         {r && !analizar.isPending ? (
-          <Boton titulo="Analizar otro" variante="blanco" icono="documento" iconoAlInicio onPress={() => analizar.reset()} />
+          <Boton titulo={t`Analizar otro`} variante="blanco" icono="documento" iconoAlInicio onPress={() => analizar.reset()} />
         ) : (
           <Boton
-            titulo="Analizar con IA"
+            titulo={t`Analizar con IA`}
             variante="morado"
             icono="chispa"
             iconoAlInicio
@@ -139,14 +152,14 @@ function Tarjeta({ titulo, children }: { titulo?: string; children: ReactNode })
 function Resultado({ r }: { r: RespuestaAnalisis }) {
   return (
     <>
-      <Tarjeta titulo="Resumen">
+      <Tarjeta titulo={t`Resumen`}>
         <Texto variante="cuerpo" selectable style={{ fontSize: 14, lineHeight: 21 }}>
           {r.resumen}
         </Texto>
       </Tarjeta>
 
       {r.partes.length > 0 && (
-        <Tarjeta titulo="Partes">
+        <Tarjeta titulo={t`Partes`}>
           {r.partes.map((p) => (
             <View key={`${p.nombre}-${p.rol}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
               <Texto variante="cuerpo" selectable style={{ flex: 1, fontFamily: fontFamily.bold, fontSize: 14 }}>
@@ -159,7 +172,7 @@ function Resultado({ r }: { r: RespuestaAnalisis }) {
       )}
 
       {r.fechasClave.length > 0 && (
-        <Tarjeta titulo="Fechas clave">
+        <Tarjeta titulo={t`Fechas clave`}>
           {r.fechasClave.map((f) => (
             <View key={`${f.fecha}-${f.descripcion}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <View style={{ flex: 1, gap: 2 }}>
@@ -173,7 +186,7 @@ function Resultado({ r }: { r: RespuestaAnalisis }) {
               </View>
               {fechaAgendable(f.fecha) && (
                 <Presionable
-                  accessibilityLabel={`Agendar ${f.descripcion} el ${f.fecha}`}
+                  accessibilityLabel={t`Agendar ${f.descripcion} el ${f.fecha}`}
                   onPress={() =>
                     router.push({
                       pathname: '/actividad/nueva',
@@ -188,7 +201,7 @@ function Resultado({ r }: { r: RespuestaAnalisis }) {
                     borderWidth: 1.5,
                     borderColor: colors.borde,
                   }}>
-                  <Texto variante="chip">Agendar</Texto>
+                  <Texto variante="chip">{t`Agendar`}</Texto>
                 </Presionable>
               )}
             </View>
@@ -197,14 +210,14 @@ function Resultado({ r }: { r: RespuestaAnalisis }) {
       )}
 
       {r.riesgos.length > 0 && (
-        <Tarjeta titulo="Riesgos">
+        <Tarjeta titulo={t`Riesgos`}>
           {r.riesgos.map((x) => {
             const tono = TONO_RIESGO[x.nivel];
             return (
               <View key={x.descripcion} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10 }}>
                 <Texto
                   variante="nota"
-                  accessibilityLabel={`Riesgo ${tono.titulo.toLowerCase()}`}
+                  accessibilityLabel={t`Riesgo ${tono.titulo.toLowerCase()}`}
                   style={{
                     paddingHorizontal: 8,
                     paddingVertical: 2,
@@ -227,7 +240,7 @@ function Resultado({ r }: { r: RespuestaAnalisis }) {
       )}
 
       {r.recomendaciones.length > 0 && (
-        <Tarjeta titulo="Recomendaciones">
+        <Tarjeta titulo={t`Recomendaciones`}>
           {r.recomendaciones.map((x) => (
             <View key={x} style={{ flexDirection: 'row', gap: 8 }}>
               <Texto variante="nota">•</Texto>

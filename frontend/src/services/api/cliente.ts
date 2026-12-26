@@ -8,10 +8,17 @@ export type Tokens = { acceso: string; renovacion: string };
 /** Lo mínimo que el cliente usa de una respuesta (lo cumplen fetch y el mock). */
 export type RespuestaTransporte = { ok: boolean; status: number; text: () => Promise<string> };
 
-/** Función que hace la petición: fetch de Expo en la app, el mock o un doble en pruebas. */
+/** Archivo que va como multipart/form-data (la foto de perfil). */
+export type ArchivoSubida = { campo: string; uri: string; nombre: string; tipo: string };
+
+/**
+ * Función que hace la petición: fetch de Expo en la app, el mock o un doble en
+ * pruebas. Un archivo llega aparte, sin armar: el transporte real lo convierte
+ * en FormData (services/api/subida.ts) y el mock lo lee tal cual.
+ */
 export type Transporte = (
   url: string,
-  init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal },
+  init: { method: string; headers: Record<string, string>; body?: string; archivo?: ArchivoSubida; signal?: AbortSignal },
 ) => Promise<RespuestaTransporte>;
 
 type OpcionesCliente = {
@@ -30,6 +37,8 @@ type OpcionesCliente = {
 export type Peticion = {
   metodo?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   cuerpo?: unknown;
+  /** Archivo a subir (multipart/form-data) en lugar de un cuerpo JSON. */
+  archivo?: ArchivoSubida;
   /** Rutas sin sesión (login, registro): no llevan token ni intentan renovarlo. */
   publica?: boolean;
   /**
@@ -64,7 +73,7 @@ export function crearClienteApi(o: OpcionesCliente) {
   /** Petición en curso que cambia la sesión (ver `cambiaSesion`). */
   let cambioEnCurso: Promise<unknown> | null = null;
 
-  async function enviar(ruta: string, { metodo = 'GET', cuerpo, limiteMs }: Peticion, token?: string): Promise<Resultado> {
+  async function enviar(ruta: string, { metodo = 'GET', cuerpo, archivo, limiteMs }: Peticion, token?: string): Promise<Resultado> {
     const control = new AbortController();
     const reloj = setTimeout(() => control.abort(), limiteMs ?? o.limiteMs);
     try {
@@ -72,11 +81,13 @@ export function crearClienteApi(o: OpcionesCliente) {
         method: metodo,
         headers: {
           Accept: 'application/json',
-          ...(cuerpo !== undefined && { 'Content-Type': 'application/json' }),
+          // Con un archivo, el Content-Type (con su boundary) lo pone fetch.
+          ...(cuerpo !== undefined && !archivo && { 'Content-Type': 'application/json' }),
           ...o.cabeceras,
           ...(token && { Authorization: `Bearer ${token}` }),
         },
-        body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+        body: cuerpo === undefined || archivo ? undefined : JSON.stringify(cuerpo),
+        ...(archivo && { archivo }),
         signal: control.signal,
       });
       return { ok: respuesta.ok, estado: respuesta.status, datos: await leerJson(respuesta) };

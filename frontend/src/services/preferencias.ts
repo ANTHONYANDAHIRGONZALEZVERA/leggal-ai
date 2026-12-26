@@ -1,9 +1,22 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import type { ModoTema } from '@/theme';
+
 import { almacenSeguro } from './almacen-seguro';
 
+/** Tema de Ajustes: solo Claro u Oscuro (no sigue al celular). */
+export type PreferenciaTema = ModoTema;
+
+/** Idiomas de la app. */
+export type Idioma = 'es' | 'en';
+
 type EstadoPreferencias = {
+  tema: PreferenciaTema;
+  cambiarTema: (tema: PreferenciaTema) => void;
+  /** Idioma elegido en Ajustes; null mientras no elija: sigue al del celular. */
+  idioma: Idioma | null;
+  cambiarIdioma: (idioma: Idioma) => void;
   /** "Animaciones reducidas" de Ajustes: detiene figuras, olas y textos en movimiento. */
   animacionesReducidas: boolean;
   cambiarAnimacionesReducidas: (activo: boolean) => void;
@@ -21,6 +34,11 @@ export const MAXIMO_RECIENTES = 5;
 export const usePreferencias = create<EstadoPreferencias>()(
   persist(
     (set) => ({
+      // Por defecto, Claro (el del diseño), aunque el celular esté en oscuro.
+      tema: 'claro',
+      cambiarTema: (tema) => set({ tema }),
+      idioma: null,
+      cambiarIdioma: (idioma) => set({ idioma }),
       animacionesReducidas: false,
       cambiarAnimacionesReducidas: (animacionesReducidas) => set({ animacionesReducidas }),
       busquedasRecientes: [],
@@ -40,7 +58,12 @@ export const usePreferencias = create<EstadoPreferencias>()(
     {
       name: CLAVE_PREFERENCIAS,
       storage: createJSONStorage(() => almacenSeguro),
-      partialize: ({ animacionesReducidas, busquedasRecientes }) => ({ animacionesReducidas, busquedasRecientes }),
+      partialize: ({ tema, idioma, animacionesReducidas, busquedasRecientes }) => ({
+        tema,
+        idioma,
+        animacionesReducidas,
+        busquedasRecientes,
+      }),
     },
   ),
 );

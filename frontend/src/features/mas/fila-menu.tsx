@@ -30,7 +30,7 @@ function FilaMenu({ titulo, icono, color, fondo, insignia, onPress }: OpcionMenu
         {titulo}
       </Texto>
       {insignia && (
-        <View style={{ paddingHorizontal: 10, height: 24, borderRadius: 12, justifyContent: 'center', backgroundColor: colors.texto }}>
+        <View style={{ paddingHorizontal: 10, height: 24, borderRadius: 12, justifyContent: 'center', backgroundColor: colors.inverso }}>
           <Texto variante="nota" style={{ color: colors.sobreOscuro, fontFamily: fontFamily.bold, fontSize: 12 }}>
             {insignia}
           </Texto>

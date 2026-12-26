@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -95,7 +96,7 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
       cliente.setQueryData(CLAVES_AGENDA.una(actividad.id), actividad);
       void cliente.invalidateQueries({ queryKey: CLAVES_AGENDA.lista });
       void cliente.invalidateQueries({ queryKey: ['casos'] });
-      avisar(actual ? 'Actividad guardada' : 'Actividad creada', 'exito');
+      avisar(actual ? t`Actividad guardada` : t`Actividad creada`, 'exito');
       if (actual) volver();
       else router.replace({ pathname: '/actividad/[id]', params: { id: actividad.id } });
     } catch (error) {
@@ -105,12 +106,12 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
-        <EncabezadoAdmin texto={actual ? 'Editar' : 'Nueva'} destacado="actividad" respaldo="/agenda" />
+        <EncabezadoAdmin texto={actual ? t`Editar` : t`Nueva`} destacado={t`actividad`} respaldo="/agenda" />
 
         <View style={{ gap: spacing.md, paddingHorizontal: MARGEN_PANTALLA, paddingTop: spacing.sm }}>
           <Controller
@@ -119,7 +120,7 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
             render={({ field: { onChange, value } }) => (
               <SelectorPestanas
                 tipo="opciones"
-                accessibilityLabel="Tipo de actividad"
+                accessibilityLabel={t`Tipo de actividad`}
                 opciones={TIPOS_ACTIVIDAD}
                 valor={value}
                 onCambiar={onChange}
@@ -131,8 +132,8 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
             name="titulo"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta="Título"
-                placeholder="Ej. Audiencia preliminar"
+                etiqueta={t`Título`}
+                placeholder={t`Ej. Audiencia preliminar`}
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
@@ -142,9 +143,9 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
           />
 
           <View style={{ gap: 8 }}>
-            <Texto variante="etiqueta">Caso vinculado</Texto>
+            <Texto variante="etiqueta">{t`Caso vinculado`}</Texto>
             <Presionable
-              accessibilityLabel={caso ? `Caso: Proceso ${caso.numero}. Cambiar` : 'Elegir caso'}
+              accessibilityLabel={caso ? t`Caso: Proceso ${caso.numero}. Cambiar` : t`Elegir caso`}
               onPress={() => setEligiendoCaso(true)}
               style={{
                 height: 54,
@@ -159,7 +160,7 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
               }}>
               <Icono nombre="carpeta" tamano={18} color={colors.textoSecundario} />
               <Texto variante="cuerpo" numberOfLines={1} style={{ flex: 1, color: caso ? colors.texto : colors.textoSecundario }}>
-                {caso ? `Proceso ${caso.numero} · ${caso.titulo}` : 'Sin caso'}
+                {caso ? t`Proceso ${caso.numero} · ${caso.titulo}` : t`Sin caso`}
               </Texto>
               <Icono nombre="abajo" tamano={16} color={colors.textoSecundario} />
             </Presionable>
@@ -177,8 +178,8 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
             name="lugar"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta="Lugar (opcional)"
-                placeholder="Juzgado, oficina o enlace"
+                etiqueta={t`Lugar (opcional)`}
+                placeholder={t`Juzgado, oficina o enlace`}
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
@@ -188,7 +189,7 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
           />
 
           <View style={{ gap: 8 }}>
-            <Texto variante="etiqueta">Responsable</Texto>
+            <Texto variante="etiqueta">{t`Responsable`}</Texto>
             <SelectorResponsable
               personas={responsables.data ?? []}
               valor={responsableId}
@@ -202,7 +203,7 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
           </View>
 
           <View style={{ gap: 8 }}>
-            <Texto variante="etiqueta">Recordatorio</Texto>
+            <Texto variante="etiqueta">{t`Recordatorio`}</Texto>
             <Controller
               control={control}
               name="recordatorios"
@@ -213,7 +214,7 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
                     return (
                       <Chip
                         key={valor}
-                        texto={`${titulo} antes`}
+                        texto={t`${titulo} antes`}
                         seleccionado={elegido}
                         onPress={() => onChange(elegido ? value.filter((r) => r !== valor) : [...value, valor])}
                       />
@@ -229,7 +230,7 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
             name="notas"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta="Notas (opcional)"
+                etiqueta={t`Notas (opcional)`}
                 multiline
                 textAlignVertical="top"
                 maxLength={1000}
@@ -246,7 +247,7 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
         <View style={{ gap: 10, paddingHorizontal: MARGEN_PANTALLA }}>
           <AvisoError mensaje={errorGeneral} />
           <Boton
-            titulo={actual ? 'Guardar cambios' : 'Guardar'}
+            titulo={actual ? t`Guardar cambios` : t`Guardar`}
             deshabilitado={!!actual && !isDirty}
             cargando={isSubmitting}
             onPress={() => void guardar()}
@@ -257,16 +258,19 @@ export function FormularioActividad({ actual, fecha, casoInicial, tituloInicial 
       <HojaOpciones
         visible={eligiendoCaso}
         onCerrar={() => setEligiendoCaso(false)}
+        titulo={t`Caso`}
         opciones={[
           ...(casos.data ?? []).map((c) => ({
-            titulo: `N.º ${c.numero} · ${c.titulo}`,
+            titulo: t`N.º ${c.numero} · ${c.titulo}`,
+            elegida: c.id === casoId,
             onPress: () => {
               setValue('casoId', c.id, { shouldDirty: true });
               setEligiendoCaso(false);
             },
           })),
           {
-            titulo: 'Sin caso',
+            titulo: t`Sin caso`,
+            elegida: casoId === null,
             onPress: () => {
               setValue('casoId', null, { shouldDirty: true });
               setEligiendoCaso(false);

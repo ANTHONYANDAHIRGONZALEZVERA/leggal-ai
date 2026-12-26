@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -28,7 +29,8 @@ import { avisar } from '@/services/avisos';
 import { colors, fontFamily, gradients, spacing, type } from '@/theme';
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/docs'));
-const COLORES_DATO = ['#5B3DF5', '#0E8FA3', '#B0287A', '#C27400'];
+// Función y no constante: así toma los colores del tema que esté puesto.
+const coloresDato = () => [colors.acento, colors.verdeAzulado, colors.tonos.rosa.color, colors.tonos.ambar.color];
 
 // "Análisis de documento" (diseños Documento y DocVisor): qué es, de qué caso
 // y lo que la IA extrajo. Lo extraído queda "Pendiente de revisión" hasta que
@@ -77,15 +79,15 @@ function Contenido({ documento }: { documento: Documento }) {
     onSuccess: (doc) => {
       guardar(doc);
       setCorrigiendo(false);
-      avisar(doc.caso ? `Datos aprobados y vinculados al caso ${doc.caso.numero}` : 'Datos aprobados', 'exito');
+      avisar(doc.caso ? t`Datos aprobados y vinculados al caso ${doc.caso.numero}` : t`Datos aprobados`, 'exito');
     },
     onError: avisarFallo,
   });
 
   const casoElegido = casoId === documento.caso?.id ? documento.caso : casos.data?.find((c) => c.id === casoId);
   const detalle = [
-    documento.caso && `Proceso ${documento.caso.numero}`,
-    documento.paginas && `${documento.paginas} páginas`,
+    documento.caso && t`Proceso ${documento.caso.numero}`,
+    documento.paginas && t`${documento.paginas} páginas`,
     textoTamano(documento.tamano),
   ]
     .filter(Boolean)
@@ -93,7 +95,7 @@ function Contenido({ documento }: { documento: Documento }) {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View
         style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md, paddingBottom: spacing.sm }}>
         <BotonVolver respaldo="/docs" />
@@ -101,7 +103,7 @@ function Contenido({ documento }: { documento: Documento }) {
         {!permisoIa.bloqueado && (
           <BotonCircular
             icono="chispa"
-            accessibilityLabel="Preguntar a la IA sobre este documento"
+            accessibilityLabel={t`Preguntar a la IA sobre este documento`}
             onPress={() => router.push({ pathname: '/chat', params: { documentoId: documento.id } })}
           />
         )}
@@ -118,17 +120,17 @@ function Contenido({ documento }: { documento: Documento }) {
             </Texto>
             <Texto variante="nota">{detalle}</Texto>
             <Texto variante="nota">
-              Subido por {documento.subidoPor.nombre} · {fechaCorta(documento.subidoEn)}
+              {t`Subido por`}{' '}{documento.subidoPor.nombre} · {fechaCorta(documento.subidoEn)}
             </Texto>
           </View>
         </View>
 
         <Boton
-          titulo="Ver documento"
+          titulo={t`Ver documento`}
           variante="blanco"
           icono="documento"
           iconoAlInicio
-          onPress={() => avisar('El visor de documentos llega pronto')}
+          onPress={() => avisar(t`El visor de documentos llega pronto`)}
         />
 
         <AvisoIaDocumentos permiso={permisoIa} />
@@ -136,14 +138,14 @@ function Contenido({ documento }: { documento: Documento }) {
         {documento.estado === 'sin_analizar' ? (
           <View style={{ gap: 10, padding: 16, borderRadius: 18, backgroundColor: colors.superficie }}>
             <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold }}>
-              Aún no fue analizado
+              {t`Aún no fue analizado`}
             </Texto>
             <Texto variante="nota">
-              La IA lee el documento y extrae partes, fechas, pretensión y cuantía para que las revises.
+              {t`La IA lee el documento y extrae partes, fechas, pretensión y cuantía para que las revises.`}
             </Texto>
             {puedeEditar && permisoIa.permitido && (
               <Boton
-                titulo="Analizar con IA"
+                titulo={t`Analizar con IA`}
                 variante="morado"
                 icono="chispa"
                 iconoAlInicio
@@ -156,11 +158,11 @@ function Contenido({ documento }: { documento: Documento }) {
           <View style={{ gap: 12, padding: 16, borderRadius: 18, backgroundColor: colors.superficie }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Texto variante="cuerpo" accessibilityRole="header" style={{ flex: 1, fontFamily: fontFamily.bold }}>
-                Datos extraídos
+                {t`Datos extraídos`}
               </Texto>
               {documento.estado === 'pendiente' ? (
-                <Texto variante="nota" style={{ color: '#7A4300', fontFamily: fontFamily.bold }}>
-                  Pendiente de revisión
+                <Texto variante="nota" style={{ color: colors.tonos.ambar.texto, fontFamily: fontFamily.bold }}>
+                  {t`Pendiente de revisión`}
                 </Texto>
               ) : (
                 <EtiquetaEstadoDocumento estado="analizado" />
@@ -173,7 +175,7 @@ function Contenido({ documento }: { documento: Documento }) {
             )}
             {documento.datos.map((d, i) => (
               <View key={d.clave} style={{ flexDirection: 'row', gap: 10 }}>
-                <View style={{ width: 4, borderRadius: 2, backgroundColor: COLORES_DATO[i % COLORES_DATO.length] }} />
+                <View style={{ width: 4, borderRadius: 2, backgroundColor: coloresDato()[i % 4] }} />
                 <View style={{ flex: 1, gap: 2 }}>
                   <Texto variante="nota">{d.titulo}</Texto>
                   {corrigiendo ? (
@@ -202,12 +204,12 @@ function Contenido({ documento }: { documento: Documento }) {
             ))}
             {documento.revisadoPor && documento.estado === 'analizado' && (
               <Texto variante="nota">
-                Aprobado por {documento.revisadoPor.nombre}
+                {t`Aprobado por`}{' '}{documento.revisadoPor.nombre}
                 {documento.revisadoEn ? ` · ${fechaCorta(documento.revisadoEn)}` : ''}
               </Texto>
             )}
             <Texto variante="nota" style={{ fontSize: 11 }}>
-              Extraído por IA. Revísalo antes de usarlo.
+              {t`Extraído por IA. Revísalo antes de usarlo.`}
             </Texto>
           </View>
         )}
@@ -215,7 +217,7 @@ function Contenido({ documento }: { documento: Documento }) {
         {documento.estado === 'pendiente' && puedeAprobar && (
           <View style={{ gap: 10 }}>
             <Presionable
-              accessibilityLabel={`Caso vinculado: ${casoElegido ? `Proceso ${casoElegido.numero}` : 'sin caso'}. Cambiar`}
+              accessibilityLabel={casoElegido ? t`Caso vinculado: Proceso ${casoElegido.numero}. Cambiar` : t`Caso vinculado: sin caso. Cambiar`}
               onPress={() => setEligiendoCaso(true)}
               style={{
                 flexDirection: 'row',
@@ -227,13 +229,13 @@ function Contenido({ documento }: { documento: Documento }) {
               }}>
               <Icono nombre="carpeta" tamano={18} color={colors.acento} />
               <Texto variante="cuerpo" numberOfLines={1} style={{ flex: 1, fontSize: 14 }}>
-                {casoElegido ? `Proceso ${casoElegido.numero} · ${casoElegido.titulo}` : 'Sin caso vinculado'}
+                {casoElegido ? t`Proceso ${casoElegido.numero} · ${casoElegido.titulo}` : t`Sin caso vinculado`}
               </Texto>
               <Icono nombre="abajo" tamano={16} color={colors.textoSecundario} />
             </Presionable>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Boton
-                titulo={corrigiendo ? 'Listo' : 'Corregir'}
+                titulo={corrigiendo ? t`Listo` : t`Corregir`}
                 variante="blanco"
                 icono="lapiz"
                 iconoAlInicio
@@ -241,7 +243,7 @@ function Contenido({ documento }: { documento: Documento }) {
                 style={{ flex: 1 }}
               />
               <Boton
-                titulo="Aprobar y vincular"
+                titulo={t`Aprobar y vincular`}
                 cargando={aprobar.isPending}
                 onPress={() => aprobar.mutate()}
                 style={{ flex: 1.4 }}
@@ -254,16 +256,19 @@ function Contenido({ documento }: { documento: Documento }) {
       <HojaOpciones
         visible={eligiendoCaso}
         onCerrar={() => setEligiendoCaso(false)}
+        titulo={t`Caso`}
         opciones={[
           ...(casos.data ?? []).map((c) => ({
-            titulo: `N.º ${c.numero} · ${c.titulo}`,
+            titulo: t`N.º ${c.numero} · ${c.titulo}`,
+            elegida: c.id === casoId,
             onPress: () => {
               setCasoId(c.id);
               setEligiendoCaso(false);
             },
           })),
           {
-            titulo: 'Sin caso',
+            titulo: t`Sin caso`,
+            elegida: casoId === null,
             onPress: () => {
               setCasoId(null);
               setEligiendoCaso(false);

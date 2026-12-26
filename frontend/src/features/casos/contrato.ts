@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Materia } from '@/features/onboarding/esquemas';
 
 // Casos (diseños CasosLista, Caso y CasoForm). Propuesta del frontend hasta el
@@ -11,9 +12,9 @@ export const RUTAS_CASOS = {
 } as const;
 
 export const ESTADOS_CASO = [
-  { valor: 'en_tramite', titulo: 'En trámite' },
-  { valor: 'pendiente', titulo: 'Pendiente' },
-  { valor: 'cerrado', titulo: 'Cerrado' },
+  { valor: 'en_tramite', get titulo() { return t`En trámite`; } },
+  { valor: 'pendiente', get titulo() { return t`Pendiente`; } },
+  { valor: 'cerrado', get titulo() { return t`Cerrado`; } },
 ] as const;
 export type EstadoCaso = (typeof ESTADOS_CASO)[number]['valor'];
 

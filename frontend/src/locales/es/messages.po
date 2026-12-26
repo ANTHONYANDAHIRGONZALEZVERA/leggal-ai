@@ -1,0 +1,5389 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-23 13:08-0600\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: es\n"
+
+#: src/app/administrar-empresa.tsx
+msgid " · sin aprobación"
+msgstr " · sin aprobación"
+
+#: src/app/administrar-empresa.tsx
+msgid " · tú apruebas cada solicitud"
+msgstr " · tú apruebas cada solicitud"
+
+#: src/app/miembro/[id].tsx
+#: src/app/miembros.tsx
+msgid " (tú)"
+msgstr " (tú)"
+
+#: src/features/agenda/esquemas.ts
+msgid " de {anio}"
+msgstr " de {anio}"
+
+#. placeholder {0}: r.revisadoPor.nombre
+#: src/features/revision/reglas.ts
+msgid " por {0}"
+msgstr " por {0}"
+
+#: src/app/permisos.tsx
+msgid ", bloqueado"
+msgstr ", bloqueado"
+
+#: src/app/(tabs)/agenda.tsx
+msgid ", con actividades"
+msgstr ", con actividades"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid ", te llegó un código de 6 dígitos. Vence en 10 minutos."
+msgstr ", te llegó un código de 6 dígitos. Vence en 10 minutos."
+
+#: src/app/(tabs)/docs.tsx
+msgid "¿A qué caso va?"
+msgstr "¿A qué caso va?"
+
+#: src/app/solicitudes.tsx
+msgid "¿Aprobar la solicitud?"
+msgstr "¿Aprobar la solicitud?"
+
+#: src/app/solicitudes.tsx
+msgid "¿Aprobar las {n} solicitudes?"
+msgstr "¿Aprobar las {n} solicitudes?"
+
+#: src/app/ajustes.tsx
+msgid "¿Cambiar al tema claro?"
+msgstr "¿Cambiar al tema claro?"
+
+#: src/app/ajustes.tsx
+msgid "¿Cambiar al tema oscuro?"
+msgstr "¿Cambiar al tema oscuro?"
+
+#: src/app/ajustes.tsx
+msgid "¿Cambiar el idioma a English?"
+msgstr "¿Cambiar el idioma a English?"
+
+#: src/app/ajustes.tsx
+msgid "¿Cambiar el idioma a Español?"
+msgstr "¿Cambiar el idioma a Español?"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "¿Cancelar la solicitud?"
+msgstr "¿Cancelar la solicitud?"
+
+#: src/app/seguridad.tsx
+msgid "¿Cerrar sesión en tus otros dispositivos?"
+msgstr "¿Cerrar sesión en tus otros dispositivos?"
+
+#: src/app/(tabs)/mas.tsx
+msgid "¿Cerrar sesión?"
+msgstr "¿Cerrar sesión?"
+
+#: src/features/ayuda/preguntas.ts
+msgid "¿Cómo cierro mi sesión en otro teléfono?"
+msgstr "¿Cómo cierro mi sesión en otro teléfono?"
+
+#: src/features/ayuda/preguntas.ts
+msgid "¿Cómo elimino mi cuenta?"
+msgstr "¿Cómo elimino mi cuenta?"
+
+#: src/features/ayuda/preguntas.ts
+msgid "¿Cómo exporto un informe del caso?"
+msgstr "¿Cómo exporto un informe del caso?"
+
+#: src/features/ayuda/preguntas.ts
+msgid "¿Cómo me uno a mi empresa con un código?"
+msgstr "¿Cómo me uno a mi empresa con un código?"
+
+#: src/features/ayuda/preguntas.ts
+msgid "¿Cómo reviso las respuestas de la IA?"
+msgstr "¿Cómo reviso las respuestas de la IA?"
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "¿Cómo te"
+msgstr "¿Cómo te"
+
+#: src/features/ayuda/preguntas.ts
+msgid "¿Cómo uso el asistente por voz?"
+msgstr "¿Cómo uso el asistente por voz?"
+
+#: src/app/(onboarding)/modo.tsx
+msgid "¿Cómo vas a"
+msgstr "¿Cómo vas a"
+
+#: src/app/chat.tsx
+msgid "¿Cuál es el plazo para apelar una sentencia civil?"
+msgstr "¿Cuál es el plazo para apelar una sentencia civil?"
+
+#: src/app/redactar.tsx
+msgid "¿Cuál?"
+msgstr "¿Cuál?"
+
+#: src/app/miembro/[id].tsx
+msgid "¿Dejar de ser Administrador?"
+msgstr "¿Dejar de ser Administrador?"
+
+#: src/app/(onboarding)/area.tsx
+msgid "¿En qué área te"
+msgstr "¿En qué área te"
+
+#: src/app/(tabs)/inicio.tsx
+msgid "¿En qué proceso trabajamos hoy?"
+msgstr "¿En qué proceso trabajamos hoy?"
+
+#: src/app/ayuda.tsx
+msgid "¿En qué te"
+msgstr "¿En qué te"
+
+#: src/app/chat.tsx
+msgid "¿en qué te ayudo?"
+msgstr "¿en qué te ayudo?"
+
+#: src/app/ayuda.tsx
+msgid "¿Necesitas más ayuda?"
+msgstr "¿Necesitas más ayuda?"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "¿No llegó?"
+msgstr "¿No llegó?"
+
+#: src/app/(auth)/iniciar-sesion.tsx
+msgid "¿No tienes cuenta?"
+msgstr "¿No tienes cuenta?"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "¿Olvidaste tu"
+msgstr "¿Olvidaste tu"
+
+#: src/app/(auth)/iniciar-sesion.tsx
+msgid "¿Olvidaste tu contraseña?"
+msgstr "¿Olvidaste tu contraseña?"
+
+#: src/app/(onboarding)/preferencias.tsx
+msgid "¿Para qué usarás"
+msgstr "¿Para qué usarás"
+
+#: src/app/revision.tsx
+msgid "¿Por qué lo rechazas?"
+msgstr "¿Por qué lo rechazas?"
+
+#: src/app/chat.tsx
+msgid "¿Qué base legal tiene?"
+msgstr "¿Qué base legal tiene?"
+
+#: src/app/chat.tsx
+msgid "¿Qué debería revisar primero?"
+msgstr "¿Qué debería revisar primero?"
+
+#: src/app/redactar.tsx
+msgid "¿Qué escrito"
+msgstr "¿Qué escrito"
+
+#: src/app/chat.tsx
+msgid "¿Qué plazos aplican?"
+msgstr "¿Qué plazos aplican?"
+
+#: src/app/chat.tsx
+msgid "¿Qué plazos debo vigilar en este caso?"
+msgstr "¿Qué plazos debo vigilar en este caso?"
+
+#: src/app/chat.tsx
+msgid "¿Qué pruebas conviene reunir?"
+msgstr "¿Qué pruebas conviene reunir?"
+
+#: src/app/chat.tsx
+msgid "¿Qué puedes hacer?"
+msgstr "¿Qué puedes hacer?"
+
+#: src/app/chat.tsx
+msgid "¿Qué requisitos tiene una demanda de alimentos?"
+msgstr "¿Qué requisitos tiene una demanda de alimentos?"
+
+#: src/app/chat.tsx
+msgid "¿Qué riesgos ves?"
+msgstr "¿Qué riesgos ves?"
+
+#. placeholder {0}: nodo.etiqueta
+#: src/app/grafo.tsx
+msgid "¿Qué sabes de {0} en mis casos?"
+msgstr "¿Qué sabes de {0} en mis casos?"
+
+#: src/features/ayuda/preguntas.ts
+msgid "¿Quién ve mis documentos?"
+msgstr "¿Quién ve mis documentos?"
+
+#: src/app/miembro/[id].tsx
+msgid "¿Quitar a {nombre} de la empresa?"
+msgstr "¿Quitar a {nombre} de la empresa?"
+
+#: src/app/permisos.tsx
+msgid "¿Salir sin guardar?"
+msgstr "¿Salir sin guardar?"
+
+#: src/app/miembro/[id].tsx
+msgid "¿Suspender a {nombre}?"
+msgstr "¿Suspender a {nombre}?"
+
+#: src/app/(auth)/registro.tsx
+msgid "¿Ya tienes cuenta?"
+msgstr "¿Ya tienes cuenta?"
+
+#: src/app/cliente/[id].tsx
+msgid "· Cliente desde"
+msgstr "· Cliente desde"
+
+#: src/app/consumo-ia.tsx
+msgid "· entrada"
+msgstr "· entrada"
+
+#: src/app/caso/[id].tsx
+msgid "· N.º"
+msgstr "· N.º"
+
+#: src/app/consumo-ia.tsx
+msgid "· salida"
+msgstr "· salida"
+
+#. placeholder {0}: doc.nombre
+#: src/features/documentos/use-subir-documento.ts
+msgid "\"{0}\" se subió"
+msgstr "\"{0}\" se subió"
+
+#: src/app/miembros.tsx
+msgid "(tú)"
+msgstr "(tú)"
+
+#. placeholder {0}: r.titulo
+#: src/features/revision/reglas.ts
+msgid "{0} · {n} datos por completar"
+msgstr "{0} · {n} datos por completar"
+
+#. placeholder {0}: r.titulo
+#: src/features/revision/reglas.ts
+msgid "{0} · 1 dato por completar"
+msgstr "{0} · 1 dato por completar"
+
+#. placeholder {0}: datos.contadores.miembros
+#: src/app/administrar-empresa.tsx
+msgid "{0} activos"
+msgstr "{0} activos"
+
+#. placeholder {0}: doc.paginas
+#. placeholder {0}: documento.paginas
+#: src/app/chat.tsx
+#: src/app/documento/[id].tsx
+msgid "{0} páginas"
+msgstr "{0} páginas"
+
+#. placeholder {0}: TITULO_TAMANO[tamano]
+#: src/features/empresas/pestana-crear.tsx
+msgid "{0} personas"
+msgstr "{0} personas"
+
+#. placeholder {0}: guardado.nombre
+#: src/features/clientes/formulario-cliente.tsx
+msgid "{0} se agregó a tus clientes"
+msgstr "{0} se agregó a tus clientes"
+
+#. placeholder {0}: conMiles(datos.tokensTotales)
+#. placeholder {1}: textoPeticiones(datos.peticiones)
+#: src/app/consumo-ia.tsx
+msgid "{0} tokens en {1}"
+msgstr "{0} tokens en {1}"
+
+#. placeholder {0}: miembro.nombre
+#: src/features/administracion/use-acciones.ts
+msgid "{0} ya no es parte de la empresa"
+msgstr "{0} ya no es parte de la empresa"
+
+#. placeholder {0}: empresa.nombre
+#. placeholder {1}: rol.nombre
+#: src/components/tarjeta-empresa.tsx
+msgid "{0}, {verificada}. Rol asignado: {1}. Acceso: {acceso}."
+msgstr "{0}, {verificada}. Rol asignado: {1}. Acceso: {acceso}."
+
+#. placeholder {0}: o.nombre
+#. placeholder {1}: textoPeticiones(o.peticiones)
+#. placeholder {2}: conMiles(o.tokensTotales)
+#. placeholder {3}: o.porcentaje
+#: src/app/consumo-ia.tsx
+msgid "{0}: {1}, {2} tokens, {3} por ciento"
+msgstr "{0}: {1}, {2} tokens, {3} por ciento"
+
+#. placeholder {0}: a.titulo
+#. placeholder {1}: a.falta
+#: src/app/cliente/[id].tsx
+msgid "{0}: falta {1}"
+msgstr "{0}: falta {1}"
+
+#. placeholder {0}: textoVencidas(atrasadas.length)
+#: src/app/(tabs)/agenda.tsx
+msgid "{0}. Ver"
+msgstr "{0}. Ver"
+
+#: src/features/auditoria/reglas.ts
+msgid "{con} en {donde}"
+msgstr "{con} en {donde}"
+
+#: src/features/agenda/esquemas.ts
+msgid "{dia} {numero} de {mes}"
+msgstr "{dia} {numero} de {mes}"
+
+#: src/app/administrar-empresa.tsx
+msgid "{insignia} pendientes"
+msgstr "{insignia} pendientes"
+
+#: src/app/redactar.tsx
+msgid "{lugar} · {cuantos} datos de las partes"
+msgstr "{lugar} · {cuantos} datos de las partes"
+
+#: src/app/redactar.tsx
+msgid "{lugar} · 1 dato de las partes"
+msgstr "{lugar} · 1 dato de las partes"
+
+#: src/app/redactar.tsx
+msgid "{lugar} · sin datos de las partes"
+msgstr "{lugar} · sin datos de las partes"
+
+#: src/features/clientes/esquemas.ts
+msgid "{n} casos"
+msgstr "{n} casos"
+
+#: src/features/grafos/tipos.ts
+msgid "{n} nodos"
+msgstr "{n} nodos"
+
+#: src/features/revision/reglas.ts
+msgid "{n} pendientes de revisión"
+msgstr "{n} pendientes de revisión"
+
+#: src/features/asistente/consumo.ts
+msgid "{n} peticiones"
+msgstr "{n} peticiones"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "{n} plazos vencidos sin completar"
+msgstr "{n} plazos vencidos sin completar"
+
+#: src/features/grafos/tipos.ts
+msgid "{n} relaciones"
+msgstr "{n} relaciones"
+
+#: src/app/notificaciones.tsx
+msgid "{noLeidas} sin leer"
+msgstr "{noLeidas} sin leer"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "{titulo} antes"
+msgstr "{titulo} antes"
+
+#: src/components/filas.tsx
+msgid "{titulo}, llega pronto"
+msgstr "{titulo}, llega pronto"
+
+#: src/app/auditoria.tsx
+#: src/components/selector-fecha-hora.tsx
+msgid "{titulo}: {valor}. Cambiar"
+msgstr "{titulo}: {valor}. Cambiar"
+
+#: src/app/(tabs)/mas.tsx
+#: src/app/administrar-empresa.tsx
+#: src/components/filas.tsx
+msgid "{titulo}: llega pronto"
+msgstr "{titulo}: llega pronto"
+
+#: src/app/espacios.tsx
+msgid "+ Registrar nueva empresa"
+msgstr "+ Registrar nueva empresa"
+
+#: src/features/clientes/esquemas.ts
+msgid "1 caso"
+msgstr "1 caso"
+
+#: src/features/agenda/contrato.ts
+msgid "1 día"
+msgstr "1 día"
+
+#: src/features/grafos/tipos.ts
+msgid "1 nodo"
+msgstr "1 nodo"
+
+#: src/app/administrar-empresa.tsx
+msgid "1 pendiente"
+msgstr "1 pendiente"
+
+#: src/features/revision/reglas.ts
+msgid "1 pendiente de revisión"
+msgstr "1 pendiente de revisión"
+
+#: src/features/asistente/consumo.ts
+msgid "1 petición"
+msgstr "1 petición"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "1 plazo vencido sin completar"
+msgstr "1 plazo vencido sin completar"
+
+#: src/features/grafos/tipos.ts
+msgid "1 relación"
+msgstr "1 relación"
+
+#: src/features/agenda/contrato.ts
+msgid "1 semana"
+msgstr "1 semana"
+
+#: src/app/notificaciones.tsx
+msgid "1 sin leer"
+msgstr "1 sin leer"
+
+#: src/features/legal/textos.ts
+msgid "1. Datos que tratamos"
+msgstr "1. Datos que tratamos"
+
+#: src/features/legal/textos.ts
+msgid "1. Uso del servicio"
+msgstr "1. Uso del servicio"
+
+#: src/features/empresas/pestana-crear.tsx
+msgid "13 dígitos"
+msgstr "13 dígitos"
+
+#: src/features/legal/textos.ts
+msgid "2. Contenido generado por IA"
+msgstr "2. Contenido generado por IA"
+
+#: src/features/legal/textos.ts
+msgid "2. Finalidad"
+msgstr "2. Finalidad"
+
+#: src/features/agenda/contrato.ts
+msgid "3 días"
+msgstr "3 días"
+
+#: src/features/legal/textos.ts
+msgid "3. Datos multiempresa y aislamiento"
+msgstr "3. Datos multiempresa y aislamiento"
+
+#: src/features/legal/textos.ts
+msgid "3. Tus derechos"
+msgstr "3. Tus derechos"
+
+#: src/features/legal/textos.ts
+msgid "4. Conservación y seguridad"
+msgstr "4. Conservación y seguridad"
+
+#: src/features/legal/textos.ts
+msgid "4. Responsabilidades del usuario"
+msgstr "4. Responsabilidades del usuario"
+
+#: src/features/legal/textos.ts
+msgid "5. Cambios a estos términos"
+msgstr "5. Cambios a estos términos"
+
+#: src/features/legal/textos.ts
+msgid "5. Contacto"
+msgstr "5. Contacto"
+
+#: src/components/campo-codigo.tsx
+msgid "6 dígitos que te enviamos por correo"
+msgstr "6 dígitos que te enviamos por correo"
+
+#: src/components/campo-codigo.tsx
+msgid "6 letras o números, por ejemplo ACC-7K2"
+msgstr "6 letras o números, por ejemplo ACC-7K2"
+
+#. placeholder {0}: nombres.persona(e) ?? t`una persona`
+#: src/features/auditoria/reglas.ts
+msgid "a {0}"
+msgstr "a {0}"
+
+#: src/features/auditoria/reglas.ts
+msgid "a {quien}"
+msgstr "a {quien}"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Abogado/a"
+msgstr "Abogado/a"
+
+#: src/features/administracion/miembros.ts
+msgid "Abogados"
+msgstr "Abogados"
+
+#: src/features/ayuda/preguntas.ts
+msgid "Abre el caso y elige Exportar informe. Puedes generar un PDF para compartir con tu cliente."
+msgstr "Abre el caso y elige Exportar informe. Puedes generar un PDF para compartir con tu cliente."
+
+#: src/app/auditoria.tsx
+msgid "Abre el detalle"
+msgstr "Abre el detalle"
+
+#: src/app/grafo.tsx
+#: src/app/privacidad.tsx
+msgid "Abrir"
+msgstr "Abrir"
+
+#: src/app/(onboarding)/preferencias.tsx
+#: src/app/(onboarding)/solicitud.tsx
+#: src/features/microfono/modal-permiso.tsx
+#: src/features/perfil/hojas-foto.tsx
+msgid "Abrir Ajustes"
+msgstr "Abrir Ajustes"
+
+#: src/app/ajustes.tsx
+msgid "Accesibilidad"
+msgstr "Accesibilidad"
+
+#: src/app/permisos.tsx
+#: src/components/tarjeta-empresa.tsx
+msgid "Acceso"
+msgstr "Acceso"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Acceso habilitado"
+msgstr "Acceso habilitado"
+
+#: src/features/legal/textos.ts
+msgid "Acceso, rectificación, eliminación, oposición y portabilidad, conforme a la Ley Orgánica de Protección de Datos Personales."
+msgstr "Acceso, rectificación, eliminación, oposición y portabilidad, conforme a la Ley Orgánica de Protección de Datos Personales."
+
+#: src/app/ajustes.tsx
+#: src/app/terminos.tsx
+msgid "Aceptar"
+msgstr "Aceptar"
+
+#: src/app/(auth)/registro.tsx
+msgid "Acepto los"
+msgstr "Acepto los"
+
+#: src/app/(auth)/registro.tsx
+msgid "Acepto los Términos y la Política de privacidad y tratamiento de datos"
+msgstr "Acepto los Términos y la Política de privacidad y tratamiento de datos"
+
+#: src/features/espacios/espacios.ts
+msgid "Activa"
+msgstr "Activa"
+
+#: src/features/microfono/modal-permiso.tsx
+msgid "Activa el"
+msgstr "Activa el"
+
+#: src/features/perfil/hojas-foto.tsx
+msgid "Activa la"
+msgstr "Activa la"
+
+#: src/app/(onboarding)/preferencias.tsx
+#: src/features/empresas/pestana-unirme.tsx
+msgid "Activa las"
+msgstr "Activa las"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Activa los avisos para saber cuándo te aprueben."
+msgstr "Activa los avisos para saber cuándo te aprueben."
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Activar"
+msgstr "Activar"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "actividad"
+msgstr "actividad"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Actividad creada"
+msgstr "Actividad creada"
+
+#: src/app/(onboarding)/preferencias.tsx
+msgid "Actividad de tus casos cada mañana"
+msgstr "Actividad de tus casos cada mañana"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Actividad guardada"
+msgstr "Actividad guardada"
+
+#: src/app/busqueda.tsx
+#: src/features/administracion/catalogo.ts
+msgid "Actividades"
+msgstr "Actividades"
+
+#: src/app/miembros.tsx
+msgid "activo"
+msgstr "activo"
+
+#: src/app/miembro/[id].tsx
+#: src/app/miembros.tsx
+msgid "Activo"
+msgstr "Activo"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "actualizada"
+msgstr "actualizada"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Adjuntar documentos"
+msgstr "Adjuntar documentos"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Adjuntar documentos, llega pronto"
+msgstr "Adjuntar documentos, llega pronto"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Adjuntar documentos: llega pronto"
+msgstr "Adjuntar documentos: llega pronto"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Admin"
+msgstr "Admin"
+
+#: src/app/administrar-empresa.tsx
+#: src/features/administracion/catalogo.ts
+msgid "Administración"
+msgstr "Administración"
+
+#: src/features/administracion/miembros.ts
+msgid "Administradores"
+msgstr "Administradores"
+
+#: src/app/administrar-empresa.tsx
+msgid "Administrar"
+msgstr "Administrar"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Administrar empresa"
+msgstr "Administrar empresa"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Administrativo"
+msgstr "Administrativo"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "agenda"
+msgstr "agenda"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Agenda"
+msgstr "Agenda"
+
+#: src/app/analizar.tsx
+msgid "Agendar"
+msgstr "Agendar"
+
+#. placeholder {0}: f.descripcion
+#. placeholder {1}: f.fecha
+#: src/app/analizar.tsx
+msgid "Agendar {0} el {1}"
+msgstr "Agendar {0} el {1}"
+
+#: src/app/clientes.tsx
+msgid "Agrega el primero con el botón +."
+msgstr "Agrega el primero con el botón +."
+
+#: src/app/redactar.tsx
+msgid "Agregar dato"
+msgstr "Agregar dato"
+
+#: src/features/administracion/solicitudes.ts
+msgid "Ahora"
+msgstr "Ahora"
+
+#: src/components/pantalla-permiso.tsx
+msgid "Ahora no"
+msgstr "Ahora no"
+
+#: src/app/ajustes.tsx
+msgid "ajustes"
+msgstr "ajustes"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Ajustes"
+msgstr "Ajustes"
+
+#: src/app/(tabs)/agenda.tsx
+#: src/app/notificaciones.tsx
+msgid "al día"
+msgstr "al día"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "al responsable"
+msgstr "al responsable"
+
+#: src/components/pantallas-estado.tsx
+msgid "Algo salió"
+msgstr "Algo salió"
+
+#: src/services/api/errores.ts
+msgid "Algo salió mal. Inténtalo de nuevo."
+msgstr "Algo salió mal. Inténtalo de nuevo."
+
+#: src/features/asistente/piezas.tsx
+msgid "Alto"
+msgstr "Alto"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Ambos"
+msgstr "Ambos"
+
+#: src/app/analizar.tsx
+msgid "Análisis de documento"
+msgstr "Análisis de documento"
+
+#: src/features/asistente/consumo.ts
+msgid "Análisis de documentos"
+msgstr "Análisis de documentos"
+
+#: src/features/documentos/esquemas.ts
+msgid "Analizado"
+msgstr "Analizado"
+
+#: src/features/documentos/esquemas.ts
+msgid "Analizados por IA"
+msgstr "Analizados por IA"
+
+#: src/app/analizar.tsx
+#: src/features/asistente/hoja-analizar.tsx
+msgid "Analizando…"
+msgstr "Analizando…"
+
+#: src/app/analizar.tsx
+#: src/app/documento/[id].tsx
+msgid "Analizar con IA"
+msgstr "Analizar con IA"
+
+#: src/app/analizar.tsx
+msgid "Analizar otro"
+msgstr "Analizar otro"
+
+#: src/app/chat.tsx
+#: src/features/asistente/hoja-analizar.tsx
+msgid "Analizar un documento"
+msgstr "Analizar un documento"
+
+#: src/app/ajustes.tsx
+msgid "Animaciones reducidas"
+msgstr "Animaciones reducidas"
+
+#: src/features/asistente/historial.ts
+msgid "Antes"
+msgstr "Antes"
+
+#: src/services/api/errores.ts
+msgid "Apagaste \"IA con mis documentos\". Enciéndelo en Privacidad para usar la IA con ellos."
+msgstr "Apagaste \"IA con mis documentos\". Enciéndelo en Privacidad para usar la IA con ellos."
+
+#: src/features/cuenta/aviso-ia-documentos.tsx
+msgid "Apagaste \"IA con mis documentos\". Si quieres usarla con ellos, enciéndelo en Privacidad."
+msgstr "Apagaste \"IA con mis documentos\". Si quieres usarla con ellos, enciéndelo en Privacidad."
+
+#: src/app/ajustes.tsx
+msgid "Apariencia"
+msgstr "Apariencia"
+
+#: src/features/legal/textos.ts
+msgid "Aplicamos cifrado y controles de acceso. Conservamos la información el tiempo que exija la ley o tu empresa."
+msgstr "Aplicamos cifrado y controles de acceso. Conservamos la información el tiempo que exija la ley o tu empresa."
+
+#: src/components/capa-cambio-apariencia.tsx
+msgid "Aplicando el tema claro"
+msgstr "Aplicando el tema claro"
+
+#: src/components/capa-cambio-apariencia.tsx
+msgid "Aplicando el tema oscuro"
+msgstr "Aplicando el tema oscuro"
+
+#: src/features/auditoria/reglas.ts
+msgid "App"
+msgstr "App"
+
+#: src/features/auditoria/reglas.ts
+msgid "Aprobación"
+msgstr "Aprobación"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Aprobada"
+msgstr "Aprobada"
+
+#: src/features/revision/reglas.ts
+msgid "Aprobadas"
+msgstr "Aprobadas"
+
+#: src/app/solicitudes.tsx
+msgid "Aprobado · ya tiene acceso"
+msgstr "Aprobado · ya tiene acceso"
+
+#: src/app/documento/[id].tsx
+msgid "Aprobado por"
+msgstr "Aprobado por"
+
+#: src/features/tour/escena-tour.tsx
+msgid "Aprobado por el abogado"
+msgstr "Aprobado por el abogado"
+
+#: src/features/revision/reglas.ts
+msgid "Aprobado{quien}"
+msgstr "Aprobado{quien}"
+
+#: src/app/revision.tsx
+#: src/app/solicitudes.tsx
+msgid "Aprobando…"
+msgstr "Aprobando…"
+
+#: src/app/revision.tsx
+#: src/app/solicitudes.tsx
+msgid "Aprobar"
+msgstr "Aprobar"
+
+#. placeholder {0}: revision.titulo
+#: src/app/revision.tsx
+msgid "Aprobar {0}"
+msgstr "Aprobar {0}"
+
+#. placeholder {0}: persona.nombre
+#: src/app/solicitudes.tsx
+msgid "Aprobar a {0}"
+msgstr "Aprobar a {0}"
+
+#: src/features/administracion/catalogo.ts
+msgid "Aprobar respuestas de la IA"
+msgstr "Aprobar respuestas de la IA"
+
+#: src/features/administracion/catalogo.ts
+msgid "Aprobar respuestas IA"
+msgstr "Aprobar respuestas IA"
+
+#: src/app/solicitudes.tsx
+msgid "Aprobar todas"
+msgstr "Aprobar todas"
+
+#: src/app/documento/[id].tsx
+msgid "Aprobar y vincular"
+msgstr "Aprobar y vincular"
+
+#: src/features/administracion/use-acciones.ts
+msgid "Aprobaste {aprobadas} solicitudes"
+msgstr "Aprobaste {aprobadas} solicitudes"
+
+#: src/features/administracion/use-acciones.ts
+msgid "Aprobaste 1 solicitud"
+msgstr "Aprobaste 1 solicitud"
+
+#: src/features/auditoria/reglas.ts
+msgid "aprobó"
+msgstr "aprobó"
+
+#: src/app/notificaciones.tsx
+msgid "Aquí te avisamos de plazos, audiencias y novedades de tu equipo."
+msgstr "Aquí te avisamos de plazos, audiencias y novedades de tu equipo."
+
+#: src/app/(onboarding)/area.tsx
+msgid "Así el asistente adapta sus respuestas y sugerencias."
+msgstr "Así el asistente adapta sus respuestas y sugerencias."
+
+#: src/app/ajustes.tsx
+msgid "Asignaciones"
+msgstr "Asignaciones"
+
+#: src/app/(auth)/splash.tsx
+msgid "Asistencia y trazabilidad jurídica"
+msgstr "Asistencia y trazabilidad jurídica"
+
+#: src/app/ajustes.tsx
+msgid "Asistente"
+msgstr "Asistente"
+
+#: src/features/administracion/catalogo.ts
+#: src/features/ayuda/preguntas.ts
+msgid "Asistente IA"
+msgstr "Asistente IA"
+
+#: src/app/chat.tsx
+msgid "Asistente jurídico"
+msgstr "Asistente jurídico"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Asistente legal"
+msgstr "Asistente legal"
+
+#: src/features/administracion/miembros.ts
+msgid "Asistentes"
+msgstr "Asistentes"
+
+#: src/features/agenda/contrato.ts
+#: src/features/tour/escena-tour.tsx
+msgid "Audiencia"
+msgstr "Audiencia"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Audiencias"
+msgstr "Audiencias"
+
+#: src/app/administrar-empresa.tsx
+#: src/features/administracion/catalogo.ts
+msgid "Auditoría"
+msgstr "Auditoría"
+
+#: src/app/documento/[id].tsx
+msgid "Aún no fue analizado"
+msgstr "Aún no fue analizado"
+
+#: src/app/(tabs)/docs.tsx
+msgid "Aún no hay"
+msgstr "Aún no hay"
+
+#: src/app/clientes.tsx
+msgid "Aún no hay clientes"
+msgstr "Aún no hay clientes"
+
+#: src/app/caso/[id].tsx
+msgid "Aún no hay documentos"
+msgstr "Aún no hay documentos"
+
+#: src/app/(tabs)/casos.tsx
+msgid "Aún no tienes"
+msgstr "Aún no tienes"
+
+#: src/app/historial-chats.tsx
+msgid "Aún no tienes conversaciones."
+msgstr "Aún no tienes conversaciones."
+
+#: src/components/avatar-esfera.tsx
+msgid "Avatar"
+msgstr "Avatar"
+
+#. placeholder {0}: iniciales(nombre).split('').join(' ')
+#. placeholder {0}: letras.split('').join(' ')
+#: src/components/avatar-esfera.tsx
+#: src/components/avatar-persona.tsx
+msgid "Avatar con las iniciales {0}"
+msgstr "Avatar con las iniciales {0}"
+
+#: src/features/notificaciones/permiso.ts
+msgid "Avisos"
+msgstr "Avisos"
+
+#: src/features/administracion/solicitudes.ts
+#: src/features/agenda/esquemas.ts
+msgid "Ayer"
+msgstr "Ayer"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Ayuda"
+msgstr "Ayuda"
+
+#: src/features/ayuda/soporte.ts
+msgid "Ayuda con Leggal AI"
+msgstr "Ayuda con Leggal AI"
+
+#: src/app/ayuda.tsx
+msgid "ayudamos?"
+msgstr "ayudamos?"
+
+#: src/features/asistente/piezas.tsx
+msgid "Bajo"
+msgstr "Bajo"
+
+#: src/app/(auth)/iniciar-sesion.tsx
+msgid "Bienvenido"
+msgstr "Bienvenido"
+
+#: src/app/auditoria.tsx
+msgid "Bitácora"
+msgstr "Bitácora"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Bitácora de auditoría"
+msgstr "Bitácora de auditoría"
+
+#: src/app/redactar.tsx
+msgid "Borrador"
+msgstr "Borrador"
+
+#: src/features/revision/reglas.ts
+msgid "Borrador de escrito"
+msgstr "Borrador de escrito"
+
+#. placeholder {0}: resultado.advertencia
+#: src/app/redactar.tsx
+msgid "Borrador generado por IA — requiere revisión. {0}"
+msgstr "Borrador generado por IA — requiere revisión. {0}"
+
+#: src/app/busqueda.tsx
+msgid "Borrar búsqueda"
+msgstr "Borrar búsqueda"
+
+#: src/features/auth/seguridad-contrasena.ts
+msgid "Buena"
+msgstr "Buena"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Busca"
+msgstr "Busca"
+
+#: src/app/busqueda.tsx
+msgid "Busca por número de proceso, nombre del cliente o título de un documento o actividad."
+msgstr "Busca por número de proceso, nombre del cliente o título de un documento o actividad."
+
+#: src/app/ayuda.tsx
+msgid "Busca un tema…"
+msgstr "Busca un tema…"
+
+#: src/features/empresas/pestana-unirme.tsx
+msgid "Buscando la empresa…"
+msgstr "Buscando la empresa…"
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "Buscando sugerencias de nombre de usuario"
+msgstr "Buscando sugerencias de nombre de usuario"
+
+#: src/app/busqueda.tsx
+#: src/features/inicio/encabezado-inicio.tsx
+msgid "Buscar"
+msgstr "Buscar"
+
+#: src/app/(tabs)/casos.tsx
+msgid "Buscar caso"
+msgstr "Buscar caso"
+
+#: src/app/clientes.tsx
+msgid "Buscar cliente"
+msgstr "Buscar cliente"
+
+#: src/app/(tabs)/docs.tsx
+msgid "Buscar documento"
+msgstr "Buscar documento"
+
+#: src/app/historial-chats.tsx
+msgid "Buscar en el historial"
+msgstr "Buscar en el historial"
+
+#: src/app/ayuda.tsx
+msgid "Buscar en la ayuda"
+msgstr "Buscar en la ayuda"
+
+#: src/app/miembros.tsx
+msgid "Buscar miembro"
+msgstr "Buscar miembro"
+
+#: src/app/miembros.tsx
+msgid "Buscar por nombre o @usuario"
+msgstr "Buscar por nombre o @usuario"
+
+#: src/app/clientes.tsx
+msgid "Buscar por nombre, RUC o cédula"
+msgstr "Buscar por nombre, RUC o cédula"
+
+#: src/app/(tabs)/casos.tsx
+msgid "Buscar por número, cliente…"
+msgstr "Buscar por número, cliente…"
+
+#: src/app/tour.tsx
+msgid "Cada acción queda registrada y lo que genera la IA se revisa antes de usarse."
+msgstr "Cada acción queda registrada y lo que genera la IA se revisa antes de usarse."
+
+#: src/app/espacios.tsx
+msgid "Cada empresa tiene su información aislada y permisos según tu rol."
+msgstr "Cada empresa tiene su información aislada y permisos según tu rol."
+
+#: src/features/legal/textos.ts
+msgid "Cada empresa tiene un espacio independiente. La información de una empresa no es visible para otras y el acceso depende de roles y permisos."
+msgstr "Cada empresa tiene un espacio independiente. La información de una empresa no es visible para otras y el acceso depende de roles y permisos."
+
+#: src/app/solicitudes.tsx
+msgid "Cada persona entra con el rol de su código."
+msgstr "Cada persona entra con el rol de su código."
+
+#: src/app/ajustes.tsx
+msgid "Cada respuesta dice de qué documento sale"
+msgstr "Cada respuesta dice de qué documento sale"
+
+#: src/features/perfil/hojas-foto.tsx
+msgid "cámara"
+msgstr "cámara"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cambiar"
+msgstr "Cambiar"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/seguridad.tsx
+msgid "Cambiar contraseña"
+msgstr "Cambiar contraseña"
+
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Cambiar correo"
+msgstr "Cambiar correo"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cambiar de espacio"
+msgstr "Cambiar de espacio"
+
+#: src/components/avatar-esfera.tsx
+#: src/components/avatar-persona.tsx
+msgid "Cambiar foto"
+msgstr "Cambiar foto"
+
+#: src/app/miembro/[id].tsx
+msgid "Cambiar mi rol"
+msgstr "Cambiar mi rol"
+
+#: src/features/auditoria/reglas.ts
+msgid "cambió el rol"
+msgstr "cambió el rol"
+
+#: src/features/auditoria/reglas.ts
+msgid "cambió permisos"
+msgstr "cambió permisos"
+
+#: src/app/(tabs)/mas.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+#: src/app/ajustes.tsx
+#: src/app/editar-perfil.tsx
+#: src/app/miembro/[id].tsx
+#: src/app/privacidad.tsx
+#: src/app/seguridad.tsx
+#: src/app/solicitudes.tsx
+#: src/app/voz.tsx
+#: src/components/selector-fecha-hora.tsx
+msgid "Cancelar"
+msgstr "Cancelar"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Cancelar solicitud"
+msgstr "Cancelar solicitud"
+
+#: src/components/barra-carga.tsx
+msgid "Cargando"
+msgstr "Cargando"
+
+#: src/app/redactar.tsx
+msgid "Cargando el caso…"
+msgstr "Cargando el caso…"
+
+#: src/app/chat.tsx
+msgid "Cargando el contexto…"
+msgstr "Cargando el contexto…"
+
+#: src/app/auditoria.tsx
+#: src/app/notificaciones.tsx
+msgid "Cargando más…"
+msgstr "Cargando más…"
+
+#: src/app/permisos.tsx
+msgid "Cargando permisos…"
+msgstr "Cargando permisos…"
+
+#: src/app/administrar-empresa.tsx
+msgid "Cargando tu empresa…"
+msgstr "Cargando tu empresa…"
+
+#: src/app/mis-empresas.tsx
+msgid "Cargando tus empresas…"
+msgstr "Cargando tus empresas…"
+
+#: src/app/espacios.tsx
+msgid "Cargando tus espacios…"
+msgstr "Cargando tus espacios…"
+
+#: src/app/(tabs)/agenda.tsx
+#: src/app/(tabs)/casos.tsx
+#: src/app/(tabs)/docs.tsx
+#: src/app/(tabs)/mas.tsx
+#: src/app/auditoria.tsx
+#: src/app/caso/[id].tsx
+#: src/app/cliente/[id].tsx
+#: src/app/clientes.tsx
+#: src/app/consumo-ia.tsx
+#: src/app/grafo.tsx
+#: src/app/miembro/[id].tsx
+#: src/app/miembros.tsx
+#: src/app/notificaciones.tsx
+#: src/app/revision.tsx
+#: src/app/solicitudes.tsx
+msgid "Cargando…"
+msgstr "Cargando…"
+
+#: src/app/editar-perfil.tsx
+msgid "Cargo"
+msgstr "Cargo"
+
+#: src/app/editar-perfil.tsx
+msgid "Cargo: {cargo}. Cambiar"
+msgstr "Cargo: {cargo}. Cambiar"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "caso"
+msgstr "caso"
+
+#: src/app/documento/[id].tsx
+#: src/features/agenda/formulario-actividad.tsx
+#: src/features/grafos/tipos.ts
+msgid "Caso"
+msgstr "Caso"
+
+#. placeholder {0}: d.caso.numero
+#: src/features/documentos/piezas.tsx
+msgid "Caso {0}"
+msgstr "Caso {0}"
+
+#. placeholder {0}: caso.numero
+#. placeholder {1}: tituloMateria(caso.materia)
+#: src/features/casos/piezas.tsx
+msgid "Caso {0}, {1}"
+msgstr "Caso {0}, {1}"
+
+#: src/features/grafos/tipos.ts
+msgid "Caso del cliente"
+msgstr "Caso del cliente"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Caso guardado"
+msgstr "Caso guardado"
+
+#. placeholder {0}: caso.numero
+#: src/features/casos/formulario-caso.tsx
+msgid "Caso N.º {0} creado"
+msgstr "Caso N.º {0} creado"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Caso vinculado"
+msgstr "Caso vinculado"
+
+#. placeholder {0}: casoElegido.numero
+#: src/app/documento/[id].tsx
+msgid "Caso vinculado: Proceso {0}. Cambiar"
+msgstr "Caso vinculado: Proceso {0}. Cambiar"
+
+#: src/app/documento/[id].tsx
+msgid "Caso vinculado: sin caso. Cambiar"
+msgstr "Caso vinculado: sin caso. Cambiar"
+
+#. placeholder {0}: caso.numero
+#. placeholder {1}: caso.titulo
+#: src/app/actividad/[id].tsx
+msgid "Caso: Proceso {0} · {1}"
+msgstr "Caso: Proceso {0} · {1}"
+
+#. placeholder {0}: caso.numero
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Caso: Proceso {0}. Cambiar"
+msgstr "Caso: Proceso {0}. Cambiar"
+
+#: src/app/(tabs)/casos.tsx
+msgid "casos"
+msgstr "casos"
+
+#: src/app/(tabs)/_layout.tsx
+#: src/app/busqueda.tsx
+#: src/app/cliente/[id].tsx
+#: src/features/administracion/catalogo.ts
+msgid "Casos"
+msgstr "Casos"
+
+#: src/app/cliente/[id].tsx
+#: src/app/clientes.tsx
+msgid "Cédula"
+msgstr "Cédula"
+
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Cédula (10 dígitos)"
+msgstr "Cédula (10 dígitos)"
+
+#: src/app/grafo.tsx
+msgid "Centrar aquí"
+msgstr "Centrar aquí"
+
+#. placeholder {0}: ESTILO_TIPO[nodo.tipo].nombre
+#. placeholder {1}: nodo.etiqueta
+#: src/features/grafos/lienzo.tsx
+msgid "Centro del mapa, {0}: {1}"
+msgstr "Centro del mapa, {0}: {1}"
+
+#: src/features/casos/contrato.ts
+msgid "Cerrado"
+msgstr "Cerrado"
+
+#: src/features/casos/esquemas.ts
+msgid "Cerrados"
+msgstr "Cerrados"
+
+#: src/app/voz.tsx
+#: src/components/hoja-inferior.tsx
+msgid "Cerrar"
+msgstr "Cerrar"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Cerrar sesión"
+msgstr "Cerrar sesión"
+
+#: src/app/seguridad.tsx
+msgid "Cerrar sesión en otros dispositivos"
+msgstr "Cerrar sesión en otros dispositivos"
+
+#: src/app/seguridad.tsx
+msgid "Cerrar sesiones"
+msgstr "Cerrar sesiones"
+
+#: src/features/grafos/tipos.ts
+msgid "Cita la norma"
+msgstr "Cita la norma"
+
+#: src/app/ajustes.tsx
+msgid "Citar siempre el documento"
+msgstr "Citar siempre el documento"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Civil"
+msgstr "Civil"
+
+#: src/app/ajustes.tsx
+msgid "Claro"
+msgstr "Claro"
+
+#: src/features/grafos/tipos.ts
+msgid "Cláusula"
+msgstr "Cláusula"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "cláusulas de riesgo"
+msgstr "cláusulas de riesgo"
+
+#: src/features/clientes/formulario-cliente.tsx
+msgid "cliente"
+msgstr "cliente"
+
+#: src/app/caso/[id].tsx
+#: src/features/asistente/contexto.ts
+#: src/features/casos/formulario-caso.tsx
+#: src/features/grafos/tipos.ts
+#: src/features/tour/escena-tour.tsx
+msgid "Cliente"
+msgstr "Cliente"
+
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Cliente guardado"
+msgstr "Cliente guardado"
+
+#. placeholder {0}: caso.cliente.nombre
+#: src/features/casos/piezas.tsx
+msgid "Cliente: {0}"
+msgstr "Cliente: {0}"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Cliente: {nombreCliente}. Cambiar"
+msgstr "Cliente: {nombreCliente}. Cambiar"
+
+#: src/app/clientes.tsx
+msgid "clientes"
+msgstr "clientes"
+
+#: src/app/(tabs)/mas.tsx
+#: src/app/busqueda.tsx
+#: src/features/administracion/catalogo.ts
+msgid "Clientes"
+msgstr "Clientes"
+
+#: src/app/tour.tsx
+msgid "Clientes, procesos, documentos y actividades se enlazan en un grafo que recorres con un toque."
+msgstr "Clientes, procesos, documentos y actividades se enlazan en un grafo que recorres con un toque."
+
+#. placeholder {0}: codigo.split('').join(' ')
+#. placeholder {0}: origen.codigo
+#: src/app/administrar-empresa.tsx
+#: src/features/administracion/solicitudes.ts
+msgid "Código {0}"
+msgstr "Código {0}"
+
+#: src/app/administrar-empresa.tsx
+#: src/components/campo-codigo.tsx
+msgid "Código de invitación"
+msgstr "Código de invitación"
+
+#: src/components/campo-codigo.tsx
+msgid "Código de verificación"
+msgstr "Código de verificación"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Código validado"
+msgstr "Código validado"
+
+#: src/components/pantallas-estado.tsx
+#: src/features/ayuda/soporte.ts
+msgid "Código: {codigo}"
+msgstr "Código: {codigo}"
+
+#: src/features/auditoria/reglas.ts
+msgid "Códigos"
+msgstr "Códigos"
+
+#: src/app/(tabs)/casos.tsx
+#: src/app/(tabs)/docs.tsx
+msgid "coincide"
+msgstr "coincide"
+
+#: src/app/(onboarding)/modo.tsx
+msgid "Colaborativo · Empresa"
+msgstr "Colaborativo · Empresa"
+
+#: src/app/(auth)/splash.tsx
+msgid "Comenzar"
+msgstr "Comenzar"
+
+#: src/features/auditoria/reglas.ts
+msgid "Cómo"
+msgstr "Cómo"
+
+#: src/app/(onboarding)/modo.tsx
+msgid "Cómo vas a trabajar"
+msgstr "Cómo vas a trabajar"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Compara"
+msgstr "Compara"
+
+#: src/app/administrar-empresa.tsx
+msgid "Compartir"
+msgstr "Compartir"
+
+#: src/app/administrar-empresa.tsx
+msgid "Compartir el código"
+msgstr "Compartir el código"
+
+#: src/app/actividad/[id].tsx
+msgid "Completada"
+msgstr "Completada"
+
+#: src/app/actividad/[id].tsx
+msgid "Completada · deshacer"
+msgstr "Completada · deshacer"
+
+#: src/features/auditoria/reglas.ts
+msgid "Con \"Aprobar todas\""
+msgstr "Con \"Aprobar todas\""
+
+#: src/features/asistente/historial.ts
+msgid "Con documento"
+msgstr "Con documento"
+
+#: src/features/asistente/historial.ts
+msgid "Con documentos"
+msgstr "Con documentos"
+
+#: src/app/tour.tsx
+msgid "conectado"
+msgstr "conectado"
+
+#: src/app/(onboarding)/empresa.tsx
+msgid "Conéctate a tu"
+msgstr "Conéctate a tu"
+
+#: src/components/pantallas-estado.tsx
+msgid "conexión"
+msgstr "conexión"
+
+#: src/app/privacidad.tsx
+msgid "Consentimientos"
+msgstr "Consentimientos"
+
+#: src/app/miembro/[id].tsx
+msgid "Conserva su historial en la bitácora"
+msgstr "Conserva su historial en la bitácora"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Constitucional"
+msgstr "Constitucional"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Consultar normativa"
+msgstr "Consultar normativa"
+
+#: src/features/asistente/consumo.ts
+msgid "Consultas del chat"
+msgstr "Consultas del chat"
+
+#: src/features/microfono/modal-permiso.tsx
+msgid "Consultas por voz al asistente"
+msgstr "Consultas por voz al asistente"
+
+#: src/app/consumo-ia.tsx
+msgid "Consumo"
+msgstr "Consumo"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Consumo de IA"
+msgstr "Consumo de IA"
+
+#: src/app/cliente/[id].tsx
+msgid "Contacto principal"
+msgstr "Contacto principal"
+
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Contacto principal (opcional)"
+msgstr "Contacto principal (opcional)"
+
+#: src/app/cliente/[id].tsx
+msgid "Contactos"
+msgstr "Contactos"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Contador/a"
+msgstr "Contador/a"
+
+#: src/features/administracion/miembros.ts
+msgid "Contadores"
+msgstr "Contadores"
+
+#: src/features/asistente/esquemas.ts
+msgid "Contestación a la demanda"
+msgstr "Contestación a la demanda"
+
+#: src/app/chat.tsx
+msgid "Contexto: cargando el caso…"
+msgstr "Contexto: cargando el caso…"
+
+#: src/app/chat.tsx
+msgid "Contexto: general"
+msgstr "Contexto: general"
+
+#. placeholder {0}: ref.numero
+#. placeholder {1}: ref.titulo
+#: src/app/chat.tsx
+msgid "Contexto: Proceso {0} · {1}"
+msgstr "Contexto: Proceso {0} · {1}"
+
+#: src/features/grafos/tipos.ts
+msgid "Contiene la cláusula"
+msgstr "Contiene la cláusula"
+
+#: src/app/(onboarding)/area.tsx
+#: src/app/(onboarding)/modo.tsx
+#: src/app/(onboarding)/perfil.tsx
+#: src/app/(onboarding)/solicitud.tsx
+#: src/features/empresas/pestana-crear.tsx
+msgid "Continuar"
+msgstr "Continuar"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Continuar en modo personal"
+msgstr "Continuar en modo personal"
+
+#: src/app/(auth)/iniciar-sesion.tsx
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(auth)/registro.tsx
+msgid "Contraseña"
+msgstr "Contraseña"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "Contraseña nueva"
+msgstr "Contraseña nueva"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "contraseña?"
+msgstr "contraseña?"
+
+#: src/features/asistente/esquemas.ts
+msgid "Contrato"
+msgstr "Contrato"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Controlar plazos"
+msgstr "Controlar plazos"
+
+#: src/app/historial-chats.tsx
+msgid "conversaciones"
+msgstr "conversaciones"
+
+#: src/app/revision.tsx
+msgid "Corrección guardada"
+msgstr "Corrección guardada"
+
+#: src/features/revision/reglas.ts
+msgid "Corregidas"
+msgstr "Corregidas"
+
+#: src/features/revision/reglas.ts
+msgid "Corregido{quien}"
+msgstr "Corregido{quien}"
+
+#: src/app/documento/[id].tsx
+#: src/app/revision.tsx
+msgid "Corregir"
+msgstr "Corregir"
+
+#. placeholder {0}: revision.titulo
+#: src/app/revision.tsx
+msgid "Corregir {0}"
+msgstr "Corregir {0}"
+
+#: src/app/revision.tsx
+msgid "Corregir el escrito"
+msgstr "Corregir el escrito"
+
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "correo"
+msgstr "correo"
+
+#: src/app/cliente/[id].tsx
+#: src/app/editar-perfil.tsx
+msgid "Correo"
+msgstr "Correo"
+
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Correo (opcional)"
+msgstr "Correo (opcional)"
+
+#: src/app/(auth)/iniciar-sesion.tsx
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(auth)/registro.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Correo electrónico"
+msgstr "Correo electrónico"
+
+#: src/services/api/errores.ts
+msgid "Correo o contraseña incorrectos."
+msgstr "Correo o contraseña incorrectos."
+
+#. placeholder {0}: usuario.correo
+#: src/app/editar-perfil.tsx
+msgid "Correo: {0}"
+msgstr "Correo: {0}"
+
+#. placeholder {0}: usuario.correo
+#: src/app/editar-perfil.tsx
+msgid "Correo: {0}, verificado"
+msgstr "Correo: {0}, verificado"
+
+#: src/app/(auth)/registro.tsx
+msgid "Crea tu"
+msgstr "Crea tu"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "Crea una"
+msgstr "Crea una"
+
+#: src/app/caso/[id].tsx
+msgid "Creado"
+msgstr "Creado"
+
+#: src/app/(auth)/iniciar-sesion.tsx
+#: src/app/(auth)/registro.tsx
+msgid "Crear cuenta"
+msgstr "Crear cuenta"
+
+#: src/app/(onboarding)/empresa.tsx
+#: src/app/mis-empresas.tsx
+#: src/features/empresas/pestana-crear.tsx
+msgid "Crear empresa"
+msgstr "Crear empresa"
+
+#: src/app/mis-empresas.tsx
+msgid "Crear otra empresa llega pronto"
+msgstr "Crear otra empresa llega pronto"
+
+#: src/features/auditoria/reglas.ts
+msgid "creó"
+msgstr "creó"
+
+#: src/app/(tabs)/docs.tsx
+msgid "Cuadrícula"
+msgstr "Cuadrícula"
+
+#: src/features/auditoria/reglas.ts
+msgid "Cualquier fecha"
+msgstr "Cualquier fecha"
+
+#: src/app/auditoria.tsx
+msgid "Cuándo"
+msgstr "Cuándo"
+
+#: src/features/notificaciones/puntos.ts
+msgid "Cuando te aprueben en tu empresa"
+msgstr "Cuando te aprueben en tu empresa"
+
+#: src/app/ajustes.tsx
+msgid "Cuando te asignan un caso o tarea"
+msgstr "Cuando te asignan un caso o tarea"
+
+#: src/app/clientes.tsx
+msgid "Cuando tu equipo agregue uno, aparecerá aquí."
+msgstr "Cuando tu equipo agregue uno, aparecerá aquí."
+
+#: src/app/(tabs)/casos.tsx
+msgid "Cuando tu equipo cree uno, aparecerá aquí."
+msgstr "Cuando tu equipo cree uno, aparecerá aquí."
+
+#: src/app/(tabs)/docs.tsx
+msgid "Cuando tu equipo suba uno, aparecerá aquí."
+msgstr "Cuando tu equipo suba uno, aparecerá aquí."
+
+#: src/app/(auth)/registro.tsx
+msgid "cuenta"
+msgstr "cuenta"
+
+#: src/app/(tabs)/mas.tsx
+#: src/features/ayuda/preguntas.ts
+msgid "Cuenta"
+msgstr "Cuenta"
+
+#: src/app/consumo-ia.tsx
+msgid "Cuenta desde el día 1 del mes, en hora de Ecuador. Solo se guardan números (tokens y tiempo), nunca el texto de las consultas ni de los documentos."
+msgstr "Cuenta desde el día 1 del mes, en hora de Ecuador. Solo se guardan números (tokens y tiempo), nunca el texto de las consultas ni de los documentos."
+
+#: src/features/auditoria/reglas.ts
+msgid "Cuenta eliminada"
+msgstr "Cuenta eliminada"
+
+#: src/features/auth/acceso-rapido-dev.tsx
+msgid "Cuenta nueva · Onboarding"
+msgstr "Cuenta nueva · Onboarding"
+
+#: src/features/asistente/esquemas.ts
+msgid "Cuéntale a la IA qué necesitas"
+msgstr "Cuéntale a la IA qué necesitas"
+
+#: src/app/redactar.tsx
+msgid "Cuéntame el caso"
+msgstr "Cuéntame el caso"
+
+#: src/features/ayuda/soporte.ts
+msgid "Cuéntanos qué pasó:\n"
+"\n"
+"\n"
+"---\n"
+"{detalles}"
+msgstr "Cuéntanos qué pasó:\n"
+"\n"
+"\n"
+"---\n"
+"{detalles}"
+
+#: src/app/redactar.tsx
+msgid "Dato (ej.: actora)"
+msgstr "Dato (ej.: actora)"
+
+#. placeholder {0}: i + 1
+#: src/app/redactar.tsx
+msgid "Dato {0}"
+msgstr "Dato {0}"
+
+#: src/app/documento/[id].tsx
+msgid "Datos aprobados"
+msgstr "Datos aprobados"
+
+#. placeholder {0}: doc.caso.numero
+#: src/app/documento/[id].tsx
+msgid "Datos aprobados y vinculados al caso {0}"
+msgstr "Datos aprobados y vinculados al caso {0}"
+
+#: src/app/redactar.tsx
+msgid "Datos de las partes"
+msgstr "Datos de las partes"
+
+#: src/features/legal/textos.ts
+msgid "Datos de tu cuenta, de tu empresa y los documentos que cargas para gestionar tus casos."
+msgstr "Datos de tu cuenta, de tu empresa y los documentos que cargas para gestionar tus casos."
+
+#: src/app/documento/[id].tsx
+msgid "Datos extraídos"
+msgstr "Datos extraídos"
+
+#: src/features/auditoria/reglas.ts
+msgid "de {quien}"
+msgstr "de {quien}"
+
+#: src/features/auditoria/reglas.ts
+msgid "de {rol}"
+msgstr "de {rol}"
+
+#: src/app/solicitudes.tsx
+msgid "de acceso"
+msgstr "de acceso"
+
+#: src/app/auditoria.tsx
+msgid "de auditoría"
+msgstr "de auditoría"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "de esta semana"
+msgstr "de esta semana"
+
+#: src/app/consumo-ia.tsx
+msgid "de IA"
+msgstr "de IA"
+
+#: src/app/revision.tsx
+msgid "de la IA"
+msgstr "de la IA"
+
+#: src/app/(auth)/iniciar-sesion.tsx
+msgid "de nuevo"
+msgstr "de nuevo"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "de un caso"
+msgstr "de un caso"
+
+#: src/features/auditoria/reglas.ts
+msgid "de un rol"
+msgstr "de un rol"
+
+#: src/features/onboarding/usuario.ts
+msgid "Debe empezar con una letra"
+msgstr "Debe empezar con una letra"
+
+#: src/features/auth/esquemas.ts
+msgid "Debes aceptar los Términos y la Política para continuar"
+msgstr "Debes aceptar los Términos y la Política para continuar"
+
+#: src/features/auth/seguridad-contrasena.ts
+msgid "Débil"
+msgstr "Débil"
+
+#: src/app/grafo.tsx
+msgid "del caso"
+msgstr "del caso"
+
+#: src/app/grafo.tsx
+msgid "del cliente"
+msgstr "del cliente"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "del proceso"
+msgstr "del proceso"
+
+#: src/features/asistente/esquemas.ts
+msgid "Demanda"
+msgstr "Demanda"
+
+#: src/features/asistente/esquemas.ts
+msgid "Demanda de alimentos"
+msgstr "Demanda de alimentos"
+
+#: src/features/tour/escena-tour.tsx
+msgid "Demanda.pdf"
+msgstr "Demanda.pdf"
+
+#: src/app/chat.tsx
+msgid "Demandas, contratos, oficios"
+msgstr "Demandas, contratos, oficios"
+
+#: src/features/auth/acceso-rapido-dev.tsx
+msgid "Demo · Empresa"
+msgstr "Demo · Empresa"
+
+#: src/app/privacidad.tsx
+msgid "Descargar mis datos"
+msgstr "Descargar mis datos"
+
+#: src/app/privacidad.tsx
+msgid "Descargar mis datos: enlace enviado a tu correo"
+msgstr "Descargar mis datos: enlace enviado a tu correo"
+
+#: src/features/asistente/contexto.ts
+msgid "Descripción"
+msgstr "Descripción"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Descripción (opcional)"
+msgstr "Descripción (opcional)"
+
+#: src/app/auditoria.tsx
+msgid "Desde"
+msgstr "Desde"
+
+#: src/app/(onboarding)/area.tsx
+msgid "desempeñas?"
+msgstr "desempeñas?"
+
+#: src/app/auditoria.tsx
+msgid "Detalle del registro"
+msgstr "Detalle del registro"
+
+#: src/app/ajustes.tsx
+msgid "Detener"
+msgstr "Detener"
+
+#: src/app/ajustes.tsx
+msgid "Detener el ejemplo"
+msgstr "Detener el ejemplo"
+
+#: src/app/voz.tsx
+msgid "Detener la respuesta"
+msgstr "Detener la respuesta"
+
+#: src/app/ajustes.tsx
+msgid "Detiene figuras, olas y textos en movimiento"
+msgstr "Detiene figuras, olas y textos en movimiento"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "Día"
+msgstr "Día"
+
+#: src/features/microfono/modal-permiso.tsx
+msgid "Dictado de notas en cada caso"
+msgstr "Dictado de notas en cada caso"
+
+#: src/app/cliente/[id].tsx
+msgid "dirección"
+msgstr "dirección"
+
+#: src/app/cliente/[id].tsx
+msgid "Dirección"
+msgstr "Dirección"
+
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Dirección (opcional)"
+msgstr "Dirección (opcional)"
+
+#: src/app/auditoria.tsx
+msgid "Dirección IP"
+msgstr "Dirección IP"
+
+#: src/app/(onboarding)/perfil.tsx
+#: src/app/editar-perfil.tsx
+msgid "Disponible"
+msgstr "Disponible"
+
+#: src/features/auditoria/reglas.ts
+msgid "Dispositivo desconocido"
+msgstr "Dispositivo desconocido"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Docs"
+msgstr "Docs"
+
+#: src/app/terminos.tsx
+#: src/features/grafos/tipos.ts
+msgid "Documento"
+msgstr "Documento"
+
+#: src/app/(tabs)/docs.tsx
+msgid "documentos"
+msgstr "documentos"
+
+#: src/app/actividad/[id].tsx
+#: src/app/busqueda.tsx
+#: src/app/caso/[id].tsx
+#: src/app/cliente/[id].tsx
+#: src/features/administracion/catalogo.ts
+#: src/features/ayuda/preguntas.ts
+msgid "Documentos"
+msgstr "Documentos"
+
+#. placeholder {0}: origen.dominio
+#: src/features/administracion/solicitudes.ts
+msgid "Dominio @{0}"
+msgstr "Dominio @{0}"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "dos versiones"
+msgstr "dos versiones"
+
+#: src/app/editar-perfil.tsx
+#: src/app/permisos.tsx
+#: src/app/redactar.tsx
+#: src/features/agenda/formulario-actividad.tsx
+#: src/features/auditoria/reglas.ts
+#: src/features/casos/formulario-caso.tsx
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Editar"
+msgstr "Editar"
+
+#: src/app/actividad/[id].tsx
+msgid "Editar actividad"
+msgstr "Editar actividad"
+
+#: src/app/caso/[id].tsx
+msgid "Editar caso"
+msgstr "Editar caso"
+
+#: src/app/cliente/[id].tsx
+msgid "Editar cliente"
+msgstr "Editar cliente"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Editar perfil"
+msgstr "Editar perfil"
+
+#: src/features/auditoria/reglas.ts
+msgid "editó"
+msgstr "editó"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Ej. 17371-2026-00412"
+msgstr "Ej. 17371-2026-00412"
+
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Ej. Ana María Rivas"
+msgstr "Ej. Ana María Rivas"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Ej. Audiencia preliminar"
+msgstr "Ej. Audiencia preliminar"
+
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Ej. Comercial Andina S.A."
+msgstr "Ej. Comercial Andina S.A."
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Ej. Despido intempestivo"
+msgstr "Ej. Despido intempestivo"
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "Ej.: Andrea Ruiz"
+msgstr "Ej.: Andrea Ruiz"
+
+#: src/app/analizar.tsx
+msgid "Ej.: Contrato de arrendamiento"
+msgstr "Ej.: Contrato de arrendamiento"
+
+#: src/app/redactar.tsx
+msgid "Ej.: Pensión para un niño de 5 años. El padre gana 900 USD al mes y no paga desde enero."
+msgstr "Ej.: Pensión para un niño de 5 años. El padre gana 900 USD al mes y no paga desde enero."
+
+#: src/app/redactar.tsx
+msgid "Ej.: Solicitud de medidas cautelares"
+msgstr "Ej.: Solicitud de medidas cautelares"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Ejemplos de lo que podrás pedirle al asistente: {ejemplos}."
+msgstr "Ejemplos de lo que podrás pedirle al asistente: {ejemplos}."
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "El administrador no aprobó tu solicitud. Puedes usar otro código."
+msgstr "El administrador no aprobó tu solicitud. Puedes usar otro código."
+
+#: src/features/documentos/esquemas.ts
+msgid "El archivo está vacío"
+msgstr "El archivo está vacío"
+
+#: src/features/documentos/esquemas.ts
+msgid "El archivo pasa de 20 MB"
+msgstr "El archivo pasa de 20 MB"
+
+#: src/app/chat.tsx
+msgid "El asistente está escribiendo…"
+msgstr "El asistente está escribiendo…"
+
+#: src/features/inicio/caja-pregunta.tsx
+msgid "El asistente estará disponible pronto"
+msgstr "El asistente estará disponible pronto"
+
+#: src/services/api/errores.ts
+msgid "El asistente llegó a su límite de uso. Inténtalo en un minuto."
+msgstr "El asistente llegó a su límite de uso. Inténtalo en un minuto."
+
+#: src/services/api/errores.ts
+msgid "El asistente no está disponible en este momento. Inténtalo de nuevo."
+msgstr "El asistente no está disponible en este momento. Inténtalo de nuevo."
+
+#: src/app/tour.tsx
+msgid "El asistente resume documentos, extrae datos y responde sobre tus casos."
+msgstr "El asistente resume documentos, extrae datos y responde sobre tus casos."
+
+#: src/services/api/errores.ts
+msgid "El código no es correcto. Revísalo e inténtalo de nuevo."
+msgstr "El código no es correcto. Revísalo e inténtalo de nuevo."
+
+#: src/services/api/errores.ts
+msgid "El código venció. Pide uno nuevo."
+msgstr "El código venció. Pide uno nuevo."
+
+#: src/app/grafo.tsx
+msgid "El mapa se arma cuando se analizan documentos con la IA. Sube o analiza un documento de este caso y vuelve."
+msgstr "El mapa se arma cuando se analizan documentos con la IA. Sube o analiza un documento de este caso y vuelve."
+
+#: src/features/microfono/modal-permiso.tsx
+msgid "El micrófono está desactivado para Leggal AI. Actívalo en los Ajustes del teléfono."
+msgstr "El micrófono está desactivado para Leggal AI. Actívalo en los Ajustes del teléfono."
+
+#: src/features/empresas/esquemas.ts
+msgid "El RUC no puede terminar en 000"
+msgstr "El RUC no puede terminar en 000"
+
+#: src/features/empresas/esquemas.ts
+msgid "El RUC tiene 13 dígitos"
+msgstr "El RUC tiene 13 dígitos"
+
+#: src/services/api/errores.ts
+msgid "El servidor tardó demasiado en responder. Inténtalo de nuevo."
+msgstr "El servidor tardó demasiado en responder. Inténtalo de nuevo."
+
+#: src/services/api/errores.ts
+msgid "El servidor tuvo un problema. Inténtalo en unos minutos."
+msgstr "El servidor tuvo un problema. Inténtalo en unos minutos."
+
+#: src/features/clientes/esquemas.ts
+msgid "el teléfono"
+msgstr "el teléfono"
+
+#: src/app/documento/[id].tsx
+msgid "El visor de documentos llega pronto"
+msgstr "El visor de documentos llega pronto"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Elegir caso"
+msgstr "Elegir caso"
+
+#: src/features/perfil/use-foto-perfil.ts
+msgid "Elegir de la galería"
+msgstr "Elegir de la galería"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Elige al menos un uso"
+msgstr "Elige al menos un uso"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Elige cómo hablarás con el asistente"
+msgstr "Elige cómo hablarás con el asistente"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Elige cómo vas a trabajar"
+msgstr "Elige cómo vas a trabajar"
+
+#: src/app/redactar.tsx
+msgid "Elige el escrito"
+msgstr "Elige el escrito"
+
+#: src/app/redactar.tsx
+msgid "Elige el escrito y cuéntame el caso. Te armo un borrador para que lo revises; lo que me falte lo dejo marcado [ASÍ] para que lo completes."
+msgstr "Elige el escrito y cuéntame el caso. Te armo un borrador para que lo revises; lo que me falte lo dejo marcado [ASÍ] para que lo completes."
+
+#: src/features/empresas/esquemas.ts
+msgid "Elige el tamaño de tu equipo"
+msgstr "Elige el tamaño de tu equipo"
+
+#: src/features/agenda/esquemas.ts
+msgid "Elige la fecha y la hora"
+msgstr "Elige la fecha y la hora"
+
+#: src/features/casos/esquemas.ts
+msgid "Elige la materia"
+msgstr "Elige la materia"
+
+#: src/features/asistente/esquemas.ts
+msgid "Elige o escribe el tipo de escrito"
+msgstr "Elige o escribe el tipo de escrito"
+
+#: src/features/agenda/esquemas.ts
+msgid "Elige quién la lleva"
+msgstr "Elige quién la lleva"
+
+#: src/features/casos/esquemas.ts
+msgid "Elige quién lo lleva"
+msgstr "Elige quién lo lleva"
+
+#: src/app/espacios.tsx
+msgid "Elige tu"
+msgstr "Elige tu"
+
+#: src/app/editar-perfil.tsx
+#: src/features/perfil/esquemas.ts
+msgid "Elige tu cargo"
+msgstr "Elige tu cargo"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Elige tu rol"
+msgstr "Elige tu rol"
+
+#: src/services/api/errores.ts
+msgid "Elige una empresa para continuar."
+msgstr "Elige una empresa para continuar."
+
+#: src/app/editar-perfil.tsx
+msgid "Elige una foto en JPG, PNG o WEBP."
+msgstr "Elige una foto en JPG, PNG o WEBP."
+
+#: src/features/perfil/foto.ts
+msgid "Elige una foto en JPG, PNG, WEBP o HEIC."
+msgstr "Elige una foto en JPG, PNG, WEBP o HEIC."
+
+#: src/app/privacidad.tsx
+msgid "Eliminar definitivamente"
+msgstr "Eliminar definitivamente"
+
+#: src/app/privacidad.tsx
+msgid "Eliminar mi cuenta"
+msgstr "Eliminar mi cuenta"
+
+#: src/app/privacidad.tsx
+msgid "Eliminar tu cuenta te quita el acceso a todas tus empresas. Los registros de auditoría de cada empresa se conservan según su política."
+msgstr "Eliminar tu cuenta te quita el acceso a todas tus empresas. Los registros de auditoría de cada empresa se conservan según su política."
+
+#: src/app/(onboarding)/preferencias.tsx
+#: src/app/tour.tsx
+msgid "Empezar"
+msgstr "Empezar"
+
+#: src/app/(onboarding)/empresa.tsx
+#: src/app/administrar-empresa.tsx
+msgid "empresa"
+msgstr "empresa"
+
+#: src/app/(tabs)/mas.tsx
+#: src/app/cliente/[id].tsx
+#: src/features/auditoria/reglas.ts
+#: src/features/clientes/contrato.ts
+#: src/features/grafos/tipos.ts
+msgid "Empresa"
+msgstr "Empresa"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Empresa activa"
+msgstr "Empresa activa"
+
+#: src/components/tarjeta-empresa.tsx
+msgid "empresa sin verificar"
+msgstr "empresa sin verificar"
+
+#: src/components/tarjeta-empresa.tsx
+msgid "Empresa sin verificar"
+msgstr "Empresa sin verificar"
+
+#: src/components/tarjeta-empresa.tsx
+msgid "empresa verificada"
+msgstr "empresa verificada"
+
+#: src/components/tarjeta-empresa.tsx
+msgid "Empresa verificada"
+msgstr "Empresa verificada"
+
+#: src/app/mis-empresas.tsx
+msgid "empresas"
+msgstr "empresas"
+
+#: src/app/clientes.tsx
+#: src/features/ayuda/preguntas.ts
+msgid "Empresas"
+msgstr "Empresas"
+
+#: src/features/casos/esquemas.ts
+msgid "En {dias} días"
+msgstr "En {dias} días"
+
+#: src/features/agenda/esquemas.ts
+msgid "En {n} semanas"
+msgstr "En {n} semanas"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "En curso"
+msgstr "En curso"
+
+#: src/features/ayuda/preguntas.ts
+msgid "En Más › Mis empresas › Unirme, ingresa el código o escanea el QR que te compartió el administrador. Tu acceso queda activo cuando lo apruebe."
+msgstr "En Más › Mis empresas › Unirme, ingresa el código o escanea el QR que te compartió el administrador. Tu acceso queda activo cuando lo apruebe."
+
+#: src/features/ayuda/preguntas.ts
+msgid "En Más › Privacidad y datos › Zona de riesgo. Si eres el único Administrador de una empresa, primero pasa la administración a otra persona."
+msgstr "En Más › Privacidad y datos › Zona de riesgo. Si eres el único Administrador de una empresa, primero pasa la administración a otra persona."
+
+#: src/features/ayuda/preguntas.ts
+msgid "En Más › Seguridad, toca Cerrar sesión en otros dispositivos. Este teléfono sigue con la sesión abierta."
+msgstr "En Más › Seguridad, toca Cerrar sesión en otros dispositivos. Este teléfono sigue con la sesión abierta."
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "en mis expedientes"
+msgstr "en mis expedientes"
+
+#: src/features/casos/contrato.ts
+#: src/features/casos/esquemas.ts
+msgid "En trámite"
+msgstr "En trámite"
+
+#: src/features/espacios/espacios.ts
+msgid "En uso"
+msgstr "En uso"
+
+#: src/app/ajustes.tsx
+msgid "English"
+msgstr "English"
+
+#: src/app/administrar-empresa.tsx
+#: src/features/auditoria/reglas.ts
+msgid "Entran como"
+msgstr "Entran como"
+
+#: src/features/auditoria/reglas.ts
+msgid "Entran directo"
+msgstr "Entran directo"
+
+#. placeholder {0}: elegido.nombre
+#: src/app/espacios.tsx
+msgid "Entrar a {0}"
+msgstr "Entrar a {0}"
+
+#: src/features/auth/acceso-rapido-dev.tsx
+msgid "Entrar como {titulo}"
+msgstr "Entrar como {titulo}"
+
+#: src/features/auditoria/reglas.ts
+msgid "Entró como"
+msgstr "Entró como"
+
+#: src/features/auditoria/reglas.ts
+msgid "Entró directo"
+msgstr "Entró directo"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "enviada"
+msgstr "enviada"
+
+#: src/app/privacidad.tsx
+msgid "Enviado"
+msgstr "Enviado"
+
+#: src/app/redactar.tsx
+msgid "Enviado a revisión"
+msgstr "Enviado a revisión"
+
+#: src/app/redactar.tsx
+msgid "Enviado a revisión. Un abogado lo aprobará en \"Validación de la IA\"."
+msgstr "Enviado a revisión. Un abogado lo aprobará en \"Validación de la IA\"."
+
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Enviamos un código de 6 dígitos a"
+msgstr "Enviamos un código de 6 dígitos a"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Enviando…"
+msgstr "Enviando…"
+
+#: src/app/chat.tsx
+msgid "Enviar"
+msgstr "Enviar"
+
+#: src/app/redactar.tsx
+msgid "Enviar a revisión"
+msgstr "Enviar a revisión"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Enviar código"
+msgstr "Enviar código"
+
+#: src/features/notificaciones/reglas.ts
+msgid "Equipo"
+msgstr "Equipo"
+
+#: src/app/privacidad.tsx
+msgid "Eres el único Administrador de una empresa. Pasa la administración a otra persona (Miembros › Cambiar rol) antes de eliminar tu cuenta."
+msgstr "Eres el único Administrador de una empresa. Pasa la administración a otra persona (Miembros › Cambiar rol) antes de eliminar tu cuenta."
+
+#: src/app/privacidad.tsx
+msgid "Escribe {PALABRA_ELIMINAR} para confirmar"
+msgstr "Escribe {PALABRA_ELIMINAR} para confirmar"
+
+#: src/app/busqueda.tsx
+msgid "Escribe al menos {MINIMO_BUSQUEDA} letras para buscar."
+msgstr "Escribe al menos {MINIMO_BUSQUEDA} letras para buscar."
+
+#: src/features/empresas/pestana-unirme.tsx
+msgid "Escribe los 6 caracteres del código"
+msgstr "Escribe los 6 caracteres del código"
+
+#: src/features/auth/esquemas.ts
+msgid "Escribe los 6 dígitos del código"
+msgstr "Escribe los 6 dígitos del código"
+
+#: src/app/chat.tsx
+msgid "Escribe o pregunta…"
+msgstr "Escribe o pregunta…"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "Escribe tu correo y te enviaremos un código para crear una nueva."
+msgstr "Escribe tu correo y te enviaremos un código para crear una nueva."
+
+#: src/app/voz.tsx
+msgid "Escribir"
+msgstr "Escribir"
+
+#: src/app/ayuda.tsx
+msgid "Escribir a soporte"
+msgstr "Escribir a soporte"
+
+#: src/app/revision.tsx
+msgid "Escrito aprobado"
+msgstr "Escrito aprobado"
+
+#: src/features/asistente/esquemas.ts
+msgid "Escrito de prueba"
+msgstr "Escrito de prueba"
+
+#: src/app/revision.tsx
+msgid "Escrito rechazado"
+msgstr "Escrito rechazado"
+
+#: src/features/asistente/voz.ts
+msgid "Escuchando"
+msgstr "Escuchando"
+
+#: src/app/ajustes.tsx
+msgid "Escuchar ejemplo"
+msgstr "Escuchar ejemplo"
+
+#: src/app/ajustes.tsx
+msgid "Escuchar un ejemplo de la voz"
+msgstr "Escuchar un ejemplo de la voz"
+
+#: src/services/api/errores.ts
+msgid "Ese código no existe. Revisa que esté bien escrito."
+msgstr "Ese código no existe. Revisa que esté bien escrito."
+
+#: src/services/api/errores.ts
+msgid "Ese código ya no sirve. Pide uno nuevo al administrador de tu empresa."
+msgstr "Ese código ya no sirve. Pide uno nuevo al administrador de tu empresa."
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "Ese nombre de usuario ya está en uso"
+msgstr "Ese nombre de usuario ya está en uso"
+
+#: src/app/espacios.tsx
+msgid "espacio"
+msgstr "espacio"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Espacio activo"
+msgstr "Espacio activo"
+
+#: src/app/mis-empresas.tsx
+msgid "espacio personal"
+msgstr "espacio personal"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Espacio personal"
+msgstr "Espacio personal"
+
+#. placeholder {0}: espacio.nombre
+#: src/app/voz.tsx
+msgid "Espacio: {0}"
+msgstr "Espacio: {0}"
+
+#: src/app/ajustes.tsx
+msgid "Español"
+msgstr "Español"
+
+#: src/services/api/errores.ts
+msgid "Espera unos segundos antes de pedir otro código."
+msgstr "Espera unos segundos antes de pedir otro código."
+
+#: src/app/miembro/[id].tsx
+msgid "Esta persona ya no es parte de la empresa."
+msgstr "Esta persona ya no es parte de la empresa."
+
+#: src/features/agenda/esquemas.ts
+#: src/features/asistente/historial.ts
+msgid "Esta semana"
+msgstr "Esta semana"
+
+#: src/features/asistente/contexto.ts
+#: src/features/casos/formulario-caso.tsx
+msgid "Estado"
+msgstr "Estado"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Estado de la solicitud"
+msgstr "Estado de la solicitud"
+
+#: src/app/cliente/[id].tsx
+msgid "Este cliente aún no tiene casos."
+msgstr "Este cliente aún no tiene casos."
+
+#. placeholder {0}: a.falta
+#: src/app/cliente/[id].tsx
+msgid "Este cliente no tiene {0}"
+msgstr "Este cliente no tiene {0}"
+
+#: src/components/pantallas-estado.tsx
+msgid "Este contenido está restringido para tu rol en {empresa}."
+msgstr "Este contenido está restringido para tu rol en {empresa}."
+
+#: src/components/pantallas-estado.tsx
+msgid "Este contenido está restringido para tu rol."
+msgstr "Este contenido está restringido para tu rol."
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "este contrato"
+msgstr "este contrato"
+
+#: src/services/api/errores.ts
+msgid "Esto es de una empresa y estás en tu espacio personal. Cambia de espacio para verlo."
+msgstr "Esto es de una empresa y estás en tu espacio personal. Cambia de espacio para verlo."
+
+#: src/features/onboarding/esquemas.ts
+msgid "Estudiante"
+msgstr "Estudiante"
+
+#: src/app/redactar.tsx
+msgid "Exportar"
+msgstr "Exportar"
+
+#: src/app/caso/[id].tsx
+msgid "Exportar informe, llega pronto"
+msgstr "Exportar informe, llega pronto"
+
+#: src/app/caso/[id].tsx
+msgid "Exportar informe: llega pronto"
+msgstr "Exportar informe: llega pronto"
+
+#: src/features/revision/reglas.ts
+msgid "Extracción de datos"
+msgstr "Extracción de datos"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Extrae"
+msgstr "Extrae"
+
+#: src/app/documento/[id].tsx
+msgid "Extraído por IA. Revísalo antes de usarlo."
+msgstr "Extraído por IA. Revísalo antes de usarlo."
+
+#: src/features/onboarding/envio.ts
+msgid "Faltan pasos del onboarding"
+msgstr "Faltan pasos del onboarding"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Familia"
+msgstr "Familia"
+
+#: src/app/auditoria.tsx
+#: src/components/selector-fecha-hora.tsx
+msgid "Fecha"
+msgstr "Fecha"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "fechas clave"
+msgstr "fechas clave"
+
+#: src/app/analizar.tsx
+msgid "Fechas clave"
+msgstr "Fechas clave"
+
+#: src/features/cuenta/contrato.ts
+msgid "Femenina"
+msgstr "Femenina"
+
+#: src/features/grafos/tipos.ts
+msgid "Firma"
+msgstr "Firma"
+
+#: src/app/editar-perfil.tsx
+msgid "Foto actualizada"
+msgstr "Foto actualizada"
+
+#: src/app/editar-perfil.tsx
+msgid "Foto quitada"
+msgstr "Foto quitada"
+
+#: src/features/auth/seguridad-contrasena.ts
+msgid "Fuerte"
+msgstr "Fuerte"
+
+#: src/app/privacidad.tsx
+msgid "Funciones nuevas, una vez al mes como máximo"
+msgstr "Funciones nuevas, una vez al mes como máximo"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Genera"
+msgstr "Genera"
+
+#: src/app/historial-chats.tsx
+msgid "General"
+msgstr "General"
+
+#: src/features/asistente/piezas.tsx
+msgid "Generando…"
+msgstr "Generando…"
+
+#: src/app/redactar.tsx
+msgid "Generar borrador"
+msgstr "Generar borrador"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Gerente / Admin."
+msgstr "Gerente / Admin."
+
+#: src/app/(auth)/iniciar-sesion.tsx
+#: src/app/(auth)/registro.tsx
+msgid "Google"
+msgstr "Google"
+
+#: src/components/avatar-persona.tsx
+msgid "Guardando la foto"
+msgstr "Guardando la foto"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Guardar"
+msgstr "Guardar"
+
+#: src/app/editar-perfil.tsx
+#: src/app/permisos.tsx
+#: src/features/agenda/formulario-actividad.tsx
+#: src/features/casos/formulario-caso.tsx
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Guardar cambios"
+msgstr "Guardar cambios"
+
+#. placeholder {0}: pendientes.length
+#: src/app/permisos.tsx
+msgid "Guardar cambios ({0} roles)"
+msgstr "Guardar cambios ({0} roles)"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Guardar caso"
+msgstr "Guardar caso"
+
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Guardar cliente"
+msgstr "Guardar cliente"
+
+#: src/app/revision.tsx
+msgid "Guardar corrección"
+msgstr "Guardar corrección"
+
+#: src/features/auditoria/reglas.ts
+msgid "Había pedido"
+msgstr "Había pedido"
+
+#: src/app/voz.tsx
+msgid "Habla con calma, hasta un minuto"
+msgstr "Habla con calma, hasta un minuto"
+
+#: src/app/(onboarding)/preferencias.tsx
+msgid "Habla con el asistente por"
+msgstr "Habla con el asistente por"
+
+#: src/app/chat.tsx
+msgid "Hablar"
+msgstr "Hablar"
+
+#: src/features/inicio/caja-pregunta.tsx
+msgid "Hablar con el asistente"
+msgstr "Hablar con el asistente"
+
+#. placeholder {0}: Math.floor(pasado / HORA)
+#: src/features/administracion/solicitudes.ts
+msgid "Hace {0} h"
+msgstr "Hace {0} h"
+
+#. placeholder {0}: Math.floor(pasado / MINUTO)
+#: src/features/administracion/solicitudes.ts
+msgid "Hace {0} min"
+msgstr "Hace {0} min"
+
+#. placeholder {0}: -n
+#: src/features/agenda/esquemas.ts
+msgid "Hace {0} semanas"
+msgstr "Hace {0} semanas"
+
+#: src/features/administracion/solicitudes.ts
+msgid "Hace {dias} días"
+msgstr "Hace {dias} días"
+
+#. placeholder {0}: d.usosMaximos
+#: src/features/auditoria/reglas.ts
+msgid "Hasta {0}"
+msgstr "Hasta {0}"
+
+#. placeholder {0}: MAXIMOS_IA.datosPartes
+#: src/features/asistente/esquemas.ts
+msgid "Hasta {0} datos"
+msgstr "Hasta {0} datos"
+
+#: src/services/api/errores.ts
+msgid "Hay permisos que no se pueden dar a este rol."
+msgstr "Hay permisos que no se pueden dar a este rol."
+
+#: src/app/redactar.tsx
+msgid "Hazlo más breve, sin perder lo esencial."
+msgstr "Hazlo más breve, sin perder lo esencial."
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Hechos principales y pretensión"
+msgstr "Hechos principales y pretensión"
+
+#: src/app/caso/[id].tsx
+msgid "Hechos y pretensión"
+msgstr "Hechos y pretensión"
+
+#: src/app/chat.tsx
+msgid "Herramientas"
+msgstr "Herramientas"
+
+#: src/services/api/errores.ts
+msgid "Hiciste demasiados intentos. Espera unos minutos e inténtalo de nuevo."
+msgstr "Hiciste demasiados intentos. Espera unos minutos e inténtalo de nuevo."
+
+#: src/app/chat.tsx
+msgid "Hola"
+msgstr "Hola"
+
+#: src/app/(tabs)/inicio.tsx
+msgid "Hola,"
+msgstr "Hola,"
+
+#. placeholder {0}: primerNombre(nombre)
+#: src/app/(tabs)/inicio.tsx
+msgid "Hola, {0}"
+msgstr "Hola, {0}"
+
+#: src/app/chat.tsx
+msgid "Hola, {nombre}"
+msgstr "Hola, {nombre}"
+
+#: src/app/ajustes.tsx
+msgid "Hola, soy tu asistente legal. Así sonará cuando te lea una respuesta."
+msgstr "Hola, soy tu asistente legal. Así sonará cuando te lea una respuesta."
+
+#: src/components/selector-fecha-hora.tsx
+msgid "Hora"
+msgstr "Hora"
+
+#: src/app/(tabs)/agenda.tsx
+#: src/features/agenda/esquemas.ts
+#: src/features/asistente/historial.ts
+#: src/features/auditoria/reglas.ts
+#: src/features/casos/esquemas.ts
+msgid "Hoy"
+msgstr "Hoy"
+
+#. placeholder {0}: fechaLarga(dia)
+#: src/app/(tabs)/agenda.tsx
+msgid "Hoy · {0}"
+msgstr "Hoy · {0}"
+
+#: src/features/tour/escena-tour.tsx
+msgid "IA analizó Demanda.pdf"
+msgstr "IA analizó Demanda.pdf"
+
+#: src/app/privacidad.tsx
+msgid "IA con mis documentos"
+msgstr "IA con mis documentos"
+
+#: src/app/ajustes.tsx
+msgid "Idioma"
+msgstr "Idioma"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "informe al cliente"
+msgstr "informe al cliente"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Informes a clientes"
+msgstr "Informes a clientes"
+
+#: src/features/empresas/pestana-unirme.tsx
+msgid "Ingresa el código que te compartió el administrador de tu empresa."
+msgstr "Ingresa el código que te compartió el administrador de tu empresa."
+
+#: src/features/agenda/esquemas.ts
+msgid "Ingresa el título"
+msgstr "Ingresa el título"
+
+#: src/features/casos/esquemas.ts
+msgid "Ingresa el título del caso"
+msgstr "Ingresa el título del caso"
+
+#: src/features/clientes/esquemas.ts
+#: src/features/empresas/esquemas.ts
+msgid "Ingresa la razón social"
+msgstr "Ingresa la razón social"
+
+#: src/features/clientes/esquemas.ts
+msgid "Ingresa nombres y apellidos"
+msgstr "Ingresa nombres y apellidos"
+
+#: src/features/auth/esquemas.ts
+msgid "Ingresa tu contraseña"
+msgstr "Ingresa tu contraseña"
+
+#: src/features/onboarding/esquemas.ts
+#: src/features/perfil/esquemas.ts
+msgid "Ingresa tu nombre"
+msgstr "Ingresa tu nombre"
+
+#: src/features/auth/esquemas.ts
+msgid "Ingresa tu nombre completo"
+msgstr "Ingresa tu nombre completo"
+
+#: src/features/auth/esquemas.ts
+msgid "Ingresa un correo válido"
+msgstr "Ingresa un correo válido"
+
+#: src/app/(auth)/registro.tsx
+msgid "Inicia sesión"
+msgstr "Inicia sesión"
+
+#: src/app/(auth)/iniciar-sesion.tsx
+msgid "Inicia sesión para continuar con tus casos."
+msgstr "Inicia sesión para continuar con tus casos."
+
+#: src/app/(auth)/iniciar-sesion.tsx
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "Iniciar sesión"
+msgstr "Iniciar sesión"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Inicio"
+msgstr "Inicio"
+
+#: src/components/tarjeta-empresa.tsx
+msgid "inmediato"
+msgstr "inmediato"
+
+#: src/components/tarjeta-empresa.tsx
+msgid "Inmediato"
+msgstr "Inmediato"
+
+#: src/features/cuenta/aviso-ia-documentos.tsx
+msgid "Ir a Privacidad"
+msgstr "Ir a Privacidad"
+
+#: src/components/pantallas-estado.tsx
+msgid "Ir al inicio"
+msgstr "Ir al inicio"
+
+#: src/app/redactar.tsx
+msgid "Jurisdicción"
+msgstr "Jurisdicción"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Juzgado, oficina o enlace"
+msgstr "Juzgado, oficina o enlace"
+
+#: src/app/ajustes.tsx
+msgid "La app se vuelve a dibujar con el cambio. Tarda un momento."
+msgstr "La app se vuelve a dibujar con el cambio. Tarda un momento."
+
+#: src/features/perfil/hojas-foto.tsx
+msgid "La cámara está desactivada para Leggal AI. Actívala en los Ajustes del teléfono."
+msgstr "La cámara está desactivada para Leggal AI. Actívala en los Ajustes del teléfono."
+
+#: src/features/clientes/esquemas.ts
+msgid "La cédula tiene 10 dígitos"
+msgstr "La cédula tiene 10 dígitos"
+
+#: src/app/voz.tsx
+msgid "La consulta por voz todavía no está lista en el servidor. Puedes escribir tu pregunta."
+msgstr "La consulta por voz todavía no está lista en el servidor. Puedes escribir tu pregunta."
+
+#: src/features/auditoria/reglas.ts
+msgid "la empresa"
+msgstr "la empresa"
+
+#: src/services/api/errores.ts
+msgid "La empresa necesita al menos un Administrador activo. Nombra a otro antes de hacer este cambio."
+msgstr "La empresa necesita al menos un Administrador activo. Nombra a otro antes de hacer este cambio."
+
+#: src/features/perfil/foto.ts
+msgid "La foto es muy pequeña. Elige una de al menos 200 × 200."
+msgstr "La foto es muy pequeña. Elige una de al menos 200 × 200."
+
+#: src/features/perfil/foto.ts
+msgid "La foto pesa más de 15 MB. Elige otra."
+msgstr "La foto pesa más de 15 MB. Elige otra."
+
+#: src/services/api/errores.ts
+msgid "La foto pesa más de 5 MB. Elige otra."
+msgstr "La foto pesa más de 5 MB. Elige otra."
+
+#: src/app/revision.tsx
+msgid "La IA asiste; la decisión final es del profesional responsable."
+msgstr "La IA asiste; la decisión final es del profesional responsable."
+
+#: src/app/documento/[id].tsx
+msgid "La IA lee el documento y extrae partes, fechas, pretensión y cuantía para que las revises."
+msgstr "La IA lee el documento y extrae partes, fechas, pretensión y cuantía para que las revises."
+
+#: src/features/asistente/hoja-analizar.tsx
+msgid "La IA lee el documento y te muestra el resumen, las partes, las fechas clave y los riesgos."
+msgstr "La IA lee el documento y te muestra el resumen, las partes, las fechas clave y los riesgos."
+
+#: src/features/cuenta/aviso-ia-documentos.tsx
+msgid "La IA no puede leer tus documentos"
+msgstr "La IA no puede leer tus documentos"
+
+#: src/features/perfil/hojas-foto.tsx
+msgid "La usamos solo cuando tocas Tomar foto. No la abrimos en segundo plano."
+msgstr "La usamos solo cuando tocas Tomar foto. No la abrimos en segundo plano."
+
+#: src/features/onboarding/esquemas.ts
+msgid "Laboral"
+msgstr "Laboral"
+
+#: src/app/(onboarding)/preferencias.tsx
+msgid "Las notificaciones están desactivadas para Leggal AI. Actívalas en los Ajustes del teléfono."
+msgstr "Las notificaciones están desactivadas para Leggal AI. Actívalas en los Ajustes del teléfono."
+
+#: src/app/chat.tsx
+msgid "Las respuestas son de apoyo y no reemplazan la revisión de un abogado. Tus conversaciones se guardan solo en este teléfono."
+msgstr "Las respuestas son de apoyo y no reemplazan la revisión de un abogado. Tus conversaciones se guardan solo en este teléfono."
+
+#: src/features/ayuda/preguntas.ts
+msgid "Las respuestas y extracciones quedan como pendientes en Validación de la IA. Un abogado las aprueba o corrige antes de usarlas."
+msgstr "Las respuestas y extracciones quedan como pendientes en Validación de la IA. Un abogado las aprueba o corrige antes de usarlas."
+
+#: src/features/legal/textos.ts
+msgid "Las respuestas, resúmenes y extracciones son de apoyo y no constituyen asesoría legal autónoma. La revisión y decisión final corresponden al profesional responsable."
+msgstr "Las respuestas, resúmenes y extracciones son de apoyo y no constituyen asesoría legal autónoma. La revisión y decisión final corresponden al profesional responsable."
+
+#: src/app/(auth)/registro.tsx
+msgid "Leer la Política de privacidad"
+msgstr "Leer la Política de privacidad"
+
+#: src/app/(auth)/registro.tsx
+msgid "Leer los Términos"
+msgstr "Leer los Términos"
+
+#: src/app/chat.tsx
+#: src/components/logo.tsx
+msgid "Leggal"
+msgstr "Leggal"
+
+#: src/components/logo.tsx
+#: src/features/inicio/encabezado-inicio.tsx
+msgid "Leggal AI"
+msgstr "Leggal AI"
+
+#: src/app/ayuda.tsx
+msgid "Leggal AI · versión"
+msgstr "Leggal AI · versión"
+
+#: src/features/legal/textos.ts
+msgid "Leggal AI es una herramienta de gestión y consulta jurídica para empresas y profesionales. Debes usarla conforme a la ley y a las políticas de tu empresa."
+msgstr "Leggal AI es una herramienta de gestión y consulta jurídica para empresas y profesionales. Debes usarla conforme a la ley y a las políticas de tu empresa."
+
+#: src/features/inicio/encabezado-inicio.tsx
+msgid "Leggal AI, cargando tu espacio"
+msgstr "Leggal AI, cargando tu espacio"
+
+#. placeholder {0}: conPunto(nombreEspacio)
+#: src/features/inicio/encabezado-inicio.tsx
+msgid "Leggal AI, espacio {0} Cambiar de espacio"
+msgstr "Leggal AI, espacio {0} Cambiar de espacio"
+
+#: src/app/(onboarding)/preferencias.tsx
+msgid "Leggal AI?"
+msgstr "Leggal AI?"
+
+#: src/features/cuenta/contrato.ts
+msgid "Lenta"
+msgstr "Lenta"
+
+#: src/app/privacidad.tsx
+msgid "Ley Orgánica de Protección de Datos Personales: puedes ver, corregir, llevarte y eliminar tus datos, y retirar tu consentimiento cuando quieras."
+msgstr "Ley Orgánica de Protección de Datos Personales: puedes ver, corregir, llevarte y eliminar tus datos, y retirar tu consentimiento cuando quieras."
+
+#: src/app/(tabs)/agenda.tsx
+msgid "libre"
+msgstr "libre"
+
+#: src/app/(tabs)/docs.tsx
+msgid "Lista"
+msgstr "Lista"
+
+#: src/app/(onboarding)/solicitud.tsx
+#: src/app/documento/[id].tsx
+#: src/app/redactar.tsx
+#: src/app/revision.tsx
+#: src/components/selector-fecha-hora.tsx
+#: src/features/asistente/voz.ts
+msgid "Listo"
+msgstr "Listo"
+
+#: src/features/tour/escena-tour.tsx
+msgid "Listo: 4 fechas clave"
+msgstr "Listo: 4 fechas clave"
+
+#: src/app/privacidad.tsx
+msgid "Listo. Te enviamos el enlace de descarga a tu correo."
+msgstr "Listo. Te enviamos el enlace de descarga a tu correo."
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "llamamos?"
+msgstr "llamamos?"
+
+#: src/app/cliente/[id].tsx
+msgid "Llamar"
+msgstr "Llamar"
+
+#: src/features/microfono/modal-permiso.tsx
+msgid "Lo usamos solo cuando tocas el botón de voz. No grabamos en segundo plano."
+msgstr "Lo usamos solo cuando tocas el botón de voz. No grabamos en segundo plano."
+
+#: src/features/empresas/esquemas.ts
+msgid "Los 10 primeros dígitos no son una cédula válida"
+msgstr "Los 10 primeros dígitos no son una cédula válida"
+
+#: src/app/permisos.tsx
+msgid "Los cambios en los permisos se perderán."
+msgstr "Los cambios en los permisos se perderán."
+
+#: src/features/auditoria/reglas.ts
+msgid "los datos de la empresa"
+msgstr "los datos de la empresa"
+
+#: src/app/cliente/[id].tsx
+msgid "Los documentos del cliente llegan con la biblioteca de Docs."
+msgstr "Los documentos del cliente llegan con la biblioteca de Docs."
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Lugar (opcional)"
+msgstr "Lugar (opcional)"
+
+#: src/components/pantallas-estado.tsx
+msgid "mal"
+msgstr "mal"
+
+#: src/features/casos/esquemas.ts
+msgid "Mañana"
+msgstr "Mañana"
+
+#: src/features/legal/textos.ts
+msgid "Mantén tus credenciales seguras, verifica la información antes de usarla y reporta cualquier acceso no autorizado."
+msgstr "Mantén tus credenciales seguras, verifica la información antes de usarla y reporta cualquier acceso no autorizado."
+
+#: src/app/grafo.tsx
+msgid "mapa"
+msgstr "mapa"
+
+#: src/app/cliente/[id].tsx
+#: src/app/grafo.tsx
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Mapa"
+msgstr "Mapa"
+
+#: src/app/actividad/[id].tsx
+msgid "Marcar como completada"
+msgstr "Marcar como completada"
+
+#: src/app/notificaciones.tsx
+msgid "Marcar todo como leído"
+msgstr "Marcar todo como leído"
+
+#: src/app/(tabs)/_layout.tsx
+msgid "Más"
+msgstr "Más"
+
+#: src/app/redactar.tsx
+msgid "Más datos (opcional)"
+msgstr "Más datos (opcional)"
+
+#: src/app/redactar.tsx
+msgid "Más formal"
+msgstr "Más formal"
+
+#: src/app/ajustes.tsx
+msgid "Más lenta"
+msgstr "Más lenta"
+
+#: src/app/ajustes.tsx
+msgid "Más rápida"
+msgstr "Más rápida"
+
+#: src/features/casos/esquemas.ts
+msgid "Más recientes"
+msgstr "Más recientes"
+
+#: src/features/cuenta/contrato.ts
+msgid "Masculina"
+msgstr "Masculina"
+
+#: src/app/caso/[id].tsx
+#: src/features/asistente/contexto.ts
+#: src/features/casos/formulario-caso.tsx
+msgid "Materia"
+msgstr "Materia"
+
+#: src/app/editar-perfil.tsx
+msgid "Materias"
+msgstr "Materias"
+
+#: src/app/(onboarding)/area.tsx
+msgid "Materias en las que trabajas"
+msgstr "Materias en las que trabajas"
+
+#: src/app/(onboarding)/area.tsx
+#: src/app/editar-perfil.tsx
+msgid "Matrícula profesional (opcional)"
+msgstr "Matrícula profesional (opcional)"
+
+#. placeholder {0}: conMiles(maximo)
+#: src/features/asistente/esquemas.ts
+msgid "Máximo {0} caracteres"
+msgstr "Máximo {0} caracteres"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Máximo {LARGO_MAX_MATRICULA} caracteres"
+msgstr "Máximo {LARGO_MAX_MATRICULA} caracteres"
+
+#: src/features/onboarding/usuario.ts
+msgid "Máximo {MAXIMO_USUARIO} caracteres"
+msgstr "Máximo {MAXIMO_USUARIO} caracteres"
+
+#: src/features/agenda/esquemas.ts
+#: src/features/clientes/esquemas.ts
+msgid "Máximo 1000 caracteres"
+msgstr "Máximo 1000 caracteres"
+
+#: src/features/agenda/esquemas.ts
+#: src/features/casos/esquemas.ts
+#: src/features/clientes/esquemas.ts
+#: src/features/empresas/esquemas.ts
+msgid "Máximo 120 caracteres"
+msgstr "Máximo 120 caracteres"
+
+#: src/features/clientes/esquemas.ts
+msgid "Máximo 160 caracteres"
+msgstr "Máximo 160 caracteres"
+
+#: src/features/casos/esquemas.ts
+msgid "Máximo 2000 caracteres"
+msgstr "Máximo 2000 caracteres"
+
+#: src/features/casos/esquemas.ts
+msgid "Máximo 40 caracteres"
+msgstr "Máximo 40 caracteres"
+
+#: src/features/auth/esquemas.ts
+msgid "Máximo 72 caracteres"
+msgstr "Máximo 72 caracteres"
+
+#: src/features/auth/esquemas.ts
+#: src/features/clientes/esquemas.ts
+#: src/features/onboarding/esquemas.ts
+#: src/features/perfil/esquemas.ts
+msgid "Máximo 80 caracteres"
+msgstr "Máximo 80 caracteres"
+
+#: src/features/asistente/piezas.tsx
+msgid "Medio"
+msgstr "Medio"
+
+#: src/app/chat.tsx
+msgid "Mensaje"
+msgstr "Mensaje"
+
+#: src/features/inicio/encabezado-inicio.tsx
+msgid "Mi perfil y cuenta"
+msgstr "Mi perfil y cuenta"
+
+#: src/features/microfono/modal-permiso.tsx
+msgid "micrófono"
+msgstr "micrófono"
+
+#: src/app/administrar-empresa.tsx
+#: src/app/miembros.tsx
+#: src/features/auditoria/reglas.ts
+msgid "Miembros"
+msgstr "Miembros"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(auth)/registro.tsx
+#: src/features/auth/esquemas.ts
+msgid "Mínimo {MINIMO_CONTRASENA} caracteres"
+msgstr "Mínimo {MINIMO_CONTRASENA} caracteres"
+
+#: src/features/onboarding/usuario.ts
+msgid "Mínimo {MINIMO_USUARIO} caracteres"
+msgstr "Mínimo {MINIMO_USUARIO} caracteres"
+
+#: src/app/mis-empresas.tsx
+msgid "Mis"
+msgstr "Mis"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Mis empresas"
+msgstr "Mis empresas"
+
+#: src/app/permisos.tsx
+msgid "Módulo"
+msgstr "Módulo"
+
+#: src/components/campo-texto.tsx
+msgid "Mostrar contraseña"
+msgstr "Mostrar contraseña"
+
+#. placeholder {0}: revision.motivo
+#: src/app/revision.tsx
+msgid "Motivo: {0}"
+msgstr "Motivo: {0}"
+
+#: src/app/(onboarding)/modo.tsx
+msgid "Multiempresa"
+msgstr "Multiempresa"
+
+#: src/features/cuenta/contrato.ts
+msgid "Muy lenta"
+msgstr "Muy lenta"
+
+#: src/features/cuenta/contrato.ts
+msgid "Muy rápida"
+msgstr "Muy rápida"
+
+#: src/features/casos/piezas.tsx
+msgid "N.º"
+msgstr "N.º"
+
+#. placeholder {0}: actual.numero
+#: src/features/casos/formulario-caso.tsx
+msgid "N.º {0}"
+msgstr "N.º {0}"
+
+#. placeholder {0}: c.numero
+#. placeholder {1}: c.titulo
+#: src/app/(tabs)/docs.tsx
+#: src/app/documento/[id].tsx
+#: src/features/agenda/formulario-actividad.tsx
+msgid "N.º {0} · {1}"
+msgstr "N.º {0} · {1}"
+
+#: src/app/(onboarding)/area.tsx
+#: src/app/editar-perfil.tsx
+msgid "N.º de matrícula del Foro de Abogados"
+msgstr "N.º de matrícula del Foro de Abogados"
+
+#: src/app/caso/[id].tsx
+msgid "N.º de proceso judicial"
+msgstr "N.º de proceso judicial"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "N.º de proceso judicial (opcional)"
+msgstr "N.º de proceso judicial (opcional)"
+
+#. placeholder {0}: fechaLarga(dia)
+#: src/app/(tabs)/agenda.tsx
+msgid "Nada agendado el {0}."
+msgstr "Nada agendado el {0}."
+
+#. placeholder {0}: fechaLarga(dia)
+#: src/app/(tabs)/agenda.tsx
+msgid "Nada agendado el {0}. Toca + para agendar."
+msgstr "Nada agendado el {0}. Toca + para agendar."
+
+#: src/features/revision/reglas.ts
+msgid "Nada pendiente de revisión"
+msgstr "Nada pendiente de revisión"
+
+#: src/app/miembros.tsx
+msgid "Nadie coincide con tu búsqueda."
+msgstr "Nadie coincide con tu búsqueda."
+
+#: src/features/auditoria/reglas.ts
+msgid "Navegador"
+msgstr "Navegador"
+
+#: src/app/redactar.tsx
+msgid "necesitas?"
+msgstr "necesitas?"
+
+#: src/features/cuenta/contrato.ts
+msgid "Neutra"
+msgstr "Neutra"
+
+#: src/app/(tabs)/casos.tsx
+msgid "Ningún caso"
+msgstr "Ningún caso"
+
+#: src/app/clientes.tsx
+msgid "Ningún cliente coincide"
+msgstr "Ningún cliente coincide"
+
+#: src/app/(tabs)/docs.tsx
+msgid "Ningún documento"
+msgstr "Ningún documento"
+
+#: src/app/historial-chats.tsx
+msgid "Ninguna conversación coincide."
+msgstr "Ninguna conversación coincide."
+
+#: src/app/permisos.tsx
+#: src/features/auditoria/reglas.ts
+msgid "Ninguno"
+msgstr "Ninguno"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "No"
+msgstr "No"
+
+#: src/app/ayuda.tsx
+msgid "No encontramos ese tema. Escríbenos y te ayudamos."
+msgstr "No encontramos ese tema. Escríbenos y te ayudamos."
+
+#: src/features/ayuda/soporte.ts
+msgid "No encontramos una app de correo. Escríbenos a {CORREO_SOPORTE}"
+msgstr "No encontramos una app de correo. Escríbenos a {CORREO_SOPORTE}"
+
+#: src/app/cliente/[id].tsx
+msgid "No encontramos una app para abrirlo"
+msgstr "No encontramos una app para abrirlo"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "No habilitado"
+msgstr "No habilitado"
+
+#: src/app/(tabs)/casos.tsx
+msgid "No hay casos {filtro} con “{texto}”."
+msgstr "No hay casos {filtro} con “{texto}”."
+
+#: src/app/(tabs)/casos.tsx
+msgid "No hay casos {filtro} por ahora."
+msgstr "No hay casos {filtro} por ahora."
+
+#: src/app/(tabs)/casos.tsx
+msgid "No hay casos con “{texto}”."
+msgstr "No hay casos con “{texto}”."
+
+#: src/services/api/errores.ts
+msgid "No hay conexión. Revisa tu internet e inténtalo de nuevo."
+msgstr "No hay conexión. Revisa tu internet e inténtalo de nuevo."
+
+#: src/app/revision.tsx
+msgid "No hay elementos en esta vista."
+msgstr "No hay elementos en esta vista."
+
+#: src/app/notificaciones.tsx
+msgid "No hay notificaciones de este tipo."
+msgstr "No hay notificaciones de este tipo."
+
+#: src/app/auditoria.tsx
+msgid "No hay registros con esos filtros."
+msgstr "No hay registros con esos filtros."
+
+#: src/app/solicitudes.tsx
+msgid "No hay solicitudes por responder."
+msgstr "No hay solicitudes por responder."
+
+#: src/app/miembro/[id].tsx
+msgid "No podrá entrar a la empresa hasta que le devuelvas el acceso. Su historial se conserva."
+msgstr "No podrá entrar a la empresa hasta que le devuelvas el acceso. Su historial se conserva."
+
+#: src/features/perfil/foto.ts
+msgid "No pudimos abrir esa imagen. Prueba con otra."
+msgstr "No pudimos abrir esa imagen. Prueba con otra."
+
+#: src/app/(onboarding)/preferencias.tsx
+msgid "No pudimos activar las notificaciones. Puedes activarlas luego en Ajustes."
+msgstr "No pudimos activar las notificaciones. Puedes activarlas luego en Ajustes."
+
+#: src/components/pantallas-estado.tsx
+msgid "No pudimos completar la acción. Tu información está a salvo; intenta de nuevo."
+msgstr "No pudimos completar la acción. Tu información está a salvo; intenta de nuevo."
+
+#: src/features/cuenta/aviso-ia-documentos.tsx
+msgid "No pudimos comprobar tu permiso"
+msgstr "No pudimos comprobar tu permiso"
+
+#: src/features/onboarding/usuario.ts
+msgid "No puede terminar en punto ni guion bajo"
+msgstr "No puede terminar en punto ni guion bajo"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "No quedan plazos ni audiencias vencidos."
+msgstr "No quedan plazos ni audiencias vencidos."
+
+#: src/app/notificaciones.tsx
+msgid "No se pudieron cargar las notificaciones anteriores."
+msgstr "No se pudieron cargar las notificaciones anteriores."
+
+#: src/app/auditoria.tsx
+msgid "No se pudieron cargar los registros anteriores."
+msgstr "No se pudieron cargar los registros anteriores."
+
+#: src/app/caso/[id].tsx
+msgid "No se pudieron ver los documentos del caso."
+msgstr "No se pudieron ver los documentos del caso."
+
+#: src/features/perfil/use-foto-perfil.ts
+msgid "No se pudo abrir la cámara ni la galería. Inténtalo de nuevo."
+msgstr "No se pudo abrir la cámara ni la galería. Inténtalo de nuevo."
+
+#: src/app/busqueda.tsx
+msgid "No se pudo buscar. Inténtalo de nuevo."
+msgstr "No se pudo buscar. Inténtalo de nuevo."
+
+#: src/features/administracion/use-acciones.ts
+msgid "No se pudo completar. Inténtalo de nuevo."
+msgstr "No se pudo completar. Inténtalo de nuevo."
+
+#: src/services/api/errores.ts
+msgid "No se pudo generar la respuesta. Inténtalo de nuevo."
+msgstr "No se pudo generar la respuesta. Inténtalo de nuevo."
+
+#: src/app/editar-perfil.tsx
+msgid "No se pudo guardar la foto."
+msgstr "No se pudo guardar la foto."
+
+#: src/app/voz.tsx
+msgid "No se pudo leer la grabación. Inténtalo de nuevo."
+msgstr "No se pudo leer la grabación. Inténtalo de nuevo."
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "No se pudo revisar ahora. Se revisará al continuar."
+msgstr "No se pudo revisar ahora. Se revisará al continuar."
+
+#: src/features/documentos/api.ts
+msgid "No se pudo subir el archivo. Inténtalo de nuevo."
+msgstr "No se pudo subir el archivo. Inténtalo de nuevo."
+
+#: src/features/onboarding/envio.ts
+msgid "No se pudo subir tu foto. Súbela desde Editar perfil."
+msgstr "No se pudo subir tu foto. Súbela desde Editar perfil."
+
+#: src/app/voz.tsx
+msgid "No se pudo usar el micrófono. Inténtalo de nuevo."
+msgstr "No se pudo usar el micrófono. Inténtalo de nuevo."
+
+#: src/app/voz.tsx
+msgid "No te escuché bien. Acerca el teléfono y vuelve a intentarlo."
+msgstr "No te escuché bien. Acerca el teléfono y vuelve a intentarlo."
+
+#: src/components/pantallas-estado.tsx
+msgid "No tienes"
+msgstr "No tienes"
+
+#: src/features/onboarding/usuario.ts
+msgid "No uses dos símbolos seguidos"
+msgstr "No uses dos símbolos seguidos"
+
+#: src/features/auditoria/reglas.ts
+msgid "No vence"
+msgstr "No vence"
+
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Nombre de quien atiende"
+msgstr "Nombre de quien atiende"
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "Nombre de usuario"
+msgstr "Nombre de usuario"
+
+#: src/features/empresas/pestana-crear.tsx
+msgid "Nombre legal de la empresa"
+msgstr "Nombre legal de la empresa"
+
+#: src/app/(onboarding)/perfil.tsx
+#: src/app/editar-perfil.tsx
+msgid "Nombre visible"
+msgstr "Nombre visible"
+
+#: src/app/(auth)/iniciar-sesion.tsx
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(auth)/registro.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "nombre@empresa.com"
+msgstr "nombre@empresa.com"
+
+#: src/app/(auth)/registro.tsx
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Nombres y apellidos"
+msgstr "Nombres y apellidos"
+
+#: src/features/grafos/tipos.ts
+msgid "Norma"
+msgstr "Norma"
+
+#: src/features/cuenta/contrato.ts
+msgid "Normal"
+msgstr "Normal"
+
+#: src/app/actividad/[id].tsx
+#: src/app/cliente/[id].tsx
+msgid "Notas"
+msgstr "Notas"
+
+#: src/features/agenda/formulario-actividad.tsx
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Notas (opcional)"
+msgstr "Notas (opcional)"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Notifica"
+msgstr "Notifica"
+
+#: src/features/asistente/esquemas.ts
+msgid "Notificación"
+msgstr "Notificación"
+
+#: src/app/(onboarding)/preferencias.tsx
+#: src/app/notificaciones.tsx
+#: src/features/empresas/pestana-unirme.tsx
+msgid "notificaciones"
+msgstr "notificaciones"
+
+#: src/app/(onboarding)/preferencias.tsx
+#: src/app/(tabs)/mas.tsx
+#: src/app/ajustes.tsx
+#: src/features/inicio/encabezado-inicio.tsx
+msgid "Notificaciones"
+msgstr "Notificaciones"
+
+#: src/features/inicio/encabezado-inicio.tsx
+msgid "Notificaciones, {noLeidas} sin leer"
+msgstr "Notificaciones, {noLeidas} sin leer"
+
+#: src/features/inicio/encabezado-inicio.tsx
+msgid "Notificaciones, 1 sin leer"
+msgstr "Notificaciones, 1 sin leer"
+
+#: src/app/privacidad.tsx
+msgid "Novedades por correo"
+msgstr "Novedades por correo"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "nueva"
+msgstr "nueva"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Nueva"
+msgstr "Nueva"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "Nueva actividad"
+msgstr "Nueva actividad"
+
+#: src/app/chat.tsx
+msgid "Nueva conversación"
+msgstr "Nueva conversación"
+
+#: src/features/casos/formulario-caso.tsx
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Nuevo"
+msgstr "Nuevo"
+
+#: src/app/(tabs)/casos.tsx
+msgid "Nuevo caso"
+msgstr "Nuevo caso"
+
+#: src/app/cliente/[id].tsx
+msgid "Nuevo caso para este cliente"
+msgstr "Nuevo caso para este cliente"
+
+#: src/app/historial-chats.tsx
+msgid "Nuevo chat"
+msgstr "Nuevo chat"
+
+#: src/app/clientes.tsx
+msgid "Nuevo cliente"
+msgstr "Nuevo cliente"
+
+#: src/features/casos/esquemas.ts
+msgid "Número de caso"
+msgstr "Número de caso"
+
+#: src/features/asistente/esquemas.ts
+msgid "número de proceso"
+msgstr "número de proceso"
+
+#: src/features/asistente/contexto.ts
+msgid "Número judicial"
+msgstr "Número judicial"
+
+#: src/app/(auth)/iniciar-sesion.tsx
+msgid "o con tu correo"
+msgstr "o con tu correo"
+
+#: src/app/tour.tsx
+msgid "o por voz"
+msgstr "o por voz"
+
+#: src/app/(auth)/registro.tsx
+msgid "o regístrate con tu correo"
+msgstr "o regístrate con tu correo"
+
+#: src/components/campo-texto.tsx
+msgid "Ocultar contraseña"
+msgstr "Ocultar contraseña"
+
+#: src/app/tour.tsx
+msgid "Omitir"
+msgstr "Omitir"
+
+#: src/app/tour.tsx
+msgid "Omitir el tour"
+msgstr "Omitir el tour"
+
+#: src/app/(tabs)/casos.tsx
+msgid "Ordenar casos"
+msgstr "Ordenar casos"
+
+#. placeholder {0}: tituloOrden ?? ''
+#: src/app/(tabs)/casos.tsx
+msgid "Ordenar: {0}"
+msgstr "Ordenar: {0}"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Organizar casos"
+msgstr "Organizar casos"
+
+#: src/app/ajustes.tsx
+msgid "Oscuro"
+msgstr "Oscuro"
+
+#: src/services/api/errores.ts
+msgid "Otra persona acaba de tomar tu nombre de usuario. Vuelve al paso 1 y elige otro."
+msgstr "Otra persona acaba de tomar tu nombre de usuario. Vuelve al paso 1 y elige otro."
+
+#: src/services/api/errores.ts
+msgid "Otra persona ya respondió esa solicitud."
+msgstr "Otra persona ya respondió esa solicitud."
+
+#: src/app/redactar.tsx
+#: src/features/asistente/esquemas.ts
+#: src/features/onboarding/esquemas.ts
+msgid "Otro"
+msgstr "Otro"
+
+#: src/app/(onboarding)/preferencias.tsx
+msgid "Para qué usarás Leggal AI"
+msgstr "Para qué usarás Leggal AI"
+
+#: src/app/redactar.tsx
+msgid "Para revisar"
+msgstr "Para revisar"
+
+#: src/features/asistente/hoja-analizar.tsx
+msgid "Para un fragmento o un texto que ya tienes copiado. No se guarda."
+msgstr "Para un fragmento o un texto que ya tienes copiado. No se guarda."
+
+#: src/app/analizar.tsx
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Partes"
+msgstr "Partes"
+
+#. placeholder {0}: i + 1
+#: src/app/tour.tsx
+msgid "Paso {0} de {DIAPOSITIVAS}"
+msgstr "Paso {0} de {DIAPOSITIVAS}"
+
+#: src/components/barra-pasos.tsx
+msgid "Paso {actual} de {total}"
+msgstr "Paso {actual} de {total}"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "PDF, foto o escaneo"
+msgstr "PDF, foto o escaneo"
+
+#: src/features/asistente/hoja-analizar.tsx
+msgid "PDF, Word o foto, hasta 20 MB. Queda guardado en Docs para revisarlo y vincularlo a un caso."
+msgstr "PDF, Word o foto, hasta 20 MB. Queda guardado en Docs para revisarlo y vincularlo a un caso."
+
+#: src/app/privacidad.tsx
+msgid "Pedir"
+msgstr "Pedir"
+
+#: src/features/administracion/sin-permiso.tsx
+msgid "Pedir acceso al administrador llega pronto"
+msgstr "Pedir acceso al administrador llega pronto"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Pediste unirte a"
+msgstr "Pediste unirte a"
+
+#: src/app/analizar.tsx
+msgid "Pega aquí el texto completo"
+msgstr "Pega aquí el texto completo"
+
+#: src/features/asistente/esquemas.ts
+msgid "Pega el texto del documento"
+msgstr "Pega el texto del documento"
+
+#: src/app/analizar.tsx
+msgid "Pega el texto y la IA lo revisa"
+msgstr "Pega el texto y la IA lo revisa"
+
+#: src/features/asistente/hoja-analizar.tsx
+msgid "Pegar o escribir el texto"
+msgstr "Pegar o escribir el texto"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Penal"
+msgstr "Penal"
+
+#: src/app/(onboarding)/solicitud.tsx
+#: src/features/casos/contrato.ts
+#: src/features/documentos/esquemas.ts
+msgid "Pendiente"
+msgstr "Pendiente"
+
+#: src/app/documento/[id].tsx
+#: src/features/tour/escena-tour.tsx
+msgid "Pendiente de revisión"
+msgstr "Pendiente de revisión"
+
+#: src/components/pantalla-temporal.tsx
+msgid "Pendiente: {tarea}"
+msgstr "Pendiente: {tarea}"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "pendientes"
+msgstr "pendientes"
+
+#: src/features/casos/esquemas.ts
+#: src/features/documentos/esquemas.ts
+#: src/features/revision/reglas.ts
+msgid "Pendientes"
+msgstr "Pendientes"
+
+#: src/features/asistente/voz.ts
+msgid "Pensando"
+msgstr "Pensando"
+
+#: src/app/voz.tsx
+msgid "Pensando la respuesta"
+msgstr "Pensando la respuesta"
+
+#: src/app/editar-perfil.tsx
+msgid "perfil"
+msgstr "perfil"
+
+#: src/app/editar-perfil.tsx
+msgid "Perfil guardado"
+msgstr "Perfil guardado"
+
+#: src/app/privacidad.tsx
+msgid "Perfil, casos y documentos en un archivo"
+msgstr "Perfil, casos y documentos en un archivo"
+
+#: src/components/pantallas-estado.tsx
+msgid "permiso"
+msgstr "permiso"
+
+#: src/app/administrar-empresa.tsx
+#: src/app/permisos.tsx
+#: src/features/auditoria/reglas.ts
+msgid "Permisos"
+msgstr "Permisos"
+
+#: src/app/permisos.tsx
+msgid "Permisos guardados"
+msgstr "Permisos guardados"
+
+#: src/features/perfil/hojas-foto.tsx
+msgid "Permitir cámara"
+msgstr "Permitir cámara"
+
+#: src/features/microfono/modal-permiso.tsx
+msgid "Permitir micrófono"
+msgstr "Permitir micrófono"
+
+#: src/app/(onboarding)/preferencias.tsx
+#: src/features/empresas/pestana-unirme.tsx
+msgid "Permitir notificaciones"
+msgstr "Permitir notificaciones"
+
+#: src/app/auditoria.tsx
+#: src/features/grafos/tipos.ts
+msgid "Persona"
+msgstr "Persona"
+
+#: src/app/cliente/[id].tsx
+#: src/features/clientes/contrato.ts
+msgid "Persona natural"
+msgstr "Persona natural"
+
+#: src/app/(onboarding)/modo.tsx
+msgid "Personal"
+msgstr "Personal"
+
+#: src/features/auth/acceso-rapido-dev.tsx
+msgid "Personal · Inicio"
+msgstr "Personal · Inicio"
+
+#: src/app/(tabs)/inicio.tsx
+msgid "Personalizado para ti"
+msgstr "Personalizado para ti"
+
+#: src/app/(tabs)/inicio.tsx
+msgid "Personalizado para tu despacho"
+msgstr "Personalizado para tu despacho"
+
+#: src/app/clientes.tsx
+msgid "Personas"
+msgstr "Personas"
+
+#: src/features/grafos/tipos.ts
+msgid "Pertenece a"
+msgstr "Pertenece a"
+
+#: src/features/auditoria/reglas.ts
+msgid "Pidió entrar como"
+msgstr "Pidió entrar como"
+
+#: src/app/miembro/[id].tsx
+msgid "Pierde el acceso a todo lo de la empresa. Para volver necesitará un código nuevo."
+msgstr "Pierde el acceso a todo lo de la empresa. Para volver necesitará un código nuevo."
+
+#: src/app/administrar-empresa.tsx
+msgid "Plan"
+msgstr "Plan"
+
+#: src/app/administrar-empresa.tsx
+msgid "Plan {plan}"
+msgstr "Plan {plan}"
+
+#: src/app/redactar.tsx
+msgid "Plantilla:"
+msgstr "Plantilla:"
+
+#. placeholder {0}: datos.tipoEscrito
+#: src/app/redactar.tsx
+msgid "Plantilla: {0}. Cambiar los datos"
+msgstr "Plantilla: {0}. Cambiar los datos"
+
+#: src/features/agenda/contrato.ts
+msgid "Plazo"
+msgstr "Plazo"
+
+#: src/features/casos/esquemas.ts
+msgid "Plazo más cercano"
+msgstr "Plazo más cercano"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+#: src/features/notificaciones/reglas.ts
+msgid "Plazos"
+msgstr "Plazos"
+
+#: src/app/(onboarding)/preferencias.tsx
+#: src/app/ajustes.tsx
+msgid "Plazos y audiencias"
+msgstr "Plazos y audiencias"
+
+#: src/features/notificaciones/puntos.ts
+msgid "Plazos y audiencias antes de que venzan"
+msgstr "Plazos y audiencias antes de que venzan"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Podrás reenviar el código en {restante} segundos"
+msgstr "Podrás reenviar el código en {restante} segundos"
+
+#: src/app/(auth)/registro.tsx
+msgid "Política de privacidad y tratamiento de datos"
+msgstr "Política de privacidad y tratamiento de datos"
+
+#: src/app/(auth)/splash.tsx
+msgid "por ACCONS"
+msgstr "por ACCONS"
+
+#. placeholder {0}: trozo.slice(1, -1)
+#: src/features/asistente/piezas.tsx
+msgid "Por completar: {0}"
+msgstr "Por completar: {0}"
+
+#: src/app/redactar.tsx
+msgid "Por ejemplo: actora → María López, juzgado → Unidad Judicial de Quito."
+msgstr "Por ejemplo: actora → María López, juzgado → Unidad Judicial de Quito."
+
+#: src/app/revision.tsx
+msgid "Por ejemplo: cita una norma derogada"
+msgstr "Por ejemplo: cita una norma derogada"
+
+#: src/app/consumo-ia.tsx
+msgid "Por operación"
+msgstr "Por operación"
+
+#: src/app/permisos.tsx
+msgid "por rol"
+msgstr "por rol"
+
+#: src/features/asistente/historial.ts
+msgid "Por voz"
+msgstr "Por voz"
+
+#: src/app/voz.tsx
+msgid "pregunta"
+msgstr "pregunta"
+
+#: src/app/tour.tsx
+msgid "Pregunta por texto"
+msgstr "Pregunta por texto"
+
+#: src/app/chat.tsx
+msgid "Pregunta sobre leyes, plazos o tus casos. Respondo con base en la normativa de Ecuador."
+msgstr "Pregunta sobre leyes, plazos o tus casos. Respondo con base en la normativa de Ecuador."
+
+#: src/features/inicio/caja-pregunta.tsx
+msgid "Pregunta sobre tus casos"
+msgstr "Pregunta sobre tus casos"
+
+#: src/features/inicio/caja-pregunta.tsx
+msgid "Pregunta sobre tus casos…"
+msgstr "Pregunta sobre tus casos…"
+
+#: src/app/caso/[id].tsx
+#: src/app/grafo.tsx
+msgid "Preguntar a la IA"
+msgstr "Preguntar a la IA"
+
+#: src/app/busqueda.tsx
+msgid "Preguntar a la IA sobre “{q}”"
+msgstr "Preguntar a la IA sobre “{q}”"
+
+#: src/app/busqueda.tsx
+msgid "Preguntar a la IA sobre {q}"
+msgstr "Preguntar a la IA sobre {q}"
+
+#: src/app/documento/[id].tsx
+msgid "Preguntar a la IA sobre este documento"
+msgstr "Preguntar a la IA sobre este documento"
+
+#: src/app/voz.tsx
+msgid "Preguntar otra vez"
+msgstr "Preguntar otra vez"
+
+#: src/app/ayuda.tsx
+msgid "Preguntas frecuentes"
+msgstr "Preguntas frecuentes"
+
+#: src/app/actividad/[id].tsx
+msgid "Preparación"
+msgstr "Preparación"
+
+#: src/app/voz.tsx
+msgid "Preparando el micrófono"
+msgstr "Preparando el micrófono"
+
+#: src/components/carga-entrada.tsx
+msgid "Preparando tu espacio"
+msgstr "Preparando tu espacio"
+
+#: src/components/carga-entrada.tsx
+msgid "Preparando tu espacio…"
+msgstr "Preparando tu espacio…"
+
+#: src/app/privacidad.tsx
+#: src/features/asistente/voz.ts
+msgid "Preparando…"
+msgstr "Preparando…"
+
+#: src/features/legal/textos.ts
+msgid "Prestar el servicio, mantener la trazabilidad de los procesos y mejorar el asistente dentro de tu empresa."
+msgstr "Prestar el servicio, mantener la trazabilidad de los procesos y mejorar el asistente dentro de tu empresa."
+
+#: src/app/(tabs)/mas.tsx
+#: src/app/privacidad.tsx
+#: src/app/terminos.tsx
+msgid "Privacidad"
+msgstr "Privacidad"
+
+#: src/app/caso/[id].tsx
+msgid "Proceso"
+msgstr "Proceso"
+
+#. placeholder {0}: actividad.caso.numero
+#. placeholder {0}: c.caso.numero
+#. placeholder {0}: documento.caso.numero
+#: src/app/documento/[id].tsx
+#: src/app/historial-chats.tsx
+#: src/app/redactar.tsx
+#: src/features/agenda/piezas.tsx
+#: src/features/documentos/piezas.tsx
+#: src/features/revision/reglas.ts
+msgid "Proceso {0}"
+msgstr "Proceso {0}"
+
+#. placeholder {0}: caso.numero
+#. placeholder {0}: casoElegido.numero
+#. placeholder {1}: caso.titulo
+#. placeholder {1}: casoElegido.titulo
+#: src/app/documento/[id].tsx
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Proceso {0} · {1}"
+msgstr "Proceso {0} · {1}"
+
+#: src/components/filas.tsx
+msgid "Pronto"
+msgstr "Pronto"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Propiedad intelectual"
+msgstr "Propiedad intelectual"
+
+#: src/app/seguridad.tsx
+msgid "Protege el acceso a tus casos y documentos."
+msgstr "Protege el acceso a tus casos y documentos."
+
+#: src/features/agenda/esquemas.ts
+msgid "Próxima semana"
+msgstr "Próxima semana"
+
+#: src/app/chat.tsx
+msgid "Prueba con"
+msgstr "Prueba con"
+
+#: src/app/(tabs)/casos.tsx
+#: src/app/(tabs)/docs.tsx
+msgid "Prueba con otra búsqueda o filtro."
+msgstr "Prueba con otra búsqueda o filtro."
+
+#: src/app/clientes.tsx
+msgid "Prueba con otra búsqueda o pestaña."
+msgstr "Prueba con otra búsqueda o pestaña."
+
+#: src/app/(onboarding)/modo.tsx
+msgid "Puedes cambiarlo después o pertenecer a varias empresas."
+msgstr "Puedes cambiarlo después o pertenecer a varias empresas."
+
+#: src/features/perfil/hojas-foto.tsx
+msgid "Puedes desactivarla en Ajustes"
+msgstr "Puedes desactivarla en Ajustes"
+
+#: src/features/notificaciones/puntos.ts
+msgid "Puedes desactivarlas en Ajustes"
+msgstr "Puedes desactivarlas en Ajustes"
+
+#: src/features/microfono/modal-permiso.tsx
+msgid "Puedes desactivarlo en Ajustes"
+msgstr "Puedes desactivarlo en Ajustes"
+
+#: src/app/redactar.tsx
+msgid "Qué necesitas"
+msgstr "Qué necesitas"
+
+#: src/app/notificaciones.tsx
+msgid "Qué notificaciones ver"
+msgstr "Qué notificaciones ver"
+
+#: src/app/revision.tsx
+msgid "Qué revisiones ver"
+msgstr "Qué revisiones ver"
+
+#: src/app/revision.tsx
+msgid "Quedará como corregido por ti. Completa los datos entre corchetes antes de usarlo."
+msgstr "Quedará como corregido por ti. Completa los datos entre corchetes antes de usarlo."
+
+#: src/features/auditoria/reglas.ts
+msgid "Quedó en espera de aprobación"
+msgstr "Quedó en espera de aprobación"
+
+#: src/app/revision.tsx
+msgid "Quien lo envió verá el motivo."
+msgstr "Quien lo envió verá el motivo."
+
+#: src/features/perfil/hojas-foto.tsx
+msgid "Quitamos la ubicación y los datos ocultos de la foto"
+msgstr "Quitamos la ubicación y los datos ocultos de la foto"
+
+#: src/app/miembro/[id].tsx
+msgid "Quitando…"
+msgstr "Quitando…"
+
+#: src/app/miembro/[id].tsx
+msgid "Quitar"
+msgstr "Quitar"
+
+#: src/app/miembro/[id].tsx
+msgid "Quitar de la empresa"
+msgstr "Quitar de la empresa"
+
+#. placeholder {0}: i + 1
+#: src/app/redactar.tsx
+msgid "Quitar el dato {0}"
+msgstr "Quitar el dato {0}"
+
+#: src/app/(tabs)/casos.tsx
+#: src/app/(tabs)/docs.tsx
+msgid "Quitar filtros"
+msgstr "Quitar filtros"
+
+#: src/features/perfil/use-foto-perfil.ts
+msgid "Quitar foto"
+msgstr "Quitar foto"
+
+#: src/features/auditoria/reglas.ts
+msgid "quitó"
+msgstr "quitó"
+
+#: src/features/cuenta/contrato.ts
+msgid "Rápida"
+msgstr "Rápida"
+
+#: src/app/administrar-empresa.tsx
+#: src/features/auditoria/reglas.ts
+#: src/features/clientes/formulario-cliente.tsx
+#: src/features/empresas/pestana-crear.tsx
+msgid "Razón social"
+msgstr "Razón social"
+
+#: src/features/auditoria/reglas.ts
+msgid "reactivó"
+msgstr "reactivó"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Rechazada"
+msgstr "Rechazada"
+
+#: src/app/solicitudes.tsx
+msgid "Rechazado"
+msgstr "Rechazado"
+
+#: src/features/revision/reglas.ts
+msgid "Rechazado{quien}"
+msgstr "Rechazado{quien}"
+
+#: src/app/revision.tsx
+#: src/app/solicitudes.tsx
+msgid "Rechazar"
+msgstr "Rechazar"
+
+#. placeholder {0}: revision.titulo
+#: src/app/revision.tsx
+msgid "Rechazar {0}"
+msgstr "Rechazar {0}"
+
+#. placeholder {0}: persona.nombre
+#: src/app/solicitudes.tsx
+msgid "Rechazar a {0}"
+msgstr "Rechazar a {0}"
+
+#: src/app/revision.tsx
+msgid "Rechazar el escrito"
+msgstr "Rechazar el escrito"
+
+#: src/features/auditoria/reglas.ts
+msgid "rechazó"
+msgstr "rechazó"
+
+#: src/app/busqueda.tsx
+msgid "Recientes"
+msgstr "Recientes"
+
+#: src/app/analizar.tsx
+msgid "Recomendaciones"
+msgstr "Recomendaciones"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Recordatorio"
+msgstr "Recordatorio"
+
+#. placeholder {0}: r.map((x) => RECORDATORIOS.find((y) => y.valor === x)?.titulo).join(', ')
+#: src/features/agenda/esquemas.ts
+msgid "Recordatorio: {0} antes"
+msgstr "Recordatorio: {0} antes"
+
+#: src/app/(onboarding)/preferencias.tsx
+msgid "Recordatorios antes de cada vencimiento"
+msgstr "Recordatorios antes de cada vencimiento"
+
+#: src/features/asistente/esquemas.ts
+msgid "Recurso de apelación"
+msgstr "Recurso de apelación"
+
+#: src/features/asistente/historial.ts
+msgid "Redacción"
+msgstr "Redacción"
+
+#: src/features/asistente/consumo.ts
+msgid "Redacción de escritos"
+msgstr "Redacción de escritos"
+
+#: src/features/asistente/historial.ts
+msgid "Redacciones"
+msgstr "Redacciones"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Redacta"
+msgstr "Redacta"
+
+#: src/app/redactar.tsx
+msgid "Redactar escrito"
+msgstr "Redactar escrito"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Redactar escritos"
+msgstr "Redactar escritos"
+
+#: src/app/chat.tsx
+msgid "Redactar un escrito"
+msgstr "Redactar un escrito"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Reenviar código"
+msgstr "Reenviar código"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Reenviar código en"
+msgstr "Reenviar código en"
+
+#: src/app/espacios.tsx
+msgid "Registrar otra empresa llega pronto"
+msgstr "Registrar otra empresa llega pronto"
+
+#: src/features/auditoria/reglas.ts
+msgid "registró"
+msgstr "registró"
+
+#: src/features/auth/seguridad-contrasena.ts
+msgid "Regular"
+msgstr "Regular"
+
+#: src/app/auditoria.tsx
+#: src/app/notificaciones.tsx
+#: src/components/pantallas-estado.tsx
+#: src/features/cuenta/aviso-ia-documentos.tsx
+msgid "Reintentar"
+msgstr "Reintentar"
+
+#: src/features/grafos/tipos.ts
+msgid "Relacionado con"
+msgstr "Relacionado con"
+
+#: src/components/pantallas-estado.tsx
+msgid "Reportar problema"
+msgstr "Reportar problema"
+
+#: src/app/ayuda.tsx
+#: src/features/ayuda/soporte.ts
+msgid "Reportar un problema"
+msgstr "Reportar un problema"
+
+#: src/features/grafos/tipos.ts
+msgid "Representa a"
+msgstr "Representa a"
+
+#: src/components/tarjeta-empresa.tsx
+msgid "requiere aprobación"
+msgstr "requiere aprobación"
+
+#: src/components/tarjeta-empresa.tsx
+msgid "Requiere aprobación"
+msgstr "Requiere aprobación"
+
+#: src/features/asistente/voz.ts
+msgid "Respondiendo"
+msgstr "Respondiendo"
+
+#: src/app/caso/[id].tsx
+#: src/app/cliente/[id].tsx
+#: src/features/agenda/formulario-actividad.tsx
+#: src/features/asistente/contexto.ts
+#: src/features/casos/formulario-caso.tsx
+#: src/features/casos/selector-responsable.tsx
+#: src/features/tour/escena-tour.tsx
+msgid "Responsable"
+msgstr "Responsable"
+
+#: src/features/legal/textos.ts
+msgid "Responsable del tratamiento: [RAZÓN SOCIAL] · [CORREO DE PRIVACIDAD]"
+msgstr "Responsable del tratamiento: [RAZÓN SOCIAL] · [CORREO DE PRIVACIDAD]"
+
+#. placeholder {0}: actividad.responsable.nombre
+#. placeholder {0}: caso.responsable.nombre
+#: src/app/actividad/[id].tsx
+#: src/features/casos/piezas.tsx
+msgid "Responsable: {0}"
+msgstr "Responsable: {0}"
+
+#: src/features/auditoria/reglas.ts
+msgid "Resultado"
+msgstr "Resultado"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Resume"
+msgstr "Resume"
+
+#: src/app/chat.tsx
+msgid "Resume el caso"
+msgstr "Resume el caso"
+
+#: src/app/chat.tsx
+msgid "Resume el documento y sus fechas clave"
+msgstr "Resume el documento y sus fechas clave"
+
+#: src/features/tour/escena-tour.tsx
+msgid "Resume este contrato"
+msgstr "Resume este contrato"
+
+#: src/app/chat.tsx
+msgid "Resúmelo en puntos"
+msgstr "Resúmelo en puntos"
+
+#: src/app/analizar.tsx
+#: src/app/caso/[id].tsx
+#: src/features/asistente/contexto.ts
+msgid "Resumen"
+msgstr "Resumen"
+
+#: src/app/(onboarding)/preferencias.tsx
+#: src/app/ajustes.tsx
+msgid "Resumen diario"
+msgstr "Resumen diario"
+
+#: src/app/chat.tsx
+msgid "Resumen, partes y riesgos"
+msgstr "Resumen, partes y riesgos"
+
+#: src/app/redactar.tsx
+msgid "Resumir"
+msgstr "Resumir"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Resumir documentos"
+msgstr "Resumir documentos"
+
+#: src/features/agenda/contrato.ts
+msgid "Reunión"
+msgstr "Reunión"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "Revisa"
+msgstr "Revisa"
+
+#: src/features/clientes/esquemas.ts
+msgid "Revisa el correo"
+msgstr "Revisa el correo"
+
+#: src/features/empresas/esquemas.ts
+msgid "Revisa el tercer dígito del RUC"
+msgstr "Revisa el tercer dígito del RUC"
+
+#: src/features/clientes/esquemas.ts
+msgid "Revisa la cédula: el último dígito no coincide"
+msgstr "Revisa la cédula: el último dígito no coincide"
+
+#: src/features/empresas/esquemas.ts
+msgid "Revisa los dos primeros dígitos (provincia)"
+msgstr "Revisa los dos primeros dígitos (provincia)"
+
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Revisa tu"
+msgstr "Revisa tu"
+
+#: src/components/pantallas-estado.tsx
+msgid "Revisa tu internet. Cuando vuelva la red, seguimos donde estabas."
+msgstr "Revisa tu internet. Cuando vuelva la red, seguimos donde estabas."
+
+#: src/features/onboarding/esquemas.ts
+msgid "Revisa tu matrícula: debe tener al menos 3 caracteres y un número"
+msgstr "Revisa tu matrícula: debe tener al menos 3 caracteres y un número"
+
+#: src/features/perfil/esquemas.ts
+msgid "Revisa tu teléfono: entre 7 y 15 dígitos"
+msgstr "Revisa tu teléfono: entre 7 y 15 dígitos"
+
+#: src/app/(onboarding)/perfil.tsx
+#: src/app/editar-perfil.tsx
+msgid "Revisando…"
+msgstr "Revisando…"
+
+#: src/app/revision.tsx
+msgid "Revisar datos"
+msgstr "Revisar datos"
+
+#: src/app/revision.tsx
+msgid "Revisar los datos de"
+msgstr "Revisar los datos de"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Revisión del administrador"
+msgstr "Revisión del administrador"
+
+#: src/features/auditoria/reglas.ts
+msgid "revocó"
+msgstr "revocó"
+
+#: src/features/grafos/tipos.ts
+msgid "Riesgo"
+msgstr "Riesgo"
+
+#. placeholder {0}: tono.titulo.toLowerCase()
+#: src/app/analizar.tsx
+msgid "Riesgo {0}"
+msgstr "Riesgo {0}"
+
+#: src/app/analizar.tsx
+msgid "Riesgos"
+msgstr "Riesgos"
+
+#: src/features/auditoria/reglas.ts
+msgid "Rol"
+msgstr "Rol"
+
+#: src/app/solicitudes.tsx
+msgid "Rol al aprobar"
+msgstr "Rol al aprobar"
+
+#: src/features/auditoria/reglas.ts
+msgid "Rol anterior"
+msgstr "Rol anterior"
+
+#: src/components/tarjeta-empresa.tsx
+msgid "Rol asignado"
+msgstr "Rol asignado"
+
+#: src/app/miembro/[id].tsx
+msgid "Rol en la empresa"
+msgstr "Rol en la empresa"
+
+#: src/features/auditoria/reglas.ts
+msgid "Rol nuevo"
+msgstr "Rol nuevo"
+
+#. placeholder {0}: rol.nombre
+#: src/app/solicitudes.tsx
+msgid "Rol: {0}"
+msgstr "Rol: {0}"
+
+#. placeholder {0}: rol.nombre
+#: src/app/solicitudes.tsx
+msgid "Rol: {0}. Cambiar el rol"
+msgstr "Rol: {0}. Cambiar el rol"
+
+#: src/app/(onboarding)/modo.tsx
+msgid "Roles"
+msgstr "Roles"
+
+#: src/features/clientes/formulario-cliente.tsx
+msgid "RUC (13 dígitos)"
+msgstr "RUC (13 dígitos)"
+
+#: src/app/permisos.tsx
+msgid "Salir"
+msgstr "Salir"
+
+#: src/app/(onboarding)/perfil.tsx
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Salir y volver al inicio de sesión"
+msgstr "Salir y volver al inicio de sesión"
+
+#: src/app/seguridad.tsx
+msgid "Se cerró la sesión en tus otros dispositivos"
+msgstr "Se cerró la sesión en tus otros dispositivos"
+
+#: src/app/grafo.tsx
+msgid "Se muestran los más cercanos. Toca un nodo y \"Centrar aquí\" para ver lo que hay alrededor."
+msgstr "Se muestran los más cercanos. Toca un nodo y \"Centrar aquí\" para ver lo que hay alrededor."
+
+#: src/app/caso/[id].tsx
+msgid "Secciones del caso"
+msgstr "Secciones del caso"
+
+#: src/app/cliente/[id].tsx
+msgid "Secciones del cliente"
+msgstr "Secciones del cliente"
+
+#: src/app/permisos.tsx
+msgid "Seguir editando"
+msgstr "Seguir editando"
+
+#: src/app/seguridad.tsx
+msgid "seguridad"
+msgstr "seguridad"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Seguridad"
+msgstr "Seguridad"
+
+#: src/components/medidor-contrasena.tsx
+msgid "Seguridad de la contraseña"
+msgstr "Seguridad de la contraseña"
+
+#: src/components/medidor-contrasena.tsx
+msgid "Seguridad de la contraseña: {etiqueta}"
+msgstr "Seguridad de la contraseña: {etiqueta}"
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Seleccionar cliente"
+msgstr "Seleccionar cliente"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "Semana anterior"
+msgstr "Semana anterior"
+
+#: src/features/agenda/esquemas.ts
+msgid "Semana pasada"
+msgstr "Semana pasada"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "Semana siguiente"
+msgstr "Semana siguiente"
+
+#: src/features/asistente/esquemas.ts
+msgid "Sentencia"
+msgstr "Sentencia"
+
+#: src/features/empresas/pestana-crear.tsx
+msgid "Serás administrador. Podrás invitar a tu equipo con un código y asignar roles y permisos."
+msgstr "Serás administrador. Podrás invitar a tu equipo con un código y asignar roles y permisos."
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "Si hay una cuenta con"
+msgstr "Si hay una cuenta con"
+
+#: src/app/privacidad.tsx
+msgid "Si lo apagas, la IA no analiza tus documentos ni responde sobre ellos"
+msgstr "Si lo apagas, la IA no analiza tus documentos ni responde sobre ellos"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Sí, cancelar"
+msgstr "Sí, cancelar"
+
+#: src/app/tour.tsx
+msgid "Siguiente"
+msgstr "Siguiente"
+
+#: src/components/pantallas-estado.tsx
+msgid "Sin"
+msgstr "Sin"
+
+#: src/components/pantallas-estado.tsx
+msgid "Sin acceso: {texto}"
+msgstr "Sin acceso: {texto}"
+
+#: src/features/documentos/esquemas.ts
+msgid "Sin analizar"
+msgstr "Sin analizar"
+
+#: src/app/cliente/[id].tsx
+msgid "Sin asignar"
+msgstr "Sin asignar"
+
+#: src/app/(tabs)/docs.tsx
+#: src/app/documento/[id].tsx
+#: src/app/redactar.tsx
+#: src/features/agenda/formulario-actividad.tsx
+#: src/features/revision/reglas.ts
+msgid "Sin caso"
+msgstr "Sin caso"
+
+#: src/app/documento/[id].tsx
+msgid "Sin caso vinculado"
+msgstr "Sin caso vinculado"
+
+#: src/app/caso/[id].tsx
+#: src/features/casos/formulario-caso.tsx
+#: src/features/casos/piezas.tsx
+msgid "Sin cliente"
+msgstr "Sin cliente"
+
+#: src/app/busqueda.tsx
+msgid "Sin conexión: no se pudo buscar."
+msgstr "Sin conexión: no se pudo buscar."
+
+#: src/features/cuenta/aviso-ia-documentos.tsx
+msgid "Sin confirmar que lo autorizas, la IA no lee tus documentos."
+msgstr "Sin confirmar que lo autorizas, la IA no lee tus documentos."
+
+#: src/app/cliente/[id].tsx
+msgid "Sin datos de contacto todavía."
+msgstr "Sin datos de contacto todavía."
+
+#: src/app/caso/[id].tsx
+msgid "Sin descripción."
+msgstr "Sin descripción."
+
+#: src/app/(tabs)/mas.tsx
+#: src/features/inicio/encabezado-inicio.tsx
+msgid "Sin espacio"
+msgstr "Sin espacio"
+
+#: src/app/redactar.tsx
+msgid "sin jurisdicción"
+msgstr "sin jurisdicción"
+
+#: src/app/notificaciones.tsx
+msgid "Sin leer. "
+msgstr "Sin leer. "
+
+#: src/features/auditoria/reglas.ts
+msgid "Sin límite"
+msgstr "Sin límite"
+
+#: src/app/caso/[id].tsx
+msgid "Sin número todavía"
+msgstr "Sin número todavía"
+
+#: src/features/agenda/esquemas.ts
+msgid "Sin recordatorio"
+msgstr "Sin recordatorio"
+
+#: src/app/administrar-empresa.tsx
+#: src/features/auditoria/reglas.ts
+msgid "Sin registrar"
+msgstr "Sin registrar"
+
+#: src/app/busqueda.tsx
+msgid "Sin resultados para “{q}”."
+msgstr "Sin resultados para “{q}”."
+
+#: src/app/revision.tsx
+msgid "Sin resumen."
+msgstr "Sin resumen."
+
+#: src/app/administrar-empresa.tsx
+msgid "Sin verificar"
+msgstr "Sin verificar"
+
+#. placeholder {0}: [Platform.OS, Platform.Version].filter(Boolean).join(' ')
+#: src/features/ayuda/soporte.ts
+msgid "Sistema: {0}"
+msgstr "Sistema: {0}"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Societario"
+msgstr "Societario"
+
+#: src/features/empresas/pestana-unirme.tsx
+msgid "Solicitar acceso"
+msgstr "Solicitar acceso"
+
+#: src/components/pantallas-estado.tsx
+msgid "Solicitar acceso al administrador"
+msgstr "Solicitar acceso al administrador"
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Solicitud"
+msgstr "Solicitud"
+
+#: src/features/espacios/espacios.ts
+msgid "Solicitud pendiente"
+msgstr "Solicitud pendiente"
+
+#: src/app/administrar-empresa.tsx
+#: src/app/solicitudes.tsx
+msgid "Solicitudes"
+msgstr "Solicitudes"
+
+#: src/app/permisos.tsx
+msgid "Solo abogados y administradores pueden aprobar contenido generado por IA."
+msgstr "Solo abogados y administradores pueden aprobar contenido generado por IA."
+
+#: src/features/auth/acceso-rapido-dev.tsx
+msgid "Solo desarrollo · entrar sin escribir"
+msgstr "Solo desarrollo · entrar sin escribir"
+
+#: src/features/administracion/miembros.ts
+msgid "Solo lectura"
+msgstr "Solo lectura"
+
+#: src/features/onboarding/usuario.ts
+msgid "Solo letras, números, punto y guion bajo"
+msgstr "Solo letras, números, punto y guion bajo"
+
+#: src/features/ayuda/preguntas.ts
+msgid "Solo los miembros de tu empresa con permiso sobre ese caso. Cada empresa tiene su información aislada."
+msgstr "Solo los miembros de tu empresa con permiso sobre ese caso. Cada empresa tiene su información aislada."
+
+#: src/features/perfil/hojas-foto.tsx
+msgid "Solo para tu foto de perfil"
+msgstr "Solo para tu foto de perfil"
+
+#: src/features/documentos/esquemas.ts
+msgid "Solo PDF, Word (DOCX) o fotos (JPG, PNG)"
+msgstr "Solo PDF, Word (DOCX) o fotos (JPG, PNG)"
+
+#: src/features/espacios/espacios.ts
+msgid "Solo tú · privado"
+msgstr "Solo tú · privado"
+
+#: src/app/documento/[id].tsx
+msgid "Subido por"
+msgstr "Subido por"
+
+#: src/app/(tabs)/docs.tsx
+msgid "Subiendo documento…"
+msgstr "Subiendo documento…"
+
+#: src/features/asistente/hoja-analizar.tsx
+msgid "Subiendo el archivo…"
+msgstr "Subiendo el archivo…"
+
+#: src/app/(tabs)/docs.tsx
+#: src/app/caso/[id].tsx
+msgid "Subir documento"
+msgstr "Subir documento"
+
+#: src/components/avatar-esfera.tsx
+#: src/components/avatar-persona.tsx
+msgid "Subir foto"
+msgstr "Subir foto"
+
+#: src/features/asistente/hoja-analizar.tsx
+msgid "Subir un archivo"
+msgstr "Subir un archivo"
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "Sugerencias de nombre de usuario"
+msgstr "Sugerencias de nombre de usuario"
+
+#: src/app/miembro/[id].tsx
+msgid "Suspender"
+msgstr "Suspender"
+
+#: src/app/miembro/[id].tsx
+msgid "Suspender acceso"
+msgstr "Suspender acceso"
+
+#: src/app/miembros.tsx
+msgid "suspendido"
+msgstr "suspendido"
+
+#: src/app/miembro/[id].tsx
+#: src/app/miembros.tsx
+msgid "Suspendido"
+msgstr "Suspendido"
+
+#: src/features/auditoria/reglas.ts
+msgid "suspendió"
+msgstr "suspendió"
+
+#: src/features/empresas/pestana-crear.tsx
+msgid "Tamaño del equipo"
+msgstr "Tamaño del equipo"
+
+#: src/features/agenda/contrato.ts
+msgid "Tarea"
+msgstr "Tarea"
+
+#: src/app/ajustes.tsx
+msgid "Te avisamos antes de que venzan"
+msgstr "Te avisamos antes de que venzan"
+
+#: src/features/empresas/pestana-unirme.tsx
+msgid "Te avisamos cuando {ofrecerAvisos} apruebe tu solicitud"
+msgstr "Te avisamos cuando {ofrecerAvisos} apruebe tu solicitud"
+
+#: src/features/empresas/pestana-unirme.tsx
+msgid "Te avisamos cuando tu empresa apruebe tu solicitud"
+msgstr "Te avisamos cuando tu empresa apruebe tu solicitud"
+
+#: src/app/(onboarding)/preferencias.tsx
+msgid "Te avisamos solo de lo importante de tus casos. Nada de publicidad."
+msgstr "Te avisamos solo de lo importante de tus casos. Nada de publicidad."
+
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Te avisaremos cuando te aprueben."
+msgstr "Te avisaremos cuando te aprueben."
+
+#: src/features/legal/textos.ts
+msgid "Te avisaremos dentro de la app antes de que un cambio entre en vigencia."
+msgstr "Te avisaremos dentro de la app antes de que un cambio entre en vigencia."
+
+#. placeholder {0}: alDia.correo
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Te enviamos un código nuevo a {0}."
+msgstr "Te enviamos un código nuevo a {0}."
+
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Te enviamos un código nuevo."
+msgstr "Te enviamos un código nuevo."
+
+#: src/app/voz.tsx
+msgid "Te escucho, "
+msgstr "Te escucho, "
+
+#: src/app/cliente/[id].tsx
+msgid "teléfono"
+msgstr "teléfono"
+
+#: src/app/cliente/[id].tsx
+msgid "Teléfono"
+msgstr "Teléfono"
+
+#: src/app/editar-perfil.tsx
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Teléfono (opcional)"
+msgstr "Teléfono (opcional)"
+
+#: src/app/ajustes.tsx
+msgid "Tema"
+msgstr "Tema"
+
+#: src/app/seguridad.tsx
+msgid "Tendrán que volver a ingresar su correo y contraseña. Este teléfono sigue con la sesión abierta."
+msgstr "Tendrán que volver a ingresar su correo y contraseña. Este teléfono sigue con la sesión abierta."
+
+#: src/app/(tabs)/mas.tsx
+msgid "Tendrás que volver a ingresar tu correo y contraseña."
+msgstr "Tendrás que volver a ingresar tu correo y contraseña."
+
+#: src/app/voz.tsx
+msgid "Terminar de hablar"
+msgstr "Terminar de hablar"
+
+#: src/app/(auth)/registro.tsx
+#: src/app/(tabs)/mas.tsx
+#: src/app/terminos.tsx
+msgid "Términos"
+msgstr "Términos"
+
+#: src/features/asistente/historial.ts
+#: src/features/onboarding/esquemas.ts
+msgid "Texto"
+msgstr "Texto"
+
+#: src/app/revision.tsx
+msgid "Texto corregido"
+msgstr "Texto corregido"
+
+#: src/app/analizar.tsx
+msgid "Texto del documento"
+msgstr "Texto del documento"
+
+#: src/features/grafos/tipos.ts
+msgid "Tiene el riesgo"
+msgstr "Tiene el riesgo"
+
+#: src/features/agenda/formulario-actividad.tsx
+msgid "Tipo de actividad"
+msgstr "Tipo de actividad"
+
+#: src/app/clientes.tsx
+#: src/features/clientes/formulario-cliente.tsx
+msgid "Tipo de cliente"
+msgstr "Tipo de cliente"
+
+#: src/features/agenda/formulario-actividad.tsx
+#: src/features/casos/formulario-caso.tsx
+msgid "Título"
+msgstr "Título"
+
+#: src/app/analizar.tsx
+msgid "Título (opcional)"
+msgstr "Título (opcional)"
+
+#: src/app/(tabs)/casos.tsx
+msgid "Toca + para crear tu primer caso."
+msgstr "Toca + para crear tu primer caso."
+
+#: src/app/(tabs)/docs.tsx
+msgid "Toca + para subir el primero."
+msgstr "Toca + para subir el primero."
+
+#: src/app/voz.tsx
+msgid "Toca el micrófono "
+msgstr "Toca el micrófono "
+
+#: src/features/ayuda/preguntas.ts
+msgid "Toca el micrófono en Inicio y habla con normalidad. Verás la transcripción en vivo y puedes cambiar a texto cuando quieras."
+msgstr "Toca el micrófono en Inicio y habla con normalidad. Verás la transcripción en vivo y puedes cambiar a texto cuando quieras."
+
+#: src/app/auditoria.tsx
+#: src/features/notificaciones/reglas.ts
+msgid "Todas"
+msgstr "Todas"
+
+#: src/app/auditoria.tsx
+msgid "Todas las personas"
+msgstr "Todas las personas"
+
+#: src/app/grafo.tsx
+msgid "Todavía no hay"
+msgstr "Todavía no hay"
+
+#: src/app/auditoria.tsx
+msgid "Todavía no hay registros en esta empresa."
+msgstr "Todavía no hay registros en esta empresa."
+
+#: src/app/consumo-ia.tsx
+msgid "Todavía no se usó la IA este mes."
+msgstr "Todavía no se usó la IA este mes."
+
+#: src/app/(tabs)/agenda.tsx
+#: src/app/busqueda.tsx
+#: src/app/notificaciones.tsx
+#: src/app/tour.tsx
+#: src/features/auditoria/reglas.ts
+msgid "Todo"
+msgstr "Todo"
+
+#: src/features/administracion/solicitudes.ts
+msgid "Todo al día"
+msgstr "Todo al día"
+
+#: src/app/notificaciones.tsx
+msgid "Todo leído"
+msgstr "Todo leído"
+
+#: src/features/administracion/miembros.ts
+#: src/features/asistente/historial.ts
+#: src/features/casos/esquemas.ts
+#: src/features/documentos/esquemas.ts
+msgid "Todos"
+msgstr "Todos"
+
+#: src/app/consumo-ia.tsx
+msgid "Tokens usados este mes"
+msgstr "Tokens usados este mes"
+
+#: src/app/(auth)/registro.tsx
+msgid "Toma menos de un minuto."
+msgstr "Toma menos de un minuto."
+
+#: src/features/perfil/use-foto-perfil.ts
+msgid "Tomar foto"
+msgstr "Tomar foto"
+
+#: src/app/(onboarding)/modo.tsx
+msgid "Trabaja con tu equipo: casos compartidos, roles y permisos."
+msgstr "Trabaja con tu equipo: casos compartidos, roles y permisos."
+
+#: src/app/(onboarding)/modo.tsx
+msgid "trabajar?"
+msgstr "trabajar?"
+
+#: src/app/espacios.tsx
+msgid "Trabajas en modo personal. Para trabajar con tu equipo, únete a una empresa o regístrala."
+msgstr "Trabajas en modo personal. Para trabajar con tu equipo, únete a una empresa o regístrala."
+
+#: src/app/(tabs)/mas.tsx
+msgid "Trabajo"
+msgstr "Trabajo"
+
+#: src/app/(onboarding)/modo.tsx
+#: src/app/caso/[id].tsx
+msgid "Trazabilidad"
+msgstr "Trazabilidad"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Tributario"
+msgstr "Tributario"
+
+#: src/app/(tabs)/agenda.tsx
+#: src/app/seguridad.tsx
+msgid "Tu"
+msgstr "Tu"
+
+#: src/services/api/errores.ts
+msgid "Tu correo ya está verificado."
+msgstr "Tu correo ya está verificado."
+
+#: src/services/api/errores.ts
+msgid "Tu cuenta está suspendida. Escríbenos si crees que es un error."
+msgstr "Tu cuenta está suspendida. Escríbenos si crees que es un error."
+
+#: src/app/privacidad.tsx
+msgid "Tu cuenta se eliminó"
+msgstr "Tu cuenta se eliminó"
+
+#: src/app/administrar-empresa.tsx
+msgid "Tu empresa aún no tiene un código. Crear códigos llega pronto."
+msgstr "Tu empresa aún no tiene un código. Crear códigos llega pronto."
+
+#: src/components/avatar-esfera.tsx
+#: src/components/avatar-persona.tsx
+msgid "Tu foto de perfil"
+msgstr "Tu foto de perfil"
+
+#: src/app/(auth)/registro.tsx
+msgid "Tu nombre completo"
+msgstr "Tu nombre completo"
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "Tu nombre de usuario te identifica dentro de cada empresa y en la trazabilidad de los casos."
+msgstr "Tu nombre de usuario te identifica dentro de cada empresa y en la trazabilidad de los casos."
+
+#: src/app/(onboarding)/area.tsx
+#: src/components/pantallas-estado.tsx
+msgid "Tu rol"
+msgstr "Tu rol"
+
+#: src/features/asistente/hoja-analizar.tsx
+msgid "Tu rol no puede subir documentos. Pide permiso a un administrador o pega el texto."
+msgstr "Tu rol no puede subir documentos. Pide permiso a un administrador o pega el texto."
+
+#: src/services/api/errores.ts
+msgid "Tu rol no tiene permiso para hacer esto."
+msgstr "Tu rol no tiene permiso para hacer esto."
+
+#: src/app/revision.tsx
+msgid "Tu rol puede ver esta bandeja, pero no aprobar."
+msgstr "Tu rol puede ver esta bandeja, pero no aprobar."
+
+#: src/services/api/errores.ts
+msgid "Tu sesión expiró. Vuelve a iniciar sesión."
+msgstr "Tu sesión expiró. Vuelve a iniciar sesión."
+
+#: src/services/api/errores.ts
+msgid "Tu sesión se cerró por seguridad. Vuelve a iniciar sesión."
+msgstr "Tu sesión se cerró por seguridad. Vuelve a iniciar sesión."
+
+#. placeholder {0}: pendiente.empresa.nombre
+#: src/features/empresas/pestana-unirme.tsx
+msgid "Tu solicitud a {0} está pendiente."
+msgstr "Tu solicitud a {0} está pendiente."
+
+#: src/features/clientes/esquemas.ts
+msgid "tu teléfono"
+msgstr "tu teléfono"
+
+#: src/app/tour.tsx
+msgid "Tú tienes la"
+msgstr "Tú tienes la"
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "tu.usuario"
+msgstr "tu.usuario"
+
+#: src/app/(tabs)/casos.tsx
+#: src/app/(tabs)/docs.tsx
+#: src/app/ajustes.tsx
+#: src/app/clientes.tsx
+#: src/app/historial-chats.tsx
+#: src/app/notificaciones.tsx
+msgid "Tus"
+msgstr "Tus"
+
+#: src/app/privacidad.tsx
+msgid "Tus datos"
+msgstr "Tus datos"
+
+#: src/app/privacidad.tsx
+msgid "Tus derechos"
+msgstr "Tus derechos"
+
+#: src/app/tour.tsx
+msgid "última palabra"
+msgstr "última palabra"
+
+#: src/features/auditoria/reglas.ts
+msgid "Últimos 30 días"
+msgstr "Últimos 30 días"
+
+#: src/features/auditoria/reglas.ts
+msgid "Últimos 7 días"
+msgstr "Últimos 7 días"
+
+#: src/features/auditoria/reglas.ts
+msgid "Un administrador aprueba"
+msgstr "Un administrador aprueba"
+
+#: src/features/auditoria/reglas.ts
+msgid "un código de invitación"
+msgstr "un código de invitación"
+
+#: src/app/seguridad.tsx
+msgid "Un código extra al iniciar sesión"
+msgstr "Un código extra al iniciar sesión"
+
+#: src/features/inicio/sugerencias-asistente.tsx
+msgid "un escrito"
+msgstr "un escrito"
+
+#: src/app/(onboarding)/modo.tsx
+msgid "Un espacio privado para tus propios casos y documentos."
+msgstr "Un espacio privado para tus propios casos y documentos."
+
+#: src/features/auditoria/reglas.ts
+msgid "un miembro"
+msgstr "un miembro"
+
+#: src/app/ajustes.tsx
+msgid "Un resumen de tu día cada mañana"
+msgstr "Un resumen de tu día cada mañana"
+
+#: src/features/auditoria/reglas.ts
+msgid "una persona"
+msgstr "una persona"
+
+#: src/app/administrar-empresa.tsx
+msgid "Únete a {empresa} en Leggal AI con el código {codigo}."
+msgstr "Únete a {empresa} en Leggal AI con el código {codigo}."
+
+#: src/app/mis-empresas.tsx
+msgid "Unirme a otra empresa"
+msgstr "Unirme a otra empresa"
+
+#: src/app/(onboarding)/empresa.tsx
+msgid "Unirme con código"
+msgstr "Unirme con código"
+
+#: src/app/mis-empresas.tsx
+msgid "Unirte a otra empresa llega pronto"
+msgstr "Unirte a otra empresa llega pronto"
+
+#: src/features/onboarding/esquemas.ts
+msgid "Usa solo letras, números, puntos, guiones o barras"
+msgstr "Usa solo letras, números, puntos, guiones o barras"
+
+#: src/features/perfil/esquemas.ts
+msgid "Usa solo números, espacios o guiones"
+msgstr "Usa solo números, espacios o guiones"
+
+#: src/features/casos/esquemas.ts
+msgid "Usa solo números, letras y guiones"
+msgstr "Usa solo números, letras y guiones"
+
+#: src/app/redactar.tsx
+msgid "Usa un tono más formal."
+msgstr "Usa un tono más formal."
+
+#: src/features/administracion/catalogo.ts
+msgid "Usar el asistente IA"
+msgstr "Usar el asistente IA"
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "Usar otro correo"
+msgstr "Usar otro correo"
+
+#: src/features/auditoria/reglas.ts
+msgid "usó"
+msgstr "usó"
+
+#: src/features/auditoria/reglas.ts
+msgid "Usos"
+msgstr "Usos"
+
+#: src/features/auditoria/reglas.ts
+msgid "Usos hasta ese momento"
+msgstr "Usos hasta ese momento"
+
+#: src/app/editar-perfil.tsx
+msgid "Usuario"
+msgstr "Usuario"
+
+#: src/app/revision.tsx
+msgid "Validación"
+msgstr "Validación"
+
+#: src/app/(tabs)/mas.tsx
+msgid "Validación de la IA"
+msgstr "Validación de la IA"
+
+#: src/app/administrar-empresa.tsx
+msgid "Validación IA"
+msgstr "Validación IA"
+
+#: src/app/redactar.tsx
+msgid "Valor"
+msgstr "Valor"
+
+#. placeholder {0}: i + 1
+#: src/app/redactar.tsx
+msgid "Valor del dato {0}"
+msgstr "Valor del dato {0}"
+
+#: src/app/ajustes.tsx
+msgid "Velocidad de la voz"
+msgstr "Velocidad de la voz"
+
+#: src/features/auditoria/reglas.ts
+msgid "Vence"
+msgstr "Vence"
+
+#: src/features/grafos/tipos.ts
+msgid "Vence en"
+msgstr "Vence en"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "Vencidas sin completar"
+msgstr "Vencidas sin completar"
+
+#: src/features/casos/esquemas.ts
+msgid "Venció ayer"
+msgstr "Venció ayer"
+
+#. placeholder {0}: -dias
+#: src/features/casos/esquemas.ts
+msgid "Venció hace {0} días"
+msgstr "Venció hace {0} días"
+
+#: src/app/(tabs)/agenda.tsx
+#: src/app/permisos.tsx
+#: src/app/revision.tsx
+#: src/features/administracion/catalogo.ts
+#: src/features/auditoria/reglas.ts
+msgid "Ver"
+msgstr "Ver"
+
+#: src/app/documento/[id].tsx
+#: src/app/revision.tsx
+msgid "Ver documento"
+msgstr "Ver documento"
+
+#: src/features/administracion/catalogo.ts
+msgid "Ver el asistente IA"
+msgstr "Ver el asistente IA"
+
+#: src/app/caso/[id].tsx
+msgid "Ver grafo"
+msgstr "Ver grafo"
+
+#: src/features/administracion/catalogo.ts
+msgid "Ver la bitácora de auditoría"
+msgstr "Ver la bitácora de auditoría"
+
+#: src/app/cliente/[id].tsx
+msgid "Ver mapa del cliente"
+msgstr "Ver mapa del cliente"
+
+#: src/app/privacidad.tsx
+msgid "Ver política de privacidad"
+msgstr "Ver política de privacidad"
+
+#: src/features/administracion/catalogo.ts
+msgid "Ver respuestas de la IA por aprobar"
+msgstr "Ver respuestas de la IA por aprobar"
+
+#: src/features/empresas/pestana-unirme.tsx
+msgid "Ver solicitud"
+msgstr "Ver solicitud"
+
+#: src/features/grafos/lienzo.tsx
+msgid "Ver todo el mapa"
+msgstr "Ver todo el mapa"
+
+#: src/app/auditoria.tsx
+msgid "Ver todo lo de {quien}"
+msgstr "Ver todo lo de {quien}"
+
+#: src/app/administrar-empresa.tsx
+msgid "Ver y cambiar el plan llega pronto"
+msgstr "Ver y cambiar el plan llega pronto"
+
+#: src/features/administracion/catalogo.ts
+msgid "Ver y editar"
+msgstr "Ver y editar"
+
+#: src/app/seguridad.tsx
+msgid "Verificación en dos pasos"
+msgstr "Verificación en dos pasos"
+
+#: src/app/administrar-empresa.tsx
+msgid "Verificada"
+msgstr "Verificada"
+
+#: src/app/editar-perfil.tsx
+msgid "Verificado"
+msgstr "Verificado"
+
+#: src/app/(verificacion)/verificar-correo.tsx
+msgid "Verificar"
+msgstr "Verificar"
+
+#. placeholder {0}: versionApp()
+#: src/features/ayuda/soporte.ts
+msgid "Versión: {0}"
+msgstr "Versión: {0}"
+
+#: src/app/terminos.tsx
+msgid "Vigente desde {VIGENCIA}"
+msgstr "Vigente desde {VIGENCIA}"
+
+#: src/features/tour/escena-tour.tsx
+msgid "Vinculado al proceso"
+msgstr "Vinculado al proceso"
+
+#: src/app/(tabs)/docs.tsx
+msgid "Vista"
+msgstr "Vista"
+
+#: src/components/boton-volver.tsx
+#: src/components/pantallas-estado.tsx
+msgid "Volver"
+msgstr "Volver"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "Volver a hoy"
+msgstr "Volver a hoy"
+
+#: src/app/grafo.tsx
+msgid "Volver al caso"
+msgstr "Volver al caso"
+
+#: src/app/grafo.tsx
+msgid "Volver al cliente"
+msgstr "Volver al cliente"
+
+#: src/app/(tabs)/agenda.tsx
+msgid "Volver al día"
+msgstr "Volver al día"
+
+#: src/app/ajustes.tsx
+#: src/features/onboarding/esquemas.ts
+msgid "Voz"
+msgstr "Voz"
+
+#: src/app/ajustes.tsx
+msgid "Voz del asistente"
+msgstr "Voz del asistente"
+
+#: src/app/cliente/[id].tsx
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+#: src/app/privacidad.tsx
+msgid "y datos"
+msgstr "y datos"
+
+#: src/app/(auth)/registro.tsx
+msgid "y la"
+msgstr "y la"
+
+#: src/app/voz.tsx
+msgid "y pregunta"
+msgstr "y pregunta"
+
+#: src/app/terminos.tsx
+msgid "y privacidad"
+msgstr "y privacidad"
+
+#: src/app/miembros.tsx
+msgid "y roles"
+msgstr "y roles"
+
+#. placeholder {0}: empresa.nombre
+#: src/features/empresas/pestana-crear.tsx
+msgid "Ya creaste {0} y eres su administrador. Podrás invitar a tu equipo desde Administrar empresa."
+msgstr "Ya creaste {0} y eres su administrador. Podrás invitar a tu equipo desde Administrar empresa."
+
+#. placeholder {0}: empresa.nombre
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Ya eres parte de {0}"
+msgstr "Ya eres parte de {0}"
+
+#: src/services/api/errores.ts
+msgid "Ya eres parte de esa empresa."
+msgstr "Ya eres parte de esa empresa."
+
+#: src/app/editar-perfil.tsx
+msgid "Ya está en uso. Prueba otro."
+msgstr "Ya está en uso. Prueba otro."
+
+#: src/app/(onboarding)/perfil.tsx
+msgid "Ya está en uso. Prueba una sugerencia."
+msgstr "Ya está en uso. Prueba una sugerencia."
+
+#: src/services/api/errores-formulario.ts
+msgid "Ya existe una cuenta con este correo"
+msgstr "Ya existe una cuenta con este correo"
+
+#: src/services/api/errores.ts
+msgid "Ya existe una cuenta con este correo."
+msgstr "Ya existe una cuenta con este correo."
+
+#: src/services/api/errores-formulario.ts
+msgid "Ya hay una empresa registrada con este RUC"
+msgstr "Ya hay una empresa registrada con este RUC"
+
+#: src/services/api/errores.ts
+msgid "Ya hay una empresa registrada con este RUC."
+msgstr "Ya hay una empresa registrada con este RUC."
+
+#. placeholder {0}: empresa.nombre
+#: src/app/(onboarding)/solicitud.tsx
+msgid "Ya no pedirás unirte a {0}"
+msgstr "Ya no pedirás unirte a {0}"
+
+#: src/app/miembro/[id].tsx
+msgid "Ya no podrás entrar a Administrar empresa. Otro Administrador tendrá que devolverte el rol."
+msgstr "Ya no podrás entrar a Administrar empresa. Otro Administrador tendrá que devolverte el rol."
+
+#: src/services/api/errores.ts
+msgid "Ya no tienes acceso a ese espacio. Elige otro."
+msgstr "Ya no tienes acceso a ese espacio. Elige otro."
+
+#: src/services/api/errores.ts
+msgid "Ya pediste unirte a esa empresa. Espera la respuesta del administrador."
+msgstr "Ya pediste unirte a esa empresa. Espera la respuesta del administrador."
+
+#: src/app/(auth)/recuperar-contrasena.tsx
+msgid "Ya puedes iniciar sesión con tu contraseña nueva. Por seguridad, cerramos tu sesión en los demás dispositivos."
+msgstr "Ya puedes iniciar sesión con tu contraseña nueva. Por seguridad, cerramos tu sesión en los demás dispositivos."
+
+#: src/app/privacidad.tsx
+msgid "Zona de riesgo"
+msgstr "Zona de riesgo"

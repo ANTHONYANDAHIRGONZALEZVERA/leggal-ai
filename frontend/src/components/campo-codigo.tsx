@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment, useRef, useState } from 'react';
 import { Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
@@ -140,8 +141,8 @@ export function CampoCodigo({ valor, onCambiar, error, tipo = 'invitacion', onCo
         }}
         onFocus={() => setEnfocado(true)}
         onBlur={() => setEnfocado(false)}
-        accessibilityLabel={numerico ? 'Código de verificación' : 'Código de invitación'}
-        accessibilityHint={numerico ? '6 dígitos que te enviamos por correo' : '6 letras o números, por ejemplo ACC-7K2'}
+        accessibilityLabel={numerico ? t`Código de verificación` : t`Código de invitación`}
+        accessibilityHint={numerico ? t`6 dígitos que te enviamos por correo` : t`6 letras o números, por ejemplo ACC-7K2`}
         autoCapitalize={numerico ? 'none' : 'characters'}
         autoCorrect={false}
         keyboardType={numerico ? 'number-pad' : 'default'}

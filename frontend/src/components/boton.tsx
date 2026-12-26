@@ -1,6 +1,6 @@
 import { ActivityIndicator, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, gradients, radius, shadows, sizes, spacing, type } from '@/theme';
+import { colors, gradients, radius, shadows, sizes, spacing, type, vivo } from '@/theme';
 
 import { Icono, type NombreIcono } from './icono';
 import { Presionable } from './presionable';
@@ -8,17 +8,17 @@ import { Texto } from './texto';
 
 // Cada variante es un botón concreto del diseño. Si una pantalla necesita
 // cambiar colores, falta una variante aquí; no se sobreescribe desde fuera.
-const variantes = {
+const variantes = vivo({
   // "Iniciar sesión", "Crear cuenta": botón principal azul marino.
   oscuro: {
-    contenedor: { height: sizes.boton, borderRadius: radius.boton, backgroundColor: colors.texto },
-    texto: colors.sobreOscuro,
+    contenedor: { height: sizes.boton, borderRadius: radius.boton, get backgroundColor() { return colors.inverso; } },
+    get texto() { return colors.sobreOscuro; },
     tipo: 'boton',
   },
   // "Continuar" del onboarding y acciones de IA: degradado morado.
   morado: {
-    contenedor: { height: sizes.boton, borderRadius: radius.boton, backgroundImage: gradients.botonMorado },
-    texto: colors.sobreOscuro,
+    contenedor: { height: sizes.boton, borderRadius: radius.boton, get backgroundImage() { return gradients.botonMorado; } },
+    get texto() { return colors.sobreOscuro; },
     tipo: 'boton',
   },
   // Acceso con Google: blanco con borde lavanda y el logo a color.
@@ -26,11 +26,11 @@ const variantes = {
     contenedor: {
       height: sizes.campo,
       borderRadius: radius.campo,
-      backgroundColor: colors.superficie,
+      get backgroundColor() { return colors.superficie; },
       borderWidth: 1.5,
-      borderColor: colors.borde,
+      get borderColor() { return colors.borde; },
     },
-    texto: colors.texto,
+    get texto() { return colors.texto; },
     tipo: 'botonPequeno',
   },
   // "Comenzar" del Splash: cápsula translúcida sobre fondo oscuro.
@@ -39,45 +39,58 @@ const variantes = {
       height: sizes.botonPequeno,
       paddingHorizontal: spacing.lg,
       borderRadius: radius.completo,
-      backgroundColor: colors.splash.vidrio,
+      get backgroundColor() { return colors.splash.vidrio; },
       borderWidth: 1,
-      borderColor: colors.splash.bordeVidrio,
+      get borderColor() { return colors.splash.bordeVidrio; },
       boxShadow: shadows.flotante,
     },
-    texto: colors.sobreOscuro,
+    get texto() { return colors.sobreOscuro; },
     tipo: 'botonPequeno',
   },
   // "Ahora no" de la pantalla de permiso: solo texto, sin fondo.
   texto: {
     contenedor: { height: sizes.botonPequeno, borderRadius: radius.boton },
-    texto: colors.texto,
+    get texto() { return colors.texto; },
     tipo: 'botonPequeno',
   },
   // "Reportar problema" e "Ir al inicio" de los estados: blanco, secundario.
   blanco: {
-    contenedor: { height: 50, borderRadius: 16, backgroundColor: colors.superficie },
-    texto: colors.texto,
+    contenedor: { height: 50, borderRadius: 16, get backgroundColor() { return colors.superficie; } },
+    get texto() { return colors.texto; },
     tipo: 'botonPequeno',
+  },
+  // Secundario sobre una tarjeta blanca ("Centrar aquí" del mapa): la variante
+  // blanco ahí no se distinguía del fondo. Mismo alto que oscuro y morado.
+  borde: {
+    contenedor: {
+      height: sizes.boton,
+      borderRadius: radius.boton,
+      get backgroundColor() { return colors.superficie; },
+      borderWidth: 1.5,
+      get borderColor() { return colors.borde; },
+    },
+    get texto() { return colors.texto; },
+    tipo: 'boton',
   },
   // "Cancelar solicitud": solo texto, en rojo (acción que deshace algo).
   textoPeligro: {
     contenedor: { height: sizes.botonPequeno, borderRadius: radius.boton },
-    texto: '#B4232A',
+    get texto() { return colors.error; },
     tipo: 'botonPequeno',
   },
   // "Eliminar mi cuenta" (Privacidad, zona de riesgo): blanco con borde rosa.
   bordePeligro: {
-    contenedor: { height: 50, borderRadius: 16, backgroundColor: colors.superficie, borderWidth: 1.5, borderColor: '#F2C6DA' },
-    texto: '#A3225F',
+    contenedor: { height: 50, borderRadius: 16, get backgroundColor() { return colors.superficie; }, borderWidth: 1.5, get borderColor() { return colors.tonos.rosa.borde; } },
+    get texto() { return colors.tonos.rosa.fuerte; },
     tipo: 'botonPequeno',
   },
   // "Eliminar definitivamente": rosa oscuro, la acción que no se puede deshacer.
   peligro: {
-    contenedor: { height: sizes.boton, borderRadius: radius.boton, backgroundColor: '#A3225F' },
-    texto: colors.sobreOscuro,
+    contenedor: { height: sizes.boton, borderRadius: radius.boton, get backgroundColor() { return colors.tonos.rosa.fuerte; } },
+    get texto() { return colors.sobreOscuro; },
     tipo: 'boton',
   },
-} as const satisfies Record<string, { contenedor: ViewStyle; texto: string; tipo: keyof typeof type }>;
+} as const satisfies Record<string, { contenedor: ViewStyle; texto: string; tipo: keyof typeof type }>);
 
 type Props = {
   titulo: string;

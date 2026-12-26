@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { PersonaRef } from '@/features/casos/contrato';
 import type { CasoRef, DocumentoResumen } from '@/features/documentos/contrato';
 
@@ -10,17 +11,17 @@ export const RUTAS_AGENDA = {
 } as const;
 
 export const TIPOS_ACTIVIDAD = [
-  { valor: 'audiencia', titulo: 'Audiencia' },
-  { valor: 'plazo', titulo: 'Plazo' },
-  { valor: 'tarea', titulo: 'Tarea' },
-  { valor: 'reunion', titulo: 'Reunión' },
+  { valor: 'audiencia', get titulo() { return t`Audiencia`; } },
+  { valor: 'plazo', get titulo() { return t`Plazo`; } },
+  { valor: 'tarea', get titulo() { return t`Tarea`; } },
+  { valor: 'reunion', get titulo() { return t`Reunión`; } },
 ] as const;
 export type TipoActividad = (typeof TIPOS_ACTIVIDAD)[number]['valor'];
 
 export const RECORDATORIOS = [
-  { valor: '1d', titulo: '1 día' },
-  { valor: '3d', titulo: '3 días' },
-  { valor: '1s', titulo: '1 semana' },
+  { valor: '1d', get titulo() { return t`1 día`; } },
+  { valor: '3d', get titulo() { return t`3 días`; } },
+  { valor: '1s', get titulo() { return t`1 semana`; } },
 ] as const;
 export type Recordatorio = (typeof RECORDATORIOS)[number]['valor'];
 

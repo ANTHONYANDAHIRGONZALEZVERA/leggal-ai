@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
@@ -19,8 +20,8 @@ export function SelectorFechaHora({ valor, onCambiar, error }: Props) {
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Campo titulo="Fecha" valor={fechaLarga(valor)} onPress={() => setModo('date')} error={!!error} />
-        <Campo titulo="Hora" valor={hora(valor)} onPress={() => setModo('time')} error={!!error} angosto />
+        <Campo titulo={t`Fecha`} valor={fechaLarga(valor)} onPress={() => setModo('date')} error={!!error} />
+        <Campo titulo={t`Hora`} valor={hora(valor)} onPress={() => setModo('time')} error={!!error} angosto />
       </View>
       {error && (
         <Texto variante="nota" style={{ color: colors.error }}>
@@ -33,8 +34,8 @@ export function SelectorFechaHora({ valor, onCambiar, error }: Props) {
           mode={modo}
           is24Hour
           display={Platform.OS === 'ios' ? (modo === 'date' ? 'inline' : 'spinner') : 'default'}
-          positiveButton={{ label: 'Listo' }}
-          negativeButton={{ label: 'Cancelar' }}
+          positiveButton={{ label: t`Listo` }}
+          negativeButton={{ label: t`Cancelar` }}
           onValueChange={(_e, fecha) => {
             if (Platform.OS !== 'ios') setModo(null);
             onCambiar(fecha);
@@ -44,7 +45,7 @@ export function SelectorFechaHora({ valor, onCambiar, error }: Props) {
       )}
       {modo && Platform.OS === 'ios' && (
         <Texto variante="enlace" accessibilityRole="button" onPress={() => setModo(null)} style={{ alignSelf: 'flex-end' }}>
-          Listo
+          {t`Listo`}
         </Texto>
       )}
     </View>
@@ -66,7 +67,7 @@ function Campo({
 }) {
   return (
     <Presionable
-      accessibilityLabel={`${titulo}: ${valor}. Cambiar`}
+      accessibilityLabel={t`${titulo}: ${valor}. Cambiar`}
       onPress={onPress}
       style={{
         flex: angosto ? 0.6 : 1,

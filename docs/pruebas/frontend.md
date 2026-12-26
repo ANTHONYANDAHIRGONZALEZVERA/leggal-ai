@@ -249,7 +249,14 @@ Sigue el contrato B03 (`docs/api/auth.md`): refresh en `POST /auth/refresh` con
 | Plataforma y versión | `X-Dispositivo: android` y `X-Version-App: 1.0.0` por separado |
 | Sin versión | No envía `X-Version-App` |
 
-### Configuración de la API: `src/services/api/__tests__/config-test.ts` (6)
+### Entrada de los bloques: `src/components/__tests__/aparecer-test.ts` (1)
+Conserva el orden y todo se ve antes de 0,4 s. Control: con el retraso completo
+del diseño, falla.
+
+### Configuración de la API: `src/services/api/__tests__/config-test.ts` (7)
+La séptima (21 dic 2026): fuera de desarrollo, la API simulada solo se permite
+en Expo Go, nunca en un APK. Control: permitirla en un APK, falla.
+
 `leerConfigApi` (recordatorio de Joel para la F17 en la #37).
 | Prueba | Qué asegura |
 |---|---|
@@ -398,7 +405,7 @@ Pantalla "¿Para qué usarás Leggal AI?" (F31) y `esquemaPreferencias`.
 | Pasos anteriores (2) | Sin el 1/5 vuelve al 1/5; Colaborativo sin empresa ni solicitud vuelve al 4/5 |
 | Usos | Sin repetir y en el orden de la lista; rechaza usos o canales inventados |
 
-### Envío del onboarding: `src/features/onboarding/__tests__/envio-test.ts` (11)
+### Envío del onboarding: `src/features/onboarding/__tests__/envio-test.ts` (14)
 `enviarOnboarding` y `necesitaEspacioPersonal` (F31, B34 y B35), contra la API simulada.
 | Prueba | Qué asegura |
 |---|---|
@@ -410,6 +417,11 @@ Pantalla "¿Para qué usarás Leggal AI?" (F31) y `esquemaPreferencias`.
 | @usuario tomado | Falla con su mensaje y no pierde el borrador |
 | Reintento | No crea un segundo espacio personal |
 | Sin pasos | No envía nada |
+| Foto del paso 1/5 | Al terminar el 5/5 sube la foto elegida (después de guardar el onboarding) y la cuenta queda con su `fotoUrl`. Control 25 dic: no subirla, fallan 2 |
+| Sin foto | No sube nada |
+| Foto que no sube | La cuenta igual queda lista (Tour pendiente) y sale el aviso "No se pudo subir tu foto. Súbela desde Editar perfil.". Control 25 dic: dejar pasar el error, falla |
+
+Revisión en el emulador (25 dic): cuenta nueva del acceso rápido, foto de la galería recortada en 1/5, modo Personal, "Empezar" en 5/5 → tour → la foto sale en el avatar de Inicio, y sigue después de cerrar Expo Go a la fuerza y abrirlo.
 
 ### Permiso de notificaciones: `src/features/notificaciones/__tests__/permiso-test.ts` (6)
 | Prueba | Qué asegura |
@@ -491,7 +503,7 @@ Según la propuesta de `docs/api/empresas-borrador-frontend.md` (B35 y B39).
 | @usuario tomado | 409 `USUARIO_EN_USO` |
 | Onboarding incompleto | 400 `VALIDACION` señalando cada campo |
 
-### Foto de perfil: `src/features/onboarding/__tests__/foto-test.ts` (17)
+### Foto de perfil: `src/features/perfil/__tests__/foto-test.ts` (17)
 `revisarFoto`, `elegirFoto` y el permiso de cámara (onboarding 1/5).
 | Prueba | Qué asegura |
 |---|---|
@@ -577,7 +589,7 @@ Según `docs/api/codigos-borrador-frontend.md` (B27 y B28).
 | Errores | Sin código pedido 410, incorrecto 400, contraseña corta 400 |
 | Cuenta inexistente | Nunca puede restablecer |
 
-### Inicio: `src/features/inicio/__tests__/inicio-test.tsx` (23)
+### Inicio: `src/features/inicio/__tests__/inicio-test.tsx` (22)
 Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión real.
 | Prueba | Qué asegura |
 |---|---|
@@ -588,8 +600,7 @@ Pantalla de Inicio (F12, diseño "Main"), contra la API simulada con sesión rea
 | Solicitud pendiente | Trabaja en su espacio personal, no en la empresa |
 | Acceso inmediato | La empresa a la que entró con `DIR-8M3` |
 | Selector de espacio | Abre "Elige tu espacio" (F38) |
-| Lupa y campana (2) | La lupa abre la búsqueda; la campana avisa que llega pronto |
-| El aviso se va solo | A los 2,2 s desaparece |
+| Lupa y campana (2) | La lupa abre la búsqueda; la campana dice cuántos avisos hay sin leer ("Notificaciones, 3 sin leer") y abre la bandeja. Antes avisaba que llegaba pronto; que el aviso flotante se va solo ya lo prueba `avisos-test.tsx` |
 | Avatar | Lleva a Más |
 | Asistente | Se ven las sugerencias, la caja y el micrófono; las sugerencias todavía no se tocan; sin "Continuar chat" (no hay chats reales) |
 | Caja de pregunta | Tocarla abre el chat del asistente |
@@ -645,7 +656,7 @@ pruebas `jest.setup.ts` hace que se dibujen enseguida.
 | Ya entró | Lo dibuja y le pasa la opacidad de aparición, para el fundido dentro del Canvas |
 | Sin vista con opacidad | No envuelve el Canvas en una vista con opacidad: en Android un Canvas creado dentro de una vista invisible a veces no se dibujaba (esferas y ondas en blanco) |
 
-### Pausa fuera de foco: `src/components/__tests__/use-en-pausa-test.tsx` (3)
+### Pausa fuera de foco: `src/components/__tests__/use-en-pausa-test.tsx` (4)
 En un Stack las pantallas de atrás siguen montadas (en el 5/5 siguen vivas la
 1/5 a la 4/5). Esferas, ondas, anillo, aro del avatar, líneas del 3/5 y ondas
 de Solicitud se quedan quietas cuando su pantalla no está al frente. En el
@@ -655,6 +666,7 @@ resto de pruebas `jest.setup.ts` las toma como pantalla al frente.
 | Al frente | Se anima |
 | Detrás de otra pantalla | Queda quieta |
 | Pausa pedida | Quien la usa (Inicio al cambiar de pestaña) la puede pausar igual |
+| Tapada por un modal | Con `PausaDeFondo` activo (Inicio con el permiso del micrófono abierto) queda quieta aunque su pantalla siga al frente |
 
 ### Transiciones: `src/components/__tests__/transiciones-test.tsx` (2)
 | Prueba | Qué asegura |
@@ -760,7 +772,7 @@ Contra la API simulada con sesión real (F38, B45).
 | Espacio personal | Sin sección Empresa |
 | Navegación | "Cambiar" abre Elige tu espacio y "Mis empresas" su pantalla |
 | Validación y consumo de IA | "Validación de la IA" abre la bandeja y "Consumo de IA" su panel |
-| Próximamente | Lo que aún no existe (Notificaciones) lo avisa |
+| Notificaciones | Abre la bandeja y muestra cuántas hay sin leer (antes avisaba que llegaba pronto) |
 | Abren su pantalla | Editar perfil, Clientes, Ajustes, Seguridad, Privacidad, Ayuda y Términos |
 | Cerrar sesión | Pide confirmación: con Cancelar sigue dentro, con Cerrar sesión sale |
 | Mis empresas | Todas con su estado y el espacio personal al final |
@@ -825,6 +837,144 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Ninguna activa | Crea su espacio personal y entra |
 | Con empresa | No hace nada |
 
+### Foto en Editar perfil: `src/features/perfil/__tests__/foto-perfil-test.tsx` (9)
+Contrato de Joel (`docs/api/usuarios.md`, #47): `POST /users/me/avatar` (campo "foto", multipart) y `DELETE /users/me/avatar`. El selector y el recorte del sistema son dobles. El flujo (hoja, permiso de cámara, recorte cuadrado sin EXIF) es el mismo del onboarding (`features/perfil/use-foto-perfil.ts`).
+| Prueba | Qué asegura |
+|---|---|
+| Elegir de la galería | Sube la foto ya preparada (no la original), se ve en lugar de las iniciales, queda en la sesión y el servidor la devuelve después. Control 25 dic: no poner al día la consulta del perfil, falla |
+| Quitar foto | La borra en el servidor y vuelven las iniciales |
+| Servidor la rechaza | 413: "La foto pesa más de 5 MB"; 400 con `campos.foto`: "Elige una foto en JPG, PNG o WEBP". La foto de antes se queda |
+| Mientras sube | Rueda sobre el avatar y el botón de cámara desactivado |
+| Más | Muestra la foto de la sesión; sin foto, las iniciales |
+| Servidor simulado | Acepta JPEG, PNG o WEBP en "foto"; otro tipo u otro campo: 400 `VALIDACION`; sin sesión: 401. Control 25 dic: aceptar cualquier tipo, falla |
+
+### Subir archivos: `src/services/api/__tests__/subida-test.ts` (3)
+| Prueba | Qué asegura |
+|---|---|
+| Cliente | El archivo va aparte (sin cuerpo ni `Content-Type` JSON) y con el token; así pasa por la misma renovación de sesión que el resto. Control 25 dic: no pasar el archivo al transporte, falla |
+| Transporte real | Arma un `FormData` con `{ uri, name, type }` en el campo del contrato y usa el `fetch` de React Native (el de `expo/fetch` no entiende esa forma); `fetch` pone el `Content-Type` con su boundary |
+| Dirección de la foto | Relativa (almacenamiento local) se cuelga del dominio de la API; absoluta (R2/S3) o local, tal cual |
+
+### Guardar lo último de la API simulada: `src/services/api/__tests__/mock-guardado-test.ts` (6)
+Sin servidor (sin `EXPO_PUBLIC_API_URL`, como en el celular con Expo Go) la app usa la API simulada, que vivía solo en memoria: al cerrar la app volvían la voz femenina, la foto de antes y se perdían los casos nuevos, aunque la sesión siguiera abierta. Ahora cada parte del mock registra sus datos (`registrarEstado` en `mock-guardado.ts`) y se escriben juntos en un archivo del teléfono (`almacenArchivo`) 400 ms después del último cambio; al abrir la app la primera petición espera a que se lean. Las sesiones, los códigos y los intentos de canje no se guardan.
+
+| Prueba | Qué asegura |
+|---|---|
+| Voz y foto | Cambiar la voz y subir una foto, "cerrar y abrir la app": siguen, y el refresco guardado antes sigue sirviendo. Control 25 dic: no registrar los ajustes, fallan 2 |
+| Datos de trabajo | Un caso nuevo de ACCONS sigue al abrir la app |
+| Otra versión o archivo dañado | Se descarta y quedan los datos iniciales (subir `VERSION_GUARDADO` si cambian los datos iniciales o su forma). Control 25 dic: no revisar la versión, falla |
+| Una sola escritura | Tres cambios seguidos escriben el archivo una vez y una consulta (GET) no escribe. Control 25 dic: guardar también en GET y aunque nada cambie, falla |
+| Pruebas limpias | En Jest no hay almacén: ninguna otra prueba guarda ni carga nada |
+| Map con su propio `toJSON` | En Expo Go algo le da a `Map` un `toJSON` que devuelve `{}` y corre antes que el nuestro: el archivo quedaba vacío y la app se quedaba en "Preparando tu espacio" (visto en el emulador). Se lee el valor original (`this[clave]`). Control 25 dic: usar el valor que llega, falla. Por ese archivo vacío la versión pasó a 2 |
+
+Revisión en el emulador (25 dic): Ajustes → voz Masculina y velocidad Rápida, cerrar Expo Go a la fuerza (`am force-stop`) y abrirlo: siguen Masculina y Rápida.
+
+### Encabezado del Inicio: `src/features/inicio/__tests__/encabezado-inicio-test.tsx` (2)
+| Prueba | Qué asegura |
+|---|---|
+| Celular angosto | Por debajo de 360 dp el chip del espacio muestra solo el nombre del espacio, en una línea: a 320 dp "Leggal AI" se partía en "Leg / gal / AI". El lector de pantalla sigue leyendo "Leggal AI, espacio …". Control 25 dic: sin el modo angosto, falla |
+| Celular común | "Leggal AI" y el espacio, cada uno en una línea |
+
+Emulador (25 dic) a 320 dp (densidad 360): el chip dice "ACCON…" en una línea y abre "Elige tu espacio"; a 411 dp sigue igual que antes.
+
+### Mapa del cliente y del caso (grafo)
+Pantalla `app/grafo.tsx`, abierta desde "Ver mapa del cliente" (ficha del cliente) y "Ver grafo" (detalle del caso). Contrato de Joel (PR #68, `GET /grafos/red`) con lo que le pedimos en esa PR: tipo `cliente`, `centralTipo` + `centralReferenciaId` y las relaciones `DEL_CLIENTE` y `PERTENECE_A`. Mientras no esté, lo arma la API simulada (`mock-grafos.ts`) con los clientes, casos y documentos de cada empresa. Dibujo propio, sin bibliotecas nuevas: las líneas en un solo `Path` de Skia y las píldoras encima. Arrastrar y pellizcar mueven todo en el hilo de UI.
+
+#### Acomodo: `src/features/grafos/__tests__/acomodo-test.ts` (6)
+| Prueba | Qué asegura |
+|---|---|
+| Sin taparse | Ninguna píldora pisa a otra ni a la esfera central (25 nodos). Control 25 dic: quitar el paso que las separa, falla |
+| Anillos | El central en el medio, cada nivel más afuera, todo dentro del lienzo |
+| Junto a su caso | Cada documento queda más cerca de su caso que de los otros |
+| Sin azar | El mismo grafo sale siempre igual |
+| Casos raros | Sin central elige el más conectado; un nodo suelto tiene lugar; vacío no falla |
+| Abanico | Con un solo caso, sus documentos quedan en abanico junto a él. Antes se abrían en casi toda la vuelta y en el emulador dos quedaban fuera de la pantalla. Control 25 dic: repartirlos en toda la porción, fallan 2 |
+
+#### Encuadre: `src/features/grafos/__tests__/lienzo-test.ts` (4)
+| Prueba | Qué asegura |
+|---|---|
+| Mide lo dibujado | La escala inicial no cuenta el margen del lienzo (es para arrastrar): el mapa de Pedro Salinas ocupa al menos el 85 % del ancho. Control 25 dic: contar el margen, falla |
+| Qué va al medio | Si todo cabe, el centro del mapa; si no cabe, el nodo central. Control 25 dic: siempre el central, falla |
+| Límites | Nunca menos de 0,6 (no se leería) ni más de 1 |
+| La mira | El botón de la mira vuelve exactamente a como se abrió el mapa (el punto del medio queda en el medio de la pantalla) |
+
+#### API simulada: `src/services/api/__tests__/mock-grafos-test.ts` (6)
+| Prueba | Qué asegura |
+|---|---|
+| Red del cliente | Cliente al centro, sus casos y lo que cuelga de cada caso, con `DEL_CLIENTE` y `PERTENECE_A` |
+| Una parte, un nodo | La misma parte en dos documentos es un solo nodo que los une |
+| Profundidad, tipos y límite | Recortan la red como en el backend; con `limite` marca `truncado`. Control 25 dic: no filtrar por `tipos`, falla |
+| Caso nuevo | Aparece solo en el mapa de su cliente |
+| Sin nodo y validación | Un cliente sin nodo da 200 con la red vacía (no 404); un `nodoCentralId` que no existe, 404; parámetros de más, 400 |
+| Otra empresa | Otra empresa no ve el mapa de ACCONS |
+
+#### Pantalla: `src/features/grafos/__tests__/grafo-test.tsx` (9)
+| Prueba | Qué asegura |
+|---|---|
+| Mapa del cliente | El cliente al centro, con sus casos y documentos; cuenta nodos y relaciones |
+| Tarjeta | Tocar una píldora la elige: la tarjeta dice qué es y con qué se relaciona ("CASO · 4 relaciones", en la misma línea: la etiqueta aparte cortaba el nombre a 320 dp), y "Abrir" lleva a su ficha |
+| Filtros | Esconden un tipo sin volver a pedir el mapa. Control 25 dic: que no escondan, falla |
+| Centrar aquí y volver | Pide la red alrededor de ese nodo. "Volver al caso" va fijo sobre el mapa (no en la tarjeta), solo cuando hay a dónde volver, y regresa al caso. Antes se llamaba "Volver al inicio", solo salía con el central elegido y no se entendía. Control 25 dic: quitar la píldora, fallan 2 |
+| Solo en el grafo | Un nodo sin ficha (una parte, una norma) no tiene "Abrir" y "Preguntar a la IA" lo pregunta por su nombre |
+| Vacío | Un cliente sin nada analizado muestra "Todavía no hay mapa" |
+| Mira y volver al cliente | Siempre está el botón "Ver todo el mapa" (la mira); desde el mapa del cliente, "Volver al cliente" regresa a él. Control 25 dic: quitar la mira, falla |
+| La IA en su fila | "Preguntar a la IA" nunca comparte fila con otro botón: junto a "Centrar aquí" se encimaba (lo vio Anthony en su celular). Control 25 dic: ponerla en la misma fila, falla |
+| Tarjeta compacta | En un celular bajo (menos de 760 dp de alto) muestra 1 relación y la descripción en 1 línea; si no, 3 y 2. Control 25 dic: siempre grande, falla |
+
+Skia no corre en Jest: las líneas se revisaron en el emulador.
+
+Emulador (25 dic, modo desarrollo, tema oscuro, inglés, cuenta demo de empresa): Pedro Salinas → "View client map" muestra 5 nodos y 4 relaciones. Dos arreglos salieron de esa revisión:
+- Las líneas no se veían: medían 1,6 px con opacidad 0,55 y el mapa se achica hasta 0,6. Ahora miden 2,6 px con opacidad 0,75.
+- Dos documentos quedaban fuera de la pantalla: abanico y encuadre (pruebas de arriba).
+
+Tocar el caso resalta sus líneas y muestra la tarjeta. "Center here" pide su red: 11 nodos, 13 relaciones, con partes, cláusulas, normas y riesgos. Al crecer la tarjeta, el mapa ya no se vuelve a encuadrar: se corre lo justo y conserva el zoom.
+
+Emulador (25 dic, tema claro, español): al arrastrar el mapa hasta que no se veía nada, la mira (abajo a la derecha) lo trae de vuelta completo y centrado, con un deslizamiento de 300 ms (al instante con "reducir movimiento"). Tras "Centrar aquí" en Demanda.pdf aparece "Volver al cliente" abajo a la izquierda; al tocarlo vuelve el mapa de Pedro Salinas y la píldora desaparece. La píldora tiene fondo sólido y sombra (con el fondo de vidrio se veía un nodo detrás). En español, con tres botones en la tarjeta, "Centrar aquí" se encimaba con "Preguntar a la IA": ahora la IA va en su propia fila. Con `flexWrap` Yoga medía solo la primera fila y la escondía, así que son dos filas armadas a mano. Es solo visual: se revisó en el emulador.
+
+Emulador (25 dic), recorrido completo del mapa del caso 0142 a 411 dp y a 320 dp (densidad 360, el celular más angosto común):
+- Botones de la tarjeta: "Abrir" en un documento (lleva a la ficha), "Preguntar a la IA" en un documento (asistente con Demanda.pdf de contexto) y en una persona (pregunta escrita), "Centrar aquí" en una persona y en un documento.
+- Controles del mapa: filtro Documento (apagar y prender), arrastrar lejos y la mira, "Volver al caso" y la flecha del encabezado (vuelve al detalle del caso).
+- Lo que se arregló: "Centrar aquí" no parecía botón (variante blanco sobre la tarjeta blanca; ahora variante `borde`, del mismo alto que los demás). A 320 dp la tarjeta ocupaba más de la mitad de la pantalla y cortaba el nombre del nodo. "Centrar aquí" tocaba los bordes del botón: ahora tiene más ancho que "Abrir".
+- Sin probar: pellizcar para acercar (adb no hace dos dedos).
+
+### Bandeja de notificaciones: `src/features/notificaciones/__tests__/bandeja-test.tsx` (19)
+Pantalla `app/notificaciones.tsx` (diseño Notificaciones), abierta desde la campana del Inicio y desde Más → Notificaciones. El backend todavía no guarda los avisos (solo envía push): el contrato propuesto está en `docs/api/notificaciones-bandeja-borrador-frontend.md` y lo cumple la API simulada (`mock-notificaciones.ts`). Cada bandeja es de una persona en una empresa. El "agrupar por día" de la Bitácora pasó a `features/agenda/esquemas.ts` para usarlo en las dos.
+
+| Prueba | Qué asegura |
+|---|---|
+| Por día | Avisos agrupados en "Hoy", "Ayer"…; los sin leer llevan el punto y el lector dice "Sin leer."; arriba "3 sin leer" |
+| Tocar uno | Se marca leído al instante (sin esperar al servidor), baja la cuenta de la pantalla y de la campana, el servidor lo guarda y lleva a su actividad. Control 25 dic: no marcarlo en la caché, falla |
+| Ya leído | Volver a tocarlo no gasta otra petición. Control 25 dic: marcarlo igual, falla |
+| Si falla | Si el servidor no lo guarda, se vuelve a pedir la lista y el aviso queda sin leer otra vez. Control 25 dic: no volver a pedir, falla |
+| Plazos y Equipo (2) | Cada pestaña pide sus `tipos` al servidor y solo muestra esos. Control 25 dic: no mandar el filtro, fallan 2 |
+| Marcar todo | Todo queda leído, dice "Todo leído" y el botón se apaga; el servidor queda en 0 |
+| Más de una página | Al llegar al final pide la siguiente con el cursor (de a 30) |
+| Vacía | "Todo al día" y el botón apagado |
+| Otra empresa | No ve ni cuenta los avisos de ACCONS |
+| Aviso de otra empresa | No aparece y marcarlo da 404 |
+| Otra persona | En la misma empresa no ve los míos ni yo los suyos; marcar uno ajeno da 404. Control 25 dic: guardar la bandeja solo por empresa, falla |
+| Marcar todo en una empresa | No toca los de otra empresa |
+| `tenantId` | La empresa sale de la sesión: el parámetro se rechaza con 400 |
+| Campana (2) | El Inicio muestra el número en un globito y la campana abre la bandeja; sin avisos sin leer no hay globito. Control 25 dic: no pasar la cantidad, falla |
+| Enlaces | Cada `enlace` lleva a su pantalla; uno incompleto o desconocido no navega |
+| Tipo nuevo | Un tipo que la app no conoce igual se muestra, con la campana |
+| Cuándo | Hoy "Hace 10 min"; otro día solo la hora (el día ya está en la sección) |
+
+Emulador (25 dic, cuenta demo en ACCONS): la campana del Inicio muestra el 3; la bandeja se ve como en el diseño. Tocar "Plazo próximo a vencer" abre "Contestar la demanda" y al volver dice "2 sin leer". La pestaña Plazos deja solo plazos y audiencias. "Marcar todo como leído" deja todo leído y el globito del Inicio desaparece. Se revisó en tema claro y oscuro, a 411 dp y a 320 dp. Lo que se arregló en esa revisión:
+- "Marcar todo como leído" junto al título partía "Tus notificaciones" en dos líneas: pasó a una fila bajo las pestañas, junto a "3 sin leer".
+- Los leídos se veían casi igual que los sin leer: ahora usan `superficieTenue`, como el blanco al 50 % del diseño.
+- El título del diseño ("Notifi" + "caciones") no se puede partir con `TituloDestacado`: el lector decía "Notifi caciones". Quedó "Tus notificaciones", como "Tus ajustes".
+
+Del diseño se dejó fuera, para celulares lentos: la entrada animada de cada fila, el punto que late y la esfera decorativa.
+
+### Hoja de opciones: `src/components/__tests__/hoja-opciones-test.tsx` (3)
+| Prueba | Qué asegura |
+|---|---|
+| Tema de la app | La hoja nativa (@expo/ui) recibe el tema de la app en su `Host`; sin eso seguía el del celular y salía clara con la app en oscuro (visto en el emulador). Control 25 dic: quitar `colorScheme`, falla |
+| Cerrada no existe | Su `Host` ocupa toda la pantalla: solo está mientras se ve y lo que dura el cierre (500 ms), para no tapar los toques. Control 25 dic: desmontarla de inmediato, falla |
+
+Emulador (25 dic, modo desarrollo, tema oscuro): Editar perfil → cámara → Elegir de la galería → recorte del sistema → la rueda y luego la foto; Inicio y Más la muestran. Hojas de foto y de cargo en oscuro; al cerrarlas, el campo de nombre responde al toque.
+
 ### Seguridad y Editar perfil: `src/features/perfil/__tests__/perfil-test.tsx` (7)
 | Prueba | Qué asegura |
 |---|---|
@@ -835,6 +985,22 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Teléfono | Opcional, de 7 a 15 dígitos |
 | Reglas | Materias en orden, matrícula en mayúsculas y solo para Abogado/a |
 | Servidor | La API simulada aplica las mismas reglas (400 con el campo) |
+
+### Bitácora de auditoría: `src/features/auditoria/__tests__/auditoria-test.tsx` (16)
+| Prueba | Qué asegura |
+|---|---|
+| Lista | Quién hizo qué, a quién (con su nombre, no un id), a qué hora y desde qué dispositivo |
+| Detalle | Muestra qué cambió (antes → después) y deja ver todo lo de esa persona |
+| Filtros | Tipo, fecha y persona se combinan y los aplica el servidor; se ofrece a todas las personas ya vistas |
+| Página siguiente | Se pide una sola vez aunque la lista avise dos veces seguidas, y para cuando no hay más |
+| Falla la página siguiente | Lo cargado sigue ahí, no insiste sola y deja reintentar |
+| Deslizar para actualizar | Pide solo la primera página y trae lo nuevo |
+| Sin permiso para ver miembros | La bitácora igual se lee, con "un miembro" y sin ids |
+| Sin Auditoría en "ver" | "No tienes permiso" |
+| Servidor: otra empresa | No ve la bitácora de ACCONS; el espacio personal responde `ESPACIO_PERSONAL` y una empresa nueva la ve vacía |
+| Servidor: cambios | Rechazar, aprobar, cambiar rol, quitar y cambiar permisos dejan su fila; lo que no cambia nada, no |
+| Servidor: 400 | Cursor alterado y filtro desconocido |
+| Reglas (5) | Reconoce a quien ya no está, lee acciones nuevas, no enseña ids, agrupa por día del teléfono y nombra el dispositivo |
 
 ### Permiso "IA con mis documentos": `src/features/cuenta/__tests__/ia-con-documentos-test.tsx` (8)
 | Prueba | Qué asegura |
@@ -848,14 +1014,19 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | No se pudo comprobar | Se trata como un no y deja reintentar |
 | Apagado en otro teléfono | El servidor simulado responde 403, no analiza y la pantalla lo explica |
 
-### Ajustes, Privacidad, Términos y Ayuda: `src/features/cuenta/__tests__/cuenta-test.tsx` (18)
+### Ajustes, Privacidad, Términos y Ayuda: `src/features/cuenta/__tests__/cuenta-test.tsx` (22)
 | Prueba | Qué asegura |
 |---|---|
 | Ajustes guardan | Voz, velocidad, citar y los 3 avisos se guardan en la cuenta al tocarlos |
+| Muestra de voz | Al cambiar la voz o la velocidad dice "Hola, soy tu asistente legal. Así sonará cuando te lea una respuesta." con ese tono y ritmo; cada toque corta la muestra anterior y al salir se calla. Control 23 dic: sin callarla al salir, falla |
+| Escuchar ejemplo | El motor de voz se enciende al abrir Ajustes (Android lo enciende recién al primer uso y en el celular tardaba en sonar). El botón suena con la voz elegida sin guardar nada, pasa a "Detener" mientras suena y vuelve a "Escuchar" al terminar; el aviso de un ejemplo ya cortado no lo cambia. Control 25 dic: aceptar el aviso de cualquier ejemplo, falla; no marcarlo al tocar, falla; no encender el motor al abrir, falla |
+| Toques seguidos | Si el servidor contesta en desorden, la respuesta tardía de un toque anterior no hace retroceder la velocidad. Control 23 dic: copiando toda respuesta, falla |
 | Falla al guardar | El interruptor vuelve a como estaba y avisa el error |
 | Animaciones reducidas | Es de este teléfono (no viaja al servidor) y `useMovimientoReducido` pasa a quieto en toda la app |
 | Sistema | Si el teléfono pide menos movimiento, también cuenta |
-| Tema oscuro | Avisa "llega pronto" y sigue en Claro |
+| Tema | Solo Claro y Oscuro (sin "Sistema"); empieza en Claro aunque el celular esté en oscuro. Se guarda en el teléfono (no viaja al servidor) y avisa al sistema (`light` / `dark`) para que las alertas y las hojas nativas también cambien. Antes de cambiar pregunta ("¿Cambiar al tema oscuro?"); Cancelar deja todo igual y tocar el que ya está elegido no pregunta. Control 23 dic: sin avisar al sistema, falla; volver a mostrar "Sistema", falla. Control 25 dic: cambiar sin preguntar, falla |
+| Idioma | Sigue al celular hasta elegirlo; Español o English (cada uno escrito en su idioma) se guarda en el teléfono, no viaja al servidor, y al volver a montar la pantalla queda en inglés (títulos, opciones de voz y velocidad). También pregunta antes de cambiar. Control 23 dic: dejar un título fijo en español, falla |
+| Capa "Aplicando…" | Al aceptar, primero se ve la capa ("Aplicando el tema oscuro") y recién después cambia el tema, detrás de ella; se queda al menos 0,4 s y luego se va; un segundo toque mientras se aplica no hace nada. Control 25 dic: cambiar antes de mostrar la capa, falla; quitarla sin esperar los 0,4 s, falla |
 | Servidor (ajustes) | La API simulada rechaza una velocidad fuera de 0 a 4 (400) |
 | Consentimientos | Se guardan al tocarlos; solo están los dos que existen (sin "Métricas de uso": la app no recoge métricas) |
 | Descargar mis datos | Avisa que el enlace llega al correo |
@@ -874,7 +1045,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Prueba | Qué asegura |
 |---|---|
 | Tus casos | Lista los de la empresa; busca por "N.º 0138"; filtra Cerrados; abre el detalle |
-| Ordenar | "Plazo más cercano" pone primero el que vence antes (el plazo sale de la agenda) |
+| Ordenar | "Plazo más cercano" pone primero el que vence antes (el plazo sale de la agenda); al reabrir, la hoja dice "Ordenar casos" y marca con ✓ el orden puesto |
 | Nuevo caso y permisos | El botón abre el formulario; con solo "Ver" casos no aparece y el servidor responde 403 |
 | Aislamiento | El espacio personal no ve los casos de ACCONS; su lista vacía muestra "Aún no tienes casos" y "Crear primer caso" |
 | Filtros sin casos | Ilustración, "Ningún caso coincide", dice qué filtro lo dejó vacío y "Quitar filtros" limpia búsqueda y estado |
@@ -894,7 +1065,7 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Reglas de cliente | Cédula o RUC según el tipo; correo y teléfono opcionales; contacto solo en empresa |
 | WhatsApp y letras | Número con 593; grupos por letra sin tilde |
 
-### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (18)
+### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (19)
 | Prueba | Qué asegura |
 |---|---|
 | Tus documentos | Lista, filtra Pendientes, busca "contrato", cambia a Cuadrícula y abre el detalle |
@@ -909,12 +1080,13 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Preguntar | Abre el chat con el documento |
 | Tu agenda | Lo de hoy, el aviso de vencidos y "Ver" |
 | Otro día | Muestra lo de ese día por hora, también en la semana siguiente |
-| Día libre | Un día sin nada muestra la ilustración del calendario, "Día libre" y cómo agendar |
+| Día libre | Un día sin nada muestra la ilustración del calendario, "Día libre" y cómo agendar; dos semanas adelante dice "En 2 semanas" y sigue en el mismo día de la semana |
+| Ir y volver de semana | Las flechas conservan el día elegido (ida y vuelta queda en el mismo); dice "Esta semana", "Próxima semana" o "Semana pasada"; "Hoy" aparece fuera de hoy y regresa |
 | Completar | Marca un paso, la completa y el caso pasa a su siguiente plazo |
 | Nueva actividad | Revisa el título y guarda con caso, fecha y recordatorios |
 | Servidor (actividades) | Mismas reglas (400 VALIDACION) |
 | Reglas de documentos | Tipo por MIME o extensión, tamaño legible, filtro |
-| Reglas de agenda | Semana de lunes a domingo, mes de la semana, vencidos y `porDia` (agrupa una vez, por hora y por día local) |
+| Reglas de agenda | Semana de lunes a domingo, rango ("28 dic – 3 ene 2027" al cruzar de año), semana relativa, mover semanas sin perder el día, vencidos y `porDia` (agrupa una vez, por hora y por día local) |
 
 ### Búsqueda: `src/features/busqueda/__tests__/busqueda-test.tsx` (10)
 | Prueba | Qué asegura |
@@ -925,16 +1097,17 @@ Revisión de Joel en la #34: dentro de la app el token siempre trae una empresa.
 | Recientes (reglas) | Sin repetir, lo último primero, máximo 5 y se borran al terminar la sesión, aunque se venza o la revoquen |
 | Preguntar a la IA | Lleva la búsqueda al chat |
 | Sin resultados | Lo dice |
-| 1 letra | No pide nada al servidor |
+| Pista y 1 letra | Recién abierta explica qué se puede buscar; con 1 letra no pide nada y dice "Escribe al menos 2 letras" |
 | Espera al escribir | Una sola petición por palabra (300 ms) |
 | Servidor (búsqueda) | Menos de 2 letras es 400; solo busca en lo que su rol puede ver |
 | Resaltar | Sin importar tildes ni mayúsculas |
 
-### Consulta por voz: `src/features/asistente/__tests__/voz-test.tsx` (10)
+### Consulta por voz: `src/features/asistente/__tests__/voz-test.tsx` (16)
 Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `jest.setup.ts`; esfera, íconos y ondas (Skia) no se dibujan.
 | Prueba | Qué asegura |
 |---|---|
 | Preguntar por voz | Escucha al abrir; al terminar manda el audio a `/ia/transcribir` (base64, m4a, duración) y el texto a `/ia/consultar`; muestra pregunta, respuesta y advertencia; la lee en voz alta en español; la guarda como tipo `voz`; se puede volver a preguntar. Control 15 dic: sin guardar, falla |
+| Voz de Ajustes | Lee la respuesta con la voz y la velocidad elegidas (masculina y muy rápida: tono 0,75 y ritmo 1,4). Control 23 dic: sin pasarlas, falla |
 | Grabación muy corta | Menos de medio segundo avisa y no gasta una petición. Control 15 dic: sin el mínimo, falla |
 | Botones | Detener calla la respuesta; Cancelar suelta el micrófono y sale; Escribir lleva al chat |
 | Salir mientras piensa | La respuesta que llega después no se lee en voz alta (sonaría en otra pantalla). Control 15 dic: sin la guarda, falla |
@@ -942,8 +1115,11 @@ Grabadora (`expo-audio`) y lectura en voz alta (`expo-speech`) son dobles de `je
 | Segundo plano mientras se prepara | El arranque pendiente del micrófono ya no graba. Control 15 dic: sin el número de arranque, falla |
 | Servidor sin `/ia/transcribir` (404) | Explica que la voz todavía no está lista en vez de un error genérico. Control 15 dic: sin el caso 404, falla |
 | Servidor simulado | `/ia/transcribir` valida base64, m4a, hasta un minuto y campos de más (tenantId) |
-| Reglas | Nivel del micrófono (dB → 0..1), pregunta partida en dos y texto sin marcas para leer |
+| Reglas | Nivel del micrófono (dB → 0..1), pregunta partida en dos, texto sin marcas para leer, y ritmo y tono de cada voz y velocidad (sin ajustes, la voz del teléfono tal cual) |
 | Esfera mientras escucha o responde | Quieta (sin deformarse) y late con la voz, más fuerte que en los demás estados, donde vuelve a moverse. Control 15 dic: sin dejarla quieta al escuchar o al responder, falla |
+| Elegir la voz | Usa una voz instalada en el teléfono (no las "por internet" de Android, que tardan en arrancar) con el acento preferido: español latino, si no cualquiera. Control 25 dic: aceptar voces por internet, falla |
+| Idioma en Android | Va como código ("es", "en"): con "es-ES" Android lo descarta y lee con la voz por defecto del celular (en inglés salía la voz en español). En iOS, el idioma de la voz elegida. Control 25 dic: mandar "es-ES" en Android, falla |
+| Voz de hombre o de mujer | Masculina y Femenina eligen una voz real de ese género instalada en el teléfono (Google la nombra con un código, p. ej. `es-us-x-esd-local` = hombre; tabla según github.com/readium/speech) y la leen con tono normal. Si el teléfono no tiene una voz de ese género, se usa la que haya con el tono bajado o subido (antes la masculina era una voz de mujer con tono 0,75 y seguía sonando a mujer). Control 25 dic: no filtrar por género, fallan 2 |
 
 ### Asistente de IA: `src/features/asistente/__tests__/ia-test.tsx` (24)
 Contrato de Joel (`docs/api/ia.md`, #67) contra la API simulada; el archivo del historial es un doble en memoria de `expo-file-system`.
@@ -1014,234 +1190,53 @@ Bandeja contra la propuesta `docs/api/revision-ia-borrador-frontend.md` (Joel a�
 Jest no dibuja Skia: se reemplaza por uno falso que guarda lo que recibe cada Canvas.
 | Prueba | Qué asegura |
 |---|---|
-| Íconos | Todos piden `androidWarmup` (también el de Google): no quedan vacíos al volver a una pestaña en Android |
+| Íconos | No abren ningún lienzo de Skia (tampoco el de Google): son SVG desde el 21 dic 2026 |
 | Ilustraciones de estado vacío | Las tres (carpeta, agenda, documentos) piden `androidWarmup` |
 
-### Texto: `src/utils/__tests__/texto-test.ts` (13)
-`quitarAcentos`, `iniciales` (F30), `conPunto` (F33) y `primerNombre` (F12).
+### Esfera como imagen: `src/components/__tests__/esfera-test.tsx` (4)
+Jest no dibuja Skia: se reemplaza por uno falso que cuenta los dibujos.
 | Prueba | Qué asegura |
 |---|---|
-| Quitar acentos | Tildes, diéresis y ñ |
-| Sin acentos | Queda igual |
-| Iniciales | Primer nombre y último apellido ("María José López Vera" → "MV") |
-| Un nombre | Una letra |
-| Espacios de más | Se ignoran y sale en mayúsculas |
-| Vacío | Devuelve vacío |
-| Primer nombre (4) | "Andrea Ruiz" → "Andrea"; espacios de más; un nombre; vacío |
-| Cerrar con punto (3) | Agrega el punto final sin duplicarlo ("ACCONS S.A.S." no queda "S.A.S..") ni tras "?" |
+| Imagen pintada | La esfera se muestra como imagen (PNG) y no queda ningún Canvas de Skia en pantalla; la imagen de Skia se suelta enseguida |
+| Una sola vez | Varias esferas del mismo tamaño y tono se pintan una vez (tres esferas, dos tonos: dos dibujos) |
+| Si Skia falla | No hay esfera, la pantalla sigue y la próxima vez se reintenta |
+| En pausa | La respiración queda en `paused` |
 
-## Comprobación de que las pruebas sirven
-- 15 nov 2026 (F13): se quitó a propósito la regla de la casilla obligatoria y
-  3 pruebas fallaron. Luego se restauró.
-- 15 nov 2026 (F09): se hizo que el cliente intentara renovar el token también
-  en rutas públicas y 2 pruebas fallaron. Luego se restauró.
-- 15 nov 2026 (F10): se dejaron las pestañas sin protección y 2 pruebas de
-  navegación fallaron. Luego se restauró.
-- 15 nov 2026 (F30): se quitó la revisión del @usuario al tocar Continuar y
-  falló la prueba "Continuar enseguida". Luego se restauró.
-- 21 nov 2026 (contrato B03): se hizo que el cliente cerrara la sesión con
-  cualquier fallo del refresh (no solo un 401) y fallaron las 2 pruebas de
-  503/429; se hizo que ignorara `SESION_REVOCADA` y falló su prueba. Luego se
-  restauró.
-- 21 nov 2026 (refresh al abrir): se hizo que "sin red" cerrara la sesión
-  (fallaron 3), se quitó la espera máxima del splash (falló 1), se quitó el
-  recuerdo de refrescos del mock (falló 1) y el layout dejó de esperar el
-  refresh (falló 1, tras reforzar la prueba: antes no lo detectaba). Luego se
-  restauró.
-- 21 nov 2026 (foto de perfil): se pidió el EXIF (fallaron 2), se aceptó
-  cualquier tipo de archivo (fallaron 4), se usó la foto original sin volver a
-  codificarla (fallaron 2) y se pidió el permiso de cámara sin la explicación
-  antes (fallaron 3). Luego se restauró.
-- 21 nov 2026 (onboarding 2/5): se hizo opcional el rol, se guardó la
-  matrícula de cualquier rol, los chips dejaron de desmarcarse y la matrícula
-  apareció para todos los roles; cada cambio hizo fallar 1 prueba. Luego se
-  restauró.
-- 21 nov 2026 (revisión del 2/5): se validó la matrícula con cualquier rol, se
-  dejó de exigir un número, se quitó el límite de 30 al escribir, se quitó la
-  vuelta al 1/5 sin borrador y se dejó de guardar al salir; cada cambio hizo
-  fallar 1 prueba. Luego se restauró.
-- 21 nov 2026 (onboarding 3/5): Personal dejó de saltarse el 4/5, se quitó la
-  vuelta al 2/5 y se dejó de guardar al salir (falló 1 prueba cada vez); se
-  dejó Colaborativo elegido de entrada y fallaron 3. Luego se restauró.
-- 21 nov 2026 (onboarding 4/5 y Solicitud enviada): Solicitar acceso activo sin
-  vista previa (fallaron 3), sin limpiar lo pegado (7), sin guardar la sesión
-  con la empresa (1), sin la vuelta al 3/5 en modo Personal (1), cancelar sin
-  confirmar (1) e ignorar el estado del servidor (2). Luego se restauró.
-- 21 nov 2026 (onboarding 5/5): encender sin revisar el permiso (fallaron 4),
-  nunca crear el espacio personal (2), usos opcionales (1), no crear el canal
-  de Android antes del permiso (1) y espacio personal no idempotente (1).
-  Luego se restauró.
-- 21 nov 2026 (cédula, códigos simulados y error del permiso): aceptar
-  cualquier cédula (fallaron 2), no aprobar sola la solicitud de `LEX-4P9` (1)
-  y no atrapar la falla del permiso (2). Luego se restauró.
-- 21 nov 2026 (avisos al unirse): nunca ofrecer los avisos (fallaron 2),
-  "Ahora no" que deja a la persona trabada (1), preguntar con acceso inmediato
-  (1), prometer avisos sin permiso (2) y ofrecerlos con la solicitud aprobada
-  (1). Luego se restauró.
-- 21 nov 2026 (F23 y F24): sin el paso de verificación (fallaron 2), intentos
-  sin límite (1), no cerrar sesiones al cambiar la contraseña (1), revelar si
-  el correo existe (1), intervalo que no se apaga (1), aceptar letras en el
-  código (1; al principio no fallaba ninguna, por eso la prueba de pegar ahora
-  lleva letras) y no mostrar el error del código (1). Luego se restauró.
-- 21 nov 2026 (pausa del Inicio): nunca pausar (falló 1) y reanudar con una
-  vuelta entera, que da un salto (4). Luego se restauró.
-- 21 nov 2026 (sugerencias del Inicio): todas hacia el mismo lado (falló 1) y
-  recorrer media copia (2). Luego se restauró.
-- 21 nov 2026 (Inicio): contar una solicitud pendiente como espacio activo
-  (falló 1), decir siempre "para tu despacho" (1), avatar sin destino (1),
-  `/auth/me` sin empresas (12) y un aviso que no se va (1). Luego se restauró.
-- 24 nov 2026 (Inicio sobre `main`, antes de la PR, en copia limpia):
-  ignorar la empresa de la sesión (falló 1) y no pausar nunca las animaciones
-  (1). Luego se restauró.
-- 27 nov 2026 (arrastrar las sugerencias): sin ceder el scroll vertical
-  (falló 1), arrastre que ignora la dirección de la fila (2), sin el contador
-  al soltar (1; la fila se quedaba quieta si se agarraba y soltaba rápido, por
-  eso existe) y sin llevar el avance a una vuelta (1). Luego se restauró.
-- 27 nov 2026 (fluidez al soltar, tras probar en el teléfono): impulso en
-  vueltas en vez de puntos (fallaron 2; era la traba que se veía), frenado
-  brusco 0,97 (1), no reanudar al soltar (1) y reanudar sin llevar el avance
-  a la vuelta (1). Luego se restauró. El reanudar quedó en el hilo de UI, sin
-  pasar por React, así que el contador del control anterior ya no existe.
-- 28 nov 2026 (Tour, F32): que Omitir no lo marque como visto (fallaron 2),
-  que el atrás en la 2 salga en vez de volver (1), que la esfera no se mueva
-  (1), que el onboarding no lo marque (1) y que la entrada lo ignore (2). Luego
-  se restauró.
-- 28 nov 2026 (estados, F26): tapar lo ya cargado si se corta la red (falló
-  1), tiempo agotado como error común (2), wifi sin internet como conectado
-  (1), no avisar a las consultas (1) y "Elige tu espacio" sin usar los estados
-  (1). Luego se restauró.
-- 28 nov 2026 (avisos, F25): que un error dure lo mismo (falló 1), sin marca
-  de tipo (1) y no cancelar el reloj del aviso anterior (1). Al principio
-  "quitar solo el aviso que terminó" no lo detectaba ninguna prueba: era
-  código de más (el reloj anterior ya se cancela) y se quitó.
-- 28 nov 2026 (esferas en blanco y parpadeo al cambiar de pestaña): volver a
-  envolver el Canvas en una vista con opacidad (falló 1) y dibujar sin esperar
-  la transición (1). Luego se restauró. Se quitó el fundido de pestañas
-  (`ContenidoPestana` y sus 2 pruebas): era el parpadeo.
-- 28 nov 2026 (micrófono del Inicio): pedir el permiso al sistema sin
-  explicarlo antes (fallaron 4), mostrar la pantalla aunque ya tenga permiso
-  (2), no abrir Ajustes si está bloqueado (1), que la carga no quede fija (1)
-  y que la caja no avise (1). Luego se restauró. La prueba anterior de
-  "cambiar de espacio" usaba relojes falsos y dejaba rotas las siguientes
-  pruebas del archivo; se reemplazó por la prueba de `useListaUnaVez`.
-- 28 nov 2026 (repetir el onboarding): que el botón no reinicie la cuenta
-  (falló 1), que el @usuario quede tomado (1), que la empresa de antes siga
-  (1) y que el RUC quede tomado (1). Luego se restauró.
-- 28 nov 2026 (3/5 todavía trabado, Inicio y pestañas): que la tarjeta cambie
-  su borde al elegir (falló 1; así estaba en la versión anterior: Presionable
-  pisaba la transición del borde y el fondo, por eso saltaban), prender y
-  apagar la sombra (1), que la carga del Inicio nunca se vaya (3), que no
-  quede fija y vuelva a tapar al cambiar de espacio (1; al principio no
-  fallaba ninguna porque el espacio llegaba antes de mirar, por eso la prueba
-  ahora mira con relojes falsos mientras carga), que la pestaña no se
-  desvanezca (1) e Inicio sin el contenido de pestaña (1). Luego se restauró.
-- 28 nov 2026 (selección del 3/5): volver a prender y apagar la sombra al
-  elegir (falló 1) y montar el check al tocar (1). Luego se restauró.
-- 28 nov 2026 (fluidez del onboarding): dejar el onboarding con la
-  transición de Android por defecto (falló 1), que la pausa ignore si la
-  pantalla está al frente (1) y que ignore la pausa pedida (1). Que cada
-  decoración use la pausa no se puede ver en Jest (Reanimated quita las
-  propiedades de animación CSS y Skia no corre): se verifica en el teléfono.
-  Luego se restauró.
-- 28 nov 2026 (transiciones): contar también la transición de salida
-  (falló 1), quitar el respaldo de 400 ms (1), no apagar el reloj (1) y que
-  `DespuesDeTransicion` dibuje sin esperar (1; al principio no fallaba
-  ninguna, por eso se agregó su prueba propia). Que la esfera no use
-  `DespuesDeTransicion` no se puede probar en Jest (Skia no corre ahí): se
-  verifica en el teléfono. Luego se restauró.
-- 28 nov 2026 (Splash más rápido): volver a la espera de 2,5 s (fallaron 2).
-  Luego se restauró.
-- 28 nov 2026 (cuenta personal de prueba): darle las empresas de la demo
-  (falló 1). Luego se restauró.
-- 28 nov 2026 (espacios, F38): no borrar los datos de la empresa anterior
-  (falló 1), volver al Inicio sin esperar la empresa nueva (1; al principio
-  no fallaba ninguna, por eso la prueba ahora mira la caché en el instante en
-  que vuelve), dejar elegir una solicitud pendiente (2), que el servidor
-  simulado deje entrar con la solicitud pendiente (1), sección Empresa en el
-  espacio personal (6), cerrar sesión sin confirmar (1) y el espacio personal
-  primero (2). Luego se restauró.
-- 27 nov 2026 (curva de las cajas del código): con la curva como texto
-  `"cubic-bezier(...)"`, que en Android rompe la pantalla, `npm run tipos`
-  marca el error (1). Antes no lo marcaba porque `expo-env.d.ts` traía los
-  tipos de web; ahora `tsconfig.tipos.json` lo deja fuera. Luego se restauró.
-- 21 nov 2026 (salir sin pasar por el Splash): volver siempre al Splash
-  (fallaron 3), dar la app por abierta sin haber entrado (1) y que el atrás del
-  teléfono no saliera (1). Luego se restauró.
-- 21 nov 2026 (carga esqueleto del 1/5): no mostrarla (falló 1), mostrarla con
-  una letra (1) y que nunca se quite (1; al principio no fallaba ninguna, por
-  eso se agregó la prueba "si el servidor no tiene sugerencias"). Luego se
-  restauró.
-- 29 nov 2026 (pedido de Joel en la #35): volver a responder 410 a un correo
-  sin cuenta en `reset` (fallaron 2). Luego se restauró.
-- 2 dic 2026 (segunda revisión de Joel en la #35): que `forgot` solo registre
-  el código si hay cuenta (fallaron 3) y que `reset` conteste antes de revisar
-  el código cuando no hay cuenta (1). Luego se restauró.
-- 2 dic 2026 (tercera revisión de Joel en la #35): pedir "Revisa tu correo"
-  también con el backend real sin B27 (falló 1), no escuchar el "atrás" del
-  teléfono en el paso del código (1), no mostrar el error de "Reenviar código"
-  en el paso 2 (1) y no borrar los dígitos al reenviar (1). Luego se restauró.
-- 9 dic 2026 (revisión de Joel en la #36): cambiar de espacio sin esperar al
-  refresh (falló 1), `switch-tenant` fuera de la cola de la sesión (3), no
-  entrar sola a la única empresa activa cuando el token no trae empresa (1) y
-  un login que no recupera la última empresa (4) y no revocar el refresh
-  anterior al cambiar de espacio (1). Luego se restauró.
-- 13 dic 2026 (revisión de Joel en la #36): no volver a pedir `/auth/me`
-  cuando falla el cambio de espacio (falló 1). Luego se restauró.
-- 14 dic 2026 (recordatorio de Joel en la #37): quitar la protección de fuera
-  de desarrollo en `leerConfigApi` (fallaron 3: sin URL, con la simulada y con
-  http://). Luego se restauró.
-- 29 nov 2026 (administración, F35-F37, F39 y F40): quitar la regla de
-  Aprobar IA (fallaron 3), dejar sin Administrador a la empresa (2), mostrar
-  "No tienes permiso" también por consultas (1), ignorar el filtro de rol (3),
-  aprobar sin el rol elegido (1), que el login no recupere la última empresa
-  (4) y reintentar los 4xx (1). Luego se restauró.
-- 30 nov 2026 (contrato de la #38, revisión de la #34, F41 y Editar perfil):
-  un cambio de sesión que no espera al refresh (falló 1) o un refresh que no
-  espera al cambio (1), mandar a elegir con una sola empresa (3), volver a
-  mostrar una empresa que el token no trae (5), no guardar la sesión de un
-  canje directo (1), cerrar también esta sesión (1), no revisar el @usuario al
-  editar (2) y no avisar YA_ES_MIEMBRO en la vista previa (1). Luego se restauró.
+### Fila de filtros: `src/features/administracion/__tests__/fila-filtros-test.tsx` (1)
+| Prueba | Qué asegura |
+|---|---|
+| No se encoge | `flexGrow: 0` y `flexShrink: 0`: los filtros no salen cortados por abajo cuando la lista de abajo ocupa todo el alto |
 
-- 1 dic 2026 (Ajustes, Privacidad, Términos, Ayuda, Casos y Clientes): que
-  "Animaciones reducidas" no cuente (falló 1), eliminar la cuenta sin revisar
-  si es la única Administradora (1), no deshacer el ajuste al fallar (1),
-  mostrar "Nuevo caso" a todos (1), aceptar una cédula sin dígito verificador
-  (1), ignorar `?pestana=` en Términos (1), que el servidor deje crear casos con
-  solo "Ver" (1), mezclar los casos de otra empresa (1) y no registrar el
-  cambio de estado en la trazabilidad (1). Luego se restauró.
-- 2 dic 2026 (estado vacío de Casos): "Quitar filtros" sin limpiar la búsqueda
-  (falló 1), no mostrar el estado vacío (2) y volver a mostrar "Crear primer
-  caso" (1; el primer intento cayó en el título de la pantalla y no probaba
-  nada, se repitió en el lugar correcto). Agenda: no ordenar por hora al
-  agrupar (1), clave del día en UTC en vez de hora local (1) y no mostrar
-  "Día libre" (1). Docs: "Quitar filtros" sin limpiar el estado (1) y no
-  mostrar el estado vacío (1). Cambio de cuenta: no vaciar la caché (fallaron
-  2; Personal veía los casos de la demo) y vaciarla también al renovar el
-  token (1). Luego se restauró.
+### Tema claro y oscuro: `src/theme/__tests__/tema-test.ts` (7)
+| Prueba | Qué asegura |
+|---|---|
+| Cambiar de tema | Cambia colores, degradados y estilos de texto; los objetos anidados (`colors.tonos.violeta`) son los mismos, así lo guardado fuera de un componente ve el color nuevo; al volver a Claro queda idéntico. Control 23 dic: reemplazar los objetos en vez de cambiarlos adentro, falla; no recolorear la tipografía, falla |
+| Paletas completas | Claro y Oscuro tienen exactamente los mismos colores |
+| Tema guardado | Un valor viejo o desconocido ("sistema" de una versión anterior) se lee como Claro. Control 23 dic: aceptar cualquier valor, falla |
+| Guardia | Ningún archivo de `src` lee `colors.x` o `gradients.x` fuera de una función (se quedaría con el color de al abrir la app). Solo valen objetos o un `get`. Control 23 dic: una constante `colors.texto` en un componente, falla |
+| Estilos congelados en desarrollo | En Expo Go (desarrollo) React Native congela el `style` de cada vista al dibujarla: al pasar a oscuro, cambiar el color de `type.x` y `destacado` lanzaba un error y los textos quedaban con la tinta del tema claro (visto en el celular en Más e Inicio; en la app publicada no pasa). La prueba los congela igual que React Native y cambia de tema. Control 25 dic: sin `vivo()` en la tipografía, fallan 2 ("has been frozen"); un `get` sin `vivo()`, falla |
+| Guardia: `vivo()` | Toda constante del módulo con un `get` de color va en `vivo(...)` (la sella, y React Native no congela lo sellado) y ninguna copia `type.x` al cargar el archivo (Redactar copiaba `type.cuerpo`). Control 25 dic: quitar `vivo` de los botones y copiar `type.cuerpo` en Redactar, falla |
+| Raíz sin volver a montar | Lo que `app/_layout.tsx` dibuja sin `key` (la capa "Aplicando…") y usa colores lleva `'use no memo'`: si no, el compilador de React guarda los colores de la primera vez (en el emulador, la capa salía clara en oscuro). Jest no corre el compilador, por eso se revisa el código. Control 25 dic: quitar `'use no memo'`, falla |
 
-- 2 dic 2026 (Docs, Agenda, Búsqueda y Chat IA): buscar sin esperar (falló 1),
-  que el servidor busque documentos sin permiso (1) o acepte 1 letra (1), no
-  borrar las recientes al cerrar sesión (1), perder lo escrito si el envío
-  falla (1), enviar la pregunta inicial sin guardia (se reenviaba sin parar y
-  Jest se quedó sin memoria), aprobar datos sin "Aprobar IA" (1) y contar
-  actividades completadas como próximo plazo (1). Luego se restauró.
+Revisión en el emulador (25 dic), con el tema oscuro elegido desde Ajustes: 33 rutas por enlace directo más inicio de sesión, crear cuenta, recuperar contraseña, onboarding 1/5 a 5/5, tour, voz, chat y hojas de Inicio. Solo fallaban dos textos sobre la tarjeta oscura de Consumo de IA y de Administrar empresa: usaban `colors.apagado` (en oscuro #3D3766, casi igual al fondo #3A3366). Ahora usan `colors.sobreOscuroSuave`.
 
-- 10 dic 2026 (parpadeo al cambiar de pestaña): quitar `androidWarmup` de los
-  íconos (falló 1) y de las ilustraciones (1). Luego se restauró.
+### Idioma: `src/services/__tests__/idioma-test.ts` (14)
+| Prueba | Qué asegura |
+|---|---|
+| Sigue al celular | Inglés si el celular está en inglés; cualquier otro idioma (o ninguno), español. Control 23 dic: no leer el idioma del celular, falla |
+| Idioma guardado | Solo cuentan `es` y `en`; otro valor es "no eligió" y se sigue al celular |
+| Cambiar de idioma | Al activar el inglés, `t` devuelve la traducción; al volver, el español. Control 23 dic: activar siempre el catálogo en español, falla |
+| Catálogo completo | Ningún texto de `src/locales/en/messages.po` queda sin traducir (`npm run idiomas`). Control 23 dic: borrar una traducción, falla |
+| Calendario | Meses, días e iniciales de la semana (`utils/calendario.ts`) en el idioma activo. Control 23 dic: dejarlo fijo en español, falla |
+| Historial | "Esta semana" se decide por los días, no comparando el texto (que en inglés es otro). Control 23 dic: comparar con `'Esta semana'`, falla |
+| Fuera de un componente | Errores de la API, mensajes de los formularios (zod con `error: () => t`) y constantes con `get` salen en inglés al cambiar. Control 23 dic: error con el texto original, falla; mensaje de zod fijo, falla |
+| Guardia: `t` al cargar | Ningún `t` se lee fuera de una función o un `get`. Control 23 dic: una constante con `t` en un archivo, falla |
+| Guardia: sin `plural` | Nadie importa `plural` de Lingui: usa `Intl.PluralRules`, que el Hermes de Expo Go no trae, y la pantalla se cae ("undefined cannot be used as a constructor", visto en Casos). Control 23 dic: importarlo, falla |
+| Palabra suelta | En un `? :` con un t`...` de un lado, el otro también va traducido (se veía "I'm listening, pregunta" en la pantalla de voz; también "peticiones", "pendientes", "activo/suspendido"). Control 25 dic: devolver 'pregunta' sin traducir, falla |
+| Guardia: textos fijos | Los textos que se ven (`destacado`, `titulo`, `placeholder`, `accessibilityLabel`…) no se escriben como texto fijo en español: en inglés quedaban palabras como "agenda", "espacio" o "conectado" en los títulos. Control 25 dic: devolver el `destacado` de Casos a texto fijo, falla |
+| Activar al elegir | Elegir inglés en Ajustes (o leer el idioma guardado al abrir la app) lo activa en ese momento, no mientras se dibuja la raíz. Al activarlo dibujando, Lingui actualizaba su proveedor en medio del dibujo y Expo Go mostraba "Cannot update a component while rendering a different component" al pasar a inglés. Control 25 dic: no activarlo al cambiar la preferencia, fallan 2 |
+| Guardia: la raíz no activa el idioma | `app/_layout.tsx` no llama a `aplicarIdioma`, `loadAndActivate` ni `i18n.activate`. Control 25 dic: volver a llamarlo al dibujar, falla. En el emulador (25 dic): Español → English sin errores en Metro |
 
-- 15 dic 2026 (asistente con el contrato de Joel, #67): no mandar el `historial`
-  (fallaron 2), no borrar el historial al cerrar sesión (1), guardarlo sin
-  separar por empresa (7) y que el servidor simulado acepte `tenantId` u otros
-  campos de más (1). Luego se restauró.
+Las pruebas leen la app en español: `jest.setup.ts` simula un celular en español y activa el idioma. Lingui 6 solo publica ESM: Jest lo transforma (`transform` de `.mjs` y `transformIgnorePatterns` con `@lingui` y `@messageformat` en `package.json`).
 
-- 20 dic 2026 ("IA con mis documentos"): que el chat no se bloquee (fallaron
-  2) o avise pero igual envíe (2), dejar "Analizar" (2) o "Preguntar" (1) en el
-  documento, dejar subir en la hoja (1), no cerrarla al ir a Privacidad (1),
-  tratar un fallo al comprobar como un sí (1), que el servidor simulado no lo
-  revise (1) y no volver a pedir el permiso tras su 403 (1). Luego se restauró.
-
-## Pendiente
-- Jest no se cierra solo al terminar (algo queda abierto; ya pasaba antes de la
-  foto). Con todos los archivos avisa "A worker process has failed to exit";
-  con uno solo, queda esperando. Mientras tanto: `npx jest --forceExit`.
-- Flujos completos en el teléfono con Maestro (según CLAUDE.md del frontend).
+### Texto: `src/utils/__tests__/texto-test.ts` (13)

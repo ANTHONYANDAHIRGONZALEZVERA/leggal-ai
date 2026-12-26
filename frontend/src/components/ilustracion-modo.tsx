@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import { cancelAnimation, useDerivedValue, useSharedValue } from 'react-native-reanimated';
 
+import { gradients } from '@/theme';
 import { bucleDesde } from '@/utils/animacion';
 
 import { DespuesDeTransicion } from './despues-de-transicion';
@@ -34,7 +35,7 @@ function Recuadro({ children, onLayout }: { children: React.ReactNode; onLayout?
         borderRadius: 18,
         borderCurve: 'continuous',
         overflow: 'hidden',
-        backgroundImage: 'linear-gradient(160deg, #EFEBFF, #E2F5F7)',
+        backgroundImage: gradients.ilustracion,
         alignItems: 'center',
         justifyContent: 'center',
       }}>

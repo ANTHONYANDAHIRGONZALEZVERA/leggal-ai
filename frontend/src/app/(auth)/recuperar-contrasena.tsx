@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
@@ -107,7 +108,7 @@ export default function RecuperarContrasena() {
 
   return (
     <PantallaConEsfera>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           <BotonVolver onPress={volver} />
@@ -122,16 +123,16 @@ export default function RecuperarContrasena() {
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           {paso === 'correo' && (
             <Aparecer key="correo" style={{ gap: 8 }}>
-              <TituloDestacado texto="¿Olvidaste tu" destacado="contraseña?" />
-              <Texto variante="subtitulo">Escribe tu correo y te enviaremos un código para crear una nueva.</Texto>
+              <TituloDestacado texto={t`¿Olvidaste tu`} destacado={t`contraseña?`} />
+              <Texto variante="subtitulo">{t`Escribe tu correo y te enviaremos un código para crear una nueva.`}</Texto>
               <View style={{ paddingTop: 18 }}>
                 <Controller
                   control={formularioCorreo.control}
                   name="correo"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <CampoTexto
-                      etiqueta="Correo electrónico"
-                      placeholder="nombre@empresa.com"
+                      etiqueta={t`Correo electrónico`}
+                      placeholder={t`nombre@empresa.com`}
                       keyboardType="email-address"
                       autoCapitalize="none"
                       autoComplete="email"
@@ -151,13 +152,13 @@ export default function RecuperarContrasena() {
 
           {paso === 'codigo' && (
             <Aparecer key="codigo" style={{ gap: 8 }}>
-              <TituloDestacado texto="Crea una" destacado="nueva" />
+              <TituloDestacado texto={t`Crea una`} destacado={t`nueva`} />
               <Texto variante="subtitulo">
-                Si hay una cuenta con{' '}
+                {t`Si hay una cuenta con`}{' '}
                 <Texto variante="subtitulo" style={{ color: colors.texto, fontFamily: fontFamily.bold }}>
                   {correo}
                 </Texto>
-                , te llegó un código de 6 dígitos. Vence en 10 minutos.
+                {t`, te llegó un código de 6 dígitos. Vence en 10 minutos.`}
               </Texto>
               <View style={{ paddingTop: 18, gap: 8 }}>
                 <Controller
@@ -181,14 +182,14 @@ export default function RecuperarContrasena() {
                   </Texto>
                 )}
                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Texto variante="nota">¿No llegó? </Texto>
+                  <Texto variante="nota">{t`¿No llegó?`}{' '}</Texto>
                   {restante > 0 ? (
-                    <Texto variante="nota" style={{ fontFamily: fontFamily.bold, fontVariant: ['tabular-nums'] }} accessibilityLabel={`Podrás reenviar el código en ${restante} segundos`}>
-                      Reenviar código en {comoReloj(restante)}
+                    <Texto variante="nota" style={{ fontFamily: fontFamily.bold, fontVariant: ['tabular-nums'] }} accessibilityLabel={t`Podrás reenviar el código en ${restante} segundos`}>
+                      {t`Reenviar código en`}{' '}{comoReloj(restante)}
                     </Texto>
                   ) : (
                     <Presionable accessibilityRole="button" hitSlop={12} disabled={pedirCodigo.isPending} onPress={() => pedirCodigo.mutate(correo)}>
-                      <Texto variante="enlace">{pedirCodigo.isPending ? 'Enviando…' : 'Reenviar código'}</Texto>
+                      <Texto variante="enlace">{pedirCodigo.isPending ? t`Enviando…` : t`Reenviar código`}</Texto>
                     </Presionable>
                   )}
                 </View>
@@ -200,8 +201,8 @@ export default function RecuperarContrasena() {
                   render={({ field: { onChange, onBlur, value } }) => (
                     <>
                       <CampoTexto
-                        etiqueta="Contraseña nueva"
-                        placeholder={`Mínimo ${MINIMO_CONTRASENA} caracteres`}
+                        etiqueta={t`Contraseña nueva`}
+                        placeholder={t`Mínimo ${MINIMO_CONTRASENA} caracteres`}
                         secureTextEntry
                         autoComplete="new-password"
                         textContentType="newPassword"
@@ -218,16 +219,16 @@ export default function RecuperarContrasena() {
                 />
               </View>
               <Presionable accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingVertical: 10 }} onPress={volver}>
-                <Texto variante="enlace">Usar otro correo</Texto>
+                <Texto variante="enlace">{t`Usar otro correo`}</Texto>
               </Presionable>
             </Aparecer>
           )}
 
           {paso === 'listo' && (
             <Aparecer key="listo" style={{ alignItems: 'center', gap: 8 }}>
-              <TituloDestacado texto="Contraseña" destacado="actualizada" />
+              <TituloDestacado texto={t`Contraseña`} destacado={t`actualizada`} />
               <Texto variante="subtitulo" style={{ textAlign: 'center' }}>
-                Ya puedes iniciar sesión con tu contraseña nueva. Por seguridad, cerramos tu sesión en los demás dispositivos.
+                {t`Ya puedes iniciar sesión con tu contraseña nueva. Por seguridad, cerramos tu sesión en los demás dispositivos.`}
               </Texto>
             </Aparecer>
           )}
@@ -238,17 +239,17 @@ export default function RecuperarContrasena() {
             {paso === 'correo' && (
               <>
                 <AvisoError mensaje={pedirCodigo.error?.message} />
-                <Boton titulo="Enviar código" icono="flecha" cargando={pedirCodigo.isPending} onPress={() => enviarCorreo()} />
+                <Boton titulo={t`Enviar código`} icono="flecha" cargando={pedirCodigo.isPending} onPress={() => enviarCorreo()} />
               </>
             )}
             {paso === 'codigo' && (
               <>
                 {/* También si falla "Reenviar código" (antes solo se veía en el paso 1). */}
                 <AvisoError mensaje={errorGeneral ?? pedirCodigo.error?.message} />
-                <Boton titulo="Cambiar contraseña" icono="flecha" cargando={cambiar.isPending} onPress={() => enviarNueva()} />
+                <Boton titulo={t`Cambiar contraseña`} icono="flecha" cargando={cambiar.isPending} onPress={() => enviarNueva()} />
               </>
             )}
-            {paso === 'listo' && <Boton titulo="Iniciar sesión" icono="flecha" onPress={() => router.replace('/iniciar-sesion')} />}
+            {paso === 'listo' && <Boton titulo={t`Iniciar sesión`} icono="flecha" onPress={() => router.replace('/iniciar-sesion')} />}
           </View>
         </View>
       </ScrollView>

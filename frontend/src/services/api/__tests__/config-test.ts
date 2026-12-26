@@ -1,4 +1,4 @@
-import { leerConfigApi } from '../config';
+import { leerConfigApi, permiteSimulada } from '../config';
 
 describe('leerConfigApi', () => {
   describe('en desarrollo', () => {
@@ -34,4 +34,10 @@ describe('leerConfigApi', () => {
       expect(config).toMatchObject({ urlBase: 'https://api.leggal.ai', usarMock: false, verificarCorreo: false });
     });
   });
+});
+
+test('la API simulada solo se permite en desarrollo o dentro de Expo Go, nunca en un APK', () => {
+  expect(permiteSimulada(true, false)).toBe(true);
+  expect(permiteSimulada(false, true)).toBe(true);
+  expect(permiteSimulada(false, false)).toBe(false);
 });

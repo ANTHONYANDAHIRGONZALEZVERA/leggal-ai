@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Fragment } from 'react';
 import { View } from 'react-native';
 import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
@@ -5,7 +6,7 @@ import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 import { Icono } from '@/components/icono';
 import { Texto } from '@/components/texto';
 import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
-import { colors, fontFamily } from '@/theme';
+import { colors, fontFamily, vivo } from '@/theme';
 
 import type { Mensaje, NivelRiesgo } from './contrato';
 
@@ -25,11 +26,11 @@ export function TextoConMarcadores({ texto, tamano = 14 }: { texto: string; tama
           <Texto
             key={i}
             variante="cuerpo"
-            accessibilityLabel={`Por completar: ${trozo.slice(1, -1)}`}
+            accessibilityLabel={t`Por completar: ${trozo.slice(1, -1)}`}
             style={{
               fontSize: tamano - 2,
               fontFamily: fontFamily.bold,
-              color: '#3B23C4',
+              color: colors.tonos.violeta.fuerte,
               backgroundColor: colors.tonos.violeta.fondo,
             }}>
             {trozo}
@@ -64,11 +65,23 @@ export function AvisoRevision({ texto }: { texto: string }) {
   );
 }
 
-export const TONO_RIESGO: Record<NivelRiesgo, { titulo: string; fondo: string; texto: string }> = {
-  alto: { titulo: 'Alto', fondo: colors.tonos.rosa.fondo, texto: colors.tonos.rosa.texto },
-  medio: { titulo: 'Medio', fondo: colors.tonos.ambar.fondo, texto: colors.tonos.ambar.texto },
-  bajo: { titulo: 'Bajo', fondo: colors.tonos.turquesa.fondo, texto: colors.tonos.turquesa.texto },
-};
+export const TONO_RIESGO: Record<NivelRiesgo, { titulo: string; fondo: string; texto: string }> = vivo({
+  alto: {
+    get titulo() { return t`Alto`; },
+    get fondo() { return colors.tonos.rosa.fondo; },
+    get texto() { return colors.tonos.rosa.texto; },
+  },
+  medio: {
+    get titulo() { return t`Medio`; },
+    get fondo() { return colors.tonos.ambar.fondo; },
+    get texto() { return colors.tonos.ambar.texto; },
+  },
+  bajo: {
+    get titulo() { return t`Bajo`; },
+    get fondo() { return colors.tonos.turquesa.fondo; },
+    get texto() { return colors.tonos.turquesa.texto; },
+  },
+});
 
 /** Una burbuja del chat. Sin animación por mensaje (la lista puede ser larga). */
 export function Burbuja({ mensaje }: { mensaje: Mensaje }) {
@@ -81,7 +94,7 @@ export function Burbuja({ mensaje }: { mensaje: Mensaje }) {
           padding: 12,
           borderRadius: 18,
           borderBottomRightRadius: 6,
-          backgroundColor: colors.texto,
+          backgroundColor: colors.inverso,
         }}>
         <Texto variante="cuerpo" selectable style={{ color: colors.sobreOscuro, fontSize: 14 }}>
           {mensaje.texto}
@@ -114,7 +127,7 @@ const latir: CSSAnimationKeyframes = { from: { opacity: 1 }, to: { opacity: 0.35
 const ANCHOS_LINEA = ['96%', '88%', '72%'] as const;
 
 /** "Generando…" del diseño RedactarIA: tres líneas que laten. Con "reducir movimiento", quietas. */
-export function Generando({ texto = 'Generando…' }: { texto?: string }) {
+export function Generando({ texto = t`Generando…` }: { texto?: string }) {
   const reducido = useMovimientoReducido();
   return (
     <View
@@ -131,7 +144,7 @@ export function Generando({ texto = 'Generando…' }: { texto?: string }) {
             width: ancho,
             height: 10,
             borderRadius: 5,
-            backgroundColor: '#D9D0FF',
+            backgroundColor: colors.tonos.violeta.borde,
             opacity: reducido ? 0.7 : 1,
             ...(!reducido && {
               animationName: latir,

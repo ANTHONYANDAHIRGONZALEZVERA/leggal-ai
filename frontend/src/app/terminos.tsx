@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
@@ -14,8 +15,8 @@ import { colors, fontFamily, gradients, spacing } from '@/theme';
 
 type Pestana = 'terminos' | 'privacidad';
 const PESTANAS = [
-  { valor: 'terminos', titulo: 'Términos' },
-  { valor: 'privacidad', titulo: 'Privacidad' },
+  { valor: 'terminos', get titulo() { return t`Términos`; } },
+  { valor: 'privacidad', get titulo() { return t`Privacidad`; } },
 ] as const;
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -44,15 +45,15 @@ export default function Terminos() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
-      <EncabezadoAdmin texto="Términos" destacado="y privacidad" subtitulo={`Vigente desde ${VIGENCIA}`} respaldo="/" />
+      <StatusBar style="auto" />
+      <EncabezadoAdmin texto={t`Términos`} destacado={t`y privacidad`} subtitulo={t`Vigente desde ${VIGENCIA}`} respaldo="/" />
 
       <View style={{ paddingHorizontal: spacing.md, gap: 12 }}>
-        <SelectorPestanas opciones={PESTANAS} valor={pestana} onCambiar={cambiar} accessibilityLabel="Documento" />
+        <SelectorPestanas opciones={PESTANAS} valor={pestana} onCambiar={cambiar} accessibilityLabel={t`Documento`} />
         <View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ height: 4, borderRadius: 2, overflow: 'hidden', backgroundColor: '#E8E3F5' }}>
+          style={{ height: 4, borderRadius: 2, overflow: 'hidden', backgroundColor: colors.pista }}>
           <Animated.View
             testID="progreso-lectura"
             style={[
@@ -90,7 +91,7 @@ export default function Terminos() {
       </Animated.ScrollView>
 
       <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: bottom + spacing.md }}>
-        <Boton titulo="Aceptar" onPress={volver} />
+        <Boton titulo={t`Aceptar`} onPress={volver} />
       </View>
     </View>
   );

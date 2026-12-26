@@ -1,15 +1,20 @@
+import { almacenArchivo } from '@/services/almacen-archivo';
 import { esquemaUsuario } from '@/features/onboarding/usuario';
 import type { PerfilApi } from '@/features/perfil/contrato';
 import { esquemaEditarPerfil } from '@/features/perfil/esquemas';
 import { quitarAcentos } from '@/utils/texto';
 
-import type { RespuestaTransporte, Transporte } from './cliente';
+import type { ArchivoSubida, RespuestaTransporte, Transporte } from './cliente';
 import { RUTAS_AUTH, type UsuarioApi } from './contrato';
 import { leerCarga, leerVencimiento } from './jwt';
 import { crearRutasCodigos, emitirVerificacion, reiniciarCodigos } from './mock-codigos';
 import { crearRutasAdministracion, olvidarMiembro, otrosAdministradores, reiniciarAdministracion } from './mock-administracion';
 import { crearRutasCuenta, olvidarCuenta, recordarAvisosOnboarding, reiniciarCuenta } from './mock-cuenta';
 import { crearRutasAsistente } from './mock-asistente';
+import { crearRutasAuditoria } from './mock-auditoria';
+import { crearRutasGrafos } from './mock-grafos';
+import { crearRutasNotificaciones, reiniciarNotificaciones } from './mock-notificaciones';
+import { reiniciarBitacora } from './mock-bitacora';
 import { crearRutasDocumentosAgenda, reiniciarSubidas } from './mock-documentos-agenda';
 import { crearRutasRevision } from './mock-revisiones';
 import { crearRutasTrabajo, reiniciarTrabajo } from './mock-trabajo';
@@ -22,13 +27,16 @@ import {
   pendientesDeEmpresa,
   reiniciarEmpresas,
 } from './mock-empresas';
+import { cargarEstado, programarGuardado, registrarEstado, usarAlmacen } from './mock-guardado';
 
 // API simulada (F11): responde dentro de la app como el backend según su
 // contrato (B03, docs/api/auth.md), para avanzar sin servidor. Se activa con
 // EXPO_PUBLIC_API_MOCK=true o cuando no hay EXPO_PUBLIC_API_URL. Los datos
-// viven en memoria y se pierden al recargar.
+// viven en memoria y se guardan en el teléfono (mock-guardado.ts).
 
 type UsuarioSimulado = UsuarioApi & { contrasena: string };
+/** Lo que acepta el servidor (por la firma del archivo): JPEG, PNG o WEBP. */
+const TIPOS_FOTO_SERVIDOR = ['image/jpeg', 'image/png', 'image/webp'];
 type Cuerpo = Record<string, unknown>;
 
 /** Cuenta lista para probar sin registrarse (ya hizo el onboarding en modo Empresa). */
@@ -42,7 +50,9 @@ export const USUARIO_DEMO = { nombre: 'Usuario Demo', correo: 'demo@leggal.ai', 
 export const USUARIO_NUEVO = { nombre: 'Andrea Ruiz', correo: 'nuevo@leggal.ai', contrasena: 'Leggal2026!' } as const;
 
 // Pausa que imita la red real, para ver los estados de carga. En Jest es 0.
-const LATENCIA_MS = process.env.NODE_ENV === 'test' ? 0 : 600;
+// Como un servidor cercano. Con 600 ms cada botón que espera respuesta parecía
+// trabado, y no era el teléfono.
+const LATENCIA_MS = process.env.NODE_ENV === 'test' ? 0 : 150;
 
 /** Vida del token de acceso: 15 minutos, como en el contrato. */
 export const VIDA_TOKEN_MS = 15 * 60 * 1000;
@@ -86,6 +96,7 @@ function cuentaDePrueba(
     correoVerificado: true,
     onboardingCompleto,
     creadoEn: '2026-11-11T00:00:00.000Z',
+    fotoUrl: null,
     contrasena,
   };
 }
@@ -115,11 +126,22 @@ export function reiniciarMock() {
   reiniciarEmpresas();
   reiniciarCodigos();
   reiniciarAdministracion();
+  reiniciarBitacora();
+  reiniciarNotificaciones();
   reiniciarCuenta();
   reiniciarTrabajo();
   reiniciarSubidas();
 }
 reiniciarMock();
+// Las sesiones y los refrescos no se guardan: al abrir la app, recordarRefresco
+// devuelve la sesión si su dueño sigue existiendo.
+registrarEstado('mock', () => ({ usuarios, contador, ultimaEmpresa, usuariosTomados, perfiles }), (e) => {
+  ({ usuarios, contador, ultimaEmpresa, usuariosTomados, perfiles } = e);
+});
+// En el teléfono se recupera lo que la persona cambió antes de cerrar la app.
+// En Jest no: cada prueba arranca con los datos iniciales.
+if (process.env.NODE_ENV !== 'test') usarAlmacen(almacenArchivo);
+const estadoCargado = cargarEstado();
 
 /**
  * Deja la cuenta nueva como recién creada (onboarding pendiente), sin tocar
@@ -136,6 +158,7 @@ export function reiniciarCuentaNueva() {
   olvidarEmpresasDe('usr-nuevo');
   olvidarMiembro('usr-nuevo');
   olvidarCuenta('usr-nuevo');
+  programarGuardado();
 }
 
 function responder(estado: number, cuerpo?: unknown): RespuestaTransporte {
@@ -294,6 +317,11 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
   ...crearRutasAsistente(trabajo),
   // Bandeja de revisión de la IA (propuesta: docs/api/revision-ia-borrador-frontend.md).
   ...crearRutasRevision(trabajo),
+  // Bitácora de la empresa (B47, docs/api/auditoria.md).
+  ...crearRutasAuditoria(trabajo),
+  ...crearRutasGrafos(trabajo),
+  // Bandeja de notificaciones (propuesta: docs/api/notificaciones-bandeja-borrador-frontend.md).
+  ...crearRutasNotificaciones(trabajo),
   // Elegir el espacio (B45, docs/api/auth.md): la misma sesión pasa a esa empresa y
   // entrega tokens nuevos con su tid. Solo a un espacio donde es miembro activo.
   [`POST ${RUTAS_AUTH.cambiarEspacio}`]: ({ empresaId }, persona, sid) => {
@@ -346,6 +374,21 @@ const rutasPrivadas: Record<string, ManejadorPrivado> = {
   },
 
   // "Editar perfil" (propuesta: docs/api/perfil-seguridad-borrador-frontend.md).
+  // Foto de perfil (contrato: docs/api/usuarios.md). La "URL" es el archivo del
+  // teléfono: así la app la muestra sin servidor.
+  'POST /users/me/avatar': (cuerpo, persona) => {
+    const archivo = cuerpo.archivo as ArchivoSubida | undefined;
+    if (archivo?.campo !== 'foto' || !TIPOS_FOTO_SERVIDOR.includes(archivo.tipo)) {
+      return fallar(400, 'VALIDACION', 'Revisa los datos.', { foto: 'Elige una foto en JPG, PNG o WEBP.' });
+    }
+    persona.fotoUrl = archivo.uri;
+    return responder(200, { usuario: publico(persona) });
+  },
+  'DELETE /users/me/avatar': (_cuerpo, persona) => {
+    persona.fotoUrl = null;
+    return responder(204);
+  },
+
   'GET /users/me/perfil': (_cuerpo, persona) => responder(200, { usuario: publico(persona), perfil: perfilDe(persona.id) }),
   'PATCH /users/me/perfil': (cuerpo, persona) => {
     const p = cuerpo.perfilProfesional as Partial<PerfilApi['perfilProfesional']> | undefined;
@@ -439,6 +482,7 @@ const rutas: Record<string, Manejador> = {
       correoVerificado: false,
       onboardingCompleto: false,
       creadoEn: new Date().toISOString(),
+      fotoUrl: null,
       contrasena: texto(contrasena),
     };
     usuarios.set(usuario.correo, usuario);
@@ -480,11 +524,20 @@ const rutas: Record<string, Manejador> = {
   },
 };
 
-export const transporteSimulado: Transporte = async (url, { method, headers, body }) => {
+export const transporteSimulado: Transporte = async (url, init) => {
+  // La primera petición espera a que se lea lo guardado (una sola vez, al abrir la app).
+  await estadoCargado;
+  const respuesta = await atender(url, init);
+  // Solo lo que cambia datos: las consultas (GET) no escriben el archivo.
+  if (init.method !== 'GET') programarGuardado();
+  return respuesta;
+};
+
+const atender: Transporte = async (url, { method, headers, body, archivo }) => {
   await new Promise((resolver) => setTimeout(resolver, LATENCIA_MS));
   // Se quita el dominio (si lo hay); la consulta (?a=1) se suma al cuerpo.
   const [ruta, consulta = ''] = url.replace(/^https?:\/\/[^/]+/, '').split('?');
-  const cuerpo: Cuerpo = { ...leerConsulta(consulta), ...(body ? (JSON.parse(body) as Cuerpo) : {}) };
+  const cuerpo: Cuerpo = { ...leerConsulta(consulta), ...(body ? (JSON.parse(body) as Cuerpo) : {}), ...(archivo && { archivo }) };
   let clave = `${method} ${ruta}`;
   // Rutas con un id (DELETE /join-requests/me/sol-1, POST /join-requests/sol-1/approve):
   // se busca la plantilla con ":id" en ese lugar y el id va al cuerpo.

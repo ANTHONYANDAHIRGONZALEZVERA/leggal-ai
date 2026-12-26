@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
@@ -32,19 +33,19 @@ export function AvisoIaDocumentos({ permiso, alSalir }: Props) {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Icono nombre="escudo" tamano={18} color={colors.acento} />
         <Texto variante="cuerpo" style={{ flex: 1, fontFamily: fontFamily.bold }}>
-          {permiso.fallo ? 'No pudimos comprobar tu permiso' : 'La IA no puede leer tus documentos'}
+          {permiso.fallo ? t`No pudimos comprobar tu permiso` : t`La IA no puede leer tus documentos`}
         </Texto>
       </View>
       <Texto variante="nota">
         {permiso.fallo
-          ? 'Sin confirmar que lo autorizas, la IA no lee tus documentos.'
-          : 'Apagaste "IA con mis documentos". Si quieres usarla con ellos, enciéndelo en Privacidad.'}
+          ? t`Sin confirmar que lo autorizas, la IA no lee tus documentos.`
+          : t`Apagaste "IA con mis documentos". Si quieres usarla con ellos, enciéndelo en Privacidad.`}
       </Texto>
       {permiso.fallo ? (
-        <Boton titulo="Reintentar" variante="blanco" cargando={permiso.comprobando} onPress={permiso.reintentar} />
+        <Boton titulo={t`Reintentar`} variante="blanco" cargando={permiso.comprobando} onPress={permiso.reintentar} />
       ) : (
         <Boton
-          titulo="Ir a Privacidad"
+          titulo={t`Ir a Privacidad`}
           variante="blanco"
           onPress={() => {
             alSalir?.();

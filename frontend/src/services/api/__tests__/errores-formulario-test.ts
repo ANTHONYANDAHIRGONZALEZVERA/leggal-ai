@@ -1,4 +1,4 @@
-import { ErrorApi, MENSAJE_GENERICO } from '../errores';
+import { ErrorApi, mensajeGenerico } from '../errores';
 import { aplicarErrorApi } from '../errores-formulario';
 
 // Paso de un error de la API al formulario (F09): qué va debajo de un campo y
@@ -51,6 +51,6 @@ describe('aplicarErrorApi', () => {
   test('un error inesperado (no de la API) muestra el mensaje genérico', () => {
     const general = aplicarErrorApi<Datos>(new TypeError('x is undefined'), jest.fn(), ['correo']);
 
-    expect(general).toBe(MENSAJE_GENERICO);
+    expect(general).toBe(mensajeGenerico());
   });
 });

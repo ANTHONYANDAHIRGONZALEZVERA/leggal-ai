@@ -1,9 +1,10 @@
-import { Canvas, Group, Path } from '@shopify/react-native-skia';
+import { memo } from 'react';
+import { Path, Svg } from 'react-native-svg';
 
 import { colors } from '@/theme';
 
 // Trazos copiados tal cual de los SVG del diseño (viewBox 24×24, trazo
-// redondeado). Se dibujan con Skia para no sumar react-native-svg.
+// redondeado).
 const trazos = {
   flecha: { d: 'M5 12h14M13 6l6 6-6 6', grosor: 2.2 },
   volver: { d: 'M15 6l-6 6 6 6', grosor: 2 },
@@ -55,6 +56,8 @@ const trazos = {
   },
   // Estados (F26): sin conexión, algo salió mal y reintentar.
   pausa: { d: 'M9 5v14M15 5v14', grosor: 2.6 },
+  altavoz: { d: 'M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11', grosor: 1.9 },
+  detener: { d: 'M7 7h10v10H7z', grosor: 2.2 },
   teclado: { d: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10', grosor: 2 },
   sinRed: { d: 'M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0M12 19h.01M3 3l18 18', grosor: 1.9 },
   alerta: { d: 'M12 3l9 16H3zM12 10v4M12 17h.01', grosor: 1.9 },
@@ -64,6 +67,8 @@ const trazos = {
   menos: { d: 'M5 12h14', grosor: 2.4 },
   telefono: { d: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z', grosor: 1.9 },
   mensaje: { d: 'M4 5h16v11H9l-5 4z', grosor: 1.9 },
+  // Volver a ver todo el mapa (grafo).
+  centrar: { d: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2v3M12 19v3M2 12h3M19 12h3M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z', grosor: 2 },
   ubicacion: { d: 'M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', grosor: 1.9 },
   clip: { d: 'M20 11l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17a2 2 0 0 1-3-3l7.5-7.5', grosor: 1.9 },
   descargar: { d: 'M12 4v11M7 10l5 5 5-5M5 20h14', grosor: 2 },
@@ -102,33 +107,25 @@ type Props = {
   color?: string;
 };
 
-// androidWarmup: al cambiar de pestaña Android destruye la superficie del
-// Canvas y la vuelve a crear; mientras Skia redibuja quedaba vacía unos
-// milisegundos (el parpadeo). Con esto, la vista pinta una copia del dibujo
-// detrás hasta que la superficie nueva está lista. Solo en dibujos que no se
-// mueven por dentro: en uno animado la copia quedaría como un "fantasma".
-export function Icono({ nombre, tamano = 20, color = colors.texto }: Props) {
+// Son vistas SVG y no lienzos de Skia: en Android cada Canvas es una superficie
+// gráfica aparte, y abrir muchos frena a JavaScript. Solo en íconos, Inicio
+// abría 31 y Más 25. Skia queda para lo que se anima (esferas y ondas). Al no
+// tener superficie propia, tampoco parpadean al cambiar de pestaña.
+export const Icono = memo(function Icono({ nombre, tamano = 20, color = colors.texto }: Props) {
   if (nombre === 'google') {
     return (
-      <Canvas androidWarmup style={{ width: tamano, height: tamano }}>
-        <Group transform={[{ scale: tamano / 48 }]}>
-          {google.map((parte) => (
-            <Path key={parte.color} path={parte.d} color={parte.color} />
-          ))}
-        </Group>
-      </Canvas>
+      <Svg width={tamano} height={tamano} viewBox="0 0 48 48">
+        {google.map((parte) => (
+          <Path key={parte.color} d={parte.d} fill={parte.color} />
+        ))}
+      </Svg>
     );
   }
 
   const { d, grosor } = trazos[nombre];
-  // Un lienzo nuevo por ícono: en Android, al cambiar el trazo en el mismo
-  // lienzo (pausa → micrófono en la voz) a veces quedaba el dibujo anterior
-  // debajo del nuevo. Cambiar de ícono es raro, así que rehacerlo no cuesta.
   return (
-    <Canvas key={nombre} androidWarmup style={{ width: tamano, height: tamano }}>
-      <Group transform={[{ scale: tamano / 24 }]}>
-        <Path path={d} color={color} style="stroke" strokeWidth={grosor} strokeCap="round" strokeJoin="round" />
-      </Group>
-    </Canvas>
+    <Svg width={tamano} height={tamano} viewBox="0 0 24 24">
+      <Path d={d} fill="none" stroke={color} strokeWidth={grosor} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
   );
-}
+});

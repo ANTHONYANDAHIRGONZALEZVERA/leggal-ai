@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -26,7 +27,7 @@ export function SelectorResponsable({
   return (
     <View
       accessibilityRole="radiogroup"
-      accessibilityLabel="Responsable"
+      accessibilityLabel={t`Responsable`}
       style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
       {personas.map((r) => {
         const elegido = r.id === valor;

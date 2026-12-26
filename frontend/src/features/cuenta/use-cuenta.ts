@@ -1,9 +1,14 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { avisarFallo } from '@/features/administracion/use-acciones';
 
-import { CLAVES_CUENTA, guardarAjustes, guardarConsentimientos } from './api';
+import { CLAVES_CUENTA, consultarAjustes, guardarAjustes, guardarConsentimientos } from './api';
 import type { AjustesApi, CambioAjustes, ConsentimientosApi } from './contrato';
+
+// Con varios toques seguidos (el "+" de la velocidad) las respuestas pueden
+// llegar tarde o en desorden: solo la del último toque se copia a la pantalla.
+// Si se copiara la de un toque anterior, la barra retrocedería un instante.
+let ultimoToque = 0;
 
 /**
  * Guarda un ajuste al tocarlo, sin botón "Guardar": la pantalla cambia al
@@ -22,14 +27,32 @@ export function useGuardarAjustes() {
           notificaciones: { ...antes.notificaciones, ...cambio.notificaciones },
         });
       }
-      return { antes };
+      return { antes, toque: ++ultimoToque };
     },
     onError: (error, _cambio, contexto) => {
-      if (contexto?.antes) cliente.setQueryData(CLAVES_CUENTA.ajustes, contexto.antes);
+      // Solo el último toque deshace; si otros fallaron antes, se vuelve a
+      // pedir lo que de verdad quedó guardado.
+      if (contexto?.toque === ultimoToque) {
+        if (contexto.antes) cliente.setQueryData(CLAVES_CUENTA.ajustes, contexto.antes);
+        void cliente.invalidateQueries({ queryKey: CLAVES_CUENTA.ajustes });
+      }
       avisarFallo(error);
     },
-    onSuccess: (ajustes) => cliente.setQueryData(CLAVES_CUENTA.ajustes, ajustes),
+    onSuccess: (ajustes, _cambio, contexto) => {
+      if (contexto.toque === ultimoToque) cliente.setQueryData(CLAVES_CUENTA.ajustes, ajustes);
+    },
   });
+}
+
+/** La voz y la velocidad con que el asistente lee sus respuestas (Ajustes). */
+export function useAjustesAsistente() {
+  const consulta = useQuery({
+    queryKey: CLAVES_CUENTA.ajustes,
+    queryFn: consultarAjustes,
+    staleTime: 30_000,
+    meta: { accesoPropio: true },
+  });
+  return consulta.data?.asistente;
 }
 
 /** Igual que los ajustes: cada consentimiento se guarda al tocarlo. */

@@ -1,7 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
 import { useDeferredValue, useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -14,7 +15,7 @@ import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
 import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 import { usePantallaDeEstado } from '@/components/use-pantalla-de-estado';
-import { ChipFiltro } from '@/features/administracion/piezas';
+import { ChipFiltro, FilaFiltros } from '@/features/administracion/piezas';
 import { usePuedeEditar } from '@/features/administracion/use-puede';
 import { CLAVES_CASOS, consultarCasos } from '@/features/casos/api';
 import { BotonFlotante } from '@/features/casos/piezas';
@@ -59,37 +60,33 @@ export default function Docs() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.sm, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View style={{ paddingHorizontal: spacing.lg, paddingBottom: spacing.sm }}>
-        <TituloDestacado texto="Tus" destacado="documentos" variante="tituloBarra" />
+        <TituloDestacado texto={t`Tus`} destacado={t`documentos`} variante="tituloBarra" />
       </View>
       {/* Buscar y cómo verlos en una fila; los filtros debajo, con todo el ancho (no se cruzan). */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md }}>
         <CampoBusqueda
           valor={busqueda}
           onCambiar={setBusqueda}
-          placeholder="Buscar documento"
-          accessibilityLabel="Buscar documento"
+          placeholder={t`Buscar documento`}
+          accessibilityLabel={t`Buscar documento`}
           style={{ flex: 1, marginHorizontal: 0 }}
         />
         <View
           accessibilityRole="radiogroup"
-          accessibilityLabel="Vista"
-          style={{ flexDirection: 'row', gap: 2, padding: 4, borderRadius: 16, backgroundColor: '#E8E3F5' }}>
-          <BotonVista icono="lista" titulo="Lista" elegido={!cuadricula} onPress={() => setVista('lista')} />
-          <BotonVista icono="cuadricula" titulo="Cuadrícula" elegido={cuadricula} onPress={() => setVista('cuadricula')} />
+          accessibilityLabel={t`Vista`}
+          style={{ flexDirection: 'row', gap: 2, padding: 4, borderRadius: 16, backgroundColor: colors.pista }}>
+          <BotonVista icono="lista" titulo={t`Lista`} elegido={!cuadricula} onPress={() => setVista('lista')} />
+          <BotonVista icono="cuadricula" titulo={t`Cuadrícula`} elegido={cuadricula} onPress={() => setVista('cuadricula')} />
         </View>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
+      <FilaFiltros style={{ paddingTop: spacing.sm }}>
         {FILTROS_DOCUMENTO.map((f) => (
           <ChipFiltro key={f.titulo} texto={f.titulo} elegido={estado === f.estado} onPress={() => setEstado(f.estado)} />
         ))}
-      </ScrollView>
+      </FilaFiltros>
 
       <FlatList
         // Cambiar de columnas pide montar otra lista.
@@ -104,21 +101,21 @@ export default function Docs() {
         contentContainerStyle={{ flexGrow: 1, gap: 10, padding: spacing.md, paddingBottom: 100 }}
         ListEmptyComponent={
           !documentos.data ? (
-            <Texto variante="nota">Cargando…</Texto>
+            <Texto variante="nota">{t`Cargando…`}</Texto>
           ) : todos.length === 0 ? (
             <EstadoVacio
               tema="documentos"
-              texto="Aún no hay"
-              destacado="documentos"
-              descripcion={puedeSubir ? 'Toca + para subir el primero.' : 'Cuando tu equipo suba uno, aparecerá aquí.'}
+              texto={t`Aún no hay`}
+              destacado={t`documentos`}
+              descripcion={puedeSubir ? t`Toca + para subir el primero.` : t`Cuando tu equipo suba uno, aparecerá aquí.`}
             />
           ) : (
             <EstadoVacio
               tema="documentos"
-              texto="Ningún documento"
-              destacado="coincide"
-              descripcion="Prueba con otra búsqueda o filtro."
-              accion={{ titulo: 'Quitar filtros', onPress: quitarFiltros }}
+              texto={t`Ningún documento`}
+              destacado={t`coincide`}
+              descripcion={t`Prueba con otra búsqueda o filtro.`}
+              accion={{ titulo: t`Quitar filtros`, onPress: quitarFiltros }}
             />
           )
         }
@@ -126,16 +123,17 @@ export default function Docs() {
 
       {puedeSubir && (
         <BotonFlotante
-          etiqueta={subir.subiendo ? 'Subiendo documento…' : 'Subir documento'}
+          etiqueta={subir.subiendo ? t`Subiendo documento…` : t`Subir documento`}
           onPress={() => !subir.subiendo && void subir.elegir()}
         />
       )}
       <HojaOpciones
         visible={!!subir.archivoSinCaso}
         onCerrar={subir.cancelar}
+        titulo={t`¿A qué caso va?`}
         opciones={[
-          ...(casos.data ?? []).map((c) => ({ titulo: `N.º ${c.numero} · ${c.titulo}`, onPress: () => subir.elegirCaso(c.id) })),
-          { titulo: 'Sin caso', onPress: () => subir.elegirCaso(null) },
+          ...(casos.data ?? []).map((c) => ({ titulo: t`N.º ${c.numero} · ${c.titulo}`, onPress: () => subir.elegirCaso(c.id) })),
+          { titulo: t`Sin caso`, onPress: () => subir.elegirCaso(null) },
         ]}
       />
     </View>

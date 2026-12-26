@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -52,16 +53,16 @@ export default function Solicitudes() {
 
   function aprobarTodasConfirmando() {
     const n = pendientes.length;
-    Alert.alert(n === 1 ? '¿Aprobar la solicitud?' : `¿Aprobar las ${n} solicitudes?`, 'Cada persona entra con el rol de su código.', [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Aprobar todas', onPress: () => todas.mutate(undefined, { onSuccess: () => marcar(pendientes.map((s) => s.id), 'aprobada') }) },
+    Alert.alert(n === 1 ? t`¿Aprobar la solicitud?` : t`¿Aprobar las ${n} solicitudes?`, t`Cada persona entra con el rol de su código.`, [
+      { text: t`Cancelar`, style: 'cancel' },
+      { text: t`Aprobar todas`, onPress: () => todas.mutate(undefined, { onSuccess: () => marcar(pendientes.map((s) => s.id), 'aprobada') }) },
     ]);
   }
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
-      <EncabezadoAdmin texto="Solicitudes" destacado="de acceso" subtitulo={solicitudes.data ? textoPendientes(pendientes.length) : 'Cargando…'} respaldo="/administrar-empresa" />
+      <StatusBar style="auto" />
+      <EncabezadoAdmin texto={t`Solicitudes`} destacado={t`de acceso`} subtitulo={solicitudes.data ? textoPendientes(pendientes.length) : t`Cargando…`} respaldo="/administrar-empresa" />
       {pendientes.length > 1 && (
         <View style={{ alignItems: 'flex-end', paddingHorizontal: spacing.md, paddingBottom: 10 }}>
           <Presionable
@@ -70,7 +71,7 @@ export default function Solicitudes() {
             style={{ height: 40, paddingHorizontal: 14, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.verdeAzuladoOscuro }}>
             <Icono nombre="check" tamano={14} color={colors.sobreOscuro} />
             <Texto variante="botonPequeno" style={{ color: colors.sobreOscuro, fontSize: 13 }}>
-              {todas.isPending ? 'Aprobando…' : 'Aprobar todas'}
+              {todas.isPending ? t`Aprobando…` : t`Aprobar todas`}
             </Texto>
           </Presionable>
         </View>
@@ -95,7 +96,7 @@ export default function Solicitudes() {
         ListEmptyComponent={
           solicitudes.data ? (
             <Texto variante="subtitulo" style={{ textAlign: 'center', paddingTop: spacing.lg }}>
-              No hay solicitudes por responder.
+              {t`No hay solicitudes por responder.`}
             </Texto>
           ) : undefined
         }
@@ -104,8 +105,10 @@ export default function Solicitudes() {
       <HojaOpciones
         visible={eligiendoRol !== null}
         onCerrar={() => setEligiendoRol(null)}
+        titulo={t`Rol al aprobar`}
         opciones={ROLES.map((r) => ({
           titulo: r.nombre,
+          elegida: eligiendoRol !== null && r.clave === rolDe(eligiendoRol).clave,
           onPress: () => {
             if (eligiendoRol) setRoles((antes) => ({ ...antes, [eligiendoRol.id]: r.clave }));
             setEligiendoRol(null);
@@ -154,10 +157,10 @@ function TarjetaSolicitud({ solicitud, rol, decidida, ocupada, onCambiarRol, onR
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         <Etiqueta texto={textoOrigen(origen)} />
         {decidida ? (
-          <Etiqueta texto={`Rol: ${rol.nombre}`} />
+          <Etiqueta texto={t`Rol: ${rol.nombre}`} />
         ) : (
-          <Presionable accessibilityLabel={`Rol: ${rol.nombre}. Cambiar el rol`} onPress={onCambiarRol} hitSlop={9}>
-            <Etiqueta texto={`Rol: ${rol.nombre}`} cambiable />
+          <Presionable accessibilityLabel={t`Rol: ${rol.nombre}. Cambiar el rol`} onPress={onCambiarRol} hitSlop={9}>
+            <Etiqueta texto={t`Rol: ${rol.nombre}`} cambiable />
           </Presionable>
         )}
       </View>
@@ -173,15 +176,15 @@ function TarjetaSolicitud({ solicitud, rol, decidida, ocupada, onCambiarRol, onR
             overflow: 'hidden',
             textAlign: 'center',
             fontSize: 13,
-            backgroundColor: decidida === 'aprobada' ? '#DDF4F6' : '#FCE7F3',
-            color: decidida === 'aprobada' ? colors.exito : '#9A1F69',
+            backgroundColor: decidida === 'aprobada' ? colors.tonos.turquesa.fondo : colors.tonos.rosa.fondo,
+            color: decidida === 'aprobada' ? colors.exito : colors.tonos.rosa.fuerte,
           }}>
-          {decidida === 'aprobada' ? 'Aprobado · ya tiene acceso' : 'Rechazado'}
+          {decidida === 'aprobada' ? t`Aprobado · ya tiene acceso` : t`Rechazado`}
         </Texto>
       ) : (
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <BotonDecision titulo="Rechazar" icono="cerrar" fondo="#FCE7F3" color="#9A1F69" etiqueta={`Rechazar a ${persona.nombre}`} deshabilitado={ocupada} onPress={() => onResponder(false)} />
-          <BotonDecision titulo="Aprobar" icono="check" fondo={colors.verdeAzuladoOscuro} color={colors.sobreOscuro} etiqueta={`Aprobar a ${persona.nombre}`} deshabilitado={ocupada} onPress={() => onResponder(true)} />
+          <BotonDecision titulo={t`Rechazar`} icono="cerrar" fondo={colors.tonos.rosa.fondo} color={colors.tonos.rosa.fuerte} etiqueta={t`Rechazar a ${persona.nombre}`} deshabilitado={ocupada} onPress={() => onResponder(false)} />
+          <BotonDecision titulo={t`Aprobar`} icono="check" fondo={colors.verdeAzuladoOscuro} color={colors.sobreOscuro} etiqueta={t`Aprobar a ${persona.nombre}`} deshabilitado={ocupada} onPress={() => onResponder(true)} />
         </View>
       )}
     </View>

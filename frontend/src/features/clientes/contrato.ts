@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { CasoResumen, PersonaRef } from '@/features/casos/contrato';
 
 // Clientes (diseños ClientesLista, ClienteFicha y ClienteForm). Propuesta del
@@ -10,8 +11,8 @@ export const RUTAS_CLIENTES = {
 } as const;
 
 export const TIPOS_CLIENTE = [
-  { valor: 'persona', titulo: 'Persona natural' },
-  { valor: 'empresa', titulo: 'Empresa' },
+  { valor: 'persona', get titulo() { return t`Persona natural`; } },
+  { valor: 'empresa', get titulo() { return t`Empresa`; } },
 ] as const;
 export type TipoCliente = (typeof TIPOS_CLIENTE)[number]['valor'];
 

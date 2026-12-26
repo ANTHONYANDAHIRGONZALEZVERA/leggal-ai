@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useFocusEffect } from 'expo-router';
@@ -61,7 +62,7 @@ export default function VerificarCorreo() {
       reiniciar();
       setCodigo('');
       verificar.reset();
-      setAviso('Te enviamos un código nuevo.');
+      setAviso(t`Te enviamos un código nuevo.`);
     },
   });
 
@@ -77,7 +78,7 @@ export default function VerificarCorreo() {
       setCodigo('');
       verificar.reset();
       reiniciar();
-      setAviso(`Te enviamos un código nuevo a ${alDia.correo}.`);
+      setAviso(t`Te enviamos un código nuevo a ${alDia.correo}.`);
     },
     onError: (error) => {
       if (error instanceof ErrorApi && error.campos?.correo) {
@@ -98,19 +99,19 @@ export default function VerificarCorreo() {
 
   return (
     <PantallaConEsfera>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
-          <BotonVolver onPress={() => void cerrarSesion()} accessibilityLabel="Salir y volver al inicio de sesión" />
+          <BotonVolver onPress={() => void cerrarSesion()} accessibilityLabel={t`Salir y volver al inicio de sesión`} />
         </View>
 
         <EscenaCodigo icono="sobre" fondo="anillos" />
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ alignItems: 'center', gap: 8 }}>
-            <TituloDestacado texto="Revisa tu" destacado="correo" />
+            <TituloDestacado texto={t`Revisa tu`} destacado={t`correo`} />
             <Texto variante="subtitulo" style={{ textAlign: 'center' }}>
-              Enviamos un código de 6 dígitos a{' '}
+              {t`Enviamos un código de 6 dígitos a`}{' '}
               <Texto variante="subtitulo" style={{ color: colors.texto, fontFamily: fontFamily.bold }}>
                 {usuario?.correo}
               </Texto>
@@ -124,8 +125,8 @@ export default function VerificarCorreo() {
                 name="correo"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <CampoTexto
-                    etiqueta="Correo electrónico"
-                    placeholder="nombre@empresa.com"
+                    etiqueta={t`Correo electrónico`}
+                    placeholder={t`nombre@empresa.com`}
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoComplete="email"
@@ -161,15 +162,15 @@ export default function VerificarCorreo() {
                 </Texto>
               )}
               <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingTop: 6 }}>
-                <Texto variante="subtitulo">¿No llegó? </Texto>
+                <Texto variante="subtitulo">{t`¿No llegó?`}{' '}</Texto>
                 {restante > 0 ? (
-                  <Texto variante="subtitulo" style={{ fontFamily: fontFamily.bold, fontVariant: ['tabular-nums'] }} accessibilityLabel={`Podrás reenviar el código en ${restante} segundos`}>
-                    Reenviar código en {comoReloj(restante)}
+                  <Texto variante="subtitulo" style={{ fontFamily: fontFamily.bold, fontVariant: ['tabular-nums'] }} accessibilityLabel={t`Podrás reenviar el código en ${restante} segundos`}>
+                    {t`Reenviar código en`}{' '}{comoReloj(restante)}
                   </Texto>
                 ) : (
                   <Presionable accessibilityRole="button" hitSlop={12} disabled={reenviar.isPending} onPress={() => reenviar.mutate()}>
                     <Texto variante="enlace" style={{ fontSize: 14 }}>
-                      {reenviar.isPending ? 'Enviando…' : 'Reenviar código'}
+                      {reenviar.isPending ? t`Enviando…` : t`Reenviar código`}
                     </Texto>
                   </Presionable>
                 )}
@@ -187,17 +188,17 @@ export default function VerificarCorreo() {
           <View style={{ gap: 12, paddingBottom: spacing.xl }}>
             {cambiando ? (
               <>
-                <Boton titulo="Enviar código" icono="flecha" cargando={nuevoCorreo.isPending} onPress={() => enviarCorreo()} />
+                <Boton titulo={t`Enviar código`} icono="flecha" cargando={nuevoCorreo.isPending} onPress={() => enviarCorreo()} />
                 <Presionable accessibilityRole="button" style={{ alignSelf: 'center', padding: 12 }} onPress={() => setCambiando(false)}>
                   <Texto variante="enlace" style={{ fontSize: 14 }}>
-                    Cancelar
+                    {t`Cancelar`}
                   </Texto>
                 </Presionable>
               </>
             ) : (
               <>
                 <Boton
-                  titulo="Verificar"
+                  titulo={t`Verificar`}
                   icono="flecha"
                   deshabilitado={codigo.length < LARGO}
                   cargando={verificar.isPending}
@@ -212,7 +213,7 @@ export default function VerificarCorreo() {
                     setCambiando(true);
                   }}>
                   <Texto variante="enlace" style={{ fontSize: 14 }}>
-                    Cambiar correo
+                    {t`Cambiar correo`}
                   </Texto>
                 </Presionable>
               </>

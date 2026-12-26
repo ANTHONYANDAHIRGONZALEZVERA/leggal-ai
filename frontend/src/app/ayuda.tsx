@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { StatusBar } from 'expo-status-bar';
 import { useDeferredValue, useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -10,7 +11,7 @@ import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
 import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 import { ChipFiltro, EncabezadoAdmin, GrupoFilas, Seccion, SEPARADOR_FILA } from '@/features/administracion/piezas';
-import { filtrarPreguntas, TEMAS_AYUDA, type Pregunta, type TemaAyuda } from '@/features/ayuda/preguntas';
+import { filtrarPreguntas, TEMAS_AYUDA, TITULO_TEMA, type Pregunta, type TemaAyuda } from '@/features/ayuda/preguntas';
 import { escribirASoporte, reportarProblema, versionApp } from '@/features/ayuda/soporte';
 import { colors, fontFamily, gradients, motion, spacing } from '@/theme';
 
@@ -28,31 +29,36 @@ export default function Ayuda() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
-        <EncabezadoAdmin texto="¿En qué te" destacado="ayudamos?" respaldo="/mas" />
+        <EncabezadoAdmin texto={t`¿En qué te`} destacado={t`ayudamos?`} respaldo="/mas" />
         <CampoBusqueda
           valor={busqueda}
           onCambiar={setBusqueda}
-          placeholder="Busca un tema…"
-          accessibilityLabel="Buscar en la ayuda"
+          placeholder={t`Busca un tema…`}
+          accessibilityLabel={t`Buscar en la ayuda`}
         />
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
-          {TEMAS_AYUDA.map((t) => (
-            <ChipFiltro key={t} texto={t} elegido={tema === t} onPress={() => setTema(tema === t ? null : t)} />
+          {TEMAS_AYUDA.map((clave) => (
+            <ChipFiltro
+              key={clave}
+              texto={TITULO_TEMA[clave]}
+              elegido={tema === clave}
+              onPress={() => setTema(tema === clave ? null : clave)}
+            />
           ))}
         </ScrollView>
 
-        <Seccion>Preguntas frecuentes</Seccion>
+        <Seccion>{t`Preguntas frecuentes`}</Seccion>
         {preguntas.length === 0 ? (
           <Texto variante="subtitulo" style={{ paddingHorizontal: spacing.lg }}>
-            No encontramos ese tema. Escríbenos y te ayudamos.
+            {t`No encontramos ese tema. Escríbenos y te ayudamos.`}
           </Texto>
         ) : (
           <GrupoFilas>
@@ -68,13 +74,13 @@ export default function Ayuda() {
           </GrupoFilas>
         )}
 
-        <Seccion>¿Necesitas más ayuda?</Seccion>
+        <Seccion>{t`¿Necesitas más ayuda?`}</Seccion>
         <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: spacing.md }}>
-          <Contacto icono="sobre" titulo="Escribir a soporte" onPress={() => void escribirASoporte()} />
-          <Contacto icono="alerta" titulo="Reportar un problema" onPress={() => void reportarProblema()} />
+          <Contacto icono="sobre" titulo={t`Escribir a soporte`} onPress={() => void escribirASoporte()} />
+          <Contacto icono="alerta" titulo={t`Reportar un problema`} onPress={() => void reportarProblema()} />
         </View>
         <Texto variante="nota" style={{ textAlign: 'center', paddingTop: spacing.lg }}>
-          Leggal AI · versión {versionApp()}
+          {t`Leggal AI · versión`}{' '}{versionApp()}
         </Texto>
       </ScrollView>
     </View>
@@ -107,7 +113,7 @@ function FilaPregunta({
               borderRadius: 11,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: '#EFEBFF',
+              backgroundColor: colors.tonos.violeta.fondo,
             },
             { transform: [{ rotate: abierta ? '45deg' : '0deg' }] },
             !reducido && {
@@ -126,7 +132,7 @@ function FilaPregunta({
         <Texto
           variante="nota"
           selectable
-          style={{ paddingLeft: 46, paddingRight: 14, paddingBottom: 14, fontSize: 13, lineHeight: 19, color: '#4A4668' }}>
+          style={{ paddingLeft: 46, paddingRight: 14, paddingBottom: 14, fontSize: 13, lineHeight: 19, color: colors.textoSecundario }}>
           {pregunta.respuesta}
         </Texto>
       )}
@@ -146,7 +152,7 @@ function Contacto({ icono, titulo, onPress }: { icono: NombreIcono; titulo: stri
           borderRadius: 11,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#ECE7FF',
+          backgroundColor: colors.tonos.violeta.fondo,
         }}>
         <Icono nombre={icono} tamano={17} color={colors.acento} />
       </View>

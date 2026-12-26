@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -16,19 +17,21 @@ import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
 const TEXTOS = [
   {
-    titulo: 'Pregunta por texto',
-    destacado: 'o por voz',
-    descripcion: 'El asistente resume documentos, extrae datos y responde sobre tus casos.',
+    get titulo() { return t`Pregunta por texto`; },
+    get destacado() { return t`o por voz`; },
+    get descripcion() { return t`El asistente resume documentos, extrae datos y responde sobre tus casos.`; },
   },
   {
-    titulo: 'Todo',
-    destacado: 'conectado',
-    descripcion: 'Clientes, procesos, documentos y actividades se enlazan en un grafo que recorres con un toque.',
+    get titulo() { return t`Todo`; },
+    get destacado() { return t`conectado`; },
+    get descripcion() {
+      return t`Clientes, procesos, documentos y actividades se enlazan en un grafo que recorres con un toque.`;
+    },
   },
   {
-    titulo: 'Tú tienes la',
-    destacado: 'última palabra',
-    descripcion: 'Cada acción queda registrada y lo que genera la IA se revisa antes de usarse.',
+    get titulo() { return t`Tú tienes la`; },
+    get destacado() { return t`última palabra`; },
+    get descripcion() { return t`Cada acción queda registrada y lo que genera la IA se revisa antes de usarse.`; },
   },
 ] as const;
 
@@ -63,7 +66,7 @@ export default function Tour() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, paddingTop: top, paddingBottom: bottom }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View
         style={{
           flexDirection: 'row',
@@ -74,17 +77,17 @@ export default function Tour() {
         }}>
         <Presionable
           accessibilityRole="button"
-          accessibilityLabel="Omitir el tour"
+          accessibilityLabel={t`Omitir el tour`}
           onPress={salir}
           style={{
             height: 44,
             paddingHorizontal: 16,
             justifyContent: 'center',
             borderRadius: 999,
-            backgroundColor: 'rgba(255,255,255,0.85)',
+            backgroundColor: colors.superficieVidrio,
           }}>
           <Texto variante="nota" style={{ fontSize: 14, color: colors.etiqueta, fontFamily: fontFamily.bold }}>
-            Omitir
+            {t`Omitir`}
           </Texto>
         </Presionable>
       </View>
@@ -123,7 +126,7 @@ export default function Tour() {
         <View
           accessible
           accessibilityRole="progressbar"
-          accessibilityLabel={`Paso ${i + 1} de ${DIAPOSITIVAS}`}
+          accessibilityLabel={t`Paso ${i + 1} de ${DIAPOSITIVAS}`}
           style={{ flexDirection: 'row', gap: 6 }}>
           {Array.from({ length: DIAPOSITIVAS }, (_, k) => (
             <Animated.View
@@ -133,7 +136,7 @@ export default function Tour() {
                 width: k === i ? 26 : 8,
                 height: 8,
                 borderRadius: 999,
-                backgroundColor: k === i ? colors.acento : '#CFC8EA',
+                backgroundColor: k === i ? colors.acento : colors.apagado,
                 // Tres puntos de 8 px: animar su ancho no cuesta nada que se note.
                 ...(!reducido && { transitionProperty: ['width', 'backgroundColor'], transitionDuration: 300 }),
               }}
@@ -141,9 +144,9 @@ export default function Tour() {
           ))}
         </View>
         {ultima ? (
-          <Boton titulo="Empezar" variante="morado" icono="flecha" onPress={salir} style={{ paddingHorizontal: 24 }} />
+          <Boton titulo={t`Empezar`} variante="morado" icono="flecha" onPress={salir} style={{ paddingHorizontal: 24 }} />
         ) : (
-          <Boton titulo="Siguiente" icono="flecha" onPress={() => setI(i + 1)} style={{ paddingHorizontal: 24 }} />
+          <Boton titulo={t`Siguiente`} icono="flecha" onPress={() => setI(i + 1)} style={{ paddingHorizontal: 24 }} />
         )}
       </View>
     </View>

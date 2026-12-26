@@ -1,9 +1,25 @@
+import { t } from '@lingui/core/macro';
 import type { PuntoPermiso } from '@/components/pantalla-permiso';
-import { colors } from '@/theme';
+import { colors, vivo } from '@/theme';
 
 /** Para qué son las notificaciones, en la pantalla antes del aviso del sistema (diseño PermisoSistema). */
-export const PUNTOS_NOTIFICACIONES: PuntoPermiso[] = [
-  { icono: 'reloj', texto: 'Plazos y audiencias antes de que venzan', fondo: '#ECE7FF', color: colors.acento },
-  { icono: 'check', texto: 'Cuando te aprueben en tu empresa', fondo: '#DDF4F6', color: colors.verdeAzuladoOscuro },
-  { icono: 'escudo', texto: 'Puedes desactivarlas en Ajustes', fondo: '#FFF1DC', color: '#A15C00' },
-];
+export const PUNTOS_NOTIFICACIONES: PuntoPermiso[] = vivo([
+  {
+    icono: 'reloj',
+    get texto() { return t`Plazos y audiencias antes de que venzan`; },
+    get fondo() { return colors.tonos.violeta.fondo; },
+    get color() { return colors.acento; },
+  },
+  {
+    icono: 'check',
+    get texto() { return t`Cuando te aprueben en tu empresa`; },
+    get fondo() { return colors.tonos.turquesa.fondo; },
+    get color() { return colors.verdeAzuladoOscuro; },
+  },
+  {
+    icono: 'escudo',
+    get texto() { return t`Puedes desactivarlas en Ajustes`; },
+    get fondo() { return colors.tonos.ambar.fondo; },
+    get color() { return colors.tonos.ambar.color; },
+  },
+]);

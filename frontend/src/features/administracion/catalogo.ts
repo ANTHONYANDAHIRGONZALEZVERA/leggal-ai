@@ -2,16 +2,19 @@
 // backend (backend/src/permisos/catalogo.ts, contrato docs/api/permisos.md):
 // mismas claves, mismos nombres y las mismas dos reglas que no se pueden
 // cambiar. Si el backend cambia, se cambia allá primero y después aquí.
+// Los nombres de los módulos se traducen; los de los roles vienen del servidor
+// y quedan en español.
+import { t } from '@lingui/core/macro';
 
 export const MODULOS = [
-  { clave: 'casos', nombre: 'Casos' },
-  { clave: 'clientes', nombre: 'Clientes' },
-  { clave: 'documentos', nombre: 'Documentos' },
-  { clave: 'actividades', nombre: 'Actividades' },
-  { clave: 'asistente_ia', nombre: 'Asistente IA' },
-  { clave: 'aprobar_ia', nombre: 'Aprobar respuestas IA' },
-  { clave: 'administracion', nombre: 'Administración' },
-  { clave: 'auditoria', nombre: 'Auditoría' },
+  { clave: 'casos', get nombre() { return t`Casos`; } },
+  { clave: 'clientes', get nombre() { return t`Clientes`; } },
+  { clave: 'documentos', get nombre() { return t`Documentos`; } },
+  { clave: 'actividades', get nombre() { return t`Actividades`; } },
+  { clave: 'asistente_ia', get nombre() { return t`Asistente IA`; } },
+  { clave: 'aprobar_ia', get nombre() { return t`Aprobar respuestas IA`; } },
+  { clave: 'administracion', get nombre() { return t`Administración`; } },
+  { clave: 'auditoria', get nombre() { return t`Auditoría`; } },
 ] as const;
 
 export type ClaveModulo = (typeof MODULOS)[number]['clave'];
@@ -75,13 +78,16 @@ export function nivelesPermitidos(claveRol: string, modulo: ClaveModulo): Nivel[
 export function resumenPermisos(permisos: Permisos) {
   return MODULOS.map(({ clave, nombre }) => {
     const nivel = permisos[clave];
-    return { clave, texto: nivel === 'ninguno' ? nombre : (ACCIONES[clave]?.[nivel] ?? `${nivel === 'editar' ? 'Ver y editar' : 'Ver'} ${nombre.toLowerCase()}`), puede: nivel !== 'ninguno' };
+    return { clave, texto: nivel === 'ninguno' ? nombre : (ACCIONES[clave]?.[nivel] ?? `${nivel === 'editar' ? t`Ver y editar` : t`Ver`} ${nombre.toLowerCase()}`), puede: nivel !== 'ninguno' };
   });
 }
 
 // Donde "Editar" no significa editar (contrato docs/api/permisos.md).
 const ACCIONES: Partial<Record<ClaveModulo, Partial<Record<Nivel, string>>>> = {
-  asistente_ia: { ver: 'Ver el asistente IA', editar: 'Usar el asistente IA' },
-  aprobar_ia: { ver: 'Ver respuestas de la IA por aprobar', editar: 'Aprobar respuestas de la IA' },
-  auditoria: { ver: 'Ver la bitácora de auditoría' },
+  asistente_ia: { get ver() { return t`Ver el asistente IA`; }, get editar() { return t`Usar el asistente IA`; } },
+  aprobar_ia: {
+    get ver() { return t`Ver respuestas de la IA por aprobar`; },
+    get editar() { return t`Aprobar respuestas de la IA`; },
+  },
+  auditoria: { get ver() { return t`Ver la bitácora de auditoría`; } },
 };

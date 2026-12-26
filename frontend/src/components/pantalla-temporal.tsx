@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { View } from 'react-native';
 
 import { colors, MARGEN_PANTALLA, spacing } from '@/theme';
@@ -28,7 +29,7 @@ export function PantallaTemporal({ titulo, tarea, accion }: Props) {
       <Texto variante="tituloPaso" style={{ textAlign: 'center' }}>
         {titulo}
       </Texto>
-      <Texto variante="subtitulo">Pendiente: {tarea}</Texto>
+      <Texto variante="subtitulo">{t`Pendiente: ${tarea}`}</Texto>
       {accion && (
         <Boton titulo={accion.titulo} onPress={accion.onPress} style={{ alignSelf: 'stretch', marginTop: spacing.xl }} />
       )}

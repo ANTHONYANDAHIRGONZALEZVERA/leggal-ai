@@ -1,3 +1,7 @@
+import { t } from '@lingui/core/macro';
+import { colors, vivo } from '@/theme';
+import { mesCorto, nombreDia, nombreMes } from '@/utils/calendario';
+
 import { z } from 'zod';
 
 import {
@@ -16,13 +20,13 @@ const recordatorios = RECORDATORIOS.map((r) => r.valor) as [Recordatorio, ...Rec
 export const esquemaActividad = z
   .object({
     tipo: z.enum(tipos),
-    titulo: z.string().trim().min(3, 'Ingresa el título').max(120, 'Máximo 120 caracteres'),
-    fecha: z.date({ error: 'Elige la fecha y la hora' }),
-    lugar: z.string().trim().max(120, 'Máximo 120 caracteres'),
+    titulo: z.string().trim().min(3, { error: () => t`Ingresa el título` }).max(120, { error: () => t`Máximo 120 caracteres` }),
+    fecha: z.date({ error: () => t`Elige la fecha y la hora` }),
+    lugar: z.string().trim().max(120, { error: () => t`Máximo 120 caracteres` }),
     casoId: z.string().nullable(),
-    responsableId: z.string({ error: 'Elige quién la lleva' }).min(1, 'Elige quién la lleva'),
+    responsableId: z.string({ error: () => t`Elige quién la lleva` }).min(1, { error: () => t`Elige quién la lleva` }),
     recordatorios: z.array(z.enum(recordatorios)),
-    notas: z.string().trim().max(1000, 'Máximo 1000 caracteres'),
+    notas: z.string().trim().max(1000, { error: () => t`Máximo 1000 caracteres` }),
   })
   .transform((d): CambioActividad => ({
     tipo: d.tipo,
@@ -38,32 +42,16 @@ export const esquemaActividad = z
 export type DatosActividad = z.input<typeof esquemaActividad>;
 
 /** Colores de cada tipo, como en el diseño. */
-export const TONOS_ACTIVIDAD: Record<TipoActividad, { color: string; fondo: string }> = {
-  audiencia: { color: '#2B55C9', fondo: '#E4ECFF' },
-  plazo: { color: '#A15C00', fondo: '#FFF1DC' },
-  tarea: { color: '#4B2FE0', fondo: '#ECE7FF' },
-  reunion: { color: '#0B7A8B', fondo: '#DDF4F6' },
-};
+export const TONOS_ACTIVIDAD: Record<TipoActividad, { color: string; fondo: string }> = vivo({
+  audiencia: { get color() { return colors.tonos.azul.color; }, get fondo() { return colors.tonos.azul.fondo; } },
+  plazo: { get color() { return colors.tonos.ambar.color; }, get fondo() { return colors.tonos.ambar.fondo; } },
+  tarea: { get color() { return colors.acento; }, get fondo() { return colors.tonos.violeta.fondo; } },
+  reunion: { get color() { return colors.tonos.turquesa.color; }, get fondo() { return colors.tonos.turquesa.fondo; } },
+});
 
 export const tituloTipo = (tipo: TipoActividad) => TIPOS_ACTIVIDAD.find((t) => t.valor === tipo)?.titulo ?? tipo;
 
 const DIA = 24 * 60 * 60 * 1000;
-export const DIAS_SEMANA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-const MESES = [
-  'enero',
-  'febrero',
-  'marzo',
-  'abril',
-  'mayo',
-  'junio',
-  'julio',
-  'agosto',
-  'septiembre',
-  'octubre',
-  'noviembre',
-  'diciembre',
-];
-const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
 /** Medianoche (hora local) del día de esa fecha. */
 export function inicioDelDia(fecha: Date) {
@@ -91,11 +79,36 @@ export function diasDeLaSemana(lunes: Date) {
 export const mismoDia = (a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-/** "diciembre 2026" para el encabezado (el mes del jueves, como en los calendarios). */
-export function mesDeLaSemana(lunes: Date) {
-  const jueves = new Date(lunes);
-  jueves.setDate(lunes.getDate() + 3);
-  return `${MESES[jueves.getMonth()]} ${jueves.getFullYear()}`;
+const mesDe = (d: Date) => mesCorto(d.getMonth());
+
+/**
+ * "21 – 27 dic" o, si la semana cruza de mes, "28 dic – 3 ene". El año solo
+ * aparece si no es el de `hoy`: así una semana entre diciembre y enero no se
+ * lee como "diciembre" a secas.
+ */
+export function rangoDeLaSemana(lunes: Date, hoy = new Date()) {
+  const domingo = new Date(lunes);
+  domingo.setDate(lunes.getDate() + 6);
+  const inicio = lunes.getMonth() === domingo.getMonth() ? `${lunes.getDate()}` : `${lunes.getDate()} ${mesDe(lunes)}`;
+  const anio = domingo.getFullYear() === hoy.getFullYear() ? '' : ` ${domingo.getFullYear()}`;
+  return `${inicio} – ${domingo.getDate()} ${mesDe(domingo)}${anio}`;
+}
+
+/** "Esta semana", "Próxima semana", "Semana pasada", "En 3 semanas" o "Hace 3 semanas". */
+export function semanaRelativa(lunes: Date, hoy = new Date()) {
+  // Redondeado: un cambio de horario deja la diferencia en 6,96 o 7,04 días.
+  const n = Math.round((lunes.getTime() - lunesDe(hoy).getTime()) / (7 * DIA));
+  if (n === 0) return t`Esta semana`;
+  if (n === 1) return t`Próxima semana`;
+  if (n === -1) return t`Semana pasada`;
+  return n > 1 ? t`En ${n} semanas` : t`Hace ${-n} semanas`;
+}
+
+/** El mismo día de la semana, `semanas` más adelante (o atrás si es negativo). */
+export function moverSemanas(dia: Date, semanas: number) {
+  const d = new Date(dia);
+  d.setDate(dia.getDate() + semanas * 7);
+  return d;
 }
 
 /** "09:30". */
@@ -107,7 +120,34 @@ export const hora = (fecha: string | Date) => {
 /** "martes 3 de diciembre". */
 export function fechaLarga(fecha: string | Date) {
   const d = new Date(fecha);
-  return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;
+  const dia = nombreDia(d.getDay());
+  const mes = nombreMes(d.getMonth());
+  const numero = d.getDate();
+  return t`${dia} ${numero} de ${mes}`;
+}
+
+const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** "Hoy", "Ayer", "Lunes 14 de diciembre"; de otro año, también el año. */
+export function tituloDia(fecha: string, ahora = new Date()) {
+  const ayer = new Date(ahora);
+  ayer.setDate(ahora.getDate() - 1);
+  if (claveDia(fecha) === claveDia(ahora)) return t`Hoy`;
+  if (claveDia(fecha) === claveDia(ayer)) return t`Ayer`;
+  const anio = new Date(fecha).getFullYear();
+  return mayuscula(fechaLarga(fecha)) + (anio === ahora.getFullYear() ? '' : t` de ${anio}`);
+}
+
+/** Por día, en el orden en que llegan del servidor (lo más nuevo primero). Bitácora y notificaciones. */
+export function agruparPorDia<T extends { creadoEn: string }>(eventos: T[], ahora = new Date()) {
+  const dias: { clave: string; title: string; data: T[] }[] = [];
+  for (const e of eventos) {
+    const clave = claveDia(e.creadoEn);
+    const ultimo = dias.at(-1);
+    if (ultimo?.clave === clave) ultimo.data.push(e);
+    else dias.push({ clave, title: tituloDia(e.creadoEn, ahora), data: [e] });
+  }
+  return dias;
 }
 
 /** Actividades de ese día, por hora. */
@@ -143,5 +183,5 @@ export const vencidas = (actividades: ActividadResumen[], ahora = new Date()) =>
 
 export const textoRecordatorios = (r: Recordatorio[]) =>
   r.length === 0
-    ? 'Sin recordatorio'
-    : `Recordatorio: ${r.map((x) => RECORDATORIOS.find((y) => y.valor === x)?.titulo).join(', ')} antes`;
+    ? t`Sin recordatorio`
+    : t`Recordatorio: ${r.map((x) => RECORDATORIOS.find((y) => y.valor === x)?.titulo).join(', ')} antes`;

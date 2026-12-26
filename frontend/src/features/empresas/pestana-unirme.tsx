@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -88,23 +89,21 @@ export function PestanaUnirme() {
               padding: 12,
               borderRadius: 14,
               borderCurve: 'continuous',
-              backgroundColor: '#FFF1DC',
+              backgroundColor: colors.tonos.ambar.fondo,
             }}>
-            <Texto variante="nota" style={{ flex: 1, color: '#7A4300' }}>
-              Tu solicitud a {pendiente.empresa.nombre} está pendiente.
-            </Texto>
+            <Texto variante="nota" style={{ flex: 1, color: colors.tonos.ambar.texto }}>{t`Tu solicitud a ${pendiente.empresa.nombre} está pendiente.`}</Texto>
             <Presionable accessibilityRole="link" onPress={() => router.push('/solicitud')} hitSlop={12}>
-              <Texto variante="enlace">Ver solicitud</Texto>
+              <Texto variante="enlace">{t`Ver solicitud`}</Texto>
             </Presionable>
           </View>
         )}
 
-        <Texto variante="subtitulo">Ingresa el código que te compartió el administrador de tu empresa.</Texto>
+        <Texto variante="subtitulo">{t`Ingresa el código que te compartió el administrador de tu empresa.`}</Texto>
         <CampoCodigo valor={codigo} onCambiar={cambiarCodigo} error={Boolean(errorCodigo)} />
 
         {completo && vistaPrevia.isFetching && (
           <Texto variante="nota" accessibilityLiveRegion="polite">
-            Buscando la empresa…
+            {t`Buscando la empresa…`}
           </Texto>
         )}
         {errorCodigo && (
@@ -126,11 +125,11 @@ export function PestanaUnirme() {
         <AvisoError mensaje={solicitar.error?.message} />
         {!completo && (
           <Texto variante="nota" style={{ textAlign: 'center', fontFamily: fontFamily.semibold }}>
-            Escribe los 6 caracteres del código
+            {t`Escribe los 6 caracteres del código`}
           </Texto>
         )}
         <Boton
-          titulo="Solicitar acceso"
+          titulo={t`Solicitar acceso`}
           icono="flecha"
           deshabilitado={!datos}
           cargando={solicitar.isPending}
@@ -145,11 +144,11 @@ export function PestanaUnirme() {
         onRequestClose={() => void cerrarAvisos(false)}>
         <PantallaPermiso
           icono="campana"
-          titulo="Activa las"
-          destacado="notificaciones"
-          descripcion={conPunto(`Te avisamos cuando ${ofrecerAvisos ?? 'tu empresa'} apruebe tu solicitud`)}
+          titulo={t`Activa las`}
+          destacado={t`notificaciones`}
+          descripcion={conPunto(ofrecerAvisos ? t`Te avisamos cuando ${ofrecerAvisos} apruebe tu solicitud` : t`Te avisamos cuando tu empresa apruebe tu solicitud`)}
           puntos={PUNTOS_NOTIFICACIONES}
-          textoPermitir="Permitir notificaciones"
+          textoPermitir={t`Permitir notificaciones`}
           onPermitir={() => void cerrarAvisos(true)}
           onAhoraNo={() => void cerrarAvisos(false)}
         />

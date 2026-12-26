@@ -1,37 +1,42 @@
 import {
   Blur,
-  Canvas,
+  drawAsImage,
   Group,
   Oval,
   Path,
   RadialGradient,
   Shadow,
+  Skia,
   SweepGradient,
-  usePathValue,
   vec,
   type SkPathBuilder,
 } from '@shopify/react-native-skia';
-import { useEffect } from 'react';
-import type { StyleProp, ViewStyle } from 'react-native';
-import Animated, { cancelAnimation, type CSSAnimationKeyframes, useDerivedValue, useSharedValue } from 'react-native-reanimated';
+import { useEffect, useState } from 'react';
+import { Image, PixelRatio, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { motion } from '@/theme';
-import { bucleDesde } from '@/utils/animacion';
 
-import { DespuesDeTransicion } from './despues-de-transicion';
+import { APARICION_MS, DespuesDeTransicion } from './despues-de-transicion';
 import { useEnPausa } from './use-en-pausa';
 import { useMovimientoReducido } from './use-movimiento-reducido';
 
 // Esfera cromada del diseño, dibujada con Skia en lugar de exportarla como
-// imagen: se ve nítida en cualquier pantalla y conserva su animación.
+// imagen de diseño: se ve nítida en cualquier pantalla y tamaño.
+//
+// Skia la pinta UNA sola vez, fuera de pantalla, a la densidad del celular, y
+// se muestra como una imagen común que se anima moviendo la vista entera
+// (transform): eso lo hace la tarjeta gráfica sin volver a dibujar.
+// Antes era un Canvas en pantalla que se deformaba y giraba su reflejo: Skia
+// la repintaba en cada cuadro, con 4 desenfoques, en el hilo que también
+// atiende los toques; y aun quieta, un Canvas transparente encarecía cada
+// cuadro. En el emulador de gama baja el Inicio iba a ~41 cuadros por segundo
+// (casi la mitad lentos) y sin esferas a ~60 (docs/pruebas/fluidez.md).
 
-// Las 3 poses del @keyframes "morph" del diseño, como fracciones del ancho
-// (esquinas sup-izq, sup-der, inf-der, inf-izq) y del alto (mismo orden).
-const POSES = [
-  [0.46, 0.54, 0.6, 0.4, 0.45, 0.4, 0.6, 0.55],
-  [0.62, 0.38, 0.4, 0.6, 0.56, 0.62, 0.38, 0.44],
-  [0.38, 0.62, 0.54, 0.46, 0.4, 0.5, 0.5, 0.6],
-] as const;
+// Forma de la esfera (la 1.ª pose del @keyframes "morph" del diseño), como
+// fracciones del ancho (esquinas sup-izq, sup-der, inf-der, inf-izq) y del
+// alto (mismo orden).
+const FORMA = [0.46, 0.54, 0.6, 0.4, 0.45, 0.4, 0.6, 0.55] as const;
 
 // Constante para aproximar un cuarto de elipse con una curva cúbica.
 const K = 0.5523;
@@ -65,6 +70,15 @@ const intro: CSSAnimationKeyframes = {
   to: { opacity: 1, transform: [{ scale: 1 }, { rotate: '0deg' }] },
 };
 
+// Reemplaza al "morph": se estira y gira apenas, así el reflejo se mueve y la
+// esfera se ve viva sin repintarse.
+const respiracion: CSSAnimationKeyframes = {
+  '0%': { transform: [{ rotate: '0deg' }, { scaleX: 1 }, { scaleY: 1 }] },
+  '33%': { transform: [{ rotate: '-5deg' }, { scaleX: 1.04 }, { scaleY: 0.96 }] },
+  '66%': { transform: [{ rotate: '4deg' }, { scaleX: 0.97 }, { scaleY: 1.03 }] },
+  '100%': { transform: [{ rotate: '0deg' }, { scaleX: 1 }, { scaleY: 1 }] },
+};
+
 // @keyframes "drift": vaivén lento, como si flotara.
 const flotacion: CSSAnimationKeyframes = {
   '0%': { transform: [{ translateX: 0 }, { translateY: 0 }, { rotate: '0deg' }] },
@@ -76,7 +90,7 @@ type Props = {
   ancho: number;
   alto: number;
   tono?: keyof typeof paletas;
-  /** Duración de un ciclo completo de deformación, en ms (el diseño usa 8–13 s). */
+  /** Duración de un ciclo de respiración, en ms (el diseño usa 8–13 s). */
   ciclo?: number;
   /** Aparece creciendo al montar la pantalla (solo la esfera principal del Splash). */
   entrada?: boolean;
@@ -89,7 +103,6 @@ type Props = {
 };
 
 function trazarForma(p: SkPathBuilder, r: readonly number[], x: number, y: number, w: number, h: number) {
-  'worklet';
   const [a, b, c, d] = [r[0] * w, r[1] * w, r[2] * w, r[3] * w];
   const [e, f, g, i] = [r[4] * h, r[5] * h, r[6] * h, r[7] * h];
   p.moveTo(x + a, y);
@@ -104,60 +117,136 @@ function trazarForma(p: SkPathBuilder, r: readonly number[], x: number, y: numbe
   p.close();
 }
 
+/** Margen alrededor para que el halo exterior no quede cortado. */
+const margen = (w: number, h: number) => Math.max(w, h) * 0.3;
+
+type Paleta = (typeof paletas)[keyof typeof paletas];
+
+/** El dibujo de la esfera, en puntos, con su margen. */
+function Dibujo({ w, h, paleta }: { w: number; h: number; paleta: Paleta }) {
+  const m = margen(w, h);
+  // Las sombras del diseño están pensadas para una esfera de ~250 px de ancho.
+  const s = w / 250;
+  const p = Skia.PathBuilder.Make();
+  trazarForma(p, FORMA, m, m, w, h);
+  const forma = p.build();
+  const centroIris = vec(m + w * 0.28 + (w * 0.58) / 2, m + h * 0.12 + (h * 0.6) / 2);
+  return (
+    <>
+      {/* Halo exterior bajo la esfera. */}
+      <Path path={forma} color="transparent">
+        <Shadow dx={0} dy={34 * s} blur={30 * s} color={paleta.halo} shadowOnly />
+      </Path>
+
+      {/* Cuerpo cromado con luz arriba a la izquierda y volumen por sombras internas. */}
+      <Path path={forma}>
+        <RadialGradient
+          c={vec(m + w * 0.3, m + h * 0.22)}
+          r={w * 1.2}
+          colors={[...paleta.colores]}
+          positions={[...paleta.posiciones]}
+          transform={[{ scaleY: (h * 0.9) / (w * 1.2) }]}
+          origin={vec(m + w * 0.3, m + h * 0.22)}
+        />
+        <Shadow dx={-26 * s} dy={-30 * s} blur={25 * s} color={paleta.sombra} inner />
+        <Shadow dx={22 * s} dy={18 * s} blur={15 * s} color={paleta.brillo} inner />
+      </Path>
+
+      {/* Reflejo tornasol: degradado cónico desenfocado que tiñe la esfera. */}
+      <Group clip={forma} blendMode="color" opacity={paleta.iris}>
+        <Oval x={m + w * 0.28} y={m + h * 0.12} width={w * 0.58} height={h * 0.6}>
+          <SweepGradient c={centroIris} colors={IRIS} />
+          <Blur blur={9 * s} />
+        </Oval>
+      </Group>
+    </>
+  );
+}
+
+// Imágenes ya pintadas, por tamaño, tono y densidad: la misma esfera en otra
+// pantalla (o al volver) aparece al instante. Pocas: cada una ocupa memoria.
+const MAX_IMAGENES = 12;
+const imagenes = new Map<string, Promise<string | null>>();
+const listas = new Map<string, string>();
+
+const claveDe = (w: number, h: number, tono: keyof typeof paletas) => `${w}|${h}|${tono}|${PixelRatio.get()}`;
+
+/** Pinta la esfera una vez (fuera de pantalla) y la devuelve como PNG en data URI. */
+export function pintarEsfera(w: number, h: number, tono: keyof typeof paletas): Promise<string | null> {
+  const clave = claveDe(w, h, tono);
+  const guardada = imagenes.get(clave);
+  if (guardada) return guardada;
+  const densidad = PixelRatio.get();
+  const m = margen(w, h);
+  const promesa = drawAsImage(
+    <Group transform={[{ scale: densidad }]}>
+      <Dibujo w={w} h={h} paleta={paletas[tono]} />
+    </Group>,
+    { width: Math.ceil((w + m * 2) * densidad), height: Math.ceil((h + m * 2) * densidad) },
+  )
+    .then((imagen) => {
+      if (!imagen) return null;
+      const uri = `data:image/png;base64,${imagen.encodeToBase64()}`;
+      imagen.dispose();
+      listas.set(clave, uri);
+      return uri;
+    })
+    // Sin Skia (pruebas) o sin memoria: sin esfera, la pantalla sigue igual.
+    .catch(() => {
+      imagenes.delete(clave);
+      return null;
+    });
+  imagenes.set(clave, promesa);
+  // La más vieja se olvida primero (un Map recuerda el orden de llegada).
+  if (imagenes.size > MAX_IMAGENES) {
+    const vieja = imagenes.keys().next().value as string;
+    imagenes.delete(vieja);
+    listas.delete(vieja);
+  }
+  return promesa;
+}
+
+// La imagen aparece con un fundido corto cuando está lista.
+const aparecer: CSSAnimationKeyframes = { from: { opacity: 0 }, to: { opacity: 1 } };
+
+function ImagenEsfera({ w, h, tono, reducido }: { w: number; h: number; tono: keyof typeof paletas; reducido: boolean }) {
+  const clave = claveDe(w, h, tono);
+  const [pintada, setPintada] = useState(() => ({ clave, uri: listas.get(clave) ?? null }));
+
+  useEffect(() => {
+    let vigente = true;
+    pintarEsfera(w, h, tono).then((uri) => {
+      if (vigente) setPintada({ clave, uri });
+    });
+    return () => {
+      vigente = false;
+    };
+  }, [clave, w, h, tono]);
+
+  // Si cambió el tamaño, no se muestra la imagen del tamaño anterior.
+  const uri = pintada.clave === clave ? pintada.uri : null;
+  if (!uri) return null;
+  const m = margen(w, h);
+  return (
+    <Animated.View
+      style={[
+        { margin: -m },
+        !reducido && { animationName: aparecer, animationDuration: APARICION_MS, animationTimingFunction: motion.curvaSalida },
+      ]}>
+      {/* Android le pone su propio fundido de 300 ms; ya hay uno. */}
+      <Image testID="esfera-imagen" source={{ uri }} fadeDuration={0} style={{ width: w + m * 2, height: h + m * 2 }} />
+    </Animated.View>
+  );
+}
+
 export function Esfera({ ancho: w, alto: h, tono = 'claro', ciclo = 9000, entrada, flotar, pausada: pausaPedida, style }: Props) {
   const reducido = useMovimientoReducido();
   // Quieta si se pide o si su pantalla no está al frente (use-en-pausa).
   const pausada = useEnPausa(pausaPedida);
-  const paleta = paletas[tono];
+  const quieta = reducido || pausada;
 
-  // Margen alrededor para que el halo exterior no quede cortado.
-  const m = Math.max(w, h) * 0.3;
-  // Las sombras del diseño están pensadas para una esfera de ~250 px de ancho.
-  const s = w / 250;
-
-  const fase = useSharedValue(0);
-  const giro = useSharedValue(0);
-  const orbita = useSharedValue(0);
-
-  useEffect(() => {
-    // "Reducir movimiento": la esfera queda quieta en su primera pose. En
-    // pausa queda quieta donde iba y al reanudar sigue desde ahí.
-    if (reducido || pausada) return;
-    fase.set(bucleDesde(fase.get(), POSES.length, ciclo));
-    giro.set(bucleDesde(giro.get(), 2 * Math.PI, 4000));
-    orbita.set(bucleDesde(orbita.get(), 2 * Math.PI, 7000));
-    return () => {
-      cancelAnimation(fase);
-      cancelAnimation(giro);
-      cancelAnimation(orbita);
-    };
-  }, [reducido, pausada, ciclo, fase, giro, orbita]);
-
-  const forma = usePathValue((p) => {
-    'worklet';
-    const total = fase.get();
-    const tramo = Math.floor(total) % POSES.length;
-    const t = total - Math.floor(total);
-    // Ease-in-out por tramo, igual que "ease-in-out" en el keyframe original.
-    const suave = t * t * (3 - 2 * t);
-    const desde = POSES[tramo];
-    const hasta = POSES[(tramo + 1) % POSES.length];
-    const radios = desde.map((v, k) => v + (hasta[k] - v) * suave);
-    trazarForma(p, radios, m, m, w, h);
-  });
-
-  const centroIris = vec(m + w * 0.28 + (w * 0.58) / 2, m + h * 0.12 + (h * 0.6) / 2);
-  // El reflejo gira sobre sí mismo y a la vez recorre un círculo pequeño
-  // dentro de la esfera: así los colores se desplazan y el brillo se nota vivo.
-  const radioOrbita = w * 0.12;
-  const giroIris = useDerivedValue(() => [
-    { translateX: Math.cos(orbita.get()) * radioOrbita },
-    { translateY: Math.sin(orbita.get()) * radioOrbita },
-    { rotate: giro.get() },
-  ]);
-
-  // Dos capas: la de fuera hace la entrada y la de dentro flota, para que
-  // sus transformaciones no se pisen entre sí.
+  // Tres capas: la entrada, la flotación y la respiración, para que sus
+  // transformaciones no se pisen entre sí.
   return (
     <Animated.View
       pointerEvents="none"
@@ -176,7 +265,7 @@ export function Esfera({ ancho: w, alto: h, tono = 'claro', ciclo = 9000, entrad
       ]}>
       {/* Se dibuja cuando la pantalla terminó de entrar (DespuesDeTransicion). */}
       <DespuesDeTransicion>
-        {(aparicion) => (
+        {() => (
           <Animated.View
             style={
               flotar &&
@@ -185,41 +274,22 @@ export function Esfera({ ancho: w, alto: h, tono = 'claro', ciclo = 9000, entrad
                 animationDuration: 8000,
                 animationIterationCount: 'infinite',
                 animationTimingFunction: 'ease-in-out',
-                animationPlayState: pausada ? 'paused' : 'running',
+                animationPlayState: quieta ? 'paused' : 'running',
               }
             }>
-            <Canvas style={{ width: w + m * 2, height: h + m * 2, margin: -m }}>
-              <Group opacity={aparicion}>
-                {/* Halo exterior bajo la esfera. */}
-                <Path path={forma} color="transparent">
-                  <Shadow dx={0} dy={34 * s} blur={30 * s} color={paleta.halo} shadowOnly />
-                </Path>
-
-                {/* Cuerpo cromado con luz arriba a la izquierda y volumen por sombras internas. */}
-                <Path path={forma}>
-                  <RadialGradient
-                    c={vec(m + w * 0.3, m + h * 0.22)}
-                    r={w * 1.2}
-                    colors={[...paleta.colores]}
-                    positions={[...paleta.posiciones]}
-                    transform={[{ scaleY: (h * 0.9) / (w * 1.2) }]}
-                    origin={vec(m + w * 0.3, m + h * 0.22)}
-                  />
-                  <Shadow dx={-26 * s} dy={-30 * s} blur={25 * s} color={paleta.sombra} inner />
-                  <Shadow dx={22 * s} dy={18 * s} blur={15 * s} color={paleta.brillo} inner />
-                </Path>
-
-                {/* Reflejo tornasol: degradado cónico desenfocado que gira y tiñe la esfera. */}
-                <Group clip={forma} blendMode="color" opacity={paleta.iris}>
-                  <Group transform={giroIris} origin={centroIris}>
-                    <Oval x={m + w * 0.28} y={m + h * 0.12} width={w * 0.58} height={h * 0.6}>
-                      <SweepGradient c={centroIris} colors={IRIS} />
-                      <Blur blur={9 * s} />
-                    </Oval>
-                  </Group>
-                </Group>
-              </Group>
-            </Canvas>
+            <Animated.View
+              testID="esfera-respiracion"
+              style={
+                !reducido && {
+                  animationName: respiracion,
+                  animationDuration: ciclo,
+                  animationIterationCount: 'infinite',
+                  animationTimingFunction: 'ease-in-out',
+                  animationPlayState: quieta ? 'paused' : 'running',
+                }
+              }>
+              <ImagenEsfera w={w} h={h} tono={tono} reducido={reducido} />
+            </Animated.View>
           </Animated.View>
         )}
       </DespuesDeTransicion>

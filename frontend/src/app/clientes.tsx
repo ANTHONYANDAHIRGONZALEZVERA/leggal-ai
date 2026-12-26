@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -20,8 +21,8 @@ import { CuadroIniciales } from '@/features/clientes/piezas';
 import { colors, fontFamily, gradients, spacing } from '@/theme';
 
 const PESTANAS = [
-  { valor: 'persona', titulo: 'Personas' },
-  { valor: 'empresa', titulo: 'Empresas' },
+  { valor: 'persona', get titulo() { return t`Personas`; } },
+  { valor: 'empresa', get titulo() { return t`Empresas`; } },
 ] as const;
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/mas'));
@@ -44,17 +45,17 @@ export default function Clientes() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
-      <EncabezadoAdmin texto="Tus" destacado="clientes" respaldo="/mas" />
+      <StatusBar style="auto" />
+      <EncabezadoAdmin texto={t`Tus`} destacado={t`clientes`} respaldo="/mas" />
       <View style={{ gap: spacing.sm }}>
         <CampoBusqueda
           valor={busqueda}
           onCambiar={setBusqueda}
-          placeholder="Buscar por nombre, RUC o cédula"
-          accessibilityLabel="Buscar cliente"
+          placeholder={t`Buscar por nombre, RUC o cédula`}
+          accessibilityLabel={t`Buscar cliente`}
         />
         <View style={{ paddingHorizontal: spacing.md }}>
-          <SelectorPestanas opciones={PESTANAS} valor={tipo} onCambiar={setTipo} accessibilityLabel="Tipo de cliente" />
+          <SelectorPestanas opciones={PESTANAS} valor={tipo} onCambiar={setTipo} accessibilityLabel={t`Tipo de cliente`} />
         </View>
       </View>
 
@@ -76,32 +77,32 @@ export default function Clientes() {
           clientes.data ? (
             <View style={{ alignItems: 'center', gap: 6, paddingTop: spacing.xl }}>
               <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold }}>
-                {todos.length === 0 ? 'Aún no hay clientes' : 'Ningún cliente coincide'}
+                {todos.length === 0 ? t`Aún no hay clientes` : t`Ningún cliente coincide`}
               </Texto>
               <Texto variante="nota" style={{ textAlign: 'center' }}>
                 {todos.length === 0
                   ? puedeEditar
-                    ? 'Agrega el primero con el botón +.'
-                    : 'Cuando tu equipo agregue uno, aparecerá aquí.'
-                  : 'Prueba con otra búsqueda o pestaña.'}
+                    ? t`Agrega el primero con el botón +.`
+                    : t`Cuando tu equipo agregue uno, aparecerá aquí.`
+                  : t`Prueba con otra búsqueda o pestaña.`}
               </Texto>
             </View>
           ) : (
             <Texto variante="nota" style={{ padding: spacing.md }}>
-              Cargando…
+              {t`Cargando…`}
             </Texto>
           )
         }
       />
       {puedeEditar && (
-        <BotonFlotante etiqueta="Nuevo cliente" onPress={() => router.push({ pathname: '/cliente/nuevo', params: { tipo } })} />
+        <BotonFlotante etiqueta={t`Nuevo cliente`} onPress={() => router.push({ pathname: '/cliente/nuevo', params: { tipo } })} />
       )}
     </View>
   );
 }
 
 function FilaCliente({ cliente }: { cliente: ClienteResumen }) {
-  const documento = `${cliente.tipo === 'empresa' ? 'RUC' : 'Cédula'} ${cliente.identificacion}`;
+  const documento = `${cliente.tipo === 'empresa' ? 'RUC' : t`Cédula`} ${cliente.identificacion}`;
   return (
     <Presionable
       accessibilityLabel={`${cliente.nombre}, ${documento}, ${textoCasos(cliente.totalCasos)}`}
@@ -129,8 +130,8 @@ function FilaCliente({ cliente }: { cliente: ClienteResumen }) {
           paddingVertical: 3,
           borderRadius: 999,
           overflow: 'hidden',
-          backgroundColor: '#EFEBFF',
-          color: '#3B23C4',
+          backgroundColor: colors.tonos.violeta.fondo,
+          color: colors.tonos.violeta.fuerte,
           fontFamily: fontFamily.bold,
         }}>
         {textoCasos(cliente.totalCasos)}
