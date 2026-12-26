@@ -150,12 +150,14 @@ describe('Mis empresas', () => {
     expect(screen.getByLabelText('ACCONS S.A.S., Administrador. Activa.')).toBeOnTheScreen();
   });
 
-  test('unirse o crear otra empresa avisan que llegan pronto', async () => {
+  test('"Unirme a otra empresa" y "Crear empresa" abren su pantalla, cada una en su pestaña', async () => {
     const user = userEvent.setup();
     await renderizar(<MisEmpresas />);
 
     await user.press(screen.getByRole('button', { name: 'Unirme a otra empresa' }));
+    await user.press(screen.getByRole('button', { name: 'Crear empresa' }));
 
-    expect(await screen.findByText('Unirte a otra empresa llega pronto')).toBeOnTheScreen();
+    expect(router.push).toHaveBeenNthCalledWith(1, '/unirme-empresa');
+    expect(router.push).toHaveBeenNthCalledWith(2, { pathname: '/unirme-empresa', params: { pestana: 'crear' } });
   });
 });

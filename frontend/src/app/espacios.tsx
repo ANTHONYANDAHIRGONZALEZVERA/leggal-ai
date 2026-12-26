@@ -19,7 +19,6 @@ import { espaciosParaElegir } from '@/features/espacios/espacios';
 import { TarjetaEspacio } from '@/features/espacios/tarjeta-espacio';
 import { useCambiarEspacio } from '@/features/espacios/use-cambiar-espacio';
 import { claveYo, espacioActivo } from '@/features/inicio/espacio';
-import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, gradients, MARGEN_PANTALLA, spacing } from '@/theme';
 import { iniciales } from '@/utils/texto';
@@ -87,7 +86,7 @@ export default function Espacios() {
           )}
           <Presionable
             style={{ alignSelf: 'flex-start', paddingVertical: 12 }}
-            onPress={() => avisar(t`Registrar otra empresa llega pronto`)}>
+            onPress={() => router.push({ pathname: '/unirme-empresa', params: { pestana: 'crear' } })}>
             <Texto variante="enlace">{t`+ Registrar nueva empresa`}</Texto>
           </Presionable>
 

@@ -19,35 +19,33 @@ import { colors, fontFamily, spacing } from '@/theme';
 import { conPunto } from '@/utils/texto';
 
 import { claveVistaPrevia, consultarCodigo, solicitarAcceso } from './api';
+import type { SolicitudAcceso } from './contrato';
 import { codigoConGuion, LARGO_CODIGO } from './esquemas';
 
 // Pestaña "Unirme con código" del 4/5 (F33). Con los 6 caracteres escritos se
 // consulta el código (B39, sin canjearlo) y se muestra la empresa y el rol.
 // "Solicitar acceso" lo canjea. Escanear QR, Enlace de invitación y la unión
 // por dominio verificado quedan fuera de estas dos semanas (plan).
-export function PestanaUnirme() {
+type Props = {
+  /**
+   * Fuera del onboarding (Mis empresas, Elige tu espacio): qué hacer con la
+   * solicitud enviada. Sin esto sigue el onboarding (5/5 o Solicitud enviada).
+   */
+  alSolicitar?: (solicitud: SolicitudAcceso) => void | Promise<void>;
+};
+
+export function PestanaUnirme({ alSolicitar }: Props = {}) {
   const { solicitud, guardarSolicitud } = useBorradorOnboarding();
   const [codigo, setCodigo] = useState('');
   /** Empresa a la que se pidió acceso, mientras se ofrece activar los avisos. */
   const [ofrecerAvisos, setOfrecerAvisos] = useState<string | null>(null);
   const completo = codigo.length === LARGO_CODIGO;
 
-  // Una consulta por código: no se reintenta sola, porque cada intento cuenta
-  // para el límite de 5 por hora.
-  const vistaPrevia = useQuery({
-    queryKey: claveVistaPrevia(codigo),
-    queryFn: () => consultarCodigo(codigoConGuion(codigo)),
-    enabled: completo,
-    retry: false,
-    staleTime: Infinity,
-    // Sus errores (también SIN_ACCESO_EMPRESA, si la suspendieron ahí) se muestran bajo el código.
-    meta: { accesoPropio: true },
-  });
-
   const solicitar = useMutation({
     mutationFn: () => solicitarAcceso(codigoConGuion(codigo)),
     meta: { accesoPropio: true },
     onSuccess: async (nueva) => {
+      if (alSolicitar) return alSolicitar(nueva);
       guardarSolicitud(nueva, codigoConGuion(codigo));
       // Si la empresa no pide aprobación ya es miembro: sigue al 5/5.
       if (nueva.estado === 'aprobada') return router.push('/preferencias');
@@ -59,6 +57,20 @@ export function PestanaUnirme() {
         router.push('/solicitud');
       }
     },
+  });
+
+  // Una consulta por código: no se reintenta sola, porque cada intento cuenta
+  // para el límite de 5 por hora.
+  const vistaPrevia = useQuery({
+    queryKey: claveVistaPrevia(codigo),
+    queryFn: () => consultarCodigo(codigoConGuion(codigo)),
+    // Mientras se canjea (y al entrar a la empresa se vacía la caché) no se
+    // vuelve a consultar: cada consulta gasta uno de los 5 intentos por hora.
+    enabled: completo && !solicitar.isPending && !solicitar.isSuccess,
+    retry: false,
+    staleTime: Infinity,
+    // Sus errores (también SIN_ACCESO_EMPRESA, si la suspendieron ahí) se muestran bajo el código.
+    meta: { accesoPropio: true },
   });
 
   /** Con o sin permiso, la solicitud ya se envió: sigue a "Solicitud enviada". */
@@ -75,7 +87,8 @@ export function PestanaUnirme() {
 
   const datos = completo ? vistaPrevia.data : undefined;
   const errorCodigo = completo && vistaPrevia.isError ? vistaPrevia.error.message : undefined;
-  const pendiente = solicitud?.estado === 'en_espera' ? solicitud : null;
+  // El borrador es del onboarding: en la app, las pendientes se ven en Mis empresas.
+  const pendiente = !alSolicitar && solicitud?.estado === 'en_espera' ? solicitud : null;
 
   return (
     <>

@@ -516,6 +516,10 @@ msgstr "Abogados"
 msgid "Abre el caso y elige Exportar informe. Puedes generar un PDF para compartir con tu cliente."
 msgstr "Abre el caso y elige Exportar informe. Puedes generar un PDF para compartir con tu cliente."
 
+#: src/features/inicio/caja-pregunta.tsx
+msgid "Abre el chat del asistente"
+msgstr "Abre el chat del asistente"
+
 #: src/app/auditoria.tsx
 msgid "Abre el detalle"
 msgstr "Abre el detalle"
@@ -1672,13 +1676,10 @@ msgstr "Crear cuenta"
 
 #: src/app/(onboarding)/empresa.tsx
 #: src/app/mis-empresas.tsx
+#: src/app/unirme-empresa.tsx
 #: src/features/empresas/pestana-crear.tsx
 msgid "Crear empresa"
 msgstr "Crear empresa"
-
-#: src/app/mis-empresas.tsx
-msgid "Crear otra empresa llega pronto"
-msgstr "Crear otra empresa llega pronto"
 
 #: src/features/auditoria/reglas.ts
 msgid "creó"
@@ -2065,10 +2066,6 @@ msgstr "El archivo pasa de 20 MB"
 msgid "El asistente está escribiendo…"
 msgstr "El asistente está escribiendo…"
 
-#: src/features/inicio/caja-pregunta.tsx
-msgid "El asistente estará disponible pronto"
-msgstr "El asistente estará disponible pronto"
-
 #: src/services/api/errores.ts
 msgid "El asistente llegó a su límite de uso. Inténtalo en un minuto."
 msgstr "El asistente llegó a su límite de uso. Inténtalo en un minuto."
@@ -2217,6 +2214,7 @@ msgstr "Empezar"
 
 #: src/app/(onboarding)/empresa.tsx
 #: src/app/administrar-empresa.tsx
+#: src/app/unirme-empresa.tsx
 msgid "empresa"
 msgstr "empresa"
 
@@ -2339,6 +2337,11 @@ msgstr "Enviado a revisión"
 #: src/app/redactar.tsx
 msgid "Enviado a revisión. Un abogado lo aprobará en \"Validación de la IA\"."
 msgstr "Enviado a revisión. Un abogado lo aprobará en \"Validación de la IA\"."
+
+#. placeholder {0}: solicitud.empresa.nombre
+#: src/app/unirme-empresa.tsx
+msgid "Enviamos tu solicitud a {0}. Te avisaremos cuando la aprueben."
+msgstr "Enviamos tu solicitud a {0}. Te avisaremos cuando la aprueben."
 
 #: src/app/(verificacion)/verificar-correo.tsx
 msgid "Enviamos un código de 6 dígitos a"
@@ -3620,6 +3623,10 @@ msgstr "Organizar casos"
 msgid "Oscuro"
 msgstr "Oscuro"
 
+#: src/app/unirme-empresa.tsx
+msgid "Otra"
+msgstr "Otra"
+
 #: src/services/api/errores.ts
 msgid "Otra persona acaba de tomar tu nombre de usuario. Vuelve al paso 1 y elige otro."
 msgstr "Otra persona acaba de tomar tu nombre de usuario. Vuelve al paso 1 y elige otro."
@@ -4207,10 +4214,6 @@ msgstr "Reenviar código"
 #: src/app/(verificacion)/verificar-correo.tsx
 msgid "Reenviar código en"
 msgstr "Reenviar código en"
-
-#: src/app/espacios.tsx
-msgid "Registrar otra empresa llega pronto"
-msgstr "Registrar otra empresa llega pronto"
 
 #: src/features/auditoria/reglas.ts
 msgid "registró"
@@ -5088,12 +5091,9 @@ msgid "Unirme a otra empresa"
 msgstr "Unirme a otra empresa"
 
 #: src/app/(onboarding)/empresa.tsx
+#: src/app/unirme-empresa.tsx
 msgid "Unirme con código"
 msgstr "Unirme con código"
-
-#: src/app/mis-empresas.tsx
-msgid "Unirte a otra empresa llega pronto"
-msgstr "Unirte a otra empresa llega pronto"
 
 #: src/features/onboarding/esquemas.ts
 msgid "Usa solo letras, números, puntos, guiones o barras"
@@ -5346,6 +5346,10 @@ msgstr "Ya está en uso. Prueba otro."
 #: src/app/(onboarding)/perfil.tsx
 msgid "Ya está en uso. Prueba una sugerencia."
 msgstr "Ya está en uso. Prueba una sugerencia."
+
+#: src/app/unirme-empresa.tsx
+msgid "Ya estás en {nombre}"
+msgstr "Ya estás en {nombre}"
 
 #: src/services/api/errores-formulario.ts
 msgid "Ya existe una cuenta con este correo"

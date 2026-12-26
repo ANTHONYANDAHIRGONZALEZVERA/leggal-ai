@@ -15,7 +15,6 @@ import { consultarYo } from '@/features/auth/api';
 import { type EstadoEmpresa, estadoEmpresa, misEmpresas, TITULO_ESTADO_EMPRESA } from '@/features/espacios/espacios';
 import { TarjetaEspacio } from '@/features/espacios/tarjeta-espacio';
 import { claveYo, espacioActivo } from '@/features/inicio/espacio';
-import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, fontFamily, gradients, MARGEN_PANTALLA, spacing } from '@/theme';
 import { iniciales } from '@/utils/texto';
@@ -78,8 +77,8 @@ export default function MisEmpresas() {
 
           <View style={{ flex: 1, minHeight: spacing.xl }} />
           <View style={{ gap: 12, paddingBottom: spacing.xl }}>
-            <Boton titulo={t`Unirme a otra empresa`} variante="vidrio" onPress={() => avisar(t`Unirte a otra empresa llega pronto`)} />
-            <Boton titulo={t`Crear empresa`} onPress={() => avisar(t`Crear otra empresa llega pronto`)} />
+            <Boton titulo={t`Unirme a otra empresa`} variante="borde" onPress={() => router.push('/unirme-empresa')} />
+            <Boton titulo={t`Crear empresa`} onPress={() => router.push({ pathname: '/unirme-empresa', params: { pestana: 'crear' } })} />
           </View>
         </View>
       </ScrollView>

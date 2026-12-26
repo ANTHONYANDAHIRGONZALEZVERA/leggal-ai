@@ -137,14 +137,14 @@ describe('Elige tu espacio', () => {
     expect(useSesion.getState().tokens?.acceso).toBe(tokenAntes);
   });
 
-  test('"Registrar nueva empresa" avisa que llega pronto', async () => {
+  test('"Registrar nueva empresa" abre Crear empresa', async () => {
     await entrar(USUARIO_DEMO);
     const user = userEvent.setup();
     await renderizar(<Espacios />);
 
     await user.press(await screen.findByRole('button', { name: '+ Registrar nueva empresa' }));
 
-    expect(await screen.findByText('Registrar otra empresa llega pronto')).toBeOnTheScreen();
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/unirme-empresa', params: { pestana: 'crear' } });
   });
 
   test('sin red y sin sus espacios cargados muestra "Sin conexión" y deja volver', async () => {

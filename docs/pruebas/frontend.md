@@ -455,6 +455,18 @@ Pantalla "Conéctate a tu empresa" (F33), contra la API simulada con sesión rea
 | Ya creada | Al volver no la crea otra vez: solo deja continuar |
 | Pasos anteriores (2) | Sin el 1/5 vuelve al 1/5; en modo Personal vuelve al 3/5 |
 
+
+### Otra empresa desde la app: `src/features/empresas/__tests__/otra-empresa-test.tsx` (4)
+Pantalla `app/unirme-empresa.tsx`, desde Mis empresas ("Unirme a otra empresa", "Crear empresa") y Elige tu espacio ("+ Registrar nueva empresa"). Son las pestañas del 4/5 (diseño UnirEmpresa) sin la barra de pasos ni el borrador del onboarding; usan las rutas que el backend ya tiene (#38).
+
+| Prueba | Qué asegura |
+|---|---|
+| Código con aprobación | Envía la solicitud, vuelve atrás con "Enviamos tu solicitud a…" y sigue en su empresa (mismo `tid`); no abre el aviso de notificaciones ni "Solicitud enviada" del onboarding. Control 26 dic: seguir el camino del onboarding, falla |
+| Código sin aprobación | Entra a esa empresa (`tid` nuevo), olvida lo guardado de la anterior y vuelve al Inicio con "Ya estás en…". El código se consulta una sola vez: al vaciar la caché se volvía a consultar (se vio en el emulador, "Buscando la empresa…") y eso gasta uno de los 5 intentos por hora. Controles 26 dic: no olvidar la caché, falla; dejar que se vuelva a consultar, falla |
+| Crear empresa | Abre en la pestaña pedida, la crea, entra como Administradora y vuelve al Inicio; el borrador del onboarding no se toca. Controles 26 dic: ignorar la pestaña pedida, falla; no avisar a la pantalla, falla |
+| Empresa del onboarding | Haber creado una en el onboarding no impide crear otra ("Ya creaste…" es solo del 4/5). Control 26 dic: usar el borrador, falla |
+
+Emulador (26 dic, cuenta demo, tema claro): Mis empresas → "Unirme a otra empresa" → DIR-8M3 muestra Consultora Jurídica Andina → "Solicitar acceso" vuelve al Inicio ya en esa empresa. Elige tu espacio → "+ Registrar nueva empresa" abre en Crear empresa → "Estudio Paz" la crea y entra. En Mis empresas, "Unirme a otra empresa" casi no se veía (variante `vidrio`, letra blanca sobre el fondo claro): pasó a la variante `borde`.
 ### Solicitud enviada: `src/features/empresas/__tests__/solicitud-test.tsx` (10)
 | Prueba | Qué asegura |
 |---|---|
@@ -761,7 +773,7 @@ Contra la API simulada con sesión real (F38, B45).
 | No puede entrar | Si `switch-tenant` falla (por ejemplo `SIN_ACCESO_EMPRESA`), vuelve a pedir `/auth/me` y sigue en la empresa en la que estaba (revisión de Joel en la #36) |
 | Al espacio personal | También se puede pasar a él |
 | La que ya está en uso | Vuelve sin pedir nada al servidor |
-| Registrar nueva empresa | Avisa que llega pronto |
+| Registrar nueva empresa | Abre "Otra empresa" en la pestaña Crear empresa (antes avisaba que llegaba pronto) |
 | Sin red | Sin sus espacios cargados muestra "Sin conexión" (no "Cargando…" para siempre) y deja volver |
 
 ### Más y Mis empresas: `src/features/mas/__tests__/mas-test.tsx` (11)
@@ -777,7 +789,7 @@ Contra la API simulada con sesión real (F38, B45).
 | Cerrar sesión | Pide confirmación: con Cancelar sigue dentro, con Cerrar sesión sale |
 | Mis empresas | Todas con su estado y el espacio personal al final |
 | "En uso" | Sigue al espacio elegido |
-| Unirse o crear | Avisan que llegan pronto |
+| Unirse o crear | "Unirme a otra empresa" y "Crear empresa" abren "Otra empresa", cada una en su pestaña (antes avisaban que llegaban pronto) |
 
 ### Administración: reglas `src/features/administracion/__tests__/reglas-test.ts` (10)
 | Prueba | Qué asegura |
