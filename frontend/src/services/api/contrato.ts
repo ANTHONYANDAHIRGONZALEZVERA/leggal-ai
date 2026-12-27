@@ -49,6 +49,8 @@ export type RespuestaYoApi = {
 export const RUTAS_AUTH = {
   registro: '/auth/register',
   login: '/auth/login',
+  // "Continuar con Google" (B32): la app manda el idToken y el backend lo verifica.
+  google: '/auth/google',
   refresh: '/auth/refresh',
   logout: '/auth/logout',
   yo: '/auth/me',
