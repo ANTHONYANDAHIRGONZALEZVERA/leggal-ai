@@ -62,6 +62,7 @@ cambiaría la pantalla "Permisos por rol" de todas las empresas.
 | `descripcion` | Opcional, hasta 5 000 |
 | `metadatos` | Objeto plano opcional (hasta 20 datos: texto ≤ 500, número, booleano o null) |
 | `referenciaId` | Opcional: id del documento o caso de otro módulo (sin llave foránea: esos módulos aún no existen) |
+| `creadoPorId` | Interno (no sale en la API): quién lo creó con `POST /grafos/nodos` o `generar-desde-analisis`. Es el alcance `propio` de [`POST /tasks/rag/sincronizar`](tareas.md#post-tasksragsincronizar). `null` en los nodos anteriores y si se borra la cuenta. Un nodo que ya existía conserva su autor |
 
 **`aristas_grafo`**: `origenId → destinoId` (dirigida), `relacion` (`FIRMA`,
 `REPRESENTA_A`, `CONTIENE_CLAUSULA`, `CITA_NORMA`, `TIENE_RIESGO`, `VENCE_EN`,

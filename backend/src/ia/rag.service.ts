@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '../generated/prisma/client';
 import type { RelacionGrafo, TipoNodoGrafo } from '../generated/prisma/enums';
 import { PrismaService } from '../prisma/prisma.service';
 
@@ -131,18 +132,41 @@ export class RagService {
    * dispara el trigger; no cambia actualizado_en (eso lo hace Prisma).
    */
   async sincronizarEmpresa(tenantId: string): Promise<EstadoIndiceEmpresa> {
+    return this.sincronizar(tenantId, null);
+  }
+
+  /**
+   * Lo mismo, pero solo con los nodos que creó `autorId` en la empresa (el
+   * alcance "propio" de POST /tasks/rag/sincronizar). Los nodos sin autor o
+   * de otra persona no se cuentan ni se tocan.
+   */
+  async sincronizarAutor(
+    tenantId: string,
+    autorId: string,
+  ): Promise<EstadoIndiceEmpresa> {
+    return this.sincronizar(tenantId, autorId);
+  }
+
+  private async sincronizar(
+    tenantId: string,
+    autorId: string | null,
+  ): Promise<EstadoIndiceEmpresa> {
+    const filtro = autorId ? { tenantId, creadoPorId: autorId } : { tenantId };
+    const delAutor = autorId
+      ? Prisma.sql`AND creado_por_id = ${autorId}::uuid`
+      : Prisma.empty;
     return this.prisma.$transaction(async (tx) => {
       const reindexados = await tx.$executeRaw`
         UPDATE nodos_grafo SET etiqueta = etiqueta
-        WHERE tenant_id = ${tenantId}::uuid AND busqueda IS NULL`;
+        WHERE tenant_id = ${tenantId}::uuid AND busqueda IS NULL ${delAutor}`;
       const grupos = await tx.nodoGrafo.groupBy({
         by: ['tipo'],
-        where: { tenantId },
+        where: filtro,
         _count: { _all: true },
         orderBy: { tipo: 'asc' },
       });
       const conDescripcion = await tx.nodoGrafo.count({
-        where: { tenantId, descripcion: { not: null } },
+        where: { ...filtro, descripcion: { not: null } },
       });
       return {
         nodos: grupos.reduce((total, g) => total + g._count._all, 0),

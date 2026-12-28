@@ -265,6 +265,27 @@ export const esquemaCambioMiembro = z.strictObject({
 
 export type DatosCambioMiembro = z.output<typeof esquemaCambioMiembro>;
 
+// B41, POST /members/:id/suspend: el motivo es opcional y también se puede
+// llamar sin cuerpo. Un motivo vacío o solo con espacios cuenta como ninguno.
+export const esquemaSuspension = z
+  .strictObject({
+    motivo: z
+      .string('Escribe el motivo como texto')
+      .trim()
+      .max(500, 'El motivo puede tener hasta 500 caracteres')
+      .transform((motivo) => motivo || undefined)
+      .optional()
+      .meta({
+        description:
+          'Por qué se suspende. Queda solo en la bitácora (membresia.suspender), no se le muestra a la persona.',
+        example: 'Licencia sin goce de sueldo',
+      }),
+  })
+  .optional()
+  .transform((datos) => ({ motivo: datos?.motivo }));
+
+export type DatosSuspension = z.output<typeof esquemaSuspension>;
+
 // B42, PATCH /tenants/:id: al menos uno de los dos.
 export const esquemaEditarEmpresa = z
   .strictObject({ razonSocial: razonSocial.optional(), ruc: ruc.optional() })

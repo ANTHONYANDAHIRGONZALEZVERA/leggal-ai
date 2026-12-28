@@ -5,13 +5,15 @@
 > Cómo correr las pruebas: [`docs/pruebas/backend.md`](../backend.md).
 
 Fecha: 2026-11-29 · Rama: `feat/B41-B42-miembros-empresa` · Responsable: Joel
+Actualizado: 2026-12-27 · Rama: `feat/miembros-rag-alcance` (motivo al
+suspender)
 
 ## Resumen
 
 | Tipo | Archivo | Casos | Resultado |
 |---|---|---|---|
-| Unitarias | `src/empresas/esquemas.spec.ts` (bloques B41 y B42) | 17 nuevos | ✅ |
-| E2E (PostgreSQL real) | `test/miembros-empresa.e2e-spec.ts` | 34 | ✅ |
+| Unitarias | `src/empresas/esquemas.spec.ts` (bloques B41 y B42) | 20 | ✅ |
+| E2E (PostgreSQL real) | `test/miembros-empresa.e2e-spec.ts` | 35 | ✅ |
 
 Las e2e usan correos `@pruebas-b41.leggal.test`. Las ayudas comunes
 (registrar, crear empresa, generar y canjear códigos, limpiar) están en
@@ -25,6 +27,7 @@ limpieza de uno no borre lo del otro.
 |---|---|
 | Filtros de `GET /members` | Sin filtros; recorta la búsqueda y quita la `@`; búsqueda vacía, de espacios o solo `@` no filtra; rol y estado; rechaza rol que no es uuid, estado de solicitud (`en_espera`), búsqueda de más de 80 y parámetros desconocidos |
 | `PATCH /members/:id` | Pide un `rolId` uuid y nada más |
+| `POST /members/:id/suspend` (3) | Sin cuerpo o `{}`: sin motivo; recorta el motivo y vacío o de espacios cuenta como ninguno; acepta 500 y rechaza 501, un número y campos de más |
 | `PATCH /tenants/:id` | Razón social sola (recortada), RUC solo o los dos; rechaza vacío, razón social sin letras, cédula inválida, `tamanoEquipo` y `tenantId` |
 
 ## E2E
@@ -58,6 +61,7 @@ limpieza de uno no borre lo del otro.
 | Cambiar rol | `200` con el rol nuevo; **con el mismo token** el miembro gana el permiso al momento; bitácora `membresia.cambiar_rol` con rol anterior, rol nuevo y `detalle.dispositivo`; el mismo rol otra vez no deja otra fila | ✅ |
 | Rol de otra empresa | `400 VALIDACION` en `rolId` | ✅ |
 | Suspender | `200 suspendida`, idempotente con una sola fila; con su mismo token `403 SIN_ACCESO_EMPRESA`; sus sesiones quedan sin empresa activa; el refresh da `empresaActivaId: null`; un código no lo hace volver (`403`) | ✅ |
+| Suspender con motivo | Más de 500 o campos de más: `400`; con motivo: `200` y el motivo (recortado) queda en `membresia.suspender`, no en la respuesta; motivo de espacios: sin `motivo` en la bitácora | ✅ |
 | Reactivar | `200 activa`, idempotente con una sola fila; vuelve a entrar con `switch-tenant` | ✅ |
 | Quitar | `204`; la membresía desaparece; `ultima_empresa_id` queda nula; bitácora `membresia.quitar` con el estado y el dispositivo; su token da `403`; repetirlo da `404`; puede volver a pedir con un código (`en_espera`) | ✅ |
 

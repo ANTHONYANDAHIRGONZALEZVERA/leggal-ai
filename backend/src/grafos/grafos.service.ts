@@ -218,9 +218,8 @@ export class GrafosService {
     sesion: SesionActual,
     contexto: ContextoPeticion,
   ): Promise<{ nodo: NodoRespuesta; creado: boolean }> {
-    const tenantId = empresaDe(sesion);
     return this.prisma.$transaction(async (tx) => {
-      const { nodos, creados } = await asegurarNodos(tx, tenantId, [datos]);
+      const { nodos, creados } = await asegurarNodos(tx, sesion, [datos]);
       const nodo = nodos[0];
       if (creados > 0) {
         await auditar(tx, sesion, contexto, {
@@ -367,7 +366,7 @@ export class GrafosService {
       ];
       const { porClave, nodos, creados } = await asegurarNodos(
         tx,
-        tenantId,
+        sesion,
         entradas,
       );
       const id = (n: EntradaNodo) =>
@@ -428,12 +427,14 @@ export class GrafosService {
  * Crea los nodos que falten y devuelve todos (los nuevos y los que ya
  * estaban). `ON CONFLICT DO NOTHING` sobre el índice único (empresa, tipo,
  * etiqueta normalizada): dos peticiones a la vez no duplican ni fallan.
+ * Quien llama queda como autor de los nodos nuevos.
  */
 async function asegurarNodos(
   tx: Tx,
-  tenantId: string,
+  sesion: SesionActual,
   entradas: EntradaNodo[],
 ) {
+  const tenantId = empresaDe(sesion);
   const unicas = new Map<string, EntradaNodo & { normalizada: string }>();
   for (const entrada of entradas) {
     const normalizada = normalizarEtiqueta(entrada.etiqueta);
@@ -450,6 +451,8 @@ async function asegurarNodos(
       descripcion: n.descripcion,
       metadatos: json(n.metadatos),
       referenciaId: n.referenciaId,
+      // Autor solo de los que se crean ahora: uno que ya existía conserva el suyo.
+      creadoPorId: sesion.usuarioId,
     })),
     skipDuplicates: true,
   });

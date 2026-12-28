@@ -206,6 +206,7 @@ describe('Grafos: respuestas', () => {
       descripcion: null,
       metadatos: null,
       referenciaId: null,
+      creadoPorId: null,
       creadoEn: fecha,
       actualizadoEn: fecha,
     };

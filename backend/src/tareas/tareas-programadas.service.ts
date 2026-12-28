@@ -6,9 +6,12 @@ import { ErrorApi } from '../comun/errores/error-api';
 import type { ContextoPeticion } from '../comun/peticion/contexto-peticion';
 import { cronHabilitado, type Entorno, ENTORNO } from '../config/entorno';
 import { RagService } from '../ia/rag.service';
+import { CachePermisos } from '../permisos/cache-permisos';
+import { alcanzaNivel } from '../permisos/catalogo';
 import { conContextoBd } from '../prisma/contexto-bd';
 import { PrismaService } from '../prisma/prisma.service';
-import type { RespuestaSincronizarRag } from './esquemas';
+import { RedisService } from '../redis/redis.service';
+import type { AlcanceRag, RespuestaSincronizarRag } from './esquemas';
 
 /** Hora de Ecuador: las tareas corren de madrugada para el despacho, no para UTC. */
 const ZONA_HORARIA = 'America/Guayaquil';
@@ -31,6 +34,14 @@ const RETENCION_CODIGOS_MS = DIA_MS;
  */
 const CANDADO_LIMPIEZA = 724_500_104;
 
+/**
+ * Espera entre dos sincronizaciones del RAG de quien no tiene Administración
+ * en "editar" (alcance "propio"): no hay nada que ganar llamando seguido, y
+ * así nadie la usa para cargar la base. Los administradores no tienen espera:
+ * los frena el candado de la empresa (409 TAREA_EN_CURSO).
+ */
+export const ESPERA_RAG_PROPIO_MS = 5 * 60_000;
+
 export interface ResultadoLimpieza {
   sesiones: number;
   codigos: number;
@@ -52,10 +63,17 @@ export class TareasProgramadasService {
   private readonly logger = new Logger('Tareas');
   /** Candado en memoria: nombres de las tareas que están corriendo ahora. */
   private readonly enCurso = new Set<string>();
+  /**
+   * Espera del alcance "propio" cuando Redis no está: clave → hasta cuándo
+   * (ms). Con Redis la espera vale para todas las instancias de la API.
+   */
+  private readonly esperas = new Map<string, number>();
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly rag: RagService,
+    private readonly permisos: CachePermisos,
+    private readonly redis: RedisService,
     @Inject(ENTORNO) private readonly entorno: Entorno,
   ) {}
 
@@ -130,21 +148,40 @@ export class TareasProgramadasService {
   }
 
   /**
-   * POST /tasks/rag/sincronizar: lo mismo que la revisión de las 03:00 y,
-   * además, revisa y rellena el índice de la empresa del token (con RLS,
-   * como cualquier petición). Para demostraciones sin esperar a la noche.
+   * POST /tasks/rag/sincronizar, siempre dentro de la empresa del token (con
+   * RLS, como cualquier petición):
+   * - "empresa" (solo con Administración en "editar"): lo mismo que la
+   *   revisión de las 03:00 y, además, revisa y rellena el índice de toda la
+   *   empresa. Para demostraciones sin esperar a la noche.
+   * - "propio": revisa y rellena solo los nodos que creó quien llama, sin la
+   *   revisión global. Es el único alcance para quien no administra (aunque
+   *   pida "empresa"), y tiene una espera entre llamadas (429).
    */
   async sincronizarRag(
     sesion: SesionActual,
     contexto: ContextoPeticion,
+    pedido?: AlcanceRag,
   ): Promise<RespuestaSincronizarRag> {
     const tenantId = sesion.empresaId;
     if (!tenantId) throw new Error('Tareas: ruta sin empresa en el token');
+    const usuarioId = sesion.usuarioId;
 
-    return this.conCandado(`rag:${tenantId}`, async () => {
+    const administra = await this.administra(tenantId, usuarioId);
+    const alcance: AlcanceRag = administra ? (pedido ?? 'empresa') : 'propio';
+    if (!administra) await this.esperarTurno(`${tenantId}:${usuarioId}`);
+    const candado =
+      alcance === 'empresa'
+        ? `rag:${tenantId}`
+        : `rag:${tenantId}:${usuarioId}`;
+
+    return this.conCandado(candado, async () => {
       const inicio = performance.now();
-      const estructura = await this.rag.revisarEstructura();
-      const empresa = await this.rag.sincronizarEmpresa(tenantId);
+      const estructura =
+        alcance === 'empresa' ? await this.rag.revisarEstructura() : null;
+      const empresa =
+        alcance === 'empresa'
+          ? await this.rag.sincronizarEmpresa(tenantId)
+          : await this.rag.sincronizarAutor(tenantId, usuarioId);
       const duracionMs = Math.round(performance.now() - inicio);
 
       await this.prisma.auditoria.createMany({
@@ -156,6 +193,7 @@ export class TareasProgramadasService {
             contexto,
             // Solo cifras: ni etiquetas ni descripciones de los nodos.
             detalle: {
+              alcance,
               nodos: empresa.nodos,
               reindexados: empresa.reindexados,
               duracionMs,
@@ -164,15 +202,82 @@ export class TareasProgramadasService {
         ],
       });
       this.logger.log(
-        `RAG sincronizado a mano: ${empresa.nodos} nodos, ${empresa.reindexados} reindexados (${duracionMs} ms)`,
+        `RAG sincronizado a mano (${alcance}): ${empresa.nodos} nodos, ${empresa.reindexados} reindexados (${duracionMs} ms)`,
       );
       return {
         ejecutadoEn: new Date().toISOString(),
         duracionMs,
+        alcance,
         estructura,
         empresa,
       };
     });
+  }
+
+  /**
+   * Si la persona tiene Administración en "editar" en la empresa. El guard ya
+   * leyó sus permisos: esto sale de la misma caché (B43), sin otra consulta.
+   */
+  private async administra(
+    tenantId: string,
+    usuarioId: string,
+  ): Promise<boolean> {
+    const membresia = await this.permisos.obtener(tenantId, usuarioId);
+    const nivel = membresia?.permisos.administracion ?? 'ninguno';
+    return alcanzaNivel(nivel, 'editar');
+  }
+
+  /**
+   * Espera del alcance "propio": la primera llamada pasa y deja la marca; las
+   * siguientes, hasta que venza, reciben 429 SINCRONIZACION_RECIENTE con
+   * Retry-After. Con Redis (SET NX PX) vale para todas las instancias; sin
+   * Redis, o si no responde, se cuenta en memoria.
+   */
+  private async esperarTurno(clave: string): Promise<void> {
+    const ahora = Date.now();
+    let restanteMs: number | null = null;
+    const cliente = this.redis.cliente;
+    let enRedis = false;
+    if (cliente) {
+      try {
+        const llave = `rag:espera:${clave}`;
+        const marcada = await cliente.set(
+          llave,
+          '1',
+          'PX',
+          ESPERA_RAG_PROPIO_MS,
+          'NX',
+        );
+        if (marcada === null) {
+          const pttl = await cliente.pttl(llave);
+          restanteMs = pttl > 0 ? pttl : ESPERA_RAG_PROPIO_MS;
+        }
+        enRedis = true;
+      } catch (error) {
+        this.redis.avisar(error);
+      }
+    }
+    if (!enRedis) {
+      const hasta = this.esperas.get(clave) ?? 0;
+      if (hasta > ahora) {
+        restanteMs = hasta - ahora;
+      } else {
+        this.esperas.set(clave, ahora + ESPERA_RAG_PROPIO_MS);
+        // Sin crecer para siempre: las marcas vencidas se van.
+        for (const [otra, fin] of this.esperas) {
+          if (fin <= ahora) this.esperas.delete(otra);
+        }
+      }
+    }
+    if (restanteMs !== null) {
+      throw new ErrorApi(
+        HttpStatus.TOO_MANY_REQUESTS,
+        'SINCRONIZACION_RECIENTE',
+        'Ya sincronizaste hace poco. Espera unos minutos para volver a hacerlo.',
+        null,
+        Math.ceil(restanteMs / 1000),
+      );
+    }
   }
 
   /** Una tarea automática: respeta CRON_HABILITADO y nunca lanza. */
