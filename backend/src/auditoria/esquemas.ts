@@ -68,7 +68,15 @@ export const esquemaEvento = z.object({
   id: z.uuid(),
   accion: z.string().meta({ example: 'membresia.suspender' }),
   entidad: z
-    .enum(['usuario', 'empresa', 'invitacion', 'membresia', 'rol', 'consumo_ia'])
+    .enum([
+      'usuario',
+      'empresa',
+      'invitacion',
+      'membresia',
+      'rol',
+      'consumo_ia',
+      'documento',
+    ])
     .nullable(),
   entidadId: z.uuid().nullable(),
   actor: z

@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { CLAVE_VALIDA } from './claves';
 
@@ -14,6 +14,8 @@ export interface Almacenamiento {
   guardar(clave: string, datos: Buffer): Promise<void>;
   /** null si no existe. */
   leer(clave: string): Promise<Buffer | null>;
+  /** Bytes del archivo guardado, sin leerlo; null si no existe. */
+  medir(clave: string): Promise<number | null>;
   /** Idempotente: borrar lo que no existe no falla. */
   borrar(clave: string): Promise<void>;
 }
@@ -48,6 +50,15 @@ export class AlmacenamientoLocal implements Almacenamiento {
     }
   }
 
+  async medir(clave: string): Promise<number | null> {
+    try {
+      return (await stat(this.ruta(clave))).size;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw error;
+    }
+  }
+
   async borrar(clave: string): Promise<void> {
     await rm(this.ruta(clave), { force: true });
   }
@@ -69,6 +80,12 @@ export class AlmacenamientoMemoria implements Almacenamiento {
 
   guardar(clave: string, datos: Buffer): Promise<void> {
     exigirClave(clave);
+    // Como el disco ("wx"): nunca pisa un archivo que ya existe.
+    if (this.archivos.has(clave)) {
+      return Promise.reject(
+        Object.assign(new Error(`Ya existe: ${clave}`), { code: 'EEXIST' }),
+      );
+    }
     this.archivos.set(clave, Buffer.from(datos));
     return Promise.resolve();
   }
@@ -76,6 +93,11 @@ export class AlmacenamientoMemoria implements Almacenamiento {
   leer(clave: string): Promise<Buffer | null> {
     exigirClave(clave);
     return Promise.resolve(this.archivos.get(clave) ?? null);
+  }
+
+  medir(clave: string): Promise<number | null> {
+    exigirClave(clave);
+    return Promise.resolve(this.archivos.get(clave)?.length ?? null);
   }
 
   borrar(clave: string): Promise<void> {

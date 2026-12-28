@@ -12,8 +12,8 @@ Pruebas: [docs/pruebas/backend/rls-aislamiento.md](../pruebas/backend/rls-aislam
 
 ## Qué tablas
 
-Las seis con `tenant_id`: `roles`, `rol_permisos`, `membresias`,
-`invitaciones`, `auditoria` y `consumos_ia`. Todas con `ENABLE` y `FORCE ROW LEVEL SECURITY`.
+Las siete con `tenant_id`: `roles`, `rol_permisos`, `membresias`,
+`invitaciones`, `auditoria`, `consumos_ia` y `documentos`. Todas con `ENABLE` y `FORCE ROW LEVEL SECURITY`.
 
 Las tablas sin `tenant_id` (`usuarios`, `sesiones`, `empresas`...) no llevan
 RLS. Se protegen filtrando por el `sub` del JWT; ver la tabla de excepciones
@@ -67,6 +67,7 @@ Las políticas de una misma operación se suman (OR).
 | `invitaciones` | Las de la empresa; **o** la que tiene exactamente el hash del código que se está canjeando | Solo la empresa |
 | `auditoria` | La de la empresa; **o** los eventos sin empresa de la propia persona | Agregar en la empresa o sin empresa (`tenant_id` nulo). Sin UPDATE ni DELETE para nadie |
 | `consumos_ia` | Solo la empresa | Solo agregar en la empresa. Sin UPDATE ni DELETE para `leggal_api` (migración `consumos_ia`); se borra en cascada con la empresa |
+| `documentos` | Solo la empresa | Agregar y cambiar en la empresa (sin pasarlo a otra). Sin DELETE para `leggal_api` (migración `documentos`); se borra en cascada con la empresa |
 
 "La empresa" quiere decir `tenant_id = app_tenant_id()`, que es el `tid` del
 JWT. Escribir usa la misma condición en `WITH CHECK`, así que tampoco se puede
