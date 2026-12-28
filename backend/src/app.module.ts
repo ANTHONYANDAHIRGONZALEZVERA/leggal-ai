@@ -5,6 +5,7 @@ import { AppController } from './app.controller';
 import { AlmacenamientoModule } from './almacenamiento/almacenamiento.module';
 import { AppService } from './app.service';
 import { AuditoriaModule } from './auditoria/auditoria.module';
+import { ClientesModule } from './clientes/clientes.module';
 import { GrafosModule } from './grafos/grafos.module';
 import { IaModule } from './ia/ia.module';
 import { AuthModule } from './auth/auth.module';
@@ -37,6 +38,7 @@ import { UsuariosModule } from './usuarios/usuarios.module';
     UsuariosModule,
     AuditoriaModule,
     IaModule,
+    ClientesModule,
     GrafosModule,
     // Tareas programadas (src/tareas). CRON_HABILITADO decide si las
     // automáticas hacen algo; el disparo manual funciona siempre.

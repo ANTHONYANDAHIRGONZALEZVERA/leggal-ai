@@ -4,6 +4,7 @@ import {
   type ContextoBd,
   fijarContextoBd,
 } from './../src/prisma/contexto-bd';
+import { RagService } from './../src/ia/rag.service';
 import { PrismaService } from './../src/prisma/prisma.service';
 import { AyudasEmpresa, type Empresa, type Sesion } from './ayudas-empresa';
 
@@ -921,6 +922,330 @@ describe('Grafos: grafo de conocimiento jurídico (e2e)', () => {
             origenId: nodoA.id,
             destinoId: nodoB.id,
             relacion: 'FIRMA',
+          },
+        }),
+      ).rejects.toThrow(/Foreign key constraint|foreign key/i);
+    });
+  });
+
+  describe('por cliente: vista local, coherencia y consulta global de la empresa', () => {
+    let clienteUno: string;
+    let clienteDos: string;
+    let clienteDeB: string;
+
+    const cliente = async (
+      token: string,
+      nombre: string,
+      identificacion: string,
+    ): Promise<string> =>
+      (
+        await a
+          .con(a.http().post('/clients'), token)
+          .send({ tipo: 'empresa', nombre, identificacion })
+          .expect(201)
+      ).body.cliente.id;
+    const ruc = () => a.rucNuevo();
+    const nodoDe = async (
+      token: string,
+      clienteId: string | undefined,
+      tipo: string,
+      etiqueta: string,
+      descripcion?: string,
+    ): Promise<Nodo & { clienteId: string | null }> =>
+      (
+        await post('/grafos/nodos', token, {
+          tipo,
+          etiqueta,
+          ...(descripcion && { descripcion }),
+          ...(clienteId && { clienteId }),
+        }).expect(201)
+      ).body.nodo;
+
+    beforeAll(async () => {
+      clienteUno = await cliente(abogadoA.tokenAcceso, 'Cliente Uno', ruc());
+      clienteDos = await cliente(abogadoA.tokenAcceso, 'Cliente Dos', ruc());
+      clienteDeB = await cliente(empresaB.admin.tokenAcceso, 'De B', ruc());
+    });
+
+    it('un clienteId de otra empresa (o inexistente) se rechaza con 400 en las 3 rutas y no crea nada', async () => {
+      for (const clienteId of [clienteDeB, randomUUID()]) {
+        const intentos = [
+          post('/grafos/nodos', abogadoA.tokenAcceso, {
+            tipo: 'persona',
+            etiqueta: 'Nodo con cliente ajeno',
+            clienteId,
+          }),
+          post('/grafos/generar-desde-analisis', abogadoA.tokenAcceso, {
+            tituloDocumento: 'Documento con cliente ajeno',
+            clienteId,
+            analisis: { resumen: 'x' },
+          }),
+          get(`/grafos/red?clienteId=${clienteId}`, abogadoA.tokenAcceso),
+        ];
+        for (const intento of intentos) {
+          const { body } = await intento.expect(400);
+          expect(body).toMatchObject({
+            codigo: 'VALIDACION',
+            campos: { clienteId: expect.any(String) },
+          });
+        }
+      }
+      expect(
+        await a.prisma.nodoGrafo.count({
+          where: { etiqueta: { contains: 'cliente ajeno' } },
+        }),
+      ).toBe(0);
+    });
+
+    it('la misma etiqueta en dos clientes son dos nodos; en el mismo cliente se reutiliza', async () => {
+      const uno = await nodoDe(
+        abogadoA.tokenAcceso,
+        clienteUno,
+        'documento',
+        'Contrato marco',
+      );
+      const dos = await nodoDe(
+        abogadoA.tokenAcceso,
+        clienteDos,
+        'documento',
+        'Contrato marco',
+      );
+      const deEmpresa = await nodoDe(
+        abogadoA.tokenAcceso,
+        undefined,
+        'documento',
+        'Contrato marco',
+      );
+      expect(new Set([uno.id, dos.id, deEmpresa.id]).size).toBe(3);
+      expect([uno.clienteId, dos.clienteId, deEmpresa.clienteId]).toEqual([
+        clienteUno,
+        clienteDos,
+        null,
+      ]);
+
+      const otraVez = await post('/grafos/nodos', abogadoA.tokenAcceso, {
+        tipo: 'documento',
+        etiqueta: 'CONTRATO  marco',
+        clienteId: clienteUno,
+      }).expect(200);
+      expect(otraVez.body).toMatchObject({
+        creado: false,
+        nodo: { id: uno.id, clienteId: clienteUno },
+      });
+      const fila = await a.prisma.nodoGrafo.findUniqueOrThrow({
+        where: { id: uno.id },
+      });
+      expect(fila.creadoPorId).toBe(abogadoA.usuario.id);
+      const [evento] = await a.auditoria('grafo.crear_nodo', uno.id);
+      expect(evento.detalle).toMatchObject({ clienteId: clienteUno });
+    });
+
+    it('aristas: no une clientes distintos (400); sí un cliente con un nodo de la empresa', async () => {
+      const contrato = await nodoDe(
+        abogadoA.tokenAcceso,
+        clienteUno,
+        'documento',
+        'Contrato de obra Uno',
+      );
+      const ajeno = await nodoDe(
+        abogadoA.tokenAcceso,
+        clienteDos,
+        'persona',
+        'Representante de Dos',
+      );
+      const norma = await nodoDe(
+        abogadoA.tokenAcceso,
+        undefined,
+        'norma',
+        'Código Civil art. 1453',
+      );
+
+      const { body } = await post('/grafos/aristas', abogadoA.tokenAcceso, {
+        origenId: ajeno.id,
+        destinoId: contrato.id,
+        relacion: 'FIRMA',
+      }).expect(400);
+      expect(body).toMatchObject({
+        codigo: 'VALIDACION',
+        campos: { destinoId: expect.any(String) },
+      });
+      expect(
+        await a.prisma.aristaGrafo.count({
+          where: { origenId: ajeno.id, destinoId: contrato.id },
+        }),
+      ).toBe(0);
+
+      await relacionar(
+        abogadoA.tokenAcceso,
+        contrato.id,
+        norma.id,
+        'CITA_NORMA',
+      );
+    });
+
+    it('vista local: solo los nodos del cliente, y el recorrido no sale de ellos', async () => {
+      const documento = await nodoDe(
+        abogadoA.tokenAcceso,
+        clienteUno,
+        'documento',
+        'Escritura Uno',
+      );
+      const parte = await nodoDe(
+        abogadoA.tokenAcceso,
+        clienteUno,
+        'persona',
+        'Gerente de Uno',
+      );
+      const compartido = await nodoDe(
+        abogadoA.tokenAcceso,
+        undefined,
+        'norma',
+        'Ley de Compañías art. 1',
+      );
+      const deDos = await nodoDe(
+        abogadoA.tokenAcceso,
+        clienteDos,
+        'documento',
+        'Escritura Dos',
+      );
+      await relacionar(abogadoA.tokenAcceso, parte.id, documento.id, 'FIRMA');
+      await relacionar(
+        abogadoA.tokenAcceso,
+        documento.id,
+        compartido.id,
+        'CITA_NORMA',
+      );
+
+      const local = await get(
+        `/grafos/red?clienteId=${clienteUno}&limite=500`,
+        lectorA.tokenAcceso,
+      ).expect(200);
+      const locales = local.body.nodos as (Nodo & { clienteId: string })[];
+      expect(locales.length).toBeGreaterThan(0);
+      expect(new Set(locales.map((n) => n.clienteId))).toEqual(
+        new Set([clienteUno]),
+      );
+      expect(ids(locales)).toEqual(
+        expect.arrayContaining([documento.id, parte.id]),
+      );
+      expect(ids(locales)).not.toContain(compartido.id);
+      expect(ids(locales)).not.toContain(deDos.id);
+
+      const desdeDocumento = await get(
+        `/grafos/red?clienteId=${clienteUno}&nodoCentralId=${documento.id}`,
+        lectorA.tokenAcceso,
+      ).expect(200);
+      expect(ids(desdeDocumento.body.nodos).sort()).toEqual(
+        [documento.id, parte.id].sort(),
+      );
+      expect(desdeDocumento.body.totalAristas).toBe(1);
+
+      // Sin clienteId: la red de toda la empresa, con el nodo compartido.
+      const empresa = await get(
+        `/grafos/red?nodoCentralId=${documento.id}`,
+        lectorA.tokenAcceso,
+      ).expect(200);
+      expect(ids(empresa.body.nodos)).toContain(compartido.id);
+
+      // Un nodo central de otro cliente no existe en la vista local.
+      const ajeno = await get(
+        `/grafos/red?clienteId=${clienteUno}&nodoCentralId=${deDos.id}`,
+        lectorA.tokenAcceso,
+      ).expect(404);
+      expect(ajeno.body.codigo).toBe('NO_ENCONTRADO');
+    });
+
+    it('generar-desde-analisis con cliente: todo el subgrafo queda a su nombre, sin mezclarse con otro cliente', async () => {
+      const analisis = {
+        resumen: 'Arrendamiento de bodega',
+        partes: [{ nombre: 'Arrendadora Común S.A.', rol: 'arrendador' }],
+        riesgos: [{ nivel: 'alto', descripcion: 'Sin garantía' }],
+        fechasClave: [{ fecha: '2027-01-31', descripcion: 'Entrega' }],
+      };
+      const generar = (clienteId: string) =>
+        post('/grafos/generar-desde-analisis', abogadoA.tokenAcceso, {
+          tituloDocumento: 'Arrendamiento de bodega',
+          clienteId,
+          analisis,
+        }).expect(200);
+      const deUno = (await generar(clienteUno)).body;
+      const deDos = (await generar(clienteDos)).body;
+      for (const [respuesta, clienteId] of [
+        [deUno, clienteUno],
+        [deDos, clienteDos],
+      ] as const) {
+        expect(respuesta.nodosCreados).toBe(4);
+        expect(
+          new Set(
+            respuesta.nodos.map((n: { clienteId: string }) => n.clienteId),
+          ),
+        ).toEqual(new Set([clienteId]));
+      }
+      const idsUno = new Set(ids(deUno.nodos));
+      expect(ids(deDos.nodos).some((id) => idsUno.has(id))).toBe(false);
+
+      const [evento] = await a.auditoria(
+        'grafo.generar_desde_analisis',
+        deUno.documento.id,
+      );
+      expect(evento.detalle).toMatchObject({ clienteId: clienteUno });
+    });
+
+    it('consulta global del RAG: encuentra nodos de todos los clientes de la empresa, nunca de otra', async () => {
+      const termino = 'Usufructo';
+      const deUno = await nodoDe(
+        abogadoA.tokenAcceso,
+        clienteUno,
+        'clausula',
+        `${termino} vitalicio de Uno`,
+      );
+      const deDos = await nodoDe(
+        abogadoA.tokenAcceso,
+        clienteDos,
+        'clausula',
+        `${termino} vitalicio de Dos`,
+      );
+      const deEmpresa = await nodoDe(
+        abogadoA.tokenAcceso,
+        undefined,
+        'norma',
+        `${termino}: Código Civil art. 778`,
+      );
+      const deB = await nodoDe(
+        empresaB.admin.tokenAcceso,
+        clienteDeB,
+        'clausula',
+        `${termino} vitalicio de B`,
+      );
+
+      const rag = a.app.get(RagService);
+      const encontrados = await comoPeticion(
+        { tenantId: empresaA.id, usuarioId: abogadoA.usuario.id },
+        () => rag.buscar('usufructo vitalicio', empresaA.id),
+      );
+      const idsEncontrados = encontrados.map((f) => f.id);
+      expect(idsEncontrados).toEqual(
+        expect.arrayContaining([deUno.id, deDos.id, deEmpresa.id]),
+      );
+      expect(idsEncontrados).not.toContain(deB.id);
+
+      // Aunque se pidiera el tenant de B desde el contexto de A, RLS no lo deja ver.
+      const cruzado = await comoPeticion(
+        { tenantId: empresaA.id, usuarioId: abogadoA.usuario.id },
+        () => rag.buscar('usufructo vitalicio', empresaB.id),
+      );
+      expect(cruzado).toEqual([]);
+    });
+
+    it('RLS y llave compuesta: un nodo no puede apuntar a un cliente de otra empresa, aun sin RLS', async () => {
+      await expect(
+        a.prisma.nodoGrafo.create({
+          data: {
+            tenantId: empresaA.id,
+            clienteId: clienteDeB,
+            tipo: 'persona',
+            etiqueta: 'Plantado con cliente de B',
+            etiquetaNormalizada: 'plantado con cliente de b',
           },
         }),
       ).rejects.toThrow(/Foreign key constraint|foreign key/i);

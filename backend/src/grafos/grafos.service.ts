@@ -53,6 +53,34 @@ interface EntradaArista {
 const noEncontrado = (mensaje = 'No encontramos ese nodo.') =>
   new ErrorApi(HttpStatus.NOT_FOUND, 'NO_ENCONTRADO', mensaje);
 
+/** 400 en el campo `clienteId`: no existe o es de otra empresa (para esta, lo mismo). */
+const clienteAjeno = () =>
+  new ErrorApi(
+    HttpStatus.BAD_REQUEST,
+    'VALIDACION',
+    'Revisa los datos marcados.',
+    { clienteId: 'Ese cliente no existe en tu empresa' },
+  );
+
+/**
+ * Revisa que el cliente sea de la empresa del token. RLS ya oculta los de
+ * otras empresas y la llave compuesta (tenant_id, cliente_id) impediría
+ * guardarlo, pero así la respuesta es un 400 claro y no un error de FK.
+ */
+async function validarCliente(
+  tx: Tx,
+  tenantId: string,
+  clienteId: string | undefined,
+): Promise<string | null> {
+  if (!clienteId) return null;
+  const cliente = await tx.cliente.findFirst({
+    where: { id: clienteId, tenantId },
+    select: { id: true },
+  });
+  if (!cliente) throw clienteAjeno();
+  return cliente.id;
+}
+
 const claveNodo = (tipo: TipoNodoGrafo, etiquetaNormalizada: string) =>
   `${tipo}:${etiquetaNormalizada}`;
 
@@ -71,6 +99,7 @@ export const nodoRespuesta = (n: NodoGrafo): NodoRespuesta => ({
   descripcion: n.descripcion,
   metadatos: (n.metadatos as Record<string, unknown> | null) ?? null,
   referenciaId: n.referenciaId,
+  clienteId: n.clienteId,
   creadoEn: n.creadoEn.toISOString(),
   actualizadoEn: n.actualizadoEn.toISOString(),
 });
@@ -106,13 +135,24 @@ export class GrafosService {
    * lados hasta `profundidad` saltos (WITH RECURSIVE) y devuelve primero los
    * más cercanos; sin él, los nodos más conectados de la empresa. Las
    * aristas son solo las que unen nodos devueltos.
+   *
+   * Con `clienteId` es la vista local del cliente: solo sus nodos (ni los de
+   * otros clientes ni los de la empresa entera), y el recorrido no sale de
+   * ellos. Sin `clienteId`, la red de toda la empresa, nunca de otra.
    */
   async red(filtro: FiltroRed, sesion: SesionActual): Promise<RespuestaRed> {
     const tenantId = empresaDe(sesion);
     return this.prisma.$transaction(async (tx) => {
+      const clienteId = await validarCliente(tx, tenantId, filtro.clienteId);
       const filas = filtro.nodoCentralId
-        ? await this.recorrer(tx, tenantId, filtro.nodoCentralId, filtro)
-        : await this.masConectados(tx, tenantId, filtro);
+        ? await this.recorrer(
+            tx,
+            tenantId,
+            clienteId,
+            filtro.nodoCentralId,
+            filtro,
+          )
+        : await this.masConectados(tx, tenantId, clienteId, filtro);
 
       // Uno de más para saber si se cortó por el límite.
       const truncado = filas.length > filtro.limite;
@@ -152,17 +192,23 @@ export class GrafosService {
   private async recorrer(
     tx: Tx,
     tenantId: string,
+    clienteId: string | null,
     centralId: string,
     { profundidad, tipos, limite }: FiltroRed,
   ): Promise<{ id: string; nivel: number | null }[]> {
+    // En la vista local, un nodo central de otro cliente (o de la empresa)
+    // no se ve: 404, igual que uno que no existe.
     const central = await tx.nodoGrafo.findFirst({
-      where: { id: centralId, tenantId },
+      where: { id: centralId, tenantId, ...(clienteId && { clienteId }) },
       select: { id: true },
     });
     if (!central) throw noEncontrado();
 
     const filtroTipos = tipos
       ? Prisma.sql`AND vecino.tipo::text = ANY(${tipos}::text[])`
+      : Prisma.empty;
+    const delCliente = clienteId
+      ? Prisma.sql`AND vecino.cliente_id = ${clienteId}::uuid`
       : Prisma.empty;
     return tx.$queryRaw<{ id: string; nivel: number }[]>`
       WITH RECURSIVE recorrido(id, nivel) AS (
@@ -177,7 +223,7 @@ export class GrafosService {
           ON vecino.tenant_id = arista.tenant_id
          AND vecino.id = CASE WHEN arista.origen_id = recorrido.id
                               THEN arista.destino_id ELSE arista.origen_id END
-        WHERE recorrido.nivel < ${profundidad} ${filtroTipos}
+        WHERE recorrido.nivel < ${profundidad} ${filtroTipos} ${delCliente}
       )
       SELECT id::text AS id, MIN(nivel)::int AS nivel
       FROM recorrido
@@ -190,15 +236,19 @@ export class GrafosService {
   private async masConectados(
     tx: Tx,
     tenantId: string,
+    clienteId: string | null,
     { tipos, limite }: FiltroRed,
   ): Promise<{ id: string; nivel: null }[]> {
     const filtroTipos = tipos
       ? Prisma.sql`AND nodo.tipo::text = ANY(${tipos}::text[])`
       : Prisma.empty;
+    const delCliente = clienteId
+      ? Prisma.sql`AND nodo.cliente_id = ${clienteId}::uuid`
+      : Prisma.empty;
     const filas = await tx.$queryRaw<{ id: string }[]>`
       SELECT nodo.id::text AS id
       FROM nodos_grafo nodo
-      WHERE nodo.tenant_id = ${tenantId}::uuid ${filtroTipos}
+      WHERE nodo.tenant_id = ${tenantId}::uuid ${filtroTipos} ${delCliente}
       ORDER BY (
         SELECT count(*) FROM aristas_grafo arista
         WHERE arista.tenant_id = nodo.tenant_id
@@ -218,15 +268,19 @@ export class GrafosService {
     sesion: SesionActual,
     contexto: ContextoPeticion,
   ): Promise<{ nodo: NodoRespuesta; creado: boolean }> {
+    const { clienteId: pedido, ...entrada } = datos;
     return this.prisma.$transaction(async (tx) => {
-      const { nodos, creados } = await asegurarNodos(tx, sesion, [datos]);
+      const clienteId = await validarCliente(tx, empresaDe(sesion), pedido);
+      const { nodos, creados } = await asegurarNodos(tx, sesion, clienteId, [
+        entrada,
+      ]);
       const nodo = nodos[0];
       if (creados > 0) {
         await auditar(tx, sesion, contexto, {
           accion: 'grafo.crear_nodo',
           entidad: { tipo: 'nodo_grafo', id: nodo.id },
-          // Solo el tipo: la etiqueta puede ser el nombre de un cliente.
-          detalle: { tipo: nodo.tipo },
+          // Solo el tipo y el id del cliente: la etiqueta puede ser un nombre.
+          detalle: { tipo: nodo.tipo, ...(clienteId && { clienteId }) },
         });
       }
       return { nodo: nodoRespuesta(nodo), creado: creados > 0 };
@@ -237,6 +291,10 @@ export class GrafosService {
    * Relaciona dos nodos de la empresa activa. Si alguno no existe (o es de
    * otra empresa, que para esta es lo mismo) responde 404. La misma relación
    * entre los mismos nodos no se repite: se devuelve la que ya estaba.
+   *
+   * Coherencia por cliente: dos nodos de clientes distintos no se unen
+   * (400). Un nodo de un cliente sí se puede unir a uno de la empresa
+   * entera (una norma que cita su contrato, por ejemplo).
    */
   async crearArista(
     datos: DatosNuevaArista,
@@ -246,11 +304,23 @@ export class GrafosService {
     const tenantId = empresaDe(sesion);
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const encontrados = await tx.nodoGrafo.count({
+        const extremos = await tx.nodoGrafo.findMany({
           where: { tenantId, id: { in: [datos.origenId, datos.destinoId] } },
+          select: { clienteId: true },
         });
-        if (encontrados < 2)
+        if (extremos.length < 2)
           throw noEncontrado('No encontramos uno de los nodos.');
+        const clientes = new Set(
+          extremos.map((n) => n.clienteId).filter(Boolean),
+        );
+        if (clientes.size > 1) {
+          throw new ErrorApi(
+            HttpStatus.BAD_REQUEST,
+            'VALIDACION',
+            'Revisa los datos marcados.',
+            { destinoId: 'Los dos nodos son de clientes distintos' },
+          );
+        }
 
         const { aristas, creadas } = await asegurarAristas(tx, tenantId, [
           datos,
@@ -358,6 +428,9 @@ export class GrafosService {
     });
 
     return this.prisma.$transaction(async (tx) => {
+      // Con cliente, todo el subgrafo (documento, partes, riesgos, fechas)
+      // queda a su nombre y no se mezcla con el de otro cliente.
+      const clienteId = await validarCliente(tx, tenantId, datos.clienteId);
       const entradas = [
         documento,
         ...partes.map(nodoParte),
@@ -367,6 +440,7 @@ export class GrafosService {
       const { porClave, nodos, creados } = await asegurarNodos(
         tx,
         sesion,
+        clienteId,
         entradas,
       );
       const id = (n: EntradaNodo) =>
@@ -406,6 +480,7 @@ export class GrafosService {
           nodosCreados: creados,
           aristasCreadas: creadas,
           ...(datos.documentoId ? { documentoId: datos.documentoId } : {}),
+          ...(clienteId ? { clienteId } : {}),
         },
       });
 
@@ -425,13 +500,17 @@ export class GrafosService {
 
 /**
  * Crea los nodos que falten y devuelve todos (los nuevos y los que ya
- * estaban). `ON CONFLICT DO NOTHING` sobre el índice único (empresa, tipo,
- * etiqueta normalizada): dos peticiones a la vez no duplican ni fallan.
- * Quien llama queda como autor de los nodos nuevos.
+ * estaban). `ON CONFLICT DO NOTHING` sobre los índices únicos parciales:
+ * (empresa, tipo, etiqueta normalizada) para los nodos de la empresa entera
+ * y (empresa, cliente, tipo, etiqueta normalizada) para los de un cliente.
+ * Dos peticiones a la vez no duplican ni fallan, y la misma etiqueta en dos
+ * clientes son dos nodos distintos. Quien llama queda como autor de los
+ * nodos nuevos.
  */
 async function asegurarNodos(
   tx: Tx,
   sesion: SesionActual,
+  clienteId: string | null,
   entradas: EntradaNodo[],
 ) {
   const tenantId = empresaDe(sesion);
@@ -451,6 +530,7 @@ async function asegurarNodos(
       descripcion: n.descripcion,
       metadatos: json(n.metadatos),
       referenciaId: n.referenciaId,
+      clienteId,
       // Autor solo de los que se crean ahora: uno que ya existía conserva el suyo.
       creadoPorId: sesion.usuarioId,
     })),
@@ -459,6 +539,8 @@ async function asegurarNodos(
   const nodos = await tx.nodoGrafo.findMany({
     where: {
       tenantId,
+      // null = los de la empresa entera; nunca los de otro cliente.
+      clienteId,
       OR: lista.map((n) => ({
         tipo: n.tipo,
         etiquetaNormalizada: n.normalizada,

@@ -63,4 +63,24 @@ análisis de IA de la prueba encadenada usa el proveedor simulado.
 | Llaves compuestas (sin RLS, superusuario) | Una arista de A hacia un nodo de B se rechaza por llave foránea |
 
 También se actualizó `test/rls-aislamiento.e2e-spec.ts`: ahora son ocho las
-tablas con RLS activado y forzado.
+tablas con RLS activado y forzado (nueve desde `clientes`).
+
+### Por cliente (`describe('por cliente…')` en `test/grafos.e2e-spec.ts`)
+
+| Caso | Esperado |
+|---|---|
+| `clienteId` de otra empresa o inexistente en `POST /grafos/nodos`, `generar-desde-analisis` y `GET /grafos/red` | 400 `VALIDACION` en `campos.clienteId`; no se crea ningún nodo |
+| La misma etiqueta en el cliente Uno, el Dos y sin cliente | Tres nodos distintos con su `clienteId`; repetirla en Uno (otra escritura) devuelve el mismo (200); autor guardado y `clienteId` en la bitácora |
+| Arista entre nodos de clientes distintos | 400 `VALIDACION` en `campos.destinoId`; no se crea |
+| Arista entre un nodo de cliente y uno de la empresa | 201 |
+| Vista local `?clienteId=Uno` | Solo nodos de Uno: ni el compartido ni los de Dos |
+| Vista local desde un nodo central de Uno | Solo Uno y su parte (no sale al nodo compartido); 1 arista |
+| Red de la empresa desde el mismo nodo (sin `clienteId`) | Incluye el nodo compartido |
+| Vista local de Uno con un nodo central de Dos | 404 `NO_ENCONTRADO` |
+| `generar-desde-analisis` con Uno y con Dos | Cada subgrafo (4 nodos) a nombre de su cliente, sin ids en común; `clienteId` en la bitácora |
+| RAG `buscar` desde la empresa A | Encuentra los nodos de Uno, de Dos y de la empresa; nunca el de B (con la misma palabra) |
+| RAG pidiendo el tenant de B con el contexto de A | 0 resultados (RLS) |
+| Llave compuesta (superusuario, sin RLS) | Un nodo de A con un cliente de B se rechaza por llave foránea |
+
+Unitarias (`src/grafos/grafos.spec.ts`): `clienteId` opcional en el filtro, el
+nodo y el análisis (uuid; uno mal formado se rechaza) y `nodoRespuesta` lo devuelve.

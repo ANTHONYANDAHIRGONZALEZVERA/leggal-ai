@@ -12,8 +12,11 @@ Pruebas: [docs/pruebas/backend/rls-aislamiento.md](../pruebas/backend/rls-aislam
 
 ## Qué tablas
 
-Las ocho con `tenant_id`: `roles`, `rol_permisos`, `membresias`,
-`invitaciones`, `auditoria`, `consumos_ia`, `nodos_grafo` y `aristas_grafo`. Todas con `ENABLE` y `FORCE ROW LEVEL SECURITY`.
+Las nueve con `tenant_id`: `roles`, `rol_permisos`, `membresias`,
+`invitaciones`, `auditoria`, `consumos_ia`, `nodos_grafo`, `aristas_grafo` y
+`clientes`. Todas con `ENABLE` y `FORCE ROW LEVEL SECURITY`. En `clientes`
+la API puede leer, agregar y cambiar los de su empresa, pero no borrar (sin
+`GRANT DELETE`).
 
 Las tablas sin `tenant_id` (`usuarios`, `sesiones`, `empresas`...) no llevan
 RLS. Se protegen filtrando por el `sub` del JWT; ver la tabla de excepciones

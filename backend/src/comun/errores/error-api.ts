@@ -48,6 +48,8 @@ export type CodigoError =
   // alguien sin Administración vuelve a sincronizar antes de tiempo (429).
   | 'TAREA_EN_CURSO'
   | 'SINCRONIZACION_RECIENTE'
+  // Clientes (docs/api/clientes.md): esa cédula o RUC ya es cliente (409).
+  | 'CLIENTE_EXISTENTE'
   | 'ERROR_INTERNO';
 
 /** Errores por campo del formulario: nombre del campo → mensaje. */
