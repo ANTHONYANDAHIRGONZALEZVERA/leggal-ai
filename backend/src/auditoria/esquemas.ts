@@ -77,6 +77,7 @@ export const esquemaEvento = z.object({
       'consumo_ia',
       'nodo_grafo',
       'arista_grafo',
+      'cliente',
     ])
     .nullable(),
   entidadId: z.uuid().nullable(),

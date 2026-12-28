@@ -81,7 +81,12 @@ export class GrafosController {
   @ApiOperation({
     summary: 'Red de nodos y aristas para dibujar (d3-force)',
     description:
-      'Con nodoCentralId recorre el grafo hasta "profundidad" saltos en los dos sentidos; sin él, devuelve los nodos más conectados.',
+      'Con nodoCentralId recorre el grafo hasta "profundidad" saltos en los dos sentidos; sin él, devuelve los nodos más conectados. Con clienteId, solo los nodos de ese cliente (vista local).',
+  })
+  @ApiQuery({
+    name: 'clienteId',
+    required: false,
+    description: 'Vista local del cliente; sin él, toda la empresa',
   })
   @ApiQuery({ name: 'nodoCentralId', required: false })
   @ApiQuery({
@@ -104,10 +109,16 @@ export class GrafosController {
     status: 200,
     schema: esquemaOpenApi(esquemaRespuestaRed, 'salida'),
   })
-  @error(400, 'VALIDACION: parámetro desconocido o fuera de rango')
+  @error(
+    400,
+    'VALIDACION: parámetro desconocido, fuera de rango o cliente que no es de la empresa',
+  )
   @ERROR_401
   @error403('ver')
-  @error(404, 'NO_ENCONTRADO: el nodo central no existe en esta empresa')
+  @error(
+    404,
+    'NO_ENCONTRADO: el nodo central no existe en esta empresa (o, con clienteId, no es de ese cliente)',
+  )
   red(
     @Query(new ValidacionZodPipe(esquemaFiltroRed)) filtro: FiltroRed,
     @UsuarioActual() sesion: SesionActual,
@@ -131,7 +142,7 @@ export class GrafosController {
     status: 200,
     description: 'Ya existía: se devuelve sin cambios',
   })
-  @error(400, 'VALIDACION')
+  @error(400, 'VALIDACION (también clienteId que no es de la empresa)')
   @ERROR_401
   @error403('editar')
   async crearNodo(
@@ -161,7 +172,10 @@ export class GrafosController {
     status: 200,
     description: 'Ya existía: se devuelve sin cambios',
   })
-  @error(400, 'VALIDACION (también origen igual a destino)')
+  @error(
+    400,
+    'VALIDACION (también origen igual a destino o nodos de clientes distintos)',
+  )
   @ERROR_401
   @error403('editar')
   @error(404, 'NO_ENCONTRADO: uno de los nodos no existe en esta empresa')
@@ -208,7 +222,7 @@ export class GrafosController {
     status: 200,
     schema: esquemaOpenApi(esquemaRespuestaGenerar, 'salida'),
   })
-  @error(400, 'VALIDACION')
+  @error(400, 'VALIDACION (también clienteId que no es de la empresa)')
   @ERROR_401
   @error403('editar')
   generarDesdeAnalisis(

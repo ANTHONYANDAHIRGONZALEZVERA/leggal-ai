@@ -58,7 +58,8 @@ cambiaría la pantalla "Permisos por rol" de todas las empresas.
 |---|---|
 | `tipo` | `documento`, `persona`, `empresa`, `clausula`, `norma`, `riesgo` o `caso` |
 | `etiqueta` | Lo que se muestra (hasta 200). Espacios repetidos se juntan |
-| `etiquetaNormalizada` | Clave interna (no sale en la API): sin tildes, minúsculas, un espacio. **Único por empresa y tipo** |
+| `etiquetaNormalizada` | Clave interna (no sale en la API): sin tildes, minúsculas, un espacio. **Única por empresa y tipo** en los nodos sin cliente, y **por cliente y tipo** en los de un cliente (dos índices únicos parciales) |
+| `clienteId` | Opcional: cliente de la empresa dueño del nodo ([clientes.md](clientes.md)). `null` = nodo de la empresa entera (normas, plantillas y todos los nodos anteriores a esta columna). Ver [Por cliente](#por-cliente) |
 | `descripcion` | Opcional, hasta 5 000 |
 | `metadatos` | Objeto plano opcional (hasta 20 datos: texto ≤ 500, número, booleano o null) |
 | `referenciaId` | Opcional: id del documento o caso de otro módulo (sin llave foránea: esos módulos aún no existen) |
@@ -87,6 +88,7 @@ Formas comunes en las respuestas:
   "id": "uuid", "tipo": "persona", "etiqueta": "María Pérez",
   "descripcion": null, "metadatos": { "rol": "arrendadora" } | null,
   "referenciaId": "uuid" | null,
+  "clienteId": "uuid" | null,
   "creadoEn": "2026-12-13T10:00:00.000Z", "actualizadoEn": "2026-12-13T10:00:00.000Z"
 }
 // Arista
@@ -103,6 +105,7 @@ Permiso: Documentos en `ver`.
 
 | Query | Reglas |
 |---|---|
+| `clienteId` | Opcional, uuid de un cliente de la empresa. **Vista local**: solo los nodos de ese cliente, y el recorrido no sale de ellos. Un cliente de otra empresa: 400. Ver [Por cliente](#por-cliente) |
 | `nodoCentralId` | Opcional, uuid. Sin él: los nodos más conectados de la empresa (después, los más recientes) |
 | `profundidad` | 1 a 3, por defecto 2. Saltos desde el central, siguiendo las aristas **en los dos sentidos**. Se ignora sin central |
 | `tipos` | Opcional, separados por coma (`persona,riesgo`). Con central, el recorrido **solo avanza por nodos de esos tipos** (el central siempre va), así la red no queda partida. Sin central, filtra los nodos |
@@ -239,12 +242,32 @@ Formato común (`{ codigo, mensaje, campos? }`).
 
 | Estado | `codigo` | Cuándo |
 |---|---|---|
-| 400 | `VALIDACION` | Campo o parámetro faltante, desconocido (también `tenantId`), de más largo o fuera de rango. `campos` dice cuál |
+| 400 | `VALIDACION` | Campo o parámetro faltante, desconocido (también `tenantId`), de más largo o fuera de rango. `campos` dice cuál. También `clienteId` que no es de la empresa (`campos.clienteId`) y una arista entre nodos de clientes distintos (`campos.destinoId`) |
 | 401 | `NO_AUTENTICADO` / `TOKEN_*` / `SESION_REVOCADA` | Sin token, vencido o sesión cerrada |
 | 403 | `EMPRESA_NO_ELEGIDA` | El token no tiene empresa |
 | 403 | `SIN_ACCESO_EMPRESA` | La membresía ya no está activa |
 | 403 | `SIN_PERMISO` | Documentos en `ninguno` (red) o en `ver` (escribir) |
-| 404 | `NO_ENCONTRADO` | Nodo central, nodo de una arista o nodo a borrar que no existe o es de otra empresa |
+| 404 | `NO_ENCONTRADO` | Nodo central, nodo de una arista o nodo a borrar que no existe o es de otra empresa. En la vista local, también un nodo central que no es de ese cliente |
+
+## Por cliente
+
+Cada nodo puede pertenecer a un cliente de la empresa (`clienteId`) o a la
+empresa entera (`null`). Así cada cliente tiene su grafo, sin perder la
+consulta global de la empresa.
+
+| Qué | Cómo funciona |
+|---|---|
+| Crear (`POST /grafos/nodos`, `generar-desde-analisis`) | `clienteId` opcional. Se revisa que sea de la empresa del token (si no, 400 en `campos.clienteId`, sin crear nada). En el análisis, **todo** el subgrafo (documento, partes, riesgos, fechas) queda a nombre del cliente |
+| Duplicados | La misma etiqueta en dos clientes son dos nodos; en el mismo cliente (o sin cliente) se reutiliza como siempre. Un nodo de un cliente nunca se reutiliza para otro |
+| Vista local (`GET /grafos/red?clienteId=`) | Solo los nodos de ese cliente: ni los de otros clientes ni los de la empresa entera. El recorrido desde un nodo central tampoco sale de ellos |
+| Vista de la empresa (`GET /grafos/red` sin `clienteId`) | Todos los nodos de la empresa, de todos sus clientes y sin cliente. Nunca de otra empresa |
+| Aristas | Origen y destino tienen que ser de la empresa (si no, 404). Dos nodos de **clientes distintos** no se unen (400 en `campos.destinoId`). Un nodo de un cliente sí se une a uno de la empresa entera (una norma que cita su contrato) |
+| Asistente de IA (RAG) | `POST /ia/consultar` busca en **todo** el grafo de la empresa, de todos sus clientes, sin pedir un `clienteId` ([ia.md](ia.md)). Filtra por la empresa del token y, aunque el filtro faltara, RLS no deja ver nodos de otra |
+| Nodos anteriores | Quedan con `clienteId: null` (de la empresa) y `creado_por_id` como estaba: el alcance `propio` y `empresa` de la sincronización del RAG no cambia |
+
+En la base, la llave compuesta `(tenant_id, cliente_id) → clientes(tenant_id,
+id)` impide apuntar a un cliente de otra empresa aunque el código fallara, y
+el índice `(tenant_id, cliente_id)` sirve a la vista local.
 
 ## Bitácora
 
@@ -252,7 +275,8 @@ Eventos en [auditoria.md](auditoria.md): `grafo.crear_nodo`,
 `grafo.crear_arista`, `grafo.eliminar_nodo` y `grafo.generar_desde_analisis`.
 Solo tipos, cifras e ids: **nunca** etiquetas, nombres, riesgos ni el resumen
 (son datos de clientes). Reutilizar un nodo o una arista que ya existía no
-deja evento.
+deja evento. Con cliente, `grafo.crear_nodo` y `grafo.generar_desde_analisis`
+guardan también su `clienteId` (el id, nunca el nombre).
 
 ## Cómo lo dibuja la app (d3-force + react-native-svg)
 

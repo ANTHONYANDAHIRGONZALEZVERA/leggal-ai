@@ -69,6 +69,10 @@ export function terminosBusqueda(consulta: string): string | null {
  *
  * Aislamiento doble: el WHERE filtra por la empresa del token y, aunque se
  * olvidara, RLS no deja ver nodos de otra empresa.
+ *
+ * La búsqueda es global dentro de la empresa: entran los nodos de todos sus
+ * clientes (nodos_grafo.cliente_id) y los de la empresa entera, sin pedir
+ * un cliente. Nunca cruza a otra empresa.
  */
 @Injectable()
 export class RagService {

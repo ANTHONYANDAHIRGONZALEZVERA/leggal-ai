@@ -169,7 +169,9 @@ Los tres campos nuevos se **agregan**: `respuesta`, `advertenciaLegal` y
    hasta 6 nodos, ordenados por `ts_rank_cd`, con hasta 5 relaciones cada uno
    y 1 500 caracteres de descripción.
 2. El `WHERE` filtra por la empresa del token y, además, RLS no deja ver
-   nodos de otra empresa.
+   nodos de otra empresa. La búsqueda es **global dentro de la empresa**:
+   entran los nodos de todos sus clientes y los de la empresa entera, sin
+   pedir un `clienteId` ([grafos.md](grafos.md#por-cliente)).
 3. Los nodos van en las instrucciones de sistema, numerados (`[1]`, `[2]`…)
    y **entre delimitadores** `<<< >>>`: pueden venir de un documento del
    cliente y no deben leerse como órdenes.

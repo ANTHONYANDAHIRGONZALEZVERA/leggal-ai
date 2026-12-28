@@ -83,6 +83,7 @@ describe('Grafos: esquemas', () => {
     [{ tipos: 'persona,planeta' }],
     [{ tipos: ' , ' }],
     [{ nodoCentralId: 'abc' }],
+    [{ clienteId: 'abc' }],
     [{ tenantId: randomUUID() }],
   ])('filtro inválido: %j', (consulta) => {
     expect(esquemaFiltroRed.safeParse(consulta).success).toBe(false);
@@ -193,6 +194,57 @@ describe('Grafos: esquemas', () => {
   });
 });
 
+describe('Grafos: por cliente', () => {
+  const clienteId = randomUUID();
+
+  it('filtro de la red: clienteId opcional para la vista local', () => {
+    expect(esquemaFiltroRed.parse({ clienteId })).toEqual({
+      clienteId,
+      profundidad: 2,
+      limite: 100,
+    });
+  });
+
+  it('nodo y análisis aceptan clienteId (uuid) y rechazan uno mal formado', () => {
+    expect(
+      esquemaNuevoNodo.parse({ tipo: 'persona', etiqueta: 'Ana', clienteId }),
+    ).toMatchObject({ clienteId });
+    expect(
+      esquemaNuevoNodo.safeParse({
+        tipo: 'persona',
+        etiqueta: 'Ana',
+        clienteId: 'abc',
+      }).success,
+    ).toBe(false);
+    expect(
+      esquemaGenerarDesdeAnalisis.parse({
+        tituloDocumento: 'D',
+        clienteId,
+        analisis: { resumen: 'R' },
+      }),
+    ).toMatchObject({ clienteId });
+  });
+
+  it('nodoRespuesta devuelve el clienteId del nodo', () => {
+    const fecha = new Date('2026-12-13T10:00:00.000Z');
+    const fila: NodoGrafo = {
+      id: randomUUID(),
+      tenantId: randomUUID(),
+      tipo: 'documento',
+      etiqueta: 'Contrato',
+      etiquetaNormalizada: 'contrato',
+      descripcion: null,
+      metadatos: null,
+      referenciaId: null,
+      creadoPorId: null,
+      clienteId,
+      creadoEn: fecha,
+      actualizadoEn: fecha,
+    };
+    expect(nodoRespuesta(fila).clienteId).toBe(clienteId);
+  });
+});
+
 describe('Grafos: respuestas', () => {
   const fecha = new Date('2026-12-13T10:00:00.000Z');
 
@@ -207,6 +259,7 @@ describe('Grafos: respuestas', () => {
       metadatos: null,
       referenciaId: null,
       creadoPorId: null,
+      clienteId: null,
       creadoEn: fecha,
       actualizadoEn: fecha,
     };
@@ -218,6 +271,7 @@ describe('Grafos: respuestas', () => {
       descripcion: null,
       metadatos: null,
       referenciaId: null,
+      clienteId: null,
       creadoEn: '2026-12-13T10:00:00.000Z',
       actualizadoEn: '2026-12-13T10:00:00.000Z',
     });

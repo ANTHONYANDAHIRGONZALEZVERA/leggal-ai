@@ -18,6 +18,9 @@ generator client {
   // CommonJS porque así compila el backend. No se sube: se crea con prisma generate.
   output       = "../src/generated/prisma"
   moduleFormat = "cjs"
+  // Índices únicos parciales: un nodo por (tipo, etiqueta) en la empresa o
+  // en cada cliente (NodoGrafo).
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
@@ -201,6 +204,7 @@ model Empresa {
   sesiones                  Sesion[]
   usuariosConEstaComoUltima Usuario[]    @relation("UltimaEmpresa")
   consumosIa                ConsumoIa[]
+  clientes                  Cliente[]
   nodosGrafo                NodoGrafo[]
   aristasGrafo              AristaGrafo[]
 
@@ -245,6 +249,7 @@ model Usuario {
   tokensPush          TokenPush[]
   consumosIa          ConsumoIa[]
   nodosCreados        NodoGrafo[]          @relation("NodosCreados")
+  clientesCreados     Cliente[]            @relation("ClientesCreados")
 
   @@map("usuarios")
 }
@@ -563,16 +568,28 @@ model NodoGrafo {
   // /tasks/rag/sincronizar. Null en los nodos anteriores a esta columna y si
   // se borra la cuenta (el nodo sigue siendo de la empresa).
   creadoPorId         String?       @map("creado_por_id") @db.Uuid
+  // Cliente al que pertenece (vista local del cliente). Null: de la empresa,
+  // compartido entre clientes (normas, nodos anteriores a esta columna). La
+  // llave compuesta impide apuntar a un cliente de otra empresa.
+  clienteId           String?       @map("cliente_id") @db.Uuid
   creadoEn            DateTime      @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn       DateTime      @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
   empresa   Empresa       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   creadoPor Usuario?      @relation("NodosCreados", fields: [creadoPorId], references: [id], onDelete: SetNull)
+  // Restrict: un cliente con grafo no se borra sin decidir antes qué pasa
+  // con sus nodos (hoy no hay ruta para borrar clientes).
+  cliente   Cliente?      @relation(fields: [tenantId, clienteId], references: [tenantId, id], onDelete: NoAction)
   salientes AristaGrafo[] @relation("AristaOrigen")
   entrantes AristaGrafo[] @relation("AristaDestino")
 
   @@unique([tenantId, id]) // destino de las llaves compuestas de las aristas
-  @@unique([tenantId, tipo, etiquetaNormalizada]) // un nodo por (tipo, etiqueta) en cada empresa
+  // Un nodo por (tipo, etiqueta) en la empresa (sin cliente) y otro por
+  // cliente: "María Pérez" de dos clientes son dos nodos distintos. Dos
+  // índices parciales porque PostgreSQL trata los NULL como distintos.
+  @@unique([tenantId, tipo, etiquetaNormalizada], where: raw("cliente_id IS NULL"), map: "nodos_grafo_empresa_tipo_etiqueta_key")
+  @@unique([tenantId, clienteId, tipo, etiquetaNormalizada], where: raw("cliente_id IS NOT NULL"), map: "nodos_grafo_cliente_tipo_etiqueta_key")
+  @@index([tenantId, clienteId]) // vista local del cliente
   @@index([tenantId, referenciaId])
   @@index([tenantId, creadoPorId]) // alcance "propio" del RAG
   // Búsqueda del RAG dentro de la empresa. GIN con tenant_id gracias a la
@@ -600,4 +617,36 @@ model AristaGrafo {
   @@unique([tenantId, origenId, destinoId, relacion]) // sin relaciones repetidas
   @@index([tenantId, destinoId]) // recorrer el grafo en los dos sentidos
   @@map("aristas_grafo")
+}
+
+enum TipoCliente {
+  persona
+  empresa
+
+  @@map("tipo_cliente")
+}
+
+// Clientes del despacho (docs/api/clientes.md). Versión mínima: lo que hace
+// falta para separar el grafo por cliente. El resto de la ficha (contacto,
+// correo, casos...) llega con el módulo de clientes completo.
+model Cliente {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String      @map("tenant_id") @db.Uuid
+  tipo           TipoCliente
+  nombre         String      @db.VarChar(120)
+  // Cédula (persona, 10 dígitos) o RUC (empresa, 13). Única en la empresa.
+  identificacion String      @db.VarChar(13)
+  // Quien lo registró; null si se borra la cuenta.
+  creadoPorId    String?     @map("creado_por_id") @db.Uuid
+  creadoEn       DateTime    @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn  DateTime    @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  empresa   Empresa     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  creadoPor Usuario?    @relation("ClientesCreados", fields: [creadoPorId], references: [id], onDelete: SetNull)
+  nodos     NodoGrafo[]
+
+  @@unique([tenantId, id]) // destino de la llave compuesta de nodos_grafo
+  @@unique([tenantId, identificacion]) // 409 CLIENTE_EXISTENTE
+  @@index([tenantId, nombre])
+  @@map("clientes")
 }

@@ -61,9 +61,20 @@ const metadatos = z
 
 export type Metadatos = z.output<typeof metadatos>;
 
+/**
+ * Cliente de la empresa al que pertenece el grafo (GET /clients). Sin él,
+ * el nodo es de la empresa entera (normas, plantillas...). Que exista en la
+ * empresa del token lo revisa el servicio.
+ */
+const clienteId = z.uuid('Cliente no válido').optional();
+
 // --- GET /grafos/red --------------------------------------------------------
 
 export const esquemaFiltroRed = z.strictObject({
+  clienteId: clienteId.meta({
+    description:
+      'Vista local: solo los nodos de ese cliente (sin él, toda la empresa)',
+  }),
   nodoCentralId: z.uuid('Nodo no válido').optional(),
   profundidad: z.coerce
     .number()
@@ -106,6 +117,9 @@ export const esquemaNuevoNodo = z.strictObject({
     .uuid('Referencia no válida')
     .optional()
     .meta({ description: 'Documento o caso al que corresponde el nodo' }),
+  clienteId: clienteId.meta({
+    description: 'Cliente dueño del nodo; sin él, el nodo es de la empresa',
+  }),
 });
 export type DatosNuevoNodo = z.output<typeof esquemaNuevoNodo>;
 
@@ -141,6 +155,9 @@ export const esquemaGenerarDesdeAnalisis = z.strictObject({
     example: 'Contrato de arrendamiento — Quito 2027',
   }),
   documentoId: z.uuid('Documento no válido').optional(),
+  clienteId: clienteId.meta({
+    description: 'Cliente del documento: todo el subgrafo queda a su nombre',
+  }),
   // No estricto: se puede mandar la respuesta de /ia/analizar-documento tal
   // cual; lo que no se usa (recomendaciones, advertenciaLegal,
   // tokensUsados) se ignora.
@@ -182,6 +199,10 @@ export const esquemaNodo = z.object({
   descripcion: z.string().nullable(),
   metadatos: z.record(z.string(), z.unknown()).nullable(),
   referenciaId: z.uuid().nullable(),
+  clienteId: z
+    .uuid()
+    .nullable()
+    .meta({ description: 'null si el nodo es de la empresa entera' }),
   creadoEn: fecha,
   actualizadoEn: fecha,
 });

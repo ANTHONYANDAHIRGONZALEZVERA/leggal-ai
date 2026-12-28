@@ -43,7 +43,7 @@ usando HTTP.
 | Caso | Esperado |
 |---|---|
 | Rol de la API | `current_user` es `leggal_api`, sin superusuario ni BYPASSRLS |
-| Tablas | Exactamente las ocho con `tenant_id` (desde el asistente de IA, también `consumos_ia`; desde el grafo, `nodos_grafo` y `aristas_grafo`), con RLS activado y forzado |
+| Tablas | Exactamente las nueve con `tenant_id` (desde el asistente de IA, también `consumos_ia`; desde el grafo, `nodos_grafo` y `aristas_grafo`; desde clientes, `clientes`), con RLS activado y forzado |
 | Lotes | `$transaction([...])` lanza el error que explica cómo hacerlo |
 
 ### a) Sin contexto
