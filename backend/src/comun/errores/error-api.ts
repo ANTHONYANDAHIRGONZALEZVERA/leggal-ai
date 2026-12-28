@@ -42,6 +42,14 @@ export type CodigoError =
   | 'IA_NO_DISPONIBLE'
   | 'IA_CUOTA_AGOTADA'
   | 'IA_ERROR_PROVEEDOR'
+  // Documentos (docs/api/documentos.md): URL de subida vencida, alterada o ya
+  // usada (403); el análisis ya se hizo (409) o falta (409); el archivo no se
+  // puede leer (422) o es de un tipo que todavía no se analiza (422).
+  | 'URL_SUBIDA_INVALIDA'
+  | 'YA_ANALIZADO'
+  | 'SIN_ANALIZAR'
+  | 'ARCHIVO_ILEGIBLE'
+  | 'TIPO_NO_ANALIZABLE'
   | 'ERROR_INTERNO';
 
 /** Errores por campo del formulario: nombre del campo → mensaje. */

@@ -34,5 +34,7 @@ export function crearProveedorIa(entorno: Entorno): ProveedorIa {
     AlmacenLimites,
     { provide: PROVEEDOR_IA, inject: [ENTORNO], useFactory: crearProveedorIa },
   ],
+  // Documentos analiza el archivo guardado con las mismas reglas que /ia.
+  exports: [IaService],
 })
 export class IaModule {}

@@ -99,6 +99,27 @@ enum OperacionIa {
   @@map("operacion_ia")
 }
 
+// Documentos de la empresa (docs/api/documentos.md). El tipo lo decide el
+// servidor por la firma del archivo, no por el nombre.
+enum TipoArchivo {
+  pdf
+  docx
+  imagen
+
+  @@map("tipo_archivo")
+}
+
+// sin_analizar: subido, la IA aún no lo leyó.
+// pendiente: la IA extrajo datos y falta que un abogado los revise.
+// analizado: un abogado aprobó (o corrigió) lo extraído.
+enum EstadoDocumento {
+  sin_analizar
+  pendiente
+  analizado
+
+  @@map("estado_documento")
+}
+
 enum NivelPermiso {
   ninguno
   ver
@@ -176,6 +197,7 @@ model Empresa {
   sesiones                  Sesion[]
   usuariosConEstaComoUltima Usuario[]    @relation("UltimaEmpresa")
   consumosIa                ConsumoIa[]
+  documentos                Documento[]
 
   @@map("empresas")
 }
@@ -217,6 +239,8 @@ model Usuario {
   acciones            Auditoria[]
   tokensPush          TokenPush[]
   consumosIa          ConsumoIa[]
+  documentosSubidos   Documento[]          @relation("DocumentoSubidoPor")
+  documentosRevisados Documento[]          @relation("DocumentoRevisadoPor")
 
   @@map("usuarios")
 }
@@ -510,4 +534,45 @@ model ConsumoIa {
   // GET /ia/consumo: lo de la empresa en un rango de fechas.
   @@index([tenantId, creadoEn])
   @@map("consumos_ia")
+}
+
+// Documentos de la empresa (docs/api/documentos.md). El archivo vive en el
+// almacenamiento (clave); aquí solo sus datos y lo que extrajo la IA. Nunca
+// se guarda el texto completo del documento.
+model Documento {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId      String          @map("tenant_id") @db.Uuid
+  nombre        String          @db.VarChar(255) // el que eligió la persona; nunca llega al disco
+  tipo          TipoArchivo
+  // Bytes reales del archivo guardado (no el que declaró la app). Hasta 10 MB.
+  tamano        Int
+  // Dónde está en el almacenamiento: documentos/<tenant>/<uuid>.<ext>. La
+  // arma el servidor al emitir la URL de subida.
+  clave         String          @unique @db.VarChar(200)
+  estado        EstadoDocumento @default(sin_analizar)
+  // Caso al que se vincula. Sin llave foránea: el módulo de casos todavía
+  // no existe (como referenciaId del grafo).
+  casoId        String?         @map("caso_id") @db.Uuid
+  // Nulo si se borra la cuenta: el documento sigue siendo de la empresa.
+  subidoPorId   String?         @map("subido_por_id") @db.Uuid
+  paginas       Int?
+  resumen       String?         @db.Text
+  // Lo que extrajo la IA, editable en la revisión: [{ clave, titulo, valor }].
+  datos         Json            @default("[]") @db.JsonB
+  // El resto del análisis (riesgos y recomendaciones), solo de lectura.
+  analisis      Json?           @db.JsonB
+  analizadoEn   DateTime?       @map("analizado_en") @db.Timestamptz(3)
+  revisadoPorId String?         @map("revisado_por_id") @db.Uuid
+  revisadoEn    DateTime?       @map("revisado_en") @db.Timestamptz(3)
+  creadoEn      DateTime        @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  empresa     Empresa  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  subidoPor   Usuario? @relation("DocumentoSubidoPor", fields: [subidoPorId], references: [id], onDelete: SetNull)
+  revisadoPor Usuario? @relation("DocumentoRevisadoPor", fields: [revisadoPorId], references: [id], onDelete: SetNull)
+
+  // GET /documents: lo más nuevo primero, de toda la empresa o de un caso.
+  @@index([tenantId, creadoEn(sort: Desc)])
+  @@index([tenantId, casoId, creadoEn(sort: Desc)])
+  @@map("documentos")
 }

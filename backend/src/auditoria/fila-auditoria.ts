@@ -11,7 +11,8 @@ export type EntidadAuditada =
   | 'invitacion'
   | 'membresia'
   | 'rol'
-  | 'consumo_ia';
+  | 'consumo_ia'
+  | 'documento';
 
 export interface EventoAuditoria {
   /** null en lo que pasa antes de elegir empresa (registro, login). */

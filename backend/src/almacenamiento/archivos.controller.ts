@@ -10,7 +10,7 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { ErrorApi } from '../comun/errores/error-api';
 import { ALMACENAMIENTO, type Almacenamiento } from './almacenamientos';
-import { CLAVE_VALIDA } from './claves';
+import { CLAVE_AVATAR } from './claves';
 import { tipoPorExtension } from './firma-imagen';
 
 const noEncontrado = () =>
@@ -48,7 +48,7 @@ export class ArchivosController {
     const clave = `avatares/${usuarioId}/${archivo}`;
     const tipo = tipoPorExtension(clave);
     // Una clave mal formada (o con "../") ni siquiera llega al disco.
-    if (!CLAVE_VALIDA.test(clave) || !tipo) throw noEncontrado();
+    if (!CLAVE_AVATAR.test(clave) || !tipo) throw noEncontrado();
     const datos = await this.almacenamiento.leer(clave);
     if (!datos) throw noEncontrado();
     respuesta

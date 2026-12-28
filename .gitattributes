@@ -5,3 +5,7 @@
 infra/** text eol=lf
 docker-compose*.yml text eol=lf
 backend/Dockerfile text eol=lf
+
+# Archivos de ejemplo de las pruebas (PDF, DOCX): binarios, nunca se tocan
+# sus bytes (un PDF con los saltos de línea cambiados tiene mal sus offsets).
+backend/test/archivos/** binary

@@ -4,7 +4,13 @@ import { join } from 'node:path';
 import { validarEntorno } from '../config/entorno';
 import { crearAlmacenamiento } from './almacenamiento.module';
 import { AlmacenamientoLocal, AlmacenamientoMemoria } from './almacenamientos';
-import { CLAVE_VALIDA, claveAvatar, rutaPublica } from './claves';
+import {
+  CLAVE_AVATAR,
+  CLAVE_VALIDA,
+  claveAvatar,
+  claveDocumento,
+  rutaPublica,
+} from './claves';
 import {
   JPEG,
   PNG,
@@ -74,7 +80,7 @@ describe('Claves de archivo', () => {
   it('la clave la arma el servidor: carpeta, persona y un UUID nuevo', () => {
     const una = claveAvatar(USUARIO, JPEG);
     const otra = claveAvatar(USUARIO, JPEG);
-    expect(una).toMatch(CLAVE_VALIDA);
+    expect(una).toMatch(CLAVE_AVATAR);
     expect(una.startsWith(`avatares/${USUARIO}/`)).toBe(true);
     expect(una.endsWith('.jpg')).toBe(true);
     expect(una).not.toBe(otra);
@@ -121,6 +127,17 @@ describe('Almacenamiento local', () => {
     expect(await local.leer(clave)).toEqual(IMAGENES.png);
   });
 
+  it('documentos: mide los bytes guardados sin leerlos; uno que no existe da null; no pisa (EEXIST)', async () => {
+    const clave = claveDocumento(USUARIO, 'pdf');
+    expect(await local.medir(clave)).toBeNull();
+    await local.guardar(clave, Buffer.alloc(1234));
+    expect(await local.medir(clave)).toBe(1234);
+    await expect(local.guardar(clave, Buffer.alloc(1))).rejects.toMatchObject({
+      code: 'EEXIST',
+    });
+    expect(await local.medir(clave)).toBe(1234);
+  });
+
   it('una clave con "../" no toca el disco', async () => {
     await expect(
       local.guardar('avatares/../../fuera.jpg', IMAGENES.jpeg),
@@ -151,5 +168,20 @@ describe('Elección del almacenamiento', () => {
         ALMACENAMIENTO_TRANSPORTE: 'memoria',
       }),
     ).toThrow('ALMACENAMIENTO_TRANSPORTE: memoria no sirve en producción');
+  });
+});
+
+describe('Almacenamiento en memoria (pruebas)', () => {
+  it('como el disco: mide y no pisa un archivo que ya existe (EEXIST)', async () => {
+    const memoria = new AlmacenamientoMemoria();
+    const clave = claveDocumento(USUARIO, 'docx');
+    expect(await memoria.medir(clave)).toBeNull();
+    await memoria.guardar(clave, Buffer.alloc(10));
+    expect(await memoria.medir(clave)).toBe(10);
+    await expect(memoria.guardar(clave, Buffer.alloc(1))).rejects.toMatchObject(
+      {
+        code: 'EEXIST',
+      },
+    );
   });
 });
