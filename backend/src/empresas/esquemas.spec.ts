@@ -7,6 +7,7 @@ import {
   esquemaFiltroMiembros,
   esquemaNuevaEmpresa,
   esquemaNuevoCodigo,
+  esquemaSuspension,
 } from './esquemas';
 
 const empresa = {
@@ -182,6 +183,35 @@ describe('PATCH /members/:id (B41): esquema', () => {
     expect(
       esquemaCambioMiembro.safeParse({ rolId, estado: 'activa' }).success,
     ).toBe(false);
+  });
+});
+
+describe('POST /members/:id/suspend (B41): esquema', () => {
+  it('sin cuerpo o vacío: sin motivo', () => {
+    expect(esquemaSuspension.parse(undefined)).toEqual({ motivo: undefined });
+    expect(esquemaSuspension.parse({})).toEqual({ motivo: undefined });
+  });
+
+  it('recorta el motivo; vacío o solo espacios cuenta como ninguno', () => {
+    expect(esquemaSuspension.parse({ motivo: '  Licencia  ' })).toEqual({
+      motivo: 'Licencia',
+    });
+    expect(esquemaSuspension.parse({ motivo: '   ' })).toEqual({
+      motivo: undefined,
+    });
+  });
+
+  it('rechaza más de 500 caracteres, otro tipo y campos de más', () => {
+    expect(
+      esquemaSuspension.parse({ motivo: 'x'.repeat(500) }).motivo,
+    ).toHaveLength(500);
+    expect(
+      esquemaSuspension.safeParse({ motivo: 'x'.repeat(501) }).success,
+    ).toBe(false);
+    expect(esquemaSuspension.safeParse({ motivo: 5 }).success).toBe(false);
+    expect(esquemaSuspension.safeParse({ estado: 'activa' }).success).toBe(
+      false,
+    );
   });
 });
 

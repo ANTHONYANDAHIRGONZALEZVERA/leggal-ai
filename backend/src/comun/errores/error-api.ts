@@ -44,8 +44,10 @@ export type CodigoError =
   | 'IA_CUOTA_AGOTADA'
   | 'IA_ERROR_PROVEEDOR'
   | 'IA_BUSQUEDA_NO_DISPONIBLE'
-  // Tareas programadas (docs/api/tareas.md): ya hay una corriendo (409).
+  // Tareas programadas (docs/api/tareas.md): ya hay una corriendo (409) o
+  // alguien sin Administración vuelve a sincronizar antes de tiempo (429).
   | 'TAREA_EN_CURSO'
+  | 'SINCRONIZACION_RECIENTE'
   | 'ERROR_INTERNO';
 
 /** Errores por campo del formulario: nombre del campo → mensaje. */

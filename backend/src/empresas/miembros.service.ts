@@ -161,9 +161,11 @@ export class MiembrosService {
    * empresa en su siguiente petición (el guard revisa la membresía cada vez)
    * y sus sesiones abiertas en esta empresa quedan sin empresa activa: el
    * próximo refresh le da un token sin tid. Sus otras empresas no se tocan.
+   * El motivo, si viene, queda solo en la bitácora.
    */
   async suspender(
     id: string,
+    motivo: string | undefined,
     sesion: SesionActual,
     contexto: ContextoPeticion,
   ): Promise<DetalleMiembro> {
@@ -184,7 +186,11 @@ export class MiembrosService {
         contexto,
         'membresia.suspender',
         { tipo: 'membresia', id: miembro.id },
-        { usuarioId: miembro.usuarioId, rolId: miembro.rolId },
+        {
+          usuarioId: miembro.usuarioId,
+          rolId: miembro.rolId,
+          ...(motivo && { motivo }),
+        },
       );
     }).then((tenantId) => this.leer(id, tenantId, sesion));
   }

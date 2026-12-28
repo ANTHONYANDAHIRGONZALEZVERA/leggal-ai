@@ -435,6 +435,54 @@ describe('Administración de la empresa: miembros y datos (e2e)', () => {
       expect(canje.codigo).toBe('SIN_ACCESO_EMPRESA');
     });
 
+    it('suspender con motivo: queda solo en la bitácora; vacío cuenta como ninguno y más de 500 caracteres es 400', async () => {
+      const empresa = await a.empresaNueva();
+      const bea = await a.miembroCon(empresa, 'abogado');
+      const carlos = await a.miembroCon(empresa, 'abogado');
+      const ruta = (id: string) => `/members/${id}/suspend`;
+
+      const { body: largo } = await post(
+        ruta(bea.membresiaId),
+        empresa.admin.tokenAcceso,
+      )
+        .send({ motivo: 'x'.repeat(501) })
+        .expect(400);
+      expect(largo).toMatchObject({
+        codigo: 'VALIDACION',
+        campos: { motivo: 'El motivo puede tener hasta 500 caracteres' },
+      });
+      // Campos de más: 400, como en el resto de la API.
+      await post(ruta(bea.membresiaId), empresa.admin.tokenAcceso)
+        .send({ razon: 'otra cosa' })
+        .expect(400);
+
+      const { body } = await post(
+        ruta(bea.membresiaId),
+        empresa.admin.tokenAcceso,
+      )
+        .send({ motivo: '  Licencia sin goce de sueldo  ' })
+        .expect(200);
+      expect(body.miembro.estado).toBe('suspendida');
+      expect(JSON.stringify(body)).not.toContain('Licencia');
+      const [evento] = await a.auditoria(
+        'membresia.suspender',
+        bea.membresiaId,
+      );
+      expect(evento.detalle).toMatchObject({
+        usuarioId: bea.usuario.id,
+        motivo: 'Licencia sin goce de sueldo',
+      });
+
+      await post(ruta(carlos.membresiaId), empresa.admin.tokenAcceso)
+        .send({ motivo: '   ' })
+        .expect(200);
+      const [sinMotivo] = await a.auditoria(
+        'membresia.suspender',
+        carlos.membresiaId,
+      );
+      expect(sinMotivo.detalle).not.toHaveProperty('motivo');
+    });
+
     it('reactivar: vuelve a entrar con switch-tenant; idempotente', async () => {
       const empresa = await a.empresaNueva();
       const bea = await a.miembroCon(empresa, 'abogado');

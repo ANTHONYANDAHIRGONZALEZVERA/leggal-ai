@@ -8,9 +8,16 @@ import {
   type Entorno,
   validarEntorno,
 } from '../config/entorno';
+import type { NivelPermiso } from '../generated/prisma/enums';
 import type { EstadoIndiceEmpresa, RagService } from '../ia/rag.service';
+import type { CachePermisos } from '../permisos/cache-permisos';
 import type { PrismaService } from '../prisma/prisma.service';
-import { TareasProgramadasService } from './tareas-programadas.service';
+import type { RedisService } from '../redis/redis.service';
+import { esquemaSincronizarRag } from './esquemas';
+import {
+  ESPERA_RAG_PROPIO_MS,
+  TareasProgramadasService,
+} from './tareas-programadas.service';
 
 const BASE = {
   DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
@@ -63,8 +70,41 @@ describe('CRON_HABILITADO', () => {
   });
 });
 
+describe('POST /tasks/rag/sincronizar: esquema', () => {
+  it('sin cuerpo o vacío: sin alcance (lo decide el servicio)', () => {
+    expect(esquemaSincronizarRag.parse(undefined)).toEqual({
+      alcance: undefined,
+    });
+    expect(esquemaSincronizarRag.parse({})).toEqual({ alcance: undefined });
+  });
+
+  it('"propio" o "empresa"; rechaza otro valor y campos de más', () => {
+    expect(esquemaSincronizarRag.parse({ alcance: 'propio' })).toEqual({
+      alcance: 'propio',
+    });
+    expect(esquemaSincronizarRag.parse({ alcance: 'empresa' })).toEqual({
+      alcance: 'empresa',
+    });
+    expect(esquemaSincronizarRag.safeParse({ alcance: 'todo' }).success).toBe(
+      false,
+    );
+    expect(esquemaSincronizarRag.safeParse({ tenantId: 'otra' }).success).toBe(
+      false,
+    );
+  });
+});
+
 describe('TareasProgramadasService', () => {
-  function armar(opciones: { habilitado?: boolean; candado?: boolean } = {}) {
+  function armar(
+    opciones: {
+      habilitado?: boolean;
+      candado?: boolean;
+      /** Nivel en Administración de quien llama (por defecto "editar"). */
+      administracion?: NivelPermiso | null;
+      /** Redis simulado; sin él, la espera se cuenta en memoria. */
+      redis?: { set: jest.Mock; pttl: jest.Mock };
+    } = {},
+  ) {
     const borrados: { modelo: string; where: unknown }[] = [];
     const eventos: Record<string, unknown>[] = [];
     const tx = {
@@ -96,7 +136,20 @@ describe('TareasProgramadasService', () => {
     const rag = {
       revisarEstructura: jest.fn(() => Promise.resolve(SANO)),
       sincronizarEmpresa: jest.fn(() => Promise.resolve(ESTADO)),
+      sincronizarAutor: jest.fn(() => Promise.resolve(ESTADO)),
     };
+    const nivel =
+      opciones.administracion === undefined
+        ? 'editar'
+        : opciones.administracion;
+    const permisos = {
+      obtener: jest.fn(() =>
+        Promise.resolve(
+          nivel === null ? null : { permisos: { administracion: nivel } },
+        ),
+      ),
+    };
+    const redis = { cliente: opciones.redis ?? null, avisar: jest.fn() };
     const entorno = validarEntorno({
       ...BASE,
       NODE_ENV: 'test',
@@ -105,9 +158,11 @@ describe('TareasProgramadasService', () => {
     const servicio = new TareasProgramadasService(
       prisma as unknown as PrismaService,
       rag as unknown as RagService,
+      permisos as unknown as CachePermisos,
+      redis as unknown as RedisService,
       entorno,
     );
-    return { servicio, prisma, rag, borrados, eventos, tx };
+    return { servicio, prisma, rag, redis, borrados, eventos, tx };
   }
 
   let log: jest.SpyInstance;
@@ -185,6 +240,7 @@ describe('TareasProgramadasService', () => {
     const respuesta = await servicio.sincronizarRag(SESION, CONTEXTO);
     expect(rag.sincronizarEmpresa).toHaveBeenCalledWith(SESION.empresaId);
     expect(respuesta).toMatchObject({
+      alcance: 'empresa',
       estructura: SANO,
       empresa: ESTADO,
       duracionMs: expect.any(Number),
@@ -194,9 +250,133 @@ describe('TareasProgramadasService', () => {
         tenantId: SESION.empresaId,
         actorId: SESION.usuarioId,
         accion: 'tareas.rag_sincronizar',
-        detalle: expect.objectContaining({ nodos: 3, reindexados: 0 }),
+        detalle: expect.objectContaining({
+          alcance: 'empresa',
+          nodos: 3,
+          reindexados: 0,
+        }),
       }),
     ]);
+  });
+
+  describe('alcance', () => {
+    it.each([
+      ['sin pedir nada', undefined],
+      ['aunque pida "empresa"', 'empresa' as const],
+    ])(
+      'sin Administración en "editar", %s: solo lo propio, sin revisión global',
+      async (_caso, pedido) => {
+        const { servicio, rag, eventos } = armar({ administracion: 'ver' });
+        const respuesta = await servicio.sincronizarRag(
+          SESION,
+          CONTEXTO,
+          pedido,
+        );
+        expect(rag.sincronizarAutor).toHaveBeenCalledWith(
+          SESION.empresaId,
+          SESION.usuarioId,
+        );
+        expect(rag.sincronizarEmpresa).not.toHaveBeenCalled();
+        expect(rag.revisarEstructura).not.toHaveBeenCalled();
+        expect(respuesta).toMatchObject({
+          alcance: 'propio',
+          estructura: null,
+          empresa: ESTADO,
+        });
+        expect(eventos[0]).toMatchObject({
+          detalle: expect.objectContaining({ alcance: 'propio' }),
+        });
+      },
+    );
+
+    it('sin membresía en la caché cuenta como sin Administración', async () => {
+      const { servicio, rag } = armar({ administracion: null });
+      const respuesta = await servicio.sincronizarRag(
+        SESION,
+        CONTEXTO,
+        'empresa',
+      );
+      expect(respuesta.alcance).toBe('propio');
+      expect(rag.sincronizarEmpresa).not.toHaveBeenCalled();
+    });
+
+    it('el Administrador puede pedir solo lo propio, sin espera', async () => {
+      const { servicio, rag } = armar();
+      const primera = await servicio.sincronizarRag(SESION, CONTEXTO, 'propio');
+      expect(primera).toMatchObject({ alcance: 'propio', estructura: null });
+      expect(rag.sincronizarAutor).toHaveBeenCalledTimes(1);
+      await expect(
+        servicio.sincronizarRag(SESION, CONTEXTO, 'propio'),
+      ).resolves.toBeDefined();
+    });
+  });
+
+  describe('espera del alcance "propio" (sin Administración)', () => {
+    const OTRA_PERSONA = {
+      ...SESION,
+      usuarioId: '55555555-5555-4555-8555-555555555555',
+    };
+
+    it('en memoria: la segunda antes de 5 minutos recibe 429 con Retry-After; otra persona no espera', async () => {
+      const { servicio, rag } = armar({ administracion: 'ver' });
+      const ahora = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+      await servicio.sincronizarRag(SESION, CONTEXTO);
+      ahora.mockReturnValue(1_000_000 + 60_000);
+      await expect(
+        servicio.sincronizarRag(SESION, CONTEXTO),
+      ).rejects.toMatchObject({
+        codigo: 'SINCRONIZACION_RECIENTE',
+        reintentarEnSegundos: (ESPERA_RAG_PROPIO_MS - 60_000) / 1000,
+      });
+      // La rechazada no llegó a la base.
+      expect(rag.sincronizarAutor).toHaveBeenCalledTimes(1);
+      await expect(
+        servicio.sincronizarRag(OTRA_PERSONA, CONTEXTO),
+      ).resolves.toBeDefined();
+      // Pasados los 5 minutos, vuelve a poder.
+      ahora.mockReturnValue(1_000_000 + ESPERA_RAG_PROPIO_MS);
+      await expect(
+        servicio.sincronizarRag(SESION, CONTEXTO),
+      ).resolves.toBeDefined();
+    });
+
+    it('con Redis: marca con SET NX PX por empresa y persona; si ya estaba, 429 con lo que falta', async () => {
+      const redis = {
+        set: jest.fn().mockResolvedValueOnce('OK').mockResolvedValueOnce(null),
+        pttl: jest.fn().mockResolvedValue(120_500),
+      };
+      const { servicio } = armar({ administracion: 'ver', redis });
+      await servicio.sincronizarRag(SESION, CONTEXTO);
+      expect(redis.set).toHaveBeenCalledWith(
+        `rag:espera:${SESION.empresaId}:${SESION.usuarioId}`,
+        '1',
+        'PX',
+        ESPERA_RAG_PROPIO_MS,
+        'NX',
+      );
+      await expect(
+        servicio.sincronizarRag(SESION, CONTEXTO),
+      ).rejects.toMatchObject({
+        codigo: 'SINCRONIZACION_RECIENTE',
+        reintentarEnSegundos: 121,
+      });
+    });
+
+    it('si Redis no responde, avisa y cuenta en memoria', async () => {
+      const redis = {
+        set: jest.fn().mockRejectedValue(new Error('Redis caído')),
+        pttl: jest.fn(),
+      };
+      const { servicio, redis: servicioRedis } = armar({
+        administracion: 'ver',
+        redis,
+      });
+      await servicio.sincronizarRag(SESION, CONTEXTO);
+      expect(servicioRedis.avisar).toHaveBeenCalled();
+      await expect(
+        servicio.sincronizarRag(SESION, CONTEXTO),
+      ).rejects.toMatchObject({ codigo: 'SINCRONIZACION_RECIENTE' });
+    });
   });
 
   it('nunca dos a la vez: la segunda sincronización de la misma empresa recibe 409 TAREA_EN_CURSO', async () => {
@@ -238,6 +418,8 @@ describe('TareasProgramadasService', () => {
             new TareasProgramadasService(
               {} as PrismaService,
               {} as RagService,
+              {} as CachePermisos,
+              {} as RedisService,
               entorno,
             ),
         },

@@ -59,21 +59,37 @@ directamente. El disparo manual funciona siempre.
 
 ## POST /tasks/rag/sincronizar
 
-Revisa el índice del RAG ahora, sin esperar a las 03:00. Hace la misma
-revisión global y, además, revisa el índice de **la empresa del token** y
-rellena el texto de búsqueda de los nodos que no lo tengan (normalmente
-ninguno; pasa si se cargaron datos con el trigger apagado). Nunca toca otras
-empresas: corre con RLS como cualquier petición.
+Revisa el índice del RAG ahora, sin esperar a las 03:00: rellena el texto de
+búsqueda de los nodos que no lo tengan (normalmente ninguno; pasa si se
+cargaron datos con el trigger apagado). Siempre dentro de **la empresa del
+token**: nunca toca otras empresas, corre con RLS como cualquier petición.
 
-Permiso: Administración en `editar` (en los roles base, solo el
-Administrador). Sin cuerpo.
+Permiso de la ruta: Documentos en `ver` (quien puede ver el grafo; todos los
+roles base). Lo que hace depende del **alcance**:
 
-**200 OK**
+| Alcance | Quién | Qué hace |
+|---|---|---|
+| `empresa` | Solo con Administración en `editar` (en los roles base, el Administrador). Es su valor por defecto | Revisión global (trigger, índice y diccionario) y todos los nodos de la empresa |
+| `propio` | Cualquiera. Es el **único** para quien no tiene Administración en `editar`: si pide `empresa`, recibe `propio` | Solo los nodos que creó quien llama (`nodos_grafo.creado_por_id`), sin la revisión global. **Espera de 5 minutos** entre llamadas para quien no administra (`429`) |
+
+Los nodos creados antes de que existiera `creado_por_id` no tienen autor:
+solo entran con `empresa`.
+
+**Cuerpo (opcional)**
+
+```json
+{ "alcance": "propio" }
+```
+
+Sin cuerpo, o `{}`: `empresa` para quien administra y `propio` para los demás.
+
+**200 OK** (`alcance: "empresa"`)
 
 ```json
 {
   "ejecutadoEn": "2026-12-17T08:00:00.000Z",
   "duracionMs": 42,
+  "alcance": "empresa",
   "estructura": { "trigger": true, "indice": true, "diccionario": true },
   "empresa": {
     "nodos": 12,
@@ -87,12 +103,22 @@ Administrador). Sin cuerpo.
 }
 ```
 
+Con `alcance: "propio"`, `estructura` es `null` y `empresa` cuenta solo los
+nodos de quien llama (siempre de la empresa del token).
+
 Deja el evento `tareas.rag_sincronizar` en la bitácora de la empresa, solo
-con cifras (`nodos`, `reindexados`, `duracionMs`).
+con cifras (`alcance`, `nodos`, `reindexados`, `duracionMs`). Un `429` no
+deja evento.
 
 | Estado | `codigo` | Cuándo |
 |---|---|---|
+| 400 | `VALIDACION` | `alcance` distinto de `propio` o `empresa`, o campos de más |
 | 401 | `NO_AUTENTICADO` | Sin token, vencido o sesión cerrada |
 | 403 | `EMPRESA_NO_ELEGIDA` | El token todavía no tiene empresa |
-| 403 | `SIN_PERMISO` | El rol no tiene Administración en `editar` |
-| 409 | `TAREA_EN_CURSO` | Ya se está sincronizando esta empresa |
+| 403 | `SIN_PERMISO` | El rol no tiene Documentos en `ver` |
+| 409 | `TAREA_EN_CURSO` | Ya se está sincronizando esta empresa (o lo propio de quien llama) |
+| 429 | `SINCRONIZACION_RECIENTE` | Sin Administración en `editar`, antes de 5 minutos desde su última sincronización. Trae `Retry-After` (segundos) |
+
+La espera se guarda en Redis (`rag:espera:<empresa>:<usuario>`, `SET NX PX`),
+así que vale para todas las instancias de la API; si Redis no está o no
+responde, se cuenta en la memoria de cada instancia.

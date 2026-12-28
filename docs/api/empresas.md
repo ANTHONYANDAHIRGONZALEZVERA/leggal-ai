@@ -460,7 +460,16 @@ desde la siguiente petición de esa persona (el permiso se revisa cada vez).
 
 #### POST /members/:id/suspend
 
-Suspende el acceso. Permiso: Administración `editar`. Sin cuerpo.
+Suspende el acceso. Permiso: Administración `editar`. Cuerpo opcional:
+
+```json
+{ "motivo": "Licencia sin goce de sueldo" }
+```
+
+`motivo` (hasta 500, se recorta; vacío cuenta como ninguno) queda **solo en
+la bitácora** (`membresia.suspender`): no sale en la respuesta ni se le
+muestra a la persona. Sin cuerpo también vale. Más de 500 o campos de más:
+`400 VALIDACION`.
 
 **200 OK** → `{ "miembro": DetalleMiembro }` con `estado: "suspendida"`.
 **Idempotente** (la segunda vez no deja otra fila en la bitácora).

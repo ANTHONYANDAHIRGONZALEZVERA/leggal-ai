@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { TareasProgramadasService } from './../src/tareas/tareas-programadas.service';
-import { AyudasEmpresa, type Empresa, type Sesion } from './ayudas-empresa';
+import { AyudasEmpresa, type Empresa } from './ayudas-empresa';
 
 // Tareas programadas (docs/api/tareas.md): disparo manual de la revisión del
 // RAG (permisos y aislamiento entre empresas) y limpieza de sesiones y
@@ -14,18 +14,18 @@ describe('Tareas programadas (e2e)', () => {
   let a: AyudasEmpresa;
   let empresaA: Empresa;
   let empresaB: Empresa;
-  let abogadoA: Sesion;
 
   beforeAll(async () => {
     a = await AyudasEmpresa.iniciar(DOMINIO);
     empresaA = await a.empresaNueva('Estudio A (tareas)');
     empresaB = await a.empresaNueva('Estudio B (tareas)');
-    abogadoA = await a.miembroCon(empresaA, 'abogado', 'Abogado de A');
   });
   afterAll(() => a.limpiarYCerrar());
 
-  const sincronizar = (token: string) =>
-    a.con(a.http().post('/tasks/rag/sincronizar'), token);
+  const sincronizar = (token: string, cuerpo?: object) => {
+    const peticion = a.con(a.http().post('/tasks/rag/sincronizar'), token);
+    return cuerpo ? peticion.send(cuerpo) : peticion;
+  };
   const nodo = (
     token: string,
     tipo: string,
@@ -48,9 +48,14 @@ describe('Tareas programadas (e2e)', () => {
       expect(body.codigo).toBe('EMPRESA_NO_ELEGIDA');
     });
 
-    it('pide Administración en "editar": el abogado recibe 403 SIN_PERMISO', async () => {
-      const { body } = await sincronizar(abogadoA.tokenAcceso).expect(403);
-      expect(body.codigo).toBe('SIN_PERMISO');
+    it('alcance que no es "propio" ni "empresa": 400 VALIDACION', async () => {
+      const { body } = await sincronizar(empresaA.admin.tokenAcceso, {
+        alcance: 'todo',
+      }).expect(400);
+      expect(body).toMatchObject({
+        codigo: 'VALIDACION',
+        campos: { alcance: 'El alcance es "propio" o "empresa"' },
+      });
     });
 
     it('solo revisa la empresa del token: cuenta y rellena sus nodos, nunca los de otra', async () => {
@@ -76,6 +81,7 @@ describe('Tareas programadas (e2e)', () => {
       expect(body).toMatchObject({
         ejecutadoEn: expect.any(String),
         duracionMs: expect.any(Number),
+        alcance: 'empresa',
         estructura: { trigger: true, indice: true, diccionario: true },
         empresa: {
           nodos: 2,
@@ -101,8 +107,96 @@ describe('Tareas programadas (e2e)', () => {
         },
       });
       expect(eventos.map((e) => e.tenantId)).toEqual([empresaA.id]);
-      expect(eventos[0]).toMatchObject({ actorId: empresaA.admin.usuario.id });
+      expect(eventos[0]).toMatchObject({
+        actorId: empresaA.admin.usuario.id,
+        detalle: expect.objectContaining({ alcance: 'empresa' }),
+      });
       expect(JSON.stringify(eventos[0].detalle)).not.toMatch(/COGEP|Multa/);
+    });
+
+    it('sin Administración: solo sus nodos de su empresa, aunque pida "empresa"; la segunda vez espera (429)', async () => {
+      // Empresas propias: los nodos de la prueba anterior no cuentan aquí.
+      const empresaC = await a.empresaNueva('Estudio C (tareas)');
+      const empresaD = await a.empresaNueva('Estudio D (tareas)');
+      const abogadaC = await a.miembroCon(empresaC, 'abogado', 'Abogada de C');
+      await nodo(empresaC.admin.tokenAcceso, 'norma', 'Nodo del admin de C');
+      await nodo(
+        abogadaC.tokenAcceso,
+        'riesgo',
+        'Riesgo de la abogada',
+        'Con texto',
+      );
+      await nodo(abogadaC.tokenAcceso, 'norma', 'Norma de la abogada');
+      await nodo(empresaD.admin.tokenAcceso, 'norma', 'Nodo de D');
+      // Su nodo sin texto de búsqueda se rellena; el del admin, no.
+      await a.prisma.$executeRaw`UPDATE nodos_grafo SET busqueda = NULL
+        WHERE tenant_id = ${empresaC.id}::uuid AND etiqueta IN ('Norma de la abogada', 'Nodo del admin de C')`;
+
+      const { body } = await sincronizar(abogadaC.tokenAcceso, {
+        alcance: 'empresa',
+      }).expect(200);
+      expect(body).toMatchObject({
+        alcance: 'propio',
+        estructura: null,
+        empresa: {
+          nodos: 2,
+          conDescripcion: 1,
+          reindexados: 1,
+          porTipo: [
+            { tipo: 'norma', nodos: 1 },
+            { tipo: 'riesgo', nodos: 1 },
+          ],
+        },
+      });
+      const filas = await a.prisma.$queryRaw<
+        { etiqueta: string; sinTexto: boolean }[]
+      >`SELECT etiqueta, busqueda IS NULL AS "sinTexto" FROM nodos_grafo
+        WHERE tenant_id = ${empresaC.id}::uuid ORDER BY etiqueta`;
+      expect(filas).toEqual([
+        { etiqueta: 'Nodo del admin de C', sinTexto: true },
+        { etiqueta: 'Norma de la abogada', sinTexto: false },
+        { etiqueta: 'Riesgo de la abogada', sinTexto: false },
+      ]);
+      // Los nodos quedaron con su autor.
+      const autores = await a.prisma.nodoGrafo.findMany({
+        where: { tenantId: empresaC.id },
+        select: { etiqueta: true, creadoPorId: true },
+        orderBy: { etiqueta: 'asc' },
+      });
+      expect(autores.map((n) => n.creadoPorId)).toEqual([
+        empresaC.admin.usuario.id,
+        abogadaC.usuario.id,
+        abogadaC.usuario.id,
+      ]);
+
+      // Antes de 5 minutos: 429 con Retry-After, sin tocar la base.
+      const { body: espera, headers } = await sincronizar(
+        abogadaC.tokenAcceso,
+      ).expect(429);
+      expect(espera.codigo).toBe('SINCRONIZACION_RECIENTE');
+      expect(Number(headers['retry-after'])).toBeGreaterThan(0);
+      expect(Number(headers['retry-after'])).toBeLessThanOrEqual(300);
+
+      // El evento de la bitácora dice el alcance; solo uno (el 429 no deja).
+      const eventos = await a.prisma.auditoria.findMany({
+        where: { accion: 'tareas.rag_sincronizar', tenantId: empresaC.id },
+      });
+      expect(eventos).toHaveLength(1);
+      expect(eventos[0]).toMatchObject({
+        actorId: abogadaC.usuario.id,
+        detalle: expect.objectContaining({ alcance: 'propio', nodos: 2 }),
+      });
+
+      // El Administrador no espera y puede pedir toda la empresa.
+      const { body: deAdmin } = await sincronizar(
+        empresaC.admin.tokenAcceso,
+      ).expect(200);
+      expect(deAdmin).toMatchObject({
+        alcance: 'empresa',
+        empresa: { nodos: 3, reindexados: 1 },
+      });
+      // Y D no se tocó.
+      expect(JSON.stringify(deAdmin)).not.toContain('Nodo de D');
     });
   });
 

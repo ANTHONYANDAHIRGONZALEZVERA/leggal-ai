@@ -244,6 +244,7 @@ model Usuario {
   acciones            Auditoria[]
   tokensPush          TokenPush[]
   consumosIa          ConsumoIa[]
+  nodosCreados        NodoGrafo[]          @relation("NodosCreados")
 
   @@map("usuarios")
 }
@@ -558,16 +559,22 @@ model NodoGrafo {
   // por PostgreSQL con la etiqueta (con y sin tildes) y la descripción. Se
   // actualiza sola al cambiar el nodo; Prisma no la escribe nunca.
   busqueda            Unsupported("tsvector")?
+  // Quién lo creó desde la API: es el alcance "propio" de POST
+  // /tasks/rag/sincronizar. Null en los nodos anteriores a esta columna y si
+  // se borra la cuenta (el nodo sigue siendo de la empresa).
+  creadoPorId         String?       @map("creado_por_id") @db.Uuid
   creadoEn            DateTime      @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn       DateTime      @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
   empresa   Empresa       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  creadoPor Usuario?      @relation("NodosCreados", fields: [creadoPorId], references: [id], onDelete: SetNull)
   salientes AristaGrafo[] @relation("AristaOrigen")
   entrantes AristaGrafo[] @relation("AristaDestino")
 
   @@unique([tenantId, id]) // destino de las llaves compuestas de las aristas
   @@unique([tenantId, tipo, etiquetaNormalizada]) // un nodo por (tipo, etiqueta) en cada empresa
   @@index([tenantId, referenciaId])
+  @@index([tenantId, creadoPorId]) // alcance "propio" del RAG
   // Búsqueda del RAG dentro de la empresa. GIN con tenant_id gracias a la
   // extensión btree_gin (migración rag_busqueda_grafo).
   @@index([tenantId(ops: raw("uuid_ops")), busqueda], type: Gin)

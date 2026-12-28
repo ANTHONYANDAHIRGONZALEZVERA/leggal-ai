@@ -32,11 +32,13 @@ import { RequierePermiso } from '../permisos/permisos.guard';
 import { errorAdministracion, ERRORES_ADMINISTRACION } from './documentacion';
 import {
   type DatosCambioMiembro,
+  type DatosSuspension,
   type DetalleMiembro,
   esquemaCambioMiembro,
   esquemaDetalleMiembro,
   esquemaFiltroMiembros,
   esquemaListaMiembros,
+  esquemaSuspension,
   type FiltroMiembros,
   type Miembro,
 } from './esquemas';
@@ -134,17 +136,29 @@ export class MiembrosController {
   @ApiOperation({
     summary: 'Suspender el acceso (idempotente)',
     description:
-      'Deja de entrar a la empresa en su siguiente petición; sus sesiones en esta empresa quedan sin empresa activa. Sus otras empresas no se tocan.',
+      'Deja de entrar a la empresa en su siguiente petición; sus sesiones en esta empresa quedan sin empresa activa. Sus otras empresas no se tocan. El cuerpo es opcional: el motivo queda solo en la bitácora.',
+  })
+  @ApiBody({
+    required: false,
+    schema: esquemaOpenApi(esquemaSuspension),
+    examples: {
+      sinMotivo: { value: {} },
+      conMotivo: { value: { motivo: 'Licencia sin goce de sueldo' } },
+    },
   })
   @ApiResponse({ status: 200, description: 'Suspendido', schema: DETALLE })
+  @errorAdministracion(400, 'VALIDACION: motivo de más de 500 caracteres')
   @errorAdministracion(404, NO_ENCONTRADO)
   @errorAdministracion(409, ULTIMO_ADMIN)
   async suspender(
     @Param('id', ID_MIEMBRO) id: string,
+    @Body(new ValidacionZodPipe(esquemaSuspension)) { motivo }: DatosSuspension,
     @UsuarioActual() sesion: SesionActual,
     @Contexto() contexto: ContextoPeticion,
   ): Promise<{ miembro: DetalleMiembro }> {
-    return { miembro: await this.miembros.suspender(id, sesion, contexto) };
+    return {
+      miembro: await this.miembros.suspender(id, motivo, sesion, contexto),
+    };
   }
 
   @Post(':id/reactivate')
