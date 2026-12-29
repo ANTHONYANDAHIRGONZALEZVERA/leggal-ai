@@ -8,7 +8,7 @@ import { enviarOnboarding } from '@/features/onboarding/envio';
 import { reiniciarMock, USUARIO_DEMO, USUARIO_NUEVO } from '@/services/api/mock';
 import { useSesion } from '@/services/sesion';
 
-import { AccesoRapidoDev, mostrarAccesoRapido } from '../acceso-rapido-dev';
+import { AccesoRapidoDev, debeMostrarAccesoRapido, mostrarAccesoRapido } from '../acceso-rapido-dev';
 
 // Acceso rápido de desarrollo en el Login. En Jest __DEV__ es true y no hay
 // EXPO_PUBLIC_API_URL (API simulada), como al desarrollar con Expo Go.
@@ -24,6 +24,15 @@ describe('<AccesoRapidoDev />', () => {
     await render(<AccesoRapidoDev />);
 
     expect(screen.getByText('Solo desarrollo · entrar sin escribir')).toBeOnTheScreen();
+  });
+
+  test('fuera de desarrollo aparece solo en el APK de demostración, nunca en producción', () => {
+    // APK "preview" de eas.json: modo demo con la API simulada.
+    expect(debeMostrarAccesoRapido(false, { usarMock: true, modoDemo: true })).toBe(true);
+    // Producción: backend real y sin modo demo.
+    expect(debeMostrarAccesoRapido(false, { usarMock: false, modoDemo: false })).toBe(false);
+    // En desarrollo con el backend real tampoco: las cuentas de prueba solo existen en la simulada.
+    expect(debeMostrarAccesoRapido(true, { usarMock: false, modoDemo: false })).toBe(false);
   });
 
   test('"Demo · Empresa" entra con la cuenta demo, que ya hizo el onboarding', async () => {
