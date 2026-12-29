@@ -33,6 +33,10 @@ export type CodigoError =
   | 'CORREO_YA_VERIFICADO'
   | 'ARCHIVO_MUY_GRANDE'
   | 'SOLICITUD_INVALIDA'
+  | 'GOOGLE_TOKEN_INVALIDO'
+  | 'GOOGLE_CORREO_NO_VERIFICADO'
+  | 'GOOGLE_NO_DISPONIBLE'
+  | 'TERMINOS_REQUERIDOS'
   | 'ERROR_INTERNO';
 
 /** Errores por campo del formulario: nombre del campo → mensaje. */

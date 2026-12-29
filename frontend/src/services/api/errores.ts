@@ -57,6 +57,11 @@ const mensajes: Record<string, MessageDescriptor> = {
   IA_NO_DISPONIBLE: msg`El asistente no está disponible en este momento. Inténtalo de nuevo.`,
   IA_CUOTA_AGOTADA: msg`El asistente llegó a su límite de uso. Inténtalo en un minuto.`,
   IA_ERROR_PROVEEDOR: msg`No se pudo generar la respuesta. Inténtalo de nuevo.`,
+  // Continuar con Google (B32).
+  GOOGLE_TOKEN_INVALIDO: msg`No pudimos confirmar tu cuenta de Google. Inténtalo de nuevo.`,
+  GOOGLE_CORREO_NO_VERIFICADO: msg`Tu cuenta de Google no tiene el correo verificado. Verifícalo en Google o usa tu correo y contraseña.`,
+  GOOGLE_NO_DISPONIBLE: msg`Entrar con Google no está disponible ahora. Usa tu correo o inténtalo más tarde.`,
+  TERMINOS_REQUERIDOS: msg`Para crear tu cuenta con Google, acepta los Términos y la Política de privacidad.`,
 };
 
 export class ErrorApi extends Error {
