@@ -98,16 +98,9 @@ export default function Privacidad() {
             <GrupoFilas>
               <FilaInterruptor
                 titulo="IA con mis documentos"
-                detalle="El asistente lee tus documentos para responder"
+                detalle="Si lo apagas, la IA no analiza tus documentos ni responde sobre ellos"
                 activo={c.iaConDocumentos}
                 onCambiar={(iaConDocumentos) => guardar.mutate({ iaConDocumentos })}
-              />
-              <FilaInterruptor
-                separada
-                titulo="Métricas de uso"
-                detalle="Datos anónimos para mejorar la app"
-                activo={c.metricasUso}
-                onCambiar={(metricasUso) => guardar.mutate({ metricasUso })}
               />
               <FilaInterruptor
                 separada

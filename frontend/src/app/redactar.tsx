@@ -26,6 +26,7 @@ import {
 import { idLocal, useConversaciones, useCuentaAsistente, useHistorialAsistente } from '@/features/asistente/historial-local';
 import { AvisoRevision, Generando, TextoConMarcadores } from '@/features/asistente/piezas';
 import { CLAVES_CASOS, consultarCaso } from '@/features/casos/api';
+import { enviarARevision } from '@/features/revision/api';
 import { avisar } from '@/services/avisos';
 import { colors, fontFamily, gradients, spacing, type } from '@/theme';
 
@@ -103,6 +104,25 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
     mutationFn: (pedido: PedidoRedaccion) => redactarConIa(pedido).then((r) => ({ pedido, r })),
     onSuccess: ({ pedido, r }) =>
       recordar({ pedido, borrador: r.borrador, notasRevision: r.notasRevision, advertencia: r.advertenciaLegal }),
+    onError: (error) => avisarFallo(error),
+  });
+
+  // Enviar a la bandeja de revisión ("Validación de la IA"): un abogado con
+  // "aprobar_ia" lo aprueba, corrige o rechaza. Se recuerda qué texto se envió:
+  // si después se edita el borrador, se puede volver a enviar.
+  const [enviado, setEnviado] = useState<string | null>(null);
+  const aRevision = useMutation({
+    mutationFn: (r: Redaccion) =>
+      enviarARevision({
+        tipoEscrito: r.pedido.tipoEscrito,
+        texto: r.borrador,
+        notasRevision: r.notasRevision,
+        ...(refCaso && { casoId: refCaso.id }),
+      }),
+    onSuccess: (_rev, r) => {
+      setEnviado(r.borrador);
+      avisar('Enviado a revisión. Un abogado lo aprobará en "Validación de la IA".', 'exito');
+    },
     onError: (error) => avisarFallo(error),
   });
 
@@ -426,10 +446,12 @@ function Formulario({ previa, casoId }: { previa?: Conversacion; casoId?: string
               style={{ flex: 1 }}
             />
             <Boton
-              titulo="Enviar a revisión"
+              titulo={enviado === resultado.borrador ? 'Enviado a revisión' : 'Enviar a revisión'}
               icono="check"
               iconoAlInicio
-              onPress={() => avisar('La bandeja de revisión llega pronto')}
+              cargando={aRevision.isPending}
+              deshabilitado={enviado === resultado.borrador}
+              onPress={() => aRevision.mutate(resultado)}
               style={{ flex: 1.5 }}
             />
           </>

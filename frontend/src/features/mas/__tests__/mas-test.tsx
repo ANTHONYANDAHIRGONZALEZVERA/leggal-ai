@@ -71,6 +71,17 @@ describe('Más', () => {
     expect(router.push).toHaveBeenNthCalledWith(2, '/mis-empresas');
   });
 
+  test('Validación de la IA abre la bandeja de revisión y Consumo de IA su panel', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Mas />);
+
+    await user.press(await screen.findByRole('button', { name: 'Validación de la IA' }));
+    await user.press(screen.getByRole('button', { name: 'Consumo de IA' }));
+
+    expect(router.push).toHaveBeenNthCalledWith(1, '/revision');
+    expect(router.push).toHaveBeenNthCalledWith(2, '/consumo-ia');
+  });
+
   test('lo que aún no existe avisa que llega pronto', async () => {
     const user = userEvent.setup();
     await renderizar(<Mas />);

@@ -25,6 +25,8 @@ import {
 import { HojaAnalizar } from '@/features/asistente/hoja-analizar';
 import { Burbuja } from '@/features/asistente/piezas';
 import { CLAVES_CASOS, consultarCaso } from '@/features/casos/api';
+import { AvisoIaDocumentos } from '@/features/cuenta/aviso-ia-documentos';
+import { useIaConDocumentos } from '@/features/cuenta/use-ia-con-documentos';
 import { CLAVES_DOCUMENTOS, consultarDocumento } from '@/features/documentos/api';
 import { InsigniaArchivo } from '@/features/documentos/piezas';
 import { ModalPermisoMicrofono } from '@/features/microfono/modal-permiso';
@@ -108,8 +110,14 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
     enabled: !!documentoId,
     meta: { accesoPropio: true },
   });
+  // Sobre un documento solo se pregunta con "IA con mis documentos" encendido:
+  // se bloquea la conversación entera, porque las respuestas anteriores (que
+  // viajan en `historial`) también hablan de lo que dice el documento.
+  const permisoIa = useIaConDocumentos();
+  const sinPermisoIa = !!documentoId && permisoIa.bloqueado;
   const cargandoContexto =
-    (!!casoId && caso.isPending && !caso.isError) || (!!documentoId && documento.isPending && !documento.isError);
+    (!!casoId && caso.isPending && !caso.isError) ||
+    (!!documentoId && (permisoIa.cargando || (documento.isPending && !documento.isError)));
 
   // Cómo se llaman el caso y el documento, en cuanto llegan (se guardan así en el historial).
   const c = caso.data;
@@ -167,7 +175,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
     },
   });
 
-  const listo = !cargandoContexto && !enviar.isPending;
+  const listo = !cargandoContexto && !sinPermisoIa && !enviar.isPending;
   const preguntar = (t: string) => {
     const limpio = t.trim();
     if (!limpio || !listo) return;
@@ -175,7 +183,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
   };
 
   useEffect(() => {
-    if (preguntaInicial && !cargandoContexto && !enviada.current) {
+    if (preguntaInicial && listo && !enviada.current) {
       enviada.current = true;
       preguntar(preguntaInicial);
     }
@@ -279,9 +287,7 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
           keyboardShouldPersistTaps="handled"
           style={{ flexGrow: 0 }}
           contentContainerStyle={{ gap: 8, paddingHorizontal: spacing.md, paddingBottom: spacing.xs }}>
-          {SEGUIR.map((s) => (
-            <Atajo key={s} texto={s} onPress={() => preguntar(s)} />
-          ))}
+          {!sinPermisoIa && SEGUIR.map((s) => <Atajo key={s} texto={s} onPress={() => preguntar(s)} />)}
           <Atajo
             texto="Redactar un escrito"
             onPress={() => router.push({ pathname: '/redactar', params: ref ? { casoId: ref.id } : {} })}
@@ -289,7 +295,9 @@ function Conversar({ inicial, preguntaInicial }: { inicial: Conversacion; pregun
         </ScrollView>
       )}
 
-      <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: bottom + spacing.sm }}>
+      <View
+        style={{ gap: spacing.xs, paddingHorizontal: spacing.md, paddingTop: spacing.xs, paddingBottom: bottom + spacing.sm }}>
+        {sinPermisoIa && <AvisoIaDocumentos permiso={permisoIa} />}
         <View
           style={{
             flexDirection: 'row',

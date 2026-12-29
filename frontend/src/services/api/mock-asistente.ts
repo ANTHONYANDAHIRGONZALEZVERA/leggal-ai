@@ -1,14 +1,17 @@
 import {
   MAXIMOS_IA,
   type NivelRiesgo,
+  type OperacionIa,
   type RespuestaAnalisis,
   type RespuestaConsulta,
+  type RespuestaConsumo,
   type RespuestaRedaccion,
   type RespuestaTranscripcion,
 } from '@/features/asistente/contrato';
 import { quitarAcentos } from '@/utils/texto';
 
 import { exigirPermiso, negado } from './mock-administracion';
+import { datosDe } from './mock-datos';
 import type { HerramientasTrabajo } from './mock-trabajo';
 
 // Asistente de IA en la API simulada, con el contrato de Joel (docs/api/ia.md).
@@ -108,6 +111,25 @@ function analizar(contenido: string): Omit<RespuestaAnalisis, 'advertenciaLegal'
   };
 }
 
+/** Hora de Ecuador: UTC-5 todo el año (sin horario de verano). */
+const DESFASE_ECUADOR_MS = 5 * 60 * 60 * 1000;
+const dos = (n: number) => String(n).padStart(2, '0');
+
+/** El mes en curso en hora de Ecuador, como el servidor: [desde, hasta). */
+export function mesEnEcuador(ahora = Date.now()) {
+  const local = new Date(ahora - DESFASE_ECUADOR_MS);
+  const anio = local.getUTCFullYear();
+  const mes = local.getUTCMonth() + 1;
+  const siguiente = mes === 12 ? { anio: anio + 1, mes: 1 } : { anio, mes: mes + 1 };
+  return {
+    desde: `${anio}-${dos(mes)}-01T00:00:00-05:00`,
+    hasta: `${siguiente.anio}-${dos(siguiente.mes)}-01T00:00:00-05:00`,
+    zonaHoraria: 'America/Guayaquil',
+  };
+}
+
+const OPERACIONES: OperacionIa[] = ['consultar', 'analizar_documento', 'redactar'];
+
 function responder(consulta: string, conContexto: boolean, mensajesPrevios: number) {
   const q = quitarAcentos(consulta).toLowerCase();
   const base = conContexto ? 'Con los datos del caso que me diste: ' : '';
@@ -126,6 +148,14 @@ export function crearRutasAsistente(h: HerramientasTrabajo) {
   const exigir = (persona: Persona, sid: string) => exigirPermiso(h, persona, sid, 'asistente_ia', 'editar');
   const invalido = (campos: Record<string, string>) => fallar(400, 'VALIDACION', 'Revisa los datos enviados.', campos);
   const ok = (datos: unknown) => h.responder(200, datos);
+  // Como consumos_ia: una fila por respuesta correcta, solo con números.
+  const anotar = (empresaId: string, operacion: OperacionIa, entrada: number, salida: number) =>
+    datosDe(empresaId).consumos.push({
+      operacion,
+      tokensEntrada: entrada,
+      tokensSalida: salida,
+      creadoEn: new Date().toISOString(),
+    });
 
   return {
     'POST /ia/consultar': (cuerpo: Cuerpo, persona: Persona, sid: string) => {
@@ -156,6 +186,7 @@ export function crearRutasAsistente(h: HerramientasTrabajo) {
       if (Object.keys(errores).length) return invalido(errores);
       const consulta = (cuerpo.consulta as string).trim();
       const respuesta = responder(consulta, typeof cuerpo.contexto === 'string', Array.isArray(historial) ? historial.length : 0);
+      anotar(g.empresaId, 'consultar', tokens(consulta), tokens(respuesta));
       return ok({
         respuesta,
         advertenciaLegal: ADVERTENCIA_LEGAL,
@@ -189,6 +220,7 @@ export function crearRutasAsistente(h: HerramientasTrabajo) {
       if (Object.keys(errores).length) return invalido(errores);
       const contenido = cuerpo.contenido as string;
       const resultado = analizar(contenido);
+      anotar(g.empresaId, 'analizar_documento', tokens(contenido), tokens(resultado.resumen));
       return ok({
         ...resultado,
         advertenciaLegal: ADVERTENCIA_LEGAL,
@@ -239,12 +271,34 @@ export function crearRutasAsistente(h: HerramientasTrabajo) {
         'Firma: [NOMBRE DEL ABOGADO], matrícula [N.º DE MATRÍCULA]',
       ].join('\n');
       const marcadores = [...new Set(borrador.match(/\[[^\]]+\]/g) ?? [])];
+      anotar(g.empresaId, 'redactar', tokens(cuerpo.instrucciones as string), tokens(borrador));
       return ok({
         borrador,
         notasRevision: marcadores.map((m) => `Completar ${m}`),
         advertenciaLegal: ADVERTENCIA_LEGAL,
         tokensUsados: tokens(cuerpo.instrucciones as string, borrador),
       } satisfies RespuestaRedaccion);
+    },
+    // Panel de consumo: Administración en ver (no gasta cuota ni cuenta para el límite).
+    'GET /ia/consumo': (_c: Cuerpo, persona: Persona, sid: string) => {
+      const g = exigirPermiso(h, persona, sid, 'administracion', 'ver');
+      if (negado(g)) return g;
+      const periodo = mesEnEcuador();
+      const [desde, hasta] = [Date.parse(periodo.desde), Date.parse(periodo.hasta)];
+      const delMes = datosDe(g.empresaId).consumos.filter((c) => {
+        const t = Date.parse(c.creadoEn);
+        return t >= desde && t < hasta;
+      });
+      const sumar = (filas: typeof delMes) => {
+        const tokensEntrada = filas.reduce((n, c) => n + c.tokensEntrada, 0);
+        const tokensSalida = filas.reduce((n, c) => n + c.tokensSalida, 0);
+        return { peticiones: filas.length, tokensEntrada, tokensSalida, tokensTotales: tokensEntrada + tokensSalida };
+      };
+      return ok({
+        periodo,
+        ...sumar(delMes),
+        porOperacion: OPERACIONES.map((operacion) => ({ operacion, ...sumar(delMes.filter((c) => c.operacion === operacion)) })),
+      } satisfies RespuestaConsumo);
     },
   };
 }

@@ -54,9 +54,28 @@ export function vaciarAlCambiarDeCuenta(cliente: QueryClient) {
     if (actual === anterior) return;
     if (anterior) {
       cliente.clear();
-      usePreferencias.getState().olvidarBusquedas();
-      useHistorialAsistente.getState().olvidarTodo();
+      trasCargar(usePreferencias, () => usePreferencias.getState().olvidarBusquedas());
+      trasCargar(useHistorialAsistente, () => useHistorialAsistente.getState().olvidarTodo());
     }
     anterior = actual;
+  });
+}
+
+type ConArchivo = { persist: { hasHydrated: () => boolean; onFinishHydration: (alTerminar: () => void) => () => void } };
+
+/**
+ * Borra cuando el almacén ya leyó lo guardado en el teléfono. Si la sesión
+ * vence justo al abrir la app, antes de que termine esa lectura, borrar
+ * primero no serviría: la lectura llegaría después y traería de vuelta lo de
+ * la cuenta anterior (lo notó Joel en la #73).
+ */
+function trasCargar(almacen: ConArchivo, borrar: () => void) {
+  if (almacen.persist.hasHydrated()) {
+    borrar();
+    return;
+  }
+  const dejar = almacen.persist.onFinishHydration(() => {
+    dejar();
+    borrar();
   });
 }

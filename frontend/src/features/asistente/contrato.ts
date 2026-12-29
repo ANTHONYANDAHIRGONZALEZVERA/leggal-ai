@@ -11,6 +11,7 @@ export const RUTAS_IA = {
   redactar: '/ia/redactar',
   // Propuesta del frontend, todavía no está en docs/api/ia.md (ver el borrador).
   transcribir: '/ia/transcribir',
+  consumo: '/ia/consumo',
 } as const;
 
 /** Topes del servidor en caracteres (esquemas.ts del backend). */
@@ -64,6 +65,16 @@ export type PedidoRedaccion = {
   datosPartes?: Record<string, string>;
 };
 export type RespuestaRedaccion = { borrador: string; notasRevision: string[]; advertenciaLegal: string; tokensUsados: number };
+
+/** GET /ia/consumo: el mes en curso de la empresa (hora de Ecuador). Administración en ver. */
+export type OperacionIa = 'consultar' | 'analizar_documento' | 'redactar';
+export type TotalesConsumo = { peticiones: number; tokensEntrada: number; tokensSalida: number; tokensTotales: number };
+export type RespuestaConsumo = TotalesConsumo & {
+  /** `hasta` no se incluye (es el primer día del mes siguiente). */
+  periodo: { desde: string; hasta: string; zonaHoraria: string };
+  /** Siempre las tres, aunque estén en 0. */
+  porOperacion: (TotalesConsumo & { operacion: OperacionIa })[];
+};
 
 // --- Lo que guarda el teléfono.
 

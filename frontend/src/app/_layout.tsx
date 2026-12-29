@@ -117,6 +117,8 @@ function Navegacion() {
         <Stack.Screen name="historial-chats" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="redactar" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="analizar" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="revision" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="consumo-ia" options={{ animation: 'ios_from_right' }} />
         {/* Voz se abre como otro "modo" del asistente: fundido, no deslizamiento. */}
         <Stack.Screen name="voz" options={{ animation: 'fade' }} />
       </Stack.Protected>

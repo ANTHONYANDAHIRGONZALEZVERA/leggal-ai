@@ -43,7 +43,7 @@ Documento = DocumentoResumen & {
 | `GET /documents/:id` | ver | `Documento` |
 | `POST /documents/upload-url` | editar | `{ clave, url, cabeceras }` |
 | `POST /documents` | editar | **201** `Documento` |
-| `POST /documents/:id/analyze` | editar | `Documento` en `pendiente` con `resumen` y `datos`. **409 `YA_ANALIZADO`** si no estaba `sin_analizar` |
+| `POST /documents/:id/analyze` | editar | `Documento` en `pendiente` con `resumen` y `datos`. **409 `YA_ANALIZADO`** si no estaba `sin_analizar`. **403 `SIN_CONSENTIMIENTO_IA`** si la persona apagó "IA con mis documentos" |
 | `PATCH /documents/:id/review` | editar **y** `aprobar_ia` editar | `Documento` en `analizado`. **409 `SIN_ANALIZAR`** |
 
 ### Subir un archivo (3 pasos)

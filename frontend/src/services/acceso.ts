@@ -1,6 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 
+import { CLAVES_CUENTA } from '@/features/cuenta/contrato';
+
 import { ErrorApi } from './api/errores';
 import { avisar } from './avisos';
 
@@ -17,6 +19,8 @@ let ultima = 0;
  * - SIN_ACCESO_EMPRESA: su lista de empresas cambió (la quitaron o la
  *   suspendieron): se vuelve a pedir /auth/me y elige otra.
  * - USUARIO_INACTIVO: avisa que la cuenta está suspendida.
+ * - SIN_CONSENTIMIENTO_IA: apagó "IA con mis documentos" en otro teléfono: se
+ *   vuelve a pedir el permiso, para que la pantalla lo explique, y avisa.
  * - SIN_PERMISO de una acción: "No tienes permiso". El de una consulta lo
  *   muestra la propia pantalla en su lugar (usePantallaDeEstado).
  */
@@ -35,6 +39,10 @@ export function reaccionarAlAcceso(error: unknown, cliente: QueryClient, { esAcc
       router.push('/espacios');
       break;
     case 'USUARIO_INACTIVO':
+      avisar(error.message, 'error');
+      break;
+    case 'SIN_CONSENTIMIENTO_IA':
+      void cliente.invalidateQueries({ queryKey: CLAVES_CUENTA.consentimientos });
       avisar(error.message, 'error');
       break;
     case 'SIN_PERMISO':

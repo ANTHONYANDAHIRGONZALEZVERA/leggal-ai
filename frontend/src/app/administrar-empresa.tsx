@@ -33,7 +33,7 @@ export default function AdministrarEmpresa() {
     { titulo: 'Miembros', icono: 'personas', color: '#4B2FE0', fondo: '#ECE7FF', detalle: datos && `${datos.contadores.miembros} activos`, ir: '/miembros' },
     { titulo: 'Solicitudes', icono: 'sobre', color: '#B0287A', fondo: '#FCE7F3', insignia: datos?.contadores.solicitudesPendientes, ir: '/solicitudes' },
     { titulo: 'Permisos', icono: 'escudo', color: '#A15C00', fondo: '#FFF1DC', ir: '/permisos' },
-    { titulo: 'Validación IA', icono: 'chispa', color: '#4B2FE0', fondo: '#ECE7FF' },
+    { titulo: 'Validación IA', icono: 'chispa', color: '#4B2FE0', fondo: '#ECE7FF', ir: '/revision' },
     { titulo: 'Auditoría', icono: 'reloj', color: '#2B55C9', fondo: '#E4ECFF' },
     { titulo: 'Plan', icono: 'documento', color: '#3A3560', fondo: '#EEEAF6' },
   ];
