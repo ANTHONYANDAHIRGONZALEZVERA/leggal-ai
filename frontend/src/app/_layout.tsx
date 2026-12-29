@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AvisosAnfitrion } from '@/components/aviso-flotante';
+import { configurarNotificaciones } from '@/features/notificaciones/push';
+import { useRegistroPush } from '@/features/notificaciones/use-registro-push';
 import { conectarConsultasALaRed } from '@/services/conexion';
 import { crearClienteConsultas, vaciarAlCambiarDeCuenta } from '@/services/consultas';
 import { marcarAppAbierta } from '@/services/entrada';
@@ -20,6 +22,10 @@ import { colors, fuentes } from '@/theme';
 SplashScreen.preventAutoHideAsync();
 // Las consultas saben cuándo no hay red (F26).
 conectarConsultasALaRed();
+
+// Cómo se muestran los avisos con la app abierta y el canal de Android. No
+// pide ningún permiso: eso se hace en el onboarding, con contexto.
+configurarNotificaciones();
 
 export default function RootLayout() {
   const [fuentesCargadas, errorFuentes] = useFonts(fuentes);
@@ -57,6 +63,7 @@ export default function RootLayout() {
 // manda a su lugar (app/index.tsx). Por eso Login y Registro no navegan.
 function Navegacion() {
   const acceso = useAcceso();
+  useRegistroPush();
   // Quien ya estuvo dentro y sale va a "Bienvenido de nuevo", no al Splash
   // (services/entrada.ts).
   useEffect(() => {
