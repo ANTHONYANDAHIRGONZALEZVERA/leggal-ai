@@ -22,8 +22,8 @@
 | 2026-11-14 | @expo-google-fonts/plus-jakarta-sans | 0.4.2 | Fuente Plus Jakarta Sans del diseño (F05) | Tony |
 | 2026-11-14 | @shopify/react-native-skia | 2.14.0 | Dibujar las esferas animadas e íconos del diseño (F06) | Tony |
 | 2026-11-14 | @expo/ui | 58.0.28 | Componentes nativos (SwiftUI/Compose); peer opcional de expo-router | Tony |
-| 2026-11-14 | @hookform/resolvers | 7.0.6 | Conecta los esquemas de Zod con React Hook Form (F04) | Tony |
-| 2026-11-14 | @tanstack/react-query | 5.107.1 | Peticiones a la API con caché y reintentos (F04) | Tony |
+| 2026-12-13 | @hookform/resolvers | 7.0.9 | Conecta los esquemas de Zod con React Hook Form (F04) | Dependabot (#43) |
+| 2026-12-13 | @tanstack/react-query | 5.108.4 | Peticiones a la API con caché y reintentos (F04) | Dependabot (#43) |
 | 2026-11-14 | @types/react | 19.3.0 | Tipos de React para TypeScript | Tony |
 | 2026-11-14 | expo | 58.0.25 | SDK de Expo | Tony |
 | 2026-11-28 | @react-native-community/netinfo | 12.0.1 | Saber si hay red: pantalla "Sin conexión" y que las consultas esperen sin red y sigan solas al volver (F26) | Tony |
@@ -65,7 +65,7 @@ Solo para desarrollo (`devDependencies`, no van dentro de la app):
 | 2026-11-15 | eslint | 9.39.5 | Revisar estilo y errores comunes del código (F13) | Tony |
 | 2026-11-15 | eslint-config-expo | 58.0.4 | Reglas de ESLint recomendadas por Expo (F13) | Tony |
 | 2026-11-15 | jest | 30.5.2 | Correr las pruebas automáticas; jest-expo 58 exige Jest 30 (F13) | Tony |
-| 2026-11-15 | jest-expo | 58.0.14 | Configuración de Jest para Expo y React Native (F13) | Tony |
+| 2026-12-13 | jest-expo | 58.0.16 | Configuración de Jest para Expo y React Native (F13) | Dependabot (#43) |
 | 2026-12-02 | expo-document-picker | 58.0.5 | Elegir un archivo del teléfono (PDF, Word o foto) para subirlo a Docs, a un caso o para analizarlo con la IA. Abre el selector del sistema; no pide permisos | Tony |
 | 2026-12-21 | react-native-svg | 15.16.0 | Dibujar los íconos sin abrir un lienzo de Skia por cada uno (Inicio abría 31), que frenaba la app en Android. También servirá para el grafo. Es la versión que trae Expo Go del SDK 58 | Tony |
 | 2026-12-15 | expo-file-system | 58.0.13 | Guardar en el teléfono el historial del asistente de IA (el servidor no guarda las consultas y el almacén seguro tiene un límite de ~2 KB por valor). Ya venía con `expo`; ahora se importa directo | Tony |
@@ -79,6 +79,17 @@ Solo para desarrollo (`devDependencies`, no van dentro de la app):
 | 2026-12-23 | expo-navigation-bar | 58.0.4 | Poner claros los íconos de la barra de botones de Android (atrás, inicio) en el tema oscuro. Es de Expo y funciona en Expo Go | Tony |
 
 Quitados en F04 (solo los usaba el ejemplo de la plantilla): expo-device, expo-glass-effect, expo-web-browser.
+
+### Transitivas actualizadas por seguridad (solo `frontend/package-lock.json`)
+No son dependencias directas: se suben en el lock para cerrar avisos de
+`npm audit --omit=dev --audit-level=high` (lo que corre el CI).
+
+| Fecha | Paquete | Versión | Lo trae | Por qué | Quién |
+|---|---|---|---|---|---|
+| 2026-12-29 | cross-spawn | 7.1.2 | `expo` y herramientas de Jest | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) y relacionados: inyección de comandos en Windows (crítica). Publicada el 29 de noviembre | Tony (#65) |
+| 2026-12-29 | ws | 7.5.15 | `react-native`, `metro`, `@react-native/dev-middleware`, `react-devtools-core` | [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr): agotar memoria con respuestas pong (alta, `<=7.5.13`). Se eligió la 7.5.15 y no la 7.5.16 porque esa tenía menos de dos semanas | Tony (#65) |
+| 2026-12-29 | terser | 5.51.4 | `metro-minify-terser` | [GHSA-6jpm-p5cq-9q44](https://github.com/advisories/GHSA-6jpm-p5cq-9q44): el sourcemap filtra el código fuente (moderada) | Tony (#65) |
+| 2026-12-29 | node-forge | 1.5.0 | `expo` → `@expo/cli` | **Excepción a la regla de dos semanas** (publicada el 27 de diciembre), aprobada por Joel: la 1.4.x tiene avisos altos hasta la 1.4.5 (firma de certificados alterable y `subjectAltName` ignorado) y la 1.5.0 es la primera sin ellos. No se usa la 1.6.0 (publicada el 29 de diciembre) | Tony (#65) |
 
 ## Backend (backend/)
 | Fecha | Paquete | Versión | Para qué | Quién |
