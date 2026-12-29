@@ -62,19 +62,42 @@ const esquemaEntorno = z.object({
   VERSION_PRIVACIDAD: z.string().trim().min(1).max(20),
 
   // Correos con códigos (B29). Cómo se envían:
-  //   resend  → la API de Resend (necesita RESEND_API_KEY). La de producción.
+  //   resend  → la API de Resend (necesita RESEND_API_KEY).
+  //   smtp    → un servidor SMTP, como Brevo (necesita SMTP_HOST, SMTP_USUARIO
+  //             y SMTP_CLAVE).
   //   consola → no se envía nada: el correo (con el código) sale en el log.
   //             Solo para desarrollo; en producción el backend no arranca.
   //   memoria → se guardan en memoria para que las pruebas los lean.
   // Sin definir: resend si hay RESEND_API_KEY, si no consola.
-  CORREO_TRANSPORTE: z.enum(['resend', 'consola', 'memoria']).optional(),
+  CORREO_TRANSPORTE: z
+    .enum(['resend', 'smtp', 'consola', 'memoria'])
+    .optional(),
   RESEND_API_KEY: z.string().trim().min(1).optional(),
-  // "Nombre <direccion>". El dominio tiene que estar verificado en Resend.
+  SMTP_HOST: z.string().trim().min(1).optional(),
+  // 587 = STARTTLS (Brevo); 465 = TLS desde el inicio.
+  SMTP_PUERTO: z.coerce.number().int().min(1).max(65_535).default(587),
+  SMTP_USUARIO: z.string().trim().min(1).optional(),
+  SMTP_CLAVE: z.string().trim().min(1).optional(),
+  // "Nombre <direccion>". La dirección tiene que estar verificada en el
+  // proveedor (Resend o Brevo), si no el correo se rechaza o cae en spam.
   CORREO_REMITENTE: z
     .string()
     .trim()
     .min(3)
     .default('Leggal AI <no-responder@leggal.ai>'),
+
+  // B32: ID del cliente **web** de Google Cloud (termina en
+  // .apps.googleusercontent.com). Es el destinatario que se exige en el
+  // idToken; la app lo usa como webClientId. Sin definir, POST /auth/google
+  // responde 503 (en producción es obligatorio).
+  GOOGLE_CLIENT_ID: z
+    .string()
+    .trim()
+    .regex(
+      /^[\w-]+\.apps\.googleusercontent\.com$/,
+      'ID de cliente de Google no válido',
+    )
+    .optional(),
 
   // Dónde se guardan los archivos subidos (foto de perfil):
   //   local   → en ARCHIVOS_CARPETA, servidos por GET /archivos/... Para
@@ -122,10 +145,21 @@ function problemasDelEntorno(entorno: Entorno): string[] {
   if (transporte === 'resend' && !entorno.RESEND_API_KEY) {
     problemas.push('RESEND_API_KEY: hace falta con CORREO_TRANSPORTE=resend');
   }
+  if (transporte === 'smtp') {
+    for (const nombre of ['SMTP_HOST', 'SMTP_USUARIO', 'SMTP_CLAVE'] as const) {
+      if (!entorno[nombre]) {
+        problemas.push(`${nombre}: hace falta con CORREO_TRANSPORTE=smtp`);
+      }
+    }
+  }
   // Con consola o memoria los códigos quedarían en el log o sin enviar.
-  if (entorno.NODE_ENV === 'production' && transporte !== 'resend') {
+  if (
+    entorno.NODE_ENV === 'production' &&
+    transporte !== 'resend' &&
+    transporte !== 'smtp'
+  ) {
     problemas.push(
-      `CORREO_TRANSPORTE: en producción tiene que ser resend (no ${transporte})`,
+      `CORREO_TRANSPORTE: en producción tiene que ser resend o smtp (no ${transporte})`,
     );
   }
   if (entorno.NODE_ENV === 'production') {
@@ -141,6 +175,9 @@ function problemasDelEntorno(entorno: Entorno): string[] {
     problemas.push(
       `NOTIFICACIONES_TRANSPORTE: en producción tiene que ser expo (no ${avisos})`,
     );
+  }
+  if (entorno.NODE_ENV === 'production' && !entorno.GOOGLE_CLIENT_ID) {
+    problemas.push('GOOGLE_CLIENT_ID: hace falta en producción (B32)');
   }
   // En memoria las fotos se perderían en cada reinicio.
   if (
@@ -163,7 +200,13 @@ export const ENTORNO = Symbol('ENTORNO');
 export function validarEntorno(
   variables: Record<string, string | undefined>,
 ): Entorno {
-  const resultado = esquemaEntorno.safeParse(variables);
+  // Vacía = no definida. Docker Compose pasa "" cuando la variable no está en
+  // .env.prod (EXPO_ACCESS_TOKEN: ${EXPO_ACCESS_TOKEN:-}), y una opcional
+  // vacía no debe tumbar el arranque. Las obligatorias siguen fallando.
+  const definidas = Object.fromEntries(
+    Object.entries(variables).filter(([, valor]) => valor !== ''),
+  );
+  const resultado = esquemaEntorno.safeParse(definidas);
   const lineas = resultado.success
     ? problemasDelEntorno(resultado.data)
     : resultado.error.issues.map(

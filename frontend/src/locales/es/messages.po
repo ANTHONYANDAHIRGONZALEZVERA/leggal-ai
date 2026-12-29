@@ -563,6 +563,10 @@ msgstr "Acceso, rectificación, eliminación, oposición y portabilidad, conform
 msgid "Aceptar"
 msgstr "Aceptar"
 
+#: src/features/auth/use-entrar-con-google.ts
+msgid "Acepto"
+msgstr "Acepto"
+
 #: src/app/(auth)/registro.tsx
 msgid "Acepto los"
 msgstr "Acepto los"
@@ -1146,6 +1150,7 @@ msgstr "cambió permisos"
 #: src/app/solicitudes.tsx
 #: src/app/voz.tsx
 #: src/components/selector-fecha-hora.tsx
+#: src/features/auth/use-entrar-con-google.ts
 msgid "Cancelar"
 msgstr "Cancelar"
 
@@ -1657,6 +1662,10 @@ msgstr "Correo: {0}, verificado"
 #: src/app/(auth)/registro.tsx
 msgid "Crea tu"
 msgstr "Crea tu"
+
+#: src/features/auth/use-entrar-con-google.ts
+msgid "Crea tu cuenta con Google"
+msgstr "Crea tu cuenta con Google"
 
 #: src/app/(auth)/recuperar-contrasena.tsx
 msgid "Crea una"
@@ -2319,6 +2328,22 @@ msgstr "Entrar a {0}"
 msgid "Entrar como {titulo}"
 msgstr "Entrar como {titulo}"
 
+#: src/services/google.ts
+msgid "Entrar con Google está disponible en la app del teléfono. Aquí usa tu correo."
+msgstr "Entrar con Google está disponible en la app del teléfono. Aquí usa tu correo."
+
+#: src/services/google.ts
+msgid "Entrar con Google necesita la app instalada (build de desarrollo). En Expo Go usa tu correo."
+msgstr "Entrar con Google necesita la app instalada (build de desarrollo). En Expo Go usa tu correo."
+
+#: src/services/google.ts
+msgid "Entrar con Google no está configurado en esta versión. Usa tu correo."
+msgstr "Entrar con Google no está configurado en esta versión. Usa tu correo."
+
+#: src/services/api/errores.ts
+msgid "Entrar con Google no está disponible ahora. Usa tu correo o inténtalo más tarde."
+msgstr "Entrar con Google no está disponible ahora. Usa tu correo o inténtalo más tarde."
+
 #: src/features/auditoria/reglas.ts
 msgid "Entró como"
 msgstr "Entró como"
@@ -2514,6 +2539,10 @@ msgstr "Este contenido está restringido para tu rol."
 msgid "este contrato"
 msgstr "este contrato"
 
+#: src/services/google.ts
+msgid "Este teléfono no tiene los servicios de Google Play actualizados."
+msgstr "Este teléfono no tiene los servicios de Google Play actualizados."
+
 #: src/services/api/errores.ts
 msgid "Esto es de una empresa y estás en tu espacio personal. Cambia de espacio para verlo."
 msgstr "Esto es de una empresa y estás en tu espacio personal. Cambia de espacio para verlo."
@@ -2615,6 +2644,10 @@ msgstr "Gerente / Admin."
 #: src/app/(auth)/registro.tsx
 msgid "Google"
 msgstr "Google"
+
+#: src/services/google.ts
+msgid "Google rechazó la configuración de la app. Avísanos para revisarla."
+msgstr "Google rechazó la configuración de la app. Avísanos para revisarla."
 
 #: src/components/avatar-persona.tsx
 msgid "Guardando la foto"
@@ -3382,6 +3415,10 @@ msgstr "No pudimos completar la acción. Tu información está a salvo; intenta 
 msgid "No pudimos comprobar tu permiso"
 msgstr "No pudimos comprobar tu permiso"
 
+#: src/services/api/errores.ts
+msgid "No pudimos confirmar tu cuenta de Google. Inténtalo de nuevo."
+msgstr "No pudimos confirmar tu cuenta de Google. Inténtalo de nuevo."
+
 #: src/features/onboarding/usuario.ts
 msgid "No puede terminar en punto ni guion bajo"
 msgstr "No puede terminar en punto ni guion bajo"
@@ -3401,6 +3438,10 @@ msgstr "No se pudieron cargar los registros anteriores."
 #: src/app/caso/[id].tsx
 msgid "No se pudieron ver los documentos del caso."
 msgstr "No se pudieron ver los documentos del caso."
+
+#: src/services/google.ts
+msgid "No se pudo abrir Google. Inténtalo de nuevo o usa tu correo."
+msgstr "No se pudo abrir Google. Inténtalo de nuevo o usa tu correo."
 
 #: src/features/perfil/use-foto-perfil.ts
 msgid "No se pudo abrir la cámara ni la galería. Inténtalo de nuevo."
@@ -3645,6 +3686,14 @@ msgstr "Otra persona ya respondió esa solicitud."
 #: src/features/onboarding/esquemas.ts
 msgid "Otro"
 msgstr "Otro"
+
+#: src/features/auth/use-entrar-con-google.ts
+msgid "Para continuar, acepta los Términos y la Política de privacidad y tratamiento de datos de Leggal AI."
+msgstr "Para continuar, acepta los Términos y la Política de privacidad y tratamiento de datos de Leggal AI."
+
+#: src/services/api/errores.ts
+msgid "Para crear tu cuenta con Google, acepta los Términos y la Política de privacidad."
+msgstr "Para crear tu cuenta con Google, acepta los Términos y la Política de privacidad."
 
 #: src/app/(onboarding)/preferencias.tsx
 msgid "Para qué usarás Leggal AI"
@@ -4971,6 +5020,10 @@ msgstr "Tu"
 #: src/services/api/errores.ts
 msgid "Tu correo ya está verificado."
 msgstr "Tu correo ya está verificado."
+
+#: src/services/api/errores.ts
+msgid "Tu cuenta de Google no tiene el correo verificado. Verifícalo en Google o usa tu correo y contraseña."
+msgstr "Tu cuenta de Google no tiene el correo verificado. Verifícalo en Google o usa tu correo y contraseña."
 
 #: src/services/api/errores.ts
 msgid "Tu cuenta está suspendida. Escríbenos si crees que es un error."

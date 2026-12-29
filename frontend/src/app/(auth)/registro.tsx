@@ -21,6 +21,7 @@ import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
 import { registrarse } from '@/features/auth/api';
 import { esquemaRegistro, MINIMO_CONTRASENA, type DatosRegistro } from '@/features/auth/esquemas';
+import { useEntrarConGoogle } from '@/features/auth/use-entrar-con-google';
 import { useEnvioSesion } from '@/features/auth/use-envio-sesion';
 import { colors, MARGEN_PANTALLA, spacing, type } from '@/theme';
 
@@ -31,6 +32,7 @@ export default function Registro() {
   const {
     control,
     handleSubmit,
+    getValues,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<DatosRegistro>({
@@ -46,6 +48,8 @@ export default function Registro() {
     campos: ['nombre', 'correo', 'contrasena'],
   });
   const crear = handleSubmit(enviar);
+  // Con la casilla marcada, Google no vuelve a preguntar por los Términos.
+  const google = useEntrarConGoogle({ terminosAceptados: () => getValues('aceptaTerminos') });
 
   return (
     <PantallaConEsfera
@@ -70,8 +74,13 @@ export default function Registro() {
           </Aparecer>
 
           <Aparecer retraso={100} style={{ paddingTop: spacing.lg, gap: spacing.md }}>
-            {/* Google se conecta en F27–F29; por ahora solo se muestra. */}
-            <Boton titulo={t`Google`} variante="google" />
+            <Boton
+              titulo={t`Google`}
+              variante="google"
+              cargando={google.cargando}
+              deshabilitado={isSubmitting}
+              onPress={() => void google.entrar()}
+            />
             <SeparadorTexto texto={t`o regístrate con tu correo`} />
           </Aparecer>
 
@@ -188,12 +197,13 @@ export default function Registro() {
           <View style={{ flex: 1, minHeight: spacing.xxl }} />
 
           <View style={{ alignItems: 'center', gap: 14, paddingBottom: spacing.xl }}>
-            <AvisoError mensaje={errorGeneral} />
+            <AvisoError mensaje={google.error ?? errorGeneral} />
             <Boton
               titulo={t`Crear cuenta`}
               variante="morado"
               icono="flecha"
               cargando={isSubmitting}
+              deshabilitado={google.cargando}
               onPress={() => crear()}
               style={{ alignSelf: 'stretch' }}
             />
