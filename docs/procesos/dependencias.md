@@ -34,6 +34,8 @@
 | 2026-11-21 | expo-image-manipulator | 58.0.16 | Recortar, comprimir y quitar metadatos (EXIF/GPS) de la foto de perfil (F09) | Tony |
 | 2026-11-21 | expo-image-picker | 58.0.10 | Elegir la foto de perfil de la galería o tomarla con la cámara (F09) | Tony |
 | 2026-11-21 | expo-notifications | 58.1.9 | Pedir permiso de avisos y avisar cuando aprueban la solicitud a una empresa (F33) | Tony |
+| 2026-12-08 | @react-native-google-signin/google-signin | 17.0.0 | Selector de cuentas de Google en Android para "Continuar con Google" (F28). Solo en una build de desarrollo o de la tienda, no en Expo Go | Joel |
+| 2026-12-08 | expo-dev-client | 58.0.21 | Build de desarrollo, necesaria para Google (F28). Se eligió la 58.0.21 y no la 58.0.22 porque esa tenía menos de dos semanas publicada | Joel |
 | 2026-11-14 | expo-linking | 58.0.17 | Enlaces profundos (lo usa expo-router) | Tony |
 | 2026-11-14 | expo-router | 58.0.31 | Navegación por archivos | Tony |
 | 2026-11-14 | expo-secure-store | 58.0.3 | Guardar tokens de sesión cifrados (F04) | Tony |
@@ -83,7 +85,9 @@ Quitados en F04 (solo los usaba el ejemplo de la plantilla): expo-device, expo-g
 | 2026-11-08 | @prisma/client | 7.10.1 | Cliente de Prisma para consultar PostgreSQL | Tony |
 | 2026-11-22 | argon2 | 0.45.2 | Cifrar y verificar contraseñas con argon2id; trae binarios precompilados para Windows y Linux (B05) | Joel |
 | 2026-12-06 | helmet | 8.3.0 | Cabeceras de seguridad HTTP (CSP, HSTS, nosniff) y ocultar X-Powered-By (B12) | Joel |
+| 2026-12-08 | google-auth-library | 11.3.4 | Verificar el idToken de "Continuar con Google": firma, vencimiento, emisor y destinatario (B32). Se eligió la 11.3.4 y no la 11.4.0 porque esa tenía menos de dos semanas publicada; sin avisos de seguridad | Joel |
 | 2026-12-02 | ioredis | 6.0.0 | Cliente de Redis para la caché corta de permisos del guard (B43). Se eligió la 6.0.0 y no la 6.1.x porque esas tenían menos de dos semanas publicadas | Joel |
+| 2026-12-08 | nodemailer | 10.6.1 | Enviar los correos con código por SMTP (Brevo, `CORREO_TRANSPORTE=smtp`). Trae sus propios tipos. Se eligió la 10.6.1 y no la 10.6.2 a 10.6.5 porque esas tenían menos de dos semanas publicadas; sin avisos de seguridad (los de 2026 llegan hasta la 10.1.3) | Joel |
 | 2026-11-20 | pg | 8.23.1 | Controlador de PostgreSQL que usa el adaptador de Prisma (B05 infraestructura) | Joel |
 | 2026-11-08 | reflect-metadata | 0.2.2 | Metadatos de decoradores; lo exige NestJS | Tony |
 | 2026-11-08 | rxjs | 7.8.2 | Flujos reactivos; lo exige NestJS (interceptores y guards) | Tony |
