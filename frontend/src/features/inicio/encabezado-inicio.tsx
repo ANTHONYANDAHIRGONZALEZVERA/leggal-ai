@@ -25,18 +25,19 @@ const vidrio = {
   boxShadow: '0 6px 18px -10px rgba(60,40,140,0.35)',
 } as const;
 
-// Encabezado del Inicio (F12): a la izquierda el espacio activo (Elige tu
-// espacio llega en F38); a la derecha buscar, notificaciones y el avatar, que
-// lleva a "Más" (perfil y cuenta).
+// Encabezado del Inicio (F12): a la izquierda el espacio activo, que abre
+// "Elige tu espacio" (F38); a la derecha buscar, notificaciones y el avatar,
+// que lleva a "Más" (perfil y cuenta).
 export function EncabezadoInicio({ espacio, cargando, iniciales, onProximamente }: Props) {
   const nombreEspacio = espacio?.nombre ?? 'Sin espacio';
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 20 }}>
       <Presionable
-        accessibilityLabel={cargando ? 'Leggal AI, cargando tu espacio' : `Leggal AI, espacio ${conPunto(nombreEspacio)} Cambiar de espacio`}
-        accessibilityHint="Próximamente"
-        onPress={() => onProximamente('Cambiar de espacio llega pronto')}
+        accessibilityLabel={
+          cargando ? 'Leggal AI, cargando tu espacio' : `Leggal AI, espacio ${conPunto(nombreEspacio)} Cambiar de espacio`
+        }
+        onPress={() => router.push('/espacios')}
         style={{
           ...vidrio,
           flexShrink: 1,
@@ -64,7 +65,10 @@ export function EncabezadoInicio({ espacio, cargando, iniciales, onProximamente 
             Leggal AI
           </Texto>
           {cargando ? (
-            <View accessibilityElementsHidden style={{ width: 86, height: 10, marginTop: 3, borderRadius: 5, backgroundColor: colors.borde }} />
+            <View
+              accessibilityElementsHidden
+              style={{ width: 86, height: 10, marginTop: 3, borderRadius: 5, backgroundColor: colors.borde }}
+            />
           ) : (
             <Texto variante="nota" numberOfLines={1} style={{ fontSize: 11, lineHeight: 14 }}>
               {nombreEspacio}
@@ -75,8 +79,12 @@ export function EncabezadoInicio({ espacio, cargando, iniciales, onProximamente 
       </Presionable>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <BotonCircular icono="lupa" accessibilityLabel="Buscar" onPress={() => onProximamente('La búsqueda llega pronto')} />
-        <BotonCircular icono="campana" accessibilityLabel="Notificaciones" onPress={() => onProximamente('Las notificaciones llegan pronto')} />
+        <BotonCircular icono="lupa" accessibilityLabel="Buscar" onPress={() => router.push('/busqueda')} />
+        <BotonCircular
+          icono="campana"
+          accessibilityLabel="Notificaciones"
+          onPress={() => onProximamente('Las notificaciones llegan pronto')}
+        />
         <Presionable
           accessibilityLabel="Mi perfil y cuenta"
           onPress={() => router.navigate('/mas')}

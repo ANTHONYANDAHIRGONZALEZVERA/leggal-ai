@@ -1,10 +1,11 @@
 import { View } from 'react-native';
-import Animated, { useReducedMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { medirContrasena } from '@/features/auth/seguridad-contrasena';
 import { colors, fontFamily, gradients, motion, spacing } from '@/theme';
 
 import { Texto } from './texto';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 const BARRAS = 4;
 const ALTO = 5;
@@ -12,7 +13,7 @@ const ALTO = 5;
 // Cuatro barras bajo el campo de contraseña: se llenan (con transición) según
 // lo segura que es, y al lado la palabra "Débil", "Regular", "Buena" o "Fuerte".
 export function MedidorContrasena({ contrasena }: { contrasena: string }) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   const { nivel, etiqueta, color } = medirContrasena(contrasena);
 
   return (

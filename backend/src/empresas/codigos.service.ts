@@ -78,7 +78,7 @@ export class CodigosService {
             },
             include: CON_ROL_Y_AUTOR,
           });
-          await tx.auditoria.create({
+          await tx.auditoria.createMany({
             data: filaAuditoria(
               tenantId,
               sesion,
@@ -142,7 +142,7 @@ export class CodigosService {
       });
       if (!invitacion) throw noEncontrado();
       if (count > 0) {
-        await tx.auditoria.create({
+        await tx.auditoria.createMany({
           data: filaAuditoria(
             tenantId,
             sesion,

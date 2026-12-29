@@ -6,7 +6,8 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { hashRefresco } from './../src/auth/tokens.service';
-import { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
+import { bdAdmin } from './bd-admin';
 
 // Contrato de autenticación (docs/api/auth.md) contra PostgreSQL real.
 // Necesita Docker: docker compose up -d. Cada prueba usa correos únicos del
@@ -16,7 +17,7 @@ const CONTRASENA = 'Lunes.Claro.2026';
 
 describe('Autenticación (e2e)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let jwt: JwtService;
 
   const correoNuevo = () => `persona.${randomUUID()}${DOMINIO}`;
@@ -49,17 +50,35 @@ describe('Autenticación (e2e)', () => {
       data: { usadoEn: new Date(Date.now() - segundos * 1000) },
     });
 
+  // Para limpiar los logins fallidos con un correo sin cuenta: no tienen
+  // actor, así que se reconocen por la hora.
+  const inicio = new Date();
+
   beforeAll(async () => {
     const modulo = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
     app = modulo.createNestApplication();
     await app.init();
-    prisma = app.get(PrismaService);
+    prisma = bdAdmin();
     jwt = app.get(JwtService);
   });
 
   afterAll(async () => {
+    // Desde B46 el registro y el login dejan filas en la bitácora: se borran
+    // antes, porque al borrar a la persona quedarían sin actor.
+    await prisma.auditoria.deleteMany({
+      where: {
+        OR: [
+          { actor: { correo: { endsWith: DOMINIO } } },
+          {
+            actorId: null,
+            accion: 'auth.login_fallido',
+            creadoEn: { gte: inicio },
+          },
+        ],
+      },
+    });
     // Borrar los usuarios borra en cascada sus sesiones y aceptaciones.
     await prisma.usuario.deleteMany({
       where: { correo: { endsWith: DOMINIO } },
@@ -89,6 +108,7 @@ describe('Autenticación (e2e)', () => {
         correo, // recortado y en minúsculas
         correoVerificado: false,
         onboardingCompleto: false,
+        fotoUrl: null,
         creadoEn: expect.any(String),
       });
 

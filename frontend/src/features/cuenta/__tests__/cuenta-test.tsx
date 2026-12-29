@@ -1,0 +1,245 @@
+import { renderHook, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Linking } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+
+import Ajustes from '@/app/ajustes';
+import Ayuda from '@/app/ayuda';
+import Privacidad from '@/app/privacidad';
+import Terminos from '@/app/terminos';
+import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
+import { iniciarSesion } from '@/features/auth/api';
+import { filtrarPreguntas } from '@/features/ayuda/preguntas';
+import { renderizar } from '@/pruebas/renderizar';
+import { api } from '@/services/api';
+import { reiniciarMock, USUARIO_DEMO, USUARIO_PERSONAL } from '@/services/api/mock';
+import { usePreferencias } from '@/services/preferencias';
+import { useSesion } from '@/services/sesion';
+
+import { consultarAjustes, consultarConsentimientos } from '../api';
+
+jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
+jest.mock('@/components/icono', () => ({ Icono: () => null }));
+jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
+jest.mock('expo-router', () => ({
+  router: { back: jest.fn(), replace: jest.fn(), push: jest.fn(), navigate: jest.fn(), canGoBack: jest.fn(() => true) },
+  useLocalSearchParams: jest.fn(() => ({})),
+}));
+// Lo que pide el sistema (accesibilidad del teléfono): por defecto, movimiento normal.
+jest.mock('react-native-reanimated', () => {
+  const real = jest.requireActual('react-native-reanimated');
+  return { __esModule: true, ...real, default: real.default, useReducedMotion: jest.fn(() => false) };
+});
+
+const entrar = async (cuenta: { correo: string; contrasena: string }) =>
+  useSesion.getState().iniciar(await iniciarSesion(cuenta));
+
+afterEach(() => jest.restoreAllMocks());
+
+beforeEach(async () => {
+  jest.clearAllMocks();
+  reiniciarMock();
+  usePreferencias.setState({ animacionesReducidas: false });
+  await entrar(USUARIO_DEMO);
+});
+
+describe('Ajustes', () => {
+  test('voz, velocidad, citar y avisos se guardan en la cuenta al tocarlos', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Ajustes />);
+
+    await user.press(await screen.findByRole('radio', { name: 'Masculina' }));
+    await user.press(screen.getByRole('button', { name: 'Más rápida' }));
+    expect(screen.getByText('Rápida')).toBeOnTheScreen();
+    await user.press(screen.getByRole('switch', { name: 'Citar siempre el documento' }));
+    await user.press(screen.getByRole('switch', { name: 'Resumen diario' }));
+
+    await waitFor(async () =>
+      expect(await consultarAjustes()).toEqual({
+        asistente: { voz: 'masculina', velocidad: 3, citarSiempre: false },
+        notificaciones: { plazos: true, asignaciones: true, resumenDiario: true },
+      }),
+    );
+    expect(screen.getByRole('radio', { name: 'Masculina' })).toBeChecked();
+  });
+
+  test('si el servidor falla, el interruptor vuelve a como estaba y avisa', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Ajustes />);
+    const interruptor = await screen.findByRole('switch', { name: 'Plazos y audiencias' });
+    expect(interruptor).toBeChecked();
+
+    const original = api.peticion.bind(api);
+    jest
+      .spyOn(api, 'peticion')
+      .mockImplementation((ruta, opciones) =>
+        opciones?.metodo === 'PATCH' ? Promise.reject(new Error('No se pudo guardar')) : original(ruta, opciones),
+      );
+    await user.press(interruptor);
+
+    expect(await screen.findByText('No se pudo guardar')).toBeOnTheScreen();
+    expect(screen.getByRole('switch', { name: 'Plazos y audiencias' })).toBeChecked();
+  });
+
+  test('"Animaciones reducidas" es de este teléfono y detiene las animaciones de toda la app', async () => {
+    const user = userEvent.setup();
+    expect((await renderHook(() => useMovimientoReducido())).result.current).toBe(false);
+
+    await renderizar(<Ajustes />);
+    await user.press(screen.getByRole('switch', { name: 'Animaciones reducidas' }));
+
+    expect(usePreferencias.getState().animacionesReducidas).toBe(true);
+    expect((await renderHook(() => useMovimientoReducido())).result.current).toBe(true);
+    // No viaja al servidor.
+    expect(await consultarAjustes()).not.toHaveProperty('animacionesReducidas');
+  });
+
+  test('si el sistema pide menos movimiento, también cuenta aunque el ajuste esté apagado', async () => {
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+    expect((await renderHook(() => useMovimientoReducido())).result.current).toBe(true);
+    jest.mocked(useReducedMotion).mockReturnValue(false);
+  });
+
+  test('el tema oscuro todavía no existe: avisa y sigue en Claro', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Ajustes />);
+
+    await user.press(await screen.findByRole('radio', { name: 'Oscuro' }));
+    expect(await screen.findByText('Tema oscuro: llega pronto')).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Claro' })).toBeChecked();
+  });
+
+  test('el servidor simulado rechaza valores fuera de rango (400 VALIDACION)', async () => {
+    const r = await api
+      .peticion('/users/me/ajustes', { metodo: 'PATCH', cuerpo: { asistente: { velocidad: 9 } } })
+      .catch((e) => e);
+    expect(r).toMatchObject({ codigo: 'VALIDACION', campos: { asistente: expect.any(String) } });
+  });
+});
+
+describe('Privacidad y datos', () => {
+  test('los consentimientos se guardan al tocarlos', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Privacidad />);
+
+    await user.press(await screen.findByRole('switch', { name: 'Métricas de uso' }));
+    await waitFor(async () => expect((await consultarConsentimientos()).metricasUso).toBe(true));
+  });
+
+  test('"Descargar mis datos" avisa que el enlace llega al correo', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Privacidad />);
+
+    await user.press(await screen.findByRole('button', { name: 'Descargar mis datos' }));
+    expect(await screen.findByText('Listo. Te enviamos el enlace de descarga a tu correo.')).toBeOnTheScreen();
+  });
+
+  test('"Ver política" abre Términos en la pestaña Privacidad', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Privacidad />);
+
+    await user.press(await screen.findByRole('button', { name: 'Ver política de privacidad: Abrir' }));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/terminos', params: { pestana: 'privacidad' } });
+  });
+
+  test('eliminar pide escribir ELIMINAR; la única Administradora de una empresa no puede', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Privacidad />);
+
+    await user.press(await screen.findByRole('button', { name: 'Eliminar mi cuenta' }));
+    const eliminar = screen.getByRole('button', { name: 'Eliminar definitivamente' });
+    expect(eliminar).toBeDisabled();
+    await user.type(screen.getByLabelText('Escribe ELIMINAR para confirmar'), 'ELIMINAR');
+    expect(eliminar).toBeEnabled();
+    await user.press(eliminar);
+
+    expect(await screen.findByText(/Eres el único Administrador de una empresa/)).toBeOnTheScreen();
+    expect(useSesion.getState().usuario).not.toBeNull();
+  });
+
+  test('sin empresas que dependan de ella, la cuenta se elimina, sale y ya no puede entrar', async () => {
+    const user = userEvent.setup();
+    useSesion.getState().cerrar();
+    await entrar(USUARIO_PERSONAL);
+    await renderizar(<Privacidad />);
+
+    await user.press(await screen.findByRole('button', { name: 'Eliminar mi cuenta' }));
+    await user.type(screen.getByLabelText('Escribe ELIMINAR para confirmar'), 'ELIMINAR');
+    await user.press(screen.getByRole('button', { name: 'Eliminar definitivamente' }));
+
+    await waitFor(() => expect(useSesion.getState().usuario).toBeNull());
+    expect(screen.getByText('Tu cuenta se eliminó')).toBeOnTheScreen();
+    await expect(iniciarSesion(USUARIO_PERSONAL)).rejects.toMatchObject({ codigo: 'CREDENCIALES_INVALIDAS' });
+  });
+
+  test('el servidor exige la palabra aunque la app la salte (400 VALIDACION)', async () => {
+    const r = await api.peticion('/users/me', { metodo: 'DELETE', cuerpo: { confirmacion: 'eliminar' } }).catch((e) => e);
+    expect(r).toMatchObject({ codigo: 'VALIDACION', campos: { confirmacion: expect.any(String) } });
+  });
+});
+
+describe('Términos y privacidad', () => {
+  test('muestra los Términos; la pestaña Privacidad cambia el documento; Aceptar vuelve', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Terminos />);
+
+    expect(screen.getByText('1. Uso del servicio')).toBeOnTheScreen();
+    expect(screen.getByText('Vigente desde [FECHA DE VIGENCIA]')).toBeOnTheScreen();
+    await user.press(screen.getByRole('tab', { name: 'Privacidad' }));
+    expect(screen.getByText('1. Datos que tratamos')).toBeOnTheScreen();
+    expect(screen.queryByText('1. Uso del servicio')).not.toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Aceptar' }));
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  test('con ?pestana=privacidad abre directo en Privacidad', async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({ pestana: 'privacidad' });
+    await renderizar(<Terminos />);
+    expect(screen.getByRole('tab', { name: 'Privacidad' })).toBeSelected();
+    expect(screen.getByText('5. Contacto')).toBeOnTheScreen();
+    jest.mocked(useLocalSearchParams).mockReturnValue({});
+  });
+});
+
+describe('Ayuda', () => {
+  test('busca sin importar tildes, filtra por tema y abre una respuesta a la vez', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Ayuda />);
+
+    await user.type(screen.getByLabelText('Buscar en la ayuda'), 'informe');
+    await waitFor(() => expect(screen.queryByText('¿Cómo uso el asistente por voz?')).not.toBeOnTheScreen());
+    const pregunta = screen.getByRole('button', { name: '¿Cómo exporto un informe del caso?' });
+    await user.press(pregunta);
+    expect(screen.getByText(/elige Exportar informe/)).toBeOnTheScreen();
+    expect(pregunta).toBeExpanded();
+
+    await user.clear(screen.getByLabelText('Buscar en la ayuda'));
+    await user.press(screen.getByRole('button', { name: 'Cuenta' }));
+    expect(screen.getByText('¿Cómo elimino mi cuenta?')).toBeOnTheScreen();
+    expect(screen.queryByText('¿Quién ve mis documentos?')).not.toBeOnTheScreen();
+  });
+
+  test('sin resultados invita a escribir a soporte', async () => {
+    const user = userEvent.setup();
+    await renderizar(<Ayuda />);
+    await user.type(screen.getByLabelText('Buscar en la ayuda'), 'xyz');
+    expect(await screen.findByText('No encontramos ese tema. Escríbenos y te ayudamos.')).toBeOnTheScreen();
+  });
+
+  test('"Escribir a soporte" abre el correo; si no hay app de correo, dice a dónde escribir', async () => {
+    const user = userEvent.setup();
+    const abrir = jest.spyOn(Linking, 'openURL').mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('sin app'));
+    await renderizar(<Ayuda />);
+
+    await user.press(screen.getByRole('button', { name: 'Escribir a soporte' }));
+    expect(abrir).toHaveBeenLastCalledWith(expect.stringMatching(/^mailto:soporte@leggal\.ai\?subject=/));
+    await user.press(screen.getByRole('button', { name: 'Escribir a soporte' }));
+    expect(await screen.findByText('No encontramos una app de correo. Escríbenos a soporte@leggal.ai')).toBeOnTheScreen();
+  });
+
+  test('la búsqueda mira pregunta y respuesta', () => {
+    expect(filtrarPreguntas('microfono', null).map((p) => p.pregunta)).toEqual(['¿Cómo uso el asistente por voz?']);
+    expect(filtrarPreguntas('', 'Empresas')).toHaveLength(1);
+  });
+});

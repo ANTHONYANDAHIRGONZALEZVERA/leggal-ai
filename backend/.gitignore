@@ -4,3 +4,6 @@ node_modules
 
 # Cliente de Prisma: se genera con `npx prisma generate`
 /src/generated/prisma
+
+# Fotos de perfil y demás archivos subidos en desarrollo (ALMACENAMIENTO_TRANSPORTE=local)
+/uploads

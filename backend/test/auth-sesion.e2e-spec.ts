@@ -5,7 +5,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
+import { bdAdmin } from './bd-admin';
 
 // B11: GET /auth/me, POST /auth/logout y el guard del token de acceso, contra
 // PostgreSQL real (docker compose up -d). Correos y empresas de prueba únicos;
@@ -15,7 +16,7 @@ const PREFIJO_EMPRESA = 'Empresa de prueba B11';
 
 describe('Sesión: /auth/me y /auth/logout (e2e)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let jwt: JwtService;
 
   const http = () => request(app.getHttpServer());
@@ -75,7 +76,7 @@ describe('Sesión: /auth/me y /auth/logout (e2e)', () => {
     }).compile();
     app = modulo.createNestApplication();
     await app.init();
-    prisma = app.get(PrismaService);
+    prisma = bdAdmin();
     jwt = app.get(JwtService);
   });
 
@@ -84,6 +85,10 @@ describe('Sesión: /auth/me y /auth/logout (e2e)', () => {
     // sesiones y aceptaciones.
     await prisma.empresa.deleteMany({
       where: { nombre: { startsWith: PREFIJO_EMPRESA } },
+    });
+    // Registro y login dejan filas en la bitácora (B46).
+    await prisma.auditoria.deleteMany({
+      where: { actor: { correo: { endsWith: DOMINIO } } },
     });
     await prisma.usuario.deleteMany({
       where: { correo: { endsWith: DOMINIO } },

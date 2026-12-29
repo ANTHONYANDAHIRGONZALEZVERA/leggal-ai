@@ -233,7 +233,9 @@ empresa, la IP y el [dispositivo](auth.md#objeto-dispositivo) (en
 `membresia.cambiar_rol`, `membresia.suspender`, `membresia.reactivar`,
 `membresia.quitar` y `empresa.actualizar` (con `antes` y `despues`). Una
 acción que no cambia nada no deja fila. Nunca se guarda el código en claro ni
-su huella.
+su huella. La lista completa y cómo leerla (`GET /audit`) están en
+[`auditoria.md`](auditoria.md). La matriz de permisos de cada rol (B44) está
+en [`permisos.md`](permisos.md#permisos-por-rol-b44).
 
 ### Tipos
 
@@ -363,6 +365,11 @@ Rechaza una solicitud. Permiso: Administración `editar`. Sin cuerpo.
 La membresía no se borra: la persona puede **volver a pedir** con un código
 vigente y se reutiliza la misma (vuelve al final de la cola). Quién la rechazó
 queda en la bitácora.
+
+Al aprobar o rechazar (también con `approve-all`), quien pidió unirse recibe
+un **aviso push** en sus teléfonos registrados, después de guardar la
+decisión. Si el aviso falla, la respuesta no cambia
+([usuarios.md](usuarios.md#avisos-que-se-envían)).
 
 Errores de `approve` y `reject`:
 
@@ -655,8 +662,6 @@ caracteres.
 
 ## Pendiente
 
-- **Avisos push** al aprobar o rechazar una solicitud
-  ([`notificaciones-propuesta.md`](notificaciones-propuesta.md)).
 - **Verificación del correo (B27):** acordar si se exige `correoVerificado`
   para crear o unirse a una empresa (revisión de la #35).
 - **Verificar el RUC contra el SRI** desde el backend y marcar `verificada`.

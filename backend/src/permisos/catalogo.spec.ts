@@ -1,6 +1,8 @@
 import {
   alcanzaNivel,
   MODULOS,
+  nivelesPermitidos,
+  problemaPermiso,
   puedeAprobarIa,
   ROLES_BASE,
   type ClaveRolBase,
@@ -95,5 +97,52 @@ describe('alcanzaNivel', () => {
     ['ninguno', 'editar', false],
   ] as const)('tiene %s, exige %s → %s', (tiene, exige, esperado) => {
     expect(alcanzaNivel(tiene, exige)).toBe(esperado);
+  });
+});
+
+describe('Reglas de "Permisos por rol" (B44)', () => {
+  it('Administrador: Administración solo "editar"; los demás módulos libres', () => {
+    expect(nivelesPermitidos('administrador', 'administracion')).toEqual([
+      'editar',
+    ]);
+    expect(nivelesPermitidos('abogado', 'administracion')).toEqual([
+      'ninguno',
+      'ver',
+      'editar',
+    ]);
+    expect(problemaPermiso('administrador', 'administracion', 'ver')).toBe(
+      'El Administrador siempre puede editar la Administración',
+    );
+  });
+
+  it.each([
+    ['administrador', ['ninguno', 'ver', 'editar']],
+    ['abogado', ['ninguno', 'ver', 'editar']],
+    ['asistente_legal', ['ninguno']],
+    ['contador', ['ninguno']],
+    ['solo_lectura', ['ninguno']],
+    [null, ['ninguno']],
+  ])('Aprobar respuestas IA, rol %s → %j', (clave, niveles) => {
+    expect(nivelesPermitidos(clave, 'aprobar_ia')).toEqual(niveles);
+  });
+
+  it('Auditoría: solo "ver" o "ninguno", para cualquier rol', () => {
+    expect(nivelesPermitidos('administrador', 'auditoria')).toEqual([
+      'ninguno',
+      'ver',
+    ]);
+    expect(problemaPermiso('administrador', 'auditoria', 'editar')).toBe(
+      'La bitácora es de solo lectura: elige Ver o Ninguno',
+    );
+  });
+
+  it('los roles base cumplen sus propias reglas', () => {
+    for (const rol of ROLES_BASE) {
+      for (const { clave } of MODULOS) {
+        expect(problemaPermiso(rol.clave, clave, rol.permisos[clave])).toBe(
+          null,
+        );
+      }
+    }
   });
 });

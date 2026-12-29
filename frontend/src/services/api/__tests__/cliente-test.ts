@@ -1,4 +1,5 @@
 import { sesionDePrueba } from '@/pruebas/sesion';
+import { waitFor } from '@testing-library/react-native';
 
 import { crearClienteApi, RUTA_REFRESH, type RespuestaTransporte, type Tokens, type Transporte } from '../cliente';
 import { ErrorApi } from '../errores';
@@ -17,11 +18,13 @@ function respuesta(estado: number, cuerpo?: unknown): RespuestaTransporte {
 }
 
 /** Arma un cliente con sesión opcional y un transporte que responde por ruta. */
-function armar({ tokens = null as Tokens | null, responder = (_ruta: string): RespuestaTransporte | Promise<RespuestaTransporte> => respuesta(200, {}), limiteMs = 1000 } = {}) {
+function armar({
+  tokens = null as Tokens | null,
+  responder = (_ruta: string): RespuestaTransporte | Promise<RespuestaTransporte> => respuesta(200, {}),
+  limiteMs = 1000,
+} = {}) {
   let sesion = tokens;
-  const transporte = jest.fn<ReturnType<Transporte>, Parameters<Transporte>>(async (url) =>
-    responder(url.replace(URL_BASE, '')),
-  );
+  const transporte = jest.fn<ReturnType<Transporte>, Parameters<Transporte>>(async (url) => responder(url.replace(URL_BASE, '')));
   const alExpirarSesion = jest.fn();
   const cliente = crearClienteApi({
     urlBase: URL_BASE,
@@ -99,8 +102,7 @@ describe('crearClienteApi: petición', () => {
 describe('crearClienteApi: errores', () => {
   test('convierte el error del servidor en ErrorApi con código, campos y mensaje en español', async () => {
     const { cliente } = armar({
-      responder: () =>
-        respuesta(409, { codigo: 'CORREO_EN_USO', mensaje: 'Email taken', campos: { correo: 'Ya existe' } }),
+      responder: () => respuesta(409, { codigo: 'CORREO_EN_USO', mensaje: 'Email taken', campos: { correo: 'Ya existe' } }),
     });
 
     const peticion = cliente.peticion('/auth/register', { metodo: 'POST', publica: true });
@@ -150,13 +152,32 @@ describe('crearClienteApi: errores', () => {
 
     await expect(cliente.peticion('/casos')).rejects.toMatchObject({ codigo: 'TIEMPO_AGOTADO' });
   });
+
+  test('una petición puede esperar más que la general (la IA tarda hasta 60 s)', async () => {
+    const { cliente, transporte } = armar({ limiteMs: 20 });
+    transporte.mockImplementation(
+      (_url, init) =>
+        new Promise((resolver, rechazar) => {
+          // Responde a los 60 ms: después del límite general, antes del propio.
+          const reloj = setTimeout(() => resolver(respuesta(200, { ok: true })), 60);
+          init.signal?.addEventListener('abort', () => {
+            clearTimeout(reloj);
+            rechazar(new Error('abortada'));
+          });
+        }),
+    );
+
+    await expect(cliente.peticion('/ia/consultar', { metodo: 'POST', cuerpo: {}, limiteMs: 500 })).resolves.toEqual({ ok: true });
+    await expect(cliente.peticion('/casos')).rejects.toMatchObject({ codigo: 'TIEMPO_AGOTADO' });
+  });
 });
 
 describe('crearClienteApi: renovación del token', () => {
   /** Servidor falso: rechaza el token viejo y acepta el nuevo. */
   function servidorConTokenVencido(renovacionAceptada = true) {
     return (ruta: string) => {
-      if (ruta === RUTA_REFRESH) return renovacionAceptada ? respuesta(200, REFRESH_OK) : respuesta(401, { codigo: 'REFRESCO_INVALIDO' });
+      if (ruta === RUTA_REFRESH)
+        return renovacionAceptada ? respuesta(200, REFRESH_OK) : respuesta(401, { codigo: 'REFRESCO_INVALIDO' });
       return respuesta(401, { codigo: 'NO_AUTENTICADO' });
     };
   }
@@ -277,9 +298,10 @@ describe('crearClienteApi: renovación del token', () => {
       responder: () => respuesta(401, { codigo: 'CREDENCIALES_INVALIDAS' }),
     });
 
-    await expect(
-      cliente.peticion('/auth/login', { metodo: 'POST', cuerpo: {}, publica: true }),
-    ).rejects.toMatchObject({ codigo: 'CREDENCIALES_INVALIDAS', message: 'Correo o contraseña incorrectos.' });
+    await expect(cliente.peticion('/auth/login', { metodo: 'POST', cuerpo: {}, publica: true })).rejects.toMatchObject({
+      codigo: 'CREDENCIALES_INVALIDAS',
+      message: 'Correo o contraseña incorrectos.',
+    });
     expect(transporte).toHaveBeenCalledTimes(1);
   });
 });
@@ -396,6 +418,96 @@ describe('crearClienteApi: renovar al abrir la app', () => {
 
     await expect(cliente.renovarAlAbrir()).resolves.toBe('pendiente');
     expect(alExpirarSesion).not.toHaveBeenCalled();
+    expect(sesion()).toEqual(TOKENS);
+  });
+});
+
+// Rutas que entregan una sesión nueva (switch-tenant, POST /tenants, canjear un
+// código) van en la misma cola que el refresh (contrato B03, "Rotación y robo"):
+// si se mandaran a la vez, el servidor revocaría la sesión.
+describe('crearClienteApi: cola de la sesión', () => {
+  const SESION_EMPRESA = sesionDePrueba({ tokenAcceso: 'acceso-empresa', tokenRefresco: 'renovacion-3' });
+  const cambiar = {
+    metodo: 'POST' as const,
+    cuerpo: { empresaId: 'emp-1' },
+    cambiaSesion: (d: unknown) => d as typeof SESION_EMPRESA,
+  };
+
+  /** Promesa que la prueba resuelve cuando quiere. */
+  function pendiente() {
+    let resolver!: (r: RespuestaTransporte) => void;
+    const promesa = new Promise<RespuestaTransporte>((r) => (resolver = r));
+    return { promesa, resolver };
+  }
+  const rutas = (transporte: jest.Mock) => transporte.mock.calls.map(([url]) => String(url).replace(URL_BASE, ''));
+
+  test('un cambio espera al refresh en curso y sale con el token nuevo; el cliente guarda la sesión que trae', async () => {
+    const refresh = pendiente();
+    let primeraVez = true;
+    const { cliente, transporte, sesion } = armar({
+      tokens: TOKENS,
+      responder: (ruta) => {
+        if (ruta === RUTA_REFRESH) return refresh.promesa;
+        if (ruta === '/casos' && primeraVez) {
+          primeraVez = false;
+          return respuesta(401, { codigo: 'TOKEN_EXPIRADO' });
+        }
+        return respuesta(200, ruta === '/auth/switch-tenant' ? SESION_EMPRESA : {});
+      },
+    });
+
+    const casos = cliente.peticion('/casos');
+    await waitFor(() => expect(rutas(transporte)).toContain(RUTA_REFRESH));
+    const cambio = cliente.peticion('/auth/switch-tenant', cambiar);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(rutas(transporte)).not.toContain('/auth/switch-tenant');
+
+    refresh.resolver(respuesta(200, REFRESH_OK));
+    await Promise.all([casos, cambio]);
+
+    const envioCambio = transporte.mock.calls.find(([url]) => String(url).endsWith('/auth/switch-tenant'))!;
+    expect(envioCambio[1].headers.Authorization).toBe('Bearer acceso-nuevo');
+    expect(sesion()).toEqual({ acceso: 'acceso-empresa', renovacion: 'renovacion-3' });
+  });
+
+  test('un refresh que llega durante un cambio lo espera y usa el refresh nuevo (no el revocado)', async () => {
+    const switchTenant = pendiente();
+    let primeraVez = true;
+    const { cliente, transporte } = armar({
+      tokens: TOKENS,
+      responder: (ruta) => {
+        if (ruta === '/auth/switch-tenant') return switchTenant.promesa;
+        if (ruta === RUTA_REFRESH) return respuesta(200, REFRESH_OK);
+        if (ruta === '/casos' && primeraVez) {
+          primeraVez = false;
+          return respuesta(401, { codigo: 'TOKEN_EXPIRADO' });
+        }
+        return respuesta(200, {});
+      },
+    });
+
+    const cambio = cliente.peticion('/auth/switch-tenant', cambiar);
+    await waitFor(() => expect(rutas(transporte)).toContain('/auth/switch-tenant'));
+    const casos = cliente.peticion('/casos');
+    await new Promise((r) => setTimeout(r, 10));
+    expect(rutas(transporte)).not.toContain(RUTA_REFRESH);
+
+    switchTenant.resolver(respuesta(200, SESION_EMPRESA));
+    await Promise.all([cambio, casos]);
+
+    const envioRefresh = transporte.mock.calls.find(([url]) => String(url).endsWith(RUTA_REFRESH))!;
+    expect(JSON.parse(envioRefresh[1].body!)).toEqual({ tokenRefresco: 'renovacion-3' });
+  });
+
+  test('si la respuesta no trae sesión (canje que espera aprobación), no cambia nada', async () => {
+    const { cliente, sesion } = armar({ tokens: TOKENS, responder: () => respuesta(201, { solicitud: {}, sesion: null }) });
+
+    await cliente.peticion('/invitations/redeem', {
+      metodo: 'POST',
+      cuerpo: {},
+      cambiaSesion: (d) => (d as { sesion: null }).sesion,
+    });
+
     expect(sesion()).toEqual(TOKENS);
   });
 });

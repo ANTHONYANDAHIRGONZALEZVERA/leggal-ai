@@ -9,7 +9,7 @@ Desde `backend/`:
 | Comando | Qué hace | Necesita |
 |---|---|---|
 | `npm test` | Pruebas unitarias (`src/**/*.spec.ts`) | Nada |
-| `npm run test:e2e` | Pruebas e2e (`test/**/*.e2e-spec.ts`) con HTTP real | PostgreSQL de Docker (`docker compose up -d`) |
+| `npm run test:e2e` | Pruebas e2e (`test/**/*.e2e-spec.ts`) con HTTP real | PostgreSQL y Redis de Docker (`docker compose up -d`) |
 | `npm run test:cov` | Unitarias con cobertura | Nada |
 
 Antes de la primera vez: `npx prisma generate` (crea el cliente en `src/generated/prisma`).
@@ -27,10 +27,19 @@ que solo sirven para pruebas. Así corren igual en tu PC y en CI.
 
 Por módulo:
 - [Autenticación (B05, B06, B07 y B11)](backend/auth.md): register, login, refresh, me, logout y el guard del token.
+- [Entrar con Google (B32)](backend/google.md): verificar el idToken, crear la cuenta con los Términos, vincular una cuenta existente (y proteger la que nunca verificó su correo) y aislamiento entre empresas.
+- [Cerrar sesión en otros dispositivos (B30)](backend/logout-otros.md): cierra las demás sesiones, cuenta solo las abiertas, desactiva sus tokens push y no toca a otras personas.
+- [RLS y aislamiento entre empresas (B36 y B37)](backend/rls-aislamiento.md): sin contexto PostgreSQL no muestra filas; desde una empresa no se ve ni se toca otra aunque falte el filtro; los flujos que cruzan empresas siguen funcionando.
+- [Despliegue en producción (B15–B17, B23, B25, B50)](backend/despliegue.md): imagen y compose de producción en Docker Desktop, HTTPS con Caddy, usuario restringido de PostgreSQL con RLS, y respaldo cifrado con restauración.
+- [Seguridad HTTP (B12)](backend/seguridad-http.md): cabeceras de helmet, CORS en desarrollo y producción, y límite global con su 429 y Retry-After.
+- [Estado del servidor (B21)](backend/salud.md): `/health/live` y `/health/ready` con PostgreSQL y Redis, fallas y tiempo máximo.
 - [Roles y permisos (B08 y adelanto de B43)](backend/permisos.md): seed de roles base y guard `@RequierePermiso()`.
 - [Empresas, códigos, onboarding y switch-tenant (B34, B35, B39 y B45)](backend/empresas.md): crear empresa o espacio personal, unirse con código, solicitudes, onboarding y cambio de empresa.
 - [Códigos de invitación y solicitudes de acceso (B38 y B40)](backend/administracion.md): generar, listar y revocar códigos; aprobar (una o todas) y rechazar solicitudes; permisos y espacio personal.
 - [Miembros y datos de la empresa (B41 y B42)](backend/miembros.md): lista con búsqueda y filtros, detalle, cambiar rol, suspender, reactivar y quitar con la regla del último Administrador; datos, edición y contadores de la empresa.
+- [Caché de permisos, permisos por rol y bitácora (B43, B44, B46 y B47)](backend/permisos-auditoria.md): caché en Redis con invalidación y caída de Redis; matriz por rol con sus reglas; eventos de la bitácora y `GET /audit` con filtros y cursor.
+- [Códigos por correo (B27, B28 y B29)](backend/codigos-correo.md): verificar el correo, reenviar, cambiar el correo, recuperar la contraseña sin revelar qué correos existen, límites y plantillas de correo.
+- [Foto de perfil y avisos push](backend/avatar-notificaciones.md): subida con firma real y tope de 5 MB, reemplazo y borrado sin huérfanos, tokens push por sesión y avisos al aprobar o rechazar solicitudes.
 - [Consultas de @usuario (B33)](backend/usuarios.md): disponibilidad, sugerencias y su límite por persona.
 
 ### Dispositivo en jsonb (observación del tutor) — 2026-11-29

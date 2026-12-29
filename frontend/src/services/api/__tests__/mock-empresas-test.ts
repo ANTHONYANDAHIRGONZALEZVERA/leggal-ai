@@ -67,17 +67,33 @@ describe('API simulada: vista previa del código', () => {
 });
 
 describe('API simulada: solicitudes de acceso', () => {
-  test('canjear crea una solicitud en espera con el código con guion', async () => {
+  test('canjear crea una solicitud en espera, sin sesión y sin devolver el código (contrato #38)', async () => {
     const r = await canjear('acc7k2');
 
     expect(r.estado).toBe(201);
-    expect(r.datos.solicitud).toMatchObject({
-      estado: 'en_espera',
-      empresa: { nombre: 'ACCONS S.A.S.' },
-      rol: { nombre: 'Abogado/a' },
-      codigo: 'ACC-7K2',
+    expect(r.datos).toMatchObject({
+      solicitud: { estado: 'en_espera', empresa: { nombre: 'ACCONS S.A.S.' }, rol: { codigo: 'abogado', nombre: 'Abogado/a' } },
+      sesion: null,
     });
+    // El servidor guarda solo la huella del código: no lo devuelve.
+    expect(r.datos.solicitud).not.toHaveProperty('codigo');
     expect(r.datos.solicitud).not.toHaveProperty('usuarioId');
+  });
+
+  test('sin aprobación entra directo: la respuesta trae una sesión dentro de la empresa', async () => {
+    const r = await canjear(CODIGOS_DE_PRUEBA.directo);
+
+    expect(r.datos.solicitud.estado).toBe('aprobada');
+    expect(r.datos.sesion).toMatchObject({ tokenAcceso: expect.any(String), tokenRefresco: expect.any(String) });
+    expect(JSON.parse(atob(r.datos.sesion.tokenAcceso.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).tid).toBe('emp-andina');
+  });
+
+  test('la vista previa avisa antes: formato (400), ya es miembro o ya pidió (409)', async () => {
+    expect(await vistaPrevia('ACC7')).toMatchObject({ estado: 400, datos: { codigo: 'VALIDACION', campos: { codigo: expect.any(String) } } });
+    await canjear(CODIGOS_DE_PRUEBA.directo);
+    expect(await vistaPrevia(CODIGOS_DE_PRUEBA.directo)).toMatchObject({ estado: 409, datos: { codigo: 'YA_ES_MIEMBRO' } });
+    await canjear(CODIGOS_DE_PRUEBA.accons);
+    expect(await vistaPrevia(CODIGOS_DE_PRUEBA.accons)).toMatchObject({ estado: 409, datos: { codigo: 'SOLICITUD_EXISTENTE' } });
   });
 
   test('no deja dos solicitudes pendientes a la misma empresa (409 SOLICITUD_EXISTENTE)', async () => {

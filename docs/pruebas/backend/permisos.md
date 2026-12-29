@@ -6,8 +6,9 @@
 Fechas: 2026-11-23 y 2026-11-28 (revisión de Anthony) · Rama: `feat/B08-B09-roles-permisos` · Responsable: Joel
 
 > El nombre de la rama dice B09 por error: en el plan, B09 es el rol
-> `claude_lectura` y sigue pendiente. El guard es un adelanto de B43 (sin la
-> caché en Redis).
+> `claude_lectura` y sigue pendiente. El guard es un adelanto de B43; la
+> caché en Redis llegó después y se prueba en
+> [permisos-auditoria.md](permisos-auditoria.md).
 
 ## Resumen
 
@@ -31,10 +32,10 @@ llegan después), importando `PermisosModule` igual que lo hará un módulo real
 | Regla de la IA | Solo `administrador` y `abogado` aprueban; un rol propio (`clave` null) tampoco |
 | Auditoría | Ningún rol la tiene en `editar` |
 | `alcanzaNivel` | `editar` incluye `ver`; `ninguno` no alcanza para nada |
-| Guard: membresía activa con el nivel | Pasa y deja la membresía para la ruta; busca por la empresa y la persona **del token** y solo el módulo pedido |
+| Guard: membresía activa con el nivel | Pasa y deja la membresía para la ruta; pide los permisos de la empresa y la persona **del token** (desde B43, a la caché) |
 | Guard: nivel insuficiente o sin fila para el módulo | `403 SIN_PERMISO` |
 | Guard: membresía `en_espera`, `suspendida` o `rechazada`, o no es miembro | `403 SIN_ACCESO_EMPRESA` |
-| Guard: `tid` null | `403 EMPRESA_NO_ELEGIDA` sin consultar la base |
+| Guard: `tid` null | `403 EMPRESA_NO_ELEGIDA` sin consultar permisos |
 | Guard: aprobar IA con nivel `editar` en la base | Solo pasan Administrador y Abogado/a |
 | Guard usado sin `@RequierePermiso()` o sin `JwtAuthGuard` | `500` (error de programación) |
 

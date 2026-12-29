@@ -32,6 +32,14 @@ export const type = {
     letterSpacing: ajusteTitulo(28),
     color: colors.texto,
   },
+  // Título junto al botón de volver (Miembros y roles, Permisos por rol…).
+  tituloBarra: {
+    fontFamily: fontFamily.extrabold,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.44,
+    color: colors.texto,
+  },
   marca: {
     fontFamily: fontFamily.extrabold,
     fontSize: 34,

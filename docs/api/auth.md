@@ -6,10 +6,11 @@
 > Si algo de este contrato cambia, se cambia primero aquí, en una PR que
 > revisen los dos, y después en el código.
 
-Cubre `register`, `login`, `refresh`, `logout`, `me` y `switch-tenant`
-(cambio de empresa, B45). Crear empresas, unirse con un código y el onboarding
-están en [`empresas.md`](empresas.md). La verificación de correo, la
-recuperación de contraseña y Google se documentan aquí cuando lleguen.
+Cubre `register`, `login`, `refresh`, `logout`, `logout-others` (B30),
+`me`, `switch-tenant` (cambio de empresa, B45) y los códigos por correo
+(B27, B28 y B29). Crear empresas, unirse con un código y el onboarding están
+en [`empresas.md`](empresas.md). Entrar con Google (B32) está en
+[`POST /auth/google`](#post-authgoogle-b32).
 
 ## Convenciones generales
 
@@ -24,6 +25,7 @@ recuperación de contraseña y Google se documentan aquí cuando lleguen.
 | Dispositivo | El backend lo **detecta solo** con las cabeceras que ya envía cada cliente: Client Hints (`Sec-CH-UA`, `Sec-CH-UA-Platform`, `Sec-CH-UA-Mobile`) y `User-Agent`. `X-Dispositivo: android`, `ios` o `web` sigue aceptándose, pero **solo como respaldo** cuando las anteriores no dicen nada (la app puede seguir enviándola). Se guarda como objeto en `sesiones.dispositivo` y en `auditoria.detalle.dispositivo` ([ver abajo](#objeto-dispositivo)). Nada de esto rechaza la petición. |
 | Versión de la app | Cabecera **opcional** `X-Version-App` con la versión de la app (`1.0.0`). Sirve para saber desde qué versión se hizo una acción cuando hay que dar soporte o revisar la auditoría. Se guarda en los logs y en el `detalle` de `auditoria`. Si falta o no tiene la forma `número.número.número`, se ignora; no se rechaza la petición. |
 | Correo | El backend lo guarda recortado y en minúsculas, igual que el formulario de la app. |
+| Seguridad HTTP | Cabeceras de helmet, CORS cerrado y un **límite global por IP** (300 peticiones por minuto por defecto, `LIMITE_PETICIONES_POR_MINUTO`) que responde `429 DEMASIADOS_INTENTOS` con `Retry-After` ([seguridad-http.md](seguridad-http.md)). |
 
 ### Objeto dispositivo
 
@@ -57,7 +59,7 @@ siempre dice "Android 10; K"); el `User-Agent` completa lo que falte; y
 
 ## Tokens
 
-Las formas de entrar (correo, y más adelante Google y Facebook) terminan igual:
+Las formas de entrar (correo, Google y, más adelante, Facebook) terminan igual:
 el backend crea una fila en `sesiones` y entrega dos tokens.
 
 | Token | Qué es | Dónde lo guarda la app | Vence |
@@ -156,23 +158,32 @@ Códigos del formato de error. El backend los usa en todas las rutas, no solo en
 | 401 | `CREDENCIALES_INVALIDAS` | Correo o contraseña incorrectos. Es el mismo mensaje en los dos casos, para no revelar qué correos existen. |
 | 401 | `REFRESCO_INVALIDO` | El refresh no existe o venció. La app vuelve al login. |
 | 401 | `SESION_REVOCADA` | La sesión fue cerrada, se reutilizó un refresh ya usado o la cuenta se suspendió mientras la sesión estaba abierta. La app vuelve al login. |
+| 401 | `GOOGLE_TOKEN_INVALIDO` | `POST /auth/google`: Google no confirma el idToken (firma, vencido o emitido para otra app). La app vuelve a abrir el selector de Google. |
 | 403 | `USUARIO_INACTIVO` | La cuenta está suspendida o dada de baja. |
+| 403 | `GOOGLE_CORREO_NO_VERIFICADO` | `POST /auth/google`: la cuenta de Google no tiene el correo verificado. |
 | 403 | `EMPRESA_NO_ELEGIDA` | La ruta es de una empresa, pero el token no trae ninguna (`tid: null`). La app lleva a "Elige tu espacio". Detalle en [permisos.md](permisos.md). |
 | 403 | `SIN_ACCESO_EMPRESA` | La persona no es miembro de la empresa (la del token, la que pide en `switch-tenant`, o una ruta `/tenants/:id` con otra empresa que la del token) o su membresía no está activa (en espera, suspendida, rechazada o cancelada). También al canjear un código de una empresa donde está suspendida. La app refresca `/auth/me` para actualizar sus empresas. |
 | 403 | `SIN_PERMISO` | Es miembro activo, pero su rol no tiene el nivel pedido en ese módulo. La app muestra "No tienes permiso". |
-| 403 | `ESPACIO_PERSONAL` | Ruta de administración de una empresa (códigos, solicitudes, miembros o datos) llamada desde el espacio personal. La app ofrece cambiar a una empresa ([empresas.md](empresas.md#administración-de-la-empresa-b38-a-b42)). |
+| 403 | `ESPACIO_PERSONAL` | Ruta de administración de una empresa (códigos, solicitudes, miembros, datos, roles o bitácora) llamada desde el espacio personal. La app ofrece cambiar a una empresa ([empresas.md](empresas.md#administración-de-la-empresa-b38-a-b42)). |
 | 404 | `NO_ENCONTRADO` | La ruta o el recurso no existe (o pertenece a otra empresa: el backend no distingue los dos casos). |
 | 404 | `CODIGO_INVALIDO` | El código de invitación no existe ([empresas.md](empresas.md)). |
-| 409 | `CORREO_EN_USO` | Registro con un correo que ya tiene cuenta. |
+| 400 | `CODIGO_INCORRECTO` | El código de 6 dígitos del correo no es el correcto. Trae `campos.codigo` y cuenta un intento ([códigos por correo](#códigos-por-correo-b27-b28-y-b29)). |
+| 409 | `CORREO_EN_USO` | Registro (o `PATCH /auth/email`) con un correo que ya tiene cuenta. |
+| 409 | `CORREO_YA_VERIFICADO` | `PATCH /auth/email` con el correo ya verificado. |
 | 409 | `RUC_EN_USO` | Ya hay una empresa con ese RUC. Trae `campos.ruc`. |
 | 409 | `USUARIO_EN_USO` | Otra persona ya tiene ese @usuario (onboarding). Trae `campos.nombreUsuario`. |
 | 409 | `YA_ES_MIEMBRO` | El código es de una empresa donde la persona ya es miembro activo. |
 | 409 | `SOLICITUD_EXISTENTE` | Ya hay una solicitud en espera para esa empresa. |
 | 409 | `ULTIMO_ADMINISTRADOR` | Se intentó quitar el rol, suspender o quitar al último Administrador activo de la empresa ([empresas.md](empresas.md#regla-del-último-administrador)). |
 | 409 | `SOLICITUD_NO_PENDIENTE` | El administrador intentó aprobar o rechazar una solicitud que ya se decidió o que la persona canceló. La app refresca la lista. |
-| 410 | `CODIGO_VENCIDO` | El código venció, se revocó o ya no tiene usos. |
+| 422 | `TERMINOS_REQUERIDOS` | `POST /auth/google` con un correo sin cuenta y sin `aceptaTerminos`. La app muestra los Términos y repite con `aceptaTerminos: true`. |
+| 413 | `ARCHIVO_MUY_GRANDE` | La foto de perfil pesa más de 5 MB ([usuarios.md](usuarios.md#post-usersmeavatar)). |
+| 410 | `CODIGO_VENCIDO` | El código **de invitación** venció, se revocó o ya no tiene usos. |
+| 410 | `CODIGO_EXPIRADO` | El código **del correo** venció, ya se usó o nunca se pidió. La app ofrece pedir otro. |
 | 4xx | `SOLICITUD_INVALIDA` | Cualquier otro error 4xx sin código propio, por ejemplo un **cuerpo que no es JSON válido** (400), 405 o 415. Lleva `campos: null`: `VALIDACION` se usa solo cuando hay campos que marcar. La app muestra el mensaje genérico. |
-| 429 | `DEMASIADOS_INTENTOS` | Se superó el límite de peticiones. La respuesta trae la cabecera `Retry-After` en segundos. |
+| 429 | `DEMASIADOS_INTENTOS` | Se superó el límite de peticiones. La respuesta trae la cabecera `Retry-After` en segundos. También: 5 intentos fallidos con un código del correo (sin `Retry-After`: hay que pedir otro código). |
+| 429 | `ESPERA_REENVIO` | Se pidió otro código del correo antes de 45 s, o ya van 5 en la hora. Trae `Retry-After` en segundos. |
+| 503 | `GOOGLE_NO_DISPONIBLE` | `POST /auth/google` cuando el servidor no tiene `GOOGLE_CLIENT_ID` o no pudo consultar a Google. La app ofrece entrar con el correo. |
 | 500 | `ERROR_INTERNO` | Error no esperado. El mensaje es genérico y no trae detalles del servidor. |
 
 ## Objeto usuario
@@ -190,6 +201,7 @@ pantalla (verificar correo, onboarding o inicio) sin hacer una segunda petición
   "correo": "andrea.ruiz@ejemplo.com",
   "correoVerificado": false,
   "onboardingCompleto": false,
+  "fotoUrl": null,
   "creadoEn": "2026-11-17T14:05:00.000Z"
 }
 ```
@@ -200,6 +212,7 @@ pantalla (verificar correo, onboarding o inicio) sin hacer una segunda petición
 | `nombreVisible`, `nombreUsuario` | Se llenan en el onboarding (B34). Son `null` hasta entonces. |
 | `correoVerificado` | `false` hasta verificar el correo con el código (B27). La app lo usa para mostrar "Revisa tu correo". |
 | `onboardingCompleto` | `false` hasta terminar el paso 5/5. La app lo usa para decidir si muestra el onboarding. |
+| `fotoUrl` | Foto de perfil, o `null` para mostrar las iniciales. Mientras el almacenamiento sea local es **relativa a la API** (`/archivos/avatares/...`); con R2 será absoluta. La app la resuelve con `new URL(fotoUrl, URL_API)`, que sirve para las dos ([usuarios.md](usuarios.md#foto-de-perfil)). |
 | `creadoEn` | Fecha de registro. |
 
 ## Respuesta de sesión
@@ -219,6 +232,7 @@ pantalla (verificar correo, onboarding o inicio) sin hacer una segunda petición
     "correo": "andrea.ruiz@ejemplo.com",
     "correoVerificado": false,
     "onboardingCompleto": false,
+    "fotoUrl": null,
     "creadoEn": "2026-11-17T14:05:00.000Z"
   }
 }
@@ -273,7 +287,10 @@ una versión distinta.
 ### Respuestas
 
 **201 Created**: la [respuesta de sesión](#respuesta-de-sesión), con
-`correoVerificado: false` y `tid` nulo dentro del token.
+`correoVerificado: false` y `tid` nulo dentro del token. Además **envía al
+correo el código de 6 dígitos** para verificarlo
+([B27](#códigos-por-correo-b27-b28-y-b29)). Si el correo no sale, la cuenta
+igual queda creada: la persona pide otro desde "Revisa tu correo".
 
 **400 VALIDACION**
 
@@ -354,6 +371,68 @@ También sale `401 CREDENCIALES_INVALIDAS` si la cuenta solo entra con Google
 
 Un correo **sin verificar sí puede iniciar sesión** en la beta. La app usa
 `correoVerificado` para mostrar "Revisa tu correo".
+
+---
+
+## POST /auth/google (B32)
+
+"Continuar con Google" en "Bienvenido de nuevo" y "Crea tu cuenta". La app
+abre el selector de cuentas de Google, recibe un **idToken** y lo manda aquí.
+La app nunca decide quién es la persona: el backend verifica el idToken con
+`google-auth-library` (firma con las llaves de Google, vencimiento, emisor
+`accounts.google.com` y que el destinatario sea **nuestro ID de cliente web**,
+`GOOGLE_CLIENT_ID`), y exige que Google marque el correo como verificado.
+
+**Protegida:** no. **Límite:** el global por IP.
+
+### Petición
+
+```json
+{
+  "idToken": "eyJhbGciOiJSUzI1NiIs...",
+  "aceptaTerminos": true
+}
+```
+
+| Campo | Obligatorio | Detalle |
+|---|---|---|
+| `idToken` | sí | El que entrega Google a la app (hasta 4096 caracteres). |
+| `aceptaTerminos` | solo si no hay cuenta con ese correo | `true`. Igual que en `register`, la versión la guarda el servidor. |
+
+### Qué hace
+
+1. Busca la identidad de Google por su id (`sub`) en `identidades_externas`.
+   Si existe, entra a esa cuenta (aunque el correo de Google haya cambiado).
+2. Si no, busca una cuenta con ese **correo** y le vincula Google:
+   - **Correo ya verificado:** solo vincula. La contraseña y las sesiones
+     siguen como estaban.
+   - **Correo sin verificar:** Google acaba de probar que el correo es de quien
+     entra, y la contraseña pudo ponerla otra persona que registró ese correo
+     antes que su dueño. Se marca el correo como verificado, **se borra la
+     contraseña y se cierran todas las sesiones** de la cuenta. Si la
+     contraseña era del dueño, la recupera con "¿Olvidaste tu contraseña?".
+3. Si no hay cuenta: con `aceptaTerminos: true` la crea **sin contraseña** y
+   con el correo verificado (no se envía código), con el nombre de Google;
+   sin `aceptaTerminos` responde `422 TERMINOS_REQUERIDOS` sin crear nada.
+4. Abre la sesión **igual que el login** (incluida la última empresa).
+
+En la bitácora: `auth.registro` y `auth.login` con `detalle.metodo: "google"`,
+y `auth.google_vinculado` (con `detalle.correoSinVerificar`) al vincular.
+
+### Respuestas
+
+**200 OK**: la [respuesta de sesión](#respuesta-de-sesión), con
+`correoVerificado: true`. Una cuenta nueva llega con `tid: null` y
+`onboardingCompleto: false`, igual que después de `register`.
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `VALIDACION` | Falta `idToken`, `aceptaTerminos` no es `true` o sobra un campo. |
+| 401 | `GOOGLE_TOKEN_INVALIDO` | Google no confirma el idToken. |
+| 403 | `GOOGLE_CORREO_NO_VERIFICADO` | El correo de la cuenta de Google no está verificado. |
+| 403 | `USUARIO_INACTIVO` | La cuenta está suspendida (queda `auth.login_fallido` con `metodo: "google"`). |
+| 422 | `TERMINOS_REQUERIDOS` | No hay cuenta con ese correo y falta `aceptaTerminos`. |
+| 503 | `GOOGLE_NO_DISPONIBLE` | El servidor no tiene `GOOGLE_CLIENT_ID` o no pudo consultar a Google. |
 
 ---
 
@@ -461,8 +540,8 @@ espacio" y "Mis empresas".
 ## POST /auth/logout
 
 Revoca la sesión actual (la del `sid` del token). Las demás sesiones de la
-persona siguen abiertas. Para cerrarlas está `POST /auth/logout-others`
-(semana 2, pantalla Seguridad).
+persona siguen abiertas. Para cerrarlas está
+[`POST /auth/logout-others`](#post-authlogout-others-b30).
 
 **Protegida:** sí, pero **acepta un `tokenAcceso` vencido** siempre que su
 firma sea válida (HS256) y su contenido tenga la forma esperada. Así la app
@@ -484,13 +563,53 @@ Sin cuerpo.
 ### Respuestas
 
 **204 No Content**: sesión cerrada (se revoca la familia completa del `sid`,
-así ningún refresh de esa sesión vuelve a servir). Es idempotente: si la
+así ningún refresh de esa sesión vuelve a servir). También se desactivan los
+tokens push de esa sesión: el teléfono deja de recibir avisos de la cuenta
+aunque la app no alcance a llamar a `DELETE /users/me/push-tokens`. Es idempotente: si la
 sesión ya estaba revocada, la cuenta está suspendida o el token de acceso
 venció, también responde 204.
 
 **401 NO_AUTENTICADO o TOKEN_INVALIDO**: el token falta, tiene una firma que
 no es válida o está mal formado. Nunca responde `TOKEN_EXPIRADO`. En ese caso la app borra la sesión local igual: para la
 persona el resultado es el mismo.
+
+---
+
+## POST /auth/logout-others (B30)
+
+"Cerrar sesión en otros dispositivos" (pantalla Seguridad). Revoca **todas
+las sesiones de la persona menos la actual** (la del `sid` del token), en
+todas sus empresas. La actual sigue abierta, con su empresa activa.
+
+**Protegida:** sí, con un token de acceso vigente (a diferencia de `logout`,
+no acepta uno vencido: la app renueva antes). Sin cuerpo.
+
+```http
+POST /auth/logout-others
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+```
+
+**200 OK**
+
+```json
+{ "sesionesCerradas": 2 }
+```
+
+- `sesionesCerradas`: cuántas sesiones **abiertas** se cerraron. Una sesión
+  renovada muchas veces cuenta una vez, y las que ya habían vencido no
+  cuentan. La app puede mostrar "Cerramos 2 sesiones" o, con `0`, "No había
+  otras sesiones abiertas".
+- Se puede repetir: la segunda vez responde `{ "sesionesCerradas": 0 }`.
+- En los otros teléfonos, el siguiente uso del token o del refresh responde
+  `401 SESION_REVOCADA` y la app vuelve al login.
+- Los tokens push de las otras sesiones se desactivan: esos teléfonos dejan
+  de recibir avisos de la cuenta ([usuarios.md](usuarios.md#tokens-push)).
+- Queda en la bitácora (`auth.cerrar_otras_sesiones`, sin empresa).
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 401 | `NO_AUTENTICADO`, `TOKEN_INVALIDO`, `TOKEN_EXPIRADO` o `SESION_REVOCADA` | Sin token, token vencido, o esta sesión ya fue cerrada (por ejemplo, desde otro teléfono). |
+| 403 | `USUARIO_INACTIVO` | La cuenta está suspendida. |
 
 ---
 
@@ -526,6 +645,7 @@ X-Version-App: 1.0.0
     "correo": "andrea.ruiz@ejemplo.com",
     "correoVerificado": false,
     "onboardingCompleto": false,
+    "fotoUrl": null,
     "creadoEn": "2026-11-17T14:05:00.000Z"
   },
   "empresaActivaId": null,
@@ -563,6 +683,152 @@ login sin intentar refresh.
 **403 USUARIO_INACTIVO**: la cuenta se suspendió con la sesión abierta.
 
 ---
+
+## Códigos por correo (B27, B28 y B29)
+
+Reemplaza a la propuesta del frontend (`docs/api/codigos-borrador-frontend.md`
+en la #35): mismas rutas, cuerpos y códigos de error. Diferencias anotadas
+como **Cambio**.
+
+### Reglas comunes
+
+- Código de **6 dígitos** al azar. Se guarda como **HMAC** con el secreto del
+  servidor, nunca en claro: con un hash simple, quien copiara la base
+  probaría el millón de combinaciones en segundos.
+- **Vence en 10 minutos.** **5 intentos** fallidos por código; el sexto
+  responde `429 DEMASIADOS_INTENTOS` (hay que pedir otro).
+- **Solo vale el último** código emitido: pedir otro (o cambiar el correo)
+  deja sin efecto los anteriores.
+- **Reenvío como mínimo cada 45 s** y, **Cambio:** como mucho **5 códigos por
+  hora** por cuenta (o por correo, en la recuperación). Con 5 intentos cada
+  uno, son 25 intentos por hora contra una cuenta: el millón de combinaciones
+  llevaría años.
+- El código se acepta con espacios al pegar (`123 456`). Con otro formato:
+  `400 VALIDACION` en `campos.codigo`.
+- Los correos ([B29](#correos-b29)) llevan solo el código, sin enlaces.
+
+### POST /auth/verify-email (B27, privada)
+
+Confirma el correo con el código que llegó al registrarse.
+
+```json
+{ "codigo": "123456" }
+```
+
+**200 OK** → `{ "usuario": UsuarioApi }` con `correoVerificado: true`.
+Idempotente: si ya estaba verificado responde 200 sin mirar el código.
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `CODIGO_INCORRECTO` | No es el código. Trae `campos.codigo` y cuenta un intento. |
+| 410 | `CODIGO_EXPIRADO` | Venció, ya se usó o no hay código. |
+| 429 | `DEMASIADOS_INTENTOS` | 5 intentos fallidos con este código. |
+
+### POST /auth/verify-email/resend (B27, privada)
+
+Sin cuerpo. **204** y envía un código nuevo; el anterior deja de servir. Si el
+correo ya está verificado: **204** sin enviar nada.
+
+**429 ESPERA_REENVIO** con `Retry-After`: menos de 45 s desde el último, o 5
+en la hora.
+
+### PATCH /auth/email (B27, privada, "Cambiar correo")
+
+Corrige un correo mal escrito **antes de verificarlo**.
+
+```json
+{ "correo": "nuevo@empresa.com" }
+```
+
+**200 OK** → `{ "usuario": UsuarioApi }` con el correo nuevo. Envía un código
+a ese correo; el enviado al anterior deja de servir. El inicio de sesión pasa
+a ser con el correo nuevo.
+
+- A un correo **distinto** no espera los 45 s (quien se equivocó al
+  escribirlo no tiene por qué), pero sí cuenta para el tope por hora.
+  **Cambio:** al **mismo** correo cuenta como reenviar y respeta los 45 s.
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `VALIDACION` | Correo mal escrito (`campos.correo`). |
+| 409 | `CORREO_EN_USO` | Otra cuenta tiene ese correo (`campos.correo`). |
+| 409 | `CORREO_YA_VERIFICADO` | Ya está verificado: no se cambia por aquí. |
+| 429 | `ESPERA_REENVIO` | Ver arriba. Trae `Retry-After`. |
+
+### POST /auth/password/forgot (B28, pública)
+
+```json
+{ "correo": "ana@empresa.com" }
+```
+
+**204 siempre** (si el correo está bien escrito), exista o no la cuenta.
+
+- Registra un código pendiente **por la huella del correo** (un HMAC; no se
+  guarda el correo) **exista o no la cuenta**, sin crear usuario. Solo si la
+  cuenta existe se envía el correo, y **sin esperar** al proveedor: si no, la
+  respuesta tardaría más justo cuando la cuenta existe.
+- Pedido antes de 45 s, o pasado el tope de 5 por hora: **204 igual**, sin
+  emitir otro código (un 429 diría que alguien lo pidió hace poco).
+- Queda en la bitácora (`auth.olvide_contrasena`), sin el correo escrito.
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `VALIDACION` | Correo mal escrito. |
+| 429 | `DEMASIADOS_INTENTOS` | **Cambio:** más de 10 pedidos en 15 minutos desde la misma IP. Trae `Retry-After`. |
+
+### POST /auth/password/reset (B28, pública)
+
+```json
+{ "correo": "ana@empresa.com", "codigo": "123456", "contrasena": "Nueva.Clave.2026" }
+```
+
+**204 No Content**: cambia la contraseña, **cierra todas las sesiones** de la
+cuenta (también la de este teléfono, si tenía), desactiva todos sus tokens
+push ([usuarios.md](usuarios.md#tokens-push)) y, **Cambio:** da el correo por
+verificado (el código llegó a él). La app lleva a "Iniciar sesión".
+
+**Con o sin cuenta, la misma respuesta** (mismo estado, código, mensaje,
+`campos` y cabeceras):
+
+| Situación | Con cuenta | Sin cuenta |
+|---|---|---|
+| Nunca se pidió código, ya se usó o venció | `410 CODIGO_EXPIRADO` | `410 CODIGO_EXPIRADO` |
+| Código equivocado | `400 CODIGO_INCORRECTO`, cuenta el intento | `400 CODIGO_INCORRECTO`, cuenta el intento |
+| Sin cuenta y el código "correcto" | — | `400 CODIGO_INCORRECTO`, cuenta el intento |
+| Sexto intento (después de 5 fallidos) | `429 DEMASIADOS_INTENTOS` | `429 DEMASIADOS_INTENTOS` |
+
+Por qué es igual: `forgot` deja un código pendiente en los dos casos, así que
+`reset` siempre compara contra un HMAC guardado (en tiempo constante) y solo
+al final mira si hay una cuenta. No hace falta un hash falso como en el login:
+el código "falso" existe de verdad en la base.
+
+| HTTP | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `VALIDACION` | Contraseña (8 a 72 caracteres, como al registrarse) o código mal formado. |
+| 429 | `DEMASIADOS_INTENTOS` | **Cambio:** también más de 30 intentos en 15 minutos desde la misma IP (con `Retry-After`). |
+
+### Correos (B29)
+
+| Correo | Cuándo | Asunto |
+|---|---|---|
+| Verificación | Al registrarse, reenviar o cambiar el correo | `123456 es tu código de Leggal AI` |
+| Recuperación | `forgot`, solo si la cuenta existe | `123456 es tu código para cambiar la contraseña` |
+
+En español, en texto plano y HTML, con el código, su vigencia (10 minutos) y
+qué hacer si no lo pidió. El nombre de la persona se escapa (no puede meter
+HTML). Sin enlaces.
+
+Cómo salen, según `CORREO_TRANSPORTE` (ver `backend/.env.example`):
+
+| Valor | Qué hace |
+|---|---|
+| `smtp` | Los envía por SMTP con Nodemailer (`SMTP_HOST`, `SMTP_PUERTO`, `SMTP_USUARIO`, `SMTP_CLAVE`, `CORREO_REMITENTE`). Con Brevo: `smtp-relay.brevo.com:587`, con STARTTLS obligatorio. |
+| `resend` | Los envía por la API de Resend (`RESEND_API_KEY`, `CORREO_REMITENTE`). |
+| `consola` | No envía nada: el correo, con el código, sale en la consola del backend. Por defecto si no hay `RESEND_API_KEY`. **En producción el backend no arranca así** (tiene que ser `smtp` o `resend`). |
+| `memoria` | Los guarda en memoria para las pruebas e2e. |
+
+Si un correo no sale, la acción que lo pidió no falla (queda en el log, sin el
+código).
 
 ## Flujo esperado en la app
 

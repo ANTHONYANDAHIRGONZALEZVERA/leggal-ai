@@ -27,9 +27,18 @@ const estiloEntrada = {
   color: colors.texto,
 } as const;
 
+// Con varias líneas (notas, instrucciones) el campo crece con el texto: arranca
+// con espacio para unas 4 líneas y se detiene en ~9; desde ahí se desplaza
+// dentro. El texto empieza arriba, no centrado (en Android lo centra solo).
+const ALTO_VARIAS_LINEAS = { minHeight: 120, maxHeight: 240 } as const;
+const estiloVariasLineas = [
+  estiloEntrada,
+  { paddingTop: 14, paddingBottom: 14, textAlignVertical: 'top' },
+] as const;
+
 // Campo con etiqueta arriba, como en Login y Registro. Al enfocarlo el borde
 // pasa a morado con un halo suave; con error, borde y mensaje en rojo.
-export function CampoTexto({ etiqueta, error, onFocus, onBlur, ref, secureTextEntry, prefijo, derecha, ...props }: Props) {
+export function CampoTexto({ etiqueta, error, onFocus, onBlur, ref, secureTextEntry, prefijo, derecha, multiline, ...props }: Props) {
   const [enfocado, setEnfocado] = useState(false);
   // Los campos de contraseña llevan el "ojito" para mostrar u ocultar lo escrito.
   const [visible, setVisible] = useState(false);
@@ -47,7 +56,7 @@ export function CampoTexto({ etiqueta, error, onFocus, onBlur, ref, secureTextEn
           borra el relleno interno y el texto salta a la izquierda. */}
       <View
         style={{
-          height: sizes.campo,
+          ...(multiline ? ALTO_VARIAS_LINEAS : { height: sizes.campo }),
           borderRadius: radius.campo,
           borderCurve: 'continuous',
           borderWidth: 1.5,
@@ -55,7 +64,7 @@ export function CampoTexto({ etiqueta, error, onFocus, onBlur, ref, secureTextEn
           backgroundColor: colors.superficie,
           boxShadow: enfocado && !error ? shadows.foco : undefined,
           flexDirection: 'row',
-          alignItems: 'center',
+          alignItems: multiline ? 'stretch' : 'center',
         }}>
         {prefijo && (
           <Texto variante="cuerpo" style={{ marginLeft: spacing.md, fontFamily: fontFamily.bold, color: colors.textoSecundario }}>
@@ -77,7 +86,8 @@ export function CampoTexto({ etiqueta, error, onFocus, onBlur, ref, secureTextEn
             setEnfocado(false);
             onBlur?.(e);
           }}
-          style={prefijo ? [estiloEntrada, { paddingLeft: spacing.xs }] : estiloEntrada}
+          multiline={multiline}
+          style={multiline ? estiloVariasLineas : prefijo ? [estiloEntrada, { paddingLeft: spacing.xs }] : estiloEntrada}
           secureTextEntry={secureTextEntry && !visible}
           {...props}
         />

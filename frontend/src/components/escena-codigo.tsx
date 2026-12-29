@@ -1,11 +1,12 @@
 import { View } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { colors } from '@/theme';
 
 import { Esfera } from './esfera';
 import { Icono, type NombreIcono } from './icono';
 import { Ondas } from './ondas';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 // Escena de "Revisa tu correo" y "¿Olvidaste tu contraseña?": la esfera con
 // una tarjeta blanca que flota encima (sobre o candado) y, detrás, anillos que
@@ -32,7 +33,7 @@ type Props = {
 };
 
 export function EscenaCodigo({ icono, color = colors.acento, fondo }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
 
   return (
     <View

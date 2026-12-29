@@ -1,6 +1,7 @@
 import {
   esquemaAprobarSolicitud,
   esquemaCambioMiembro,
+  esquemaCambioPermisos,
   esquemaCodigo,
   esquemaEditarEmpresa,
   esquemaFiltroMiembros,
@@ -208,5 +209,25 @@ describe('PATCH /tenants/:id (B42): esquema', () => {
     ['tenantId', { razonSocial: 'Estudio Lex', tenantId: 'x' }],
   ])('rechaza: %s', (_caso, datos) => {
     expect(esquemaEditarEmpresa.safeParse(datos).success).toBe(false);
+  });
+});
+
+describe('PATCH /roles/:id/permissions (B44): esquema', () => {
+  it('uno o varios módulos con su nivel', () => {
+    expect(
+      esquemaCambioPermisos.parse({
+        permisos: { casos: 'editar', auditoria: 'ninguno' },
+      }),
+    ).toEqual({ permisos: { casos: 'editar', auditoria: 'ninguno' } });
+  });
+
+  it.each([
+    ['sin permisos', {}],
+    ['permisos vacío', { permisos: {} }],
+    ['módulo desconocido', { permisos: { facturacion: 'ver' } }],
+    ['nivel desconocido', { permisos: { casos: 'todo' } }],
+    ['campo de más', { permisos: { casos: 'ver' }, rolId: 'x' }],
+  ])('rechaza: %s', (_caso, datos) => {
+    expect(esquemaCambioPermisos.safeParse(datos).success).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -20,6 +20,7 @@ import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
 import { registrarse } from '@/features/auth/api';
 import { esquemaRegistro, MINIMO_CONTRASENA, type DatosRegistro } from '@/features/auth/esquemas';
+import { useEntrarConGoogle } from '@/features/auth/use-entrar-con-google';
 import { useEnvioSesion } from '@/features/auth/use-envio-sesion';
 import { colors, MARGEN_PANTALLA, spacing, type } from '@/theme';
 
@@ -30,6 +31,7 @@ export default function Registro() {
   const {
     control,
     handleSubmit,
+    getValues,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<DatosRegistro>({
@@ -45,6 +47,8 @@ export default function Registro() {
     campos: ['nombre', 'correo', 'contrasena'],
   });
   const crear = handleSubmit(enviar);
+  // Con la casilla marcada, Google no vuelve a preguntar por los Términos.
+  const google = useEntrarConGoogle({ terminosAceptados: () => getValues('aceptaTerminos') });
 
   return (
     <PantallaConEsfera
@@ -55,10 +59,7 @@ export default function Registro() {
         </>
       }>
       <StatusBar style="dark" />
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
-        contentContainerStyle={{ flexGrow: 1 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           <BotonVolver respaldo="/iniciar-sesion" />
         </View>
@@ -66,12 +67,19 @@ export default function Registro() {
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ paddingTop: spacing.xxl, gap: 6 }}>
             <TituloDestacado texto="Crea tu" destacado="cuenta" style={{ transform: [{ translateY: -7 }] }} />
-            <Texto variante="subtitulo" style={{ transform: [{ translateY: -16 }] }}>Toma menos de un minuto.</Texto>
+            <Texto variante="subtitulo" style={{ transform: [{ translateY: -16 }] }}>
+              Toma menos de un minuto.
+            </Texto>
           </Aparecer>
 
           <Aparecer retraso={100} style={{ paddingTop: spacing.lg, gap: spacing.md }}>
-            {/* Google se conecta en F27–F29; por ahora solo se muestra. */}
-            <Boton titulo="Google" variante="google" />
+            <Boton
+              titulo="Google"
+              variante="google"
+              cargando={google.cargando}
+              deshabilitado={isSubmitting}
+              onPress={() => void google.entrar()}
+            />
             <SeparadorTexto texto="o regístrate con tu correo" />
           </Aparecer>
 
@@ -151,12 +159,29 @@ export default function Registro() {
                   marcada={value}
                   onCambiar={onChange}
                   error={!!errors.aceptaTerminos}
-                  accessibilityLabel="Acepto los Términos y la Política de privacidad y tratamiento de datos">
-                  {/* Las pantallas de Términos y Política llegan en su tarea;
-                      por ahora los nombres se resaltan pero no abren nada. */}
+                  accessibilityLabel="Acepto los Términos y la Política de privacidad y tratamiento de datos"
+                  enlaces={[
+                    { nombre: 'terminos', etiqueta: 'Leer los Términos', abrir: () => router.push('/terminos') },
+                    {
+                      nombre: 'privacidad',
+                      etiqueta: 'Leer la Política de privacidad',
+                      abrir: () => router.push({ pathname: '/terminos', params: { pestana: 'privacidad' } }),
+                    },
+                  ]}>
+                  {/* Los nombres abren "Términos y privacidad" en su pestaña. */}
                   <Texto variante="cuerpo" style={{ fontSize: 13, lineHeight: 19, color: colors.etiqueta }}>
-                    Acepto los <Texto variante="enlace">Términos</Texto> y la{' '}
-                    <Texto variante="enlace">Política de privacidad y tratamiento de datos</Texto>.
+                    Acepto los{' '}
+                    <Texto variante="enlace" accessibilityRole="link" onPress={() => router.push('/terminos')}>
+                      Términos
+                    </Texto>{' '}
+                    y la{' '}
+                    <Texto
+                      variante="enlace"
+                      accessibilityRole="link"
+                      onPress={() => router.push({ pathname: '/terminos', params: { pestana: 'privacidad' } })}>
+                      Política de privacidad y tratamiento de datos
+                    </Texto>
+                    .
                   </Texto>
                 </Casilla>
               )}
@@ -171,12 +196,13 @@ export default function Registro() {
           <View style={{ flex: 1, minHeight: spacing.xxl }} />
 
           <View style={{ alignItems: 'center', gap: 14, paddingBottom: spacing.xl }}>
-            <AvisoError mensaje={errorGeneral} />
+            <AvisoError mensaje={google.error ?? errorGeneral} />
             <Boton
               titulo="Crear cuenta"
               variante="morado"
               icono="flecha"
               cargando={isSubmitting}
+              deshabilitado={google.cargando}
               onPress={() => crear()}
               style={{ alignSelf: 'stretch' }}
             />

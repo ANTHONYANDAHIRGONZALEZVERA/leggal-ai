@@ -11,6 +11,7 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "ai.leggal.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -42,6 +43,13 @@
           "cameraPermission": "Leggal AI usa la cámara solo cuando tocas Tomar foto, para tu foto de perfil.",
           "photosPermission": "Leggal AI abre tus fotos solo para que elijas tu foto de perfil.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Leggal AI usa el micrófono solo cuando tocas el botón del micrófono, para que le hables al asistente.",
+          "enableBackgroundPlayback": false
         }
       ]
     ],

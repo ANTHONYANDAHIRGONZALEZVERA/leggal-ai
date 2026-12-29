@@ -3,6 +3,7 @@ import { solicitarAcceso } from '@/features/empresas/api';
 import { leerCarga } from '@/services/api/jwt';
 import { reiniciarMock, USUARIO_NUEVO } from '@/services/api/mock';
 import { CODIGOS_DE_PRUEBA } from '@/services/api/mock-empresas';
+import { entradaApp, reiniciarEntrada } from '@/services/entrada';
 import { useSesion } from '@/services/sesion';
 
 import { useBorradorOnboarding } from '../borrador';
@@ -19,6 +20,7 @@ const PREFERENCIAS: PreferenciasValidadas = {
 
 beforeEach(async () => {
   reiniciarMock();
+  reiniciarEntrada();
   const borrador = useBorradorOnboarding.getState();
   borrador.vaciar();
   borrador.guardarPerfil({ nombre: 'Andrea Ruiz', usuario: 'andrea.r' });
@@ -53,6 +55,17 @@ describe('enviarOnboarding', () => {
     expect(tid()).toMatch(/^esp-/);
     // El borrador se vacía: ya está todo en el servidor.
     expect(useBorradorOnboarding.getState().perfil).toBeNull();
+    // Lo siguiente es el Tour (F32), no el Inicio.
+    expect(entradaApp()).toBe('/tour');
+  });
+
+  test('si el envío falla, no marca el Tour', async () => {
+    useBorradorOnboarding.getState().guardarModo('personal');
+    useSesion.getState().cerrar(); // sin sesión el servidor lo rechaza
+
+    await expect(enviarOnboarding(PREFERENCIAS)).rejects.toThrow();
+
+    expect(entradaApp()).toBe('/inicio');
   });
 
   test('Colaborativo con una solicitud pendiente también recibe su espacio personal', async () => {

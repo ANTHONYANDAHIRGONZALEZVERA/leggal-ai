@@ -15,8 +15,8 @@ import { JwtAuthGuard } from '../auth/guardia/jwt-auth.guard';
 import type { SesionActual } from '../auth/guardia/sesion-actual';
 import { ErrorApi } from '../comun/errores/error-api';
 import type { NivelPermiso } from '../generated/prisma/enums';
-import { PrismaService } from '../prisma/prisma.service';
 import { ESQUEMA_JWT } from '../swagger';
+import { CachePermisos } from './cache-permisos';
 import { alcanzaNivel, type ModuloClave, puedeAprobarIa } from './catalogo';
 
 const PERMISO_REQUERIDO = 'permisos:requerido';
@@ -53,13 +53,15 @@ export const RequierePermiso = (
  * 4.  El rol no alcanza el nivel pedido     → 403 SIN_PERMISO ("No tienes permiso")
  *     ("editar" incluye "ver")
  *
- * La empresa sale siempre del token y nunca de la petición. Es un adelanto de
- * B43: la caché corta en Redis de esta consulta llega con esa tarea.
+ * La empresa sale siempre del token y nunca de la petición. Los permisos se
+ * leen en cada petición (con la caché corta de CachePermisos, B43): así un
+ * cambio de rol, una suspensión o un cambio en la matriz aplica en el
+ * momento, sin esperar a que venza el token.
  */
 @Injectable()
 export class PermisosGuard implements CanActivate {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly cache: CachePermisos,
     private readonly reflector: Reflector,
   ) {}
 
@@ -88,29 +90,11 @@ export class PermisosGuard implements CanActivate {
       );
     }
 
-    const membresia = await this.prisma.membresia.findUnique({
-      where: {
-        tenantId_usuarioId: {
-          tenantId: sesion.empresaId,
-          usuarioId: sesion.usuarioId,
-        },
-      },
-      select: {
-        id: true,
-        estado: true,
-        rol: {
-          select: {
-            id: true,
-            clave: true,
-            permisos: {
-              where: { moduloClave: requerido.modulo },
-              select: { nivel: true },
-            },
-          },
-        },
-      },
-    });
-    if (membresia?.estado !== 'activa') {
+    const membresia = await this.cache.obtener(
+      sesion.empresaId,
+      sesion.usuarioId,
+    );
+    if (!membresia) {
       // Mismo código si no es miembro o si la membresía está en espera,
       // suspendida o rechazada: en los dos casos la app tiene que refrescar
       // la lista de empresas, y es información de la propia persona.
@@ -122,12 +106,12 @@ export class PermisosGuard implements CanActivate {
     }
 
     // Sin fila para el módulo cuenta como "ninguno".
-    const nivel = membresia.rol.permisos[0]?.nivel ?? 'ninguno';
+    const nivel = membresia.permisos[requerido.modulo] ?? 'ninguno';
     // Aprobar respuestas de la IA: además del nivel, el rol tiene que ser
     // Administrador o Abogado/a. Así la regla se cumple aunque alguien suba
     // el nivel a mano en la base o en un rol creado por la empresa.
     const rolHabilitado =
-      requerido.modulo !== 'aprobar_ia' || puedeAprobarIa(membresia.rol.clave);
+      requerido.modulo !== 'aprobar_ia' || puedeAprobarIa(membresia.rolClave);
     if (!rolHabilitado || !alcanzaNivel(nivel, requerido.nivel)) {
       throw new ErrorApi(
         HttpStatus.FORBIDDEN,
@@ -137,9 +121,9 @@ export class PermisosGuard implements CanActivate {
     }
 
     sesion.membresia = {
-      id: membresia.id,
-      rolId: membresia.rol.id,
-      rolClave: membresia.rol.clave,
+      id: membresia.membresiaId,
+      rolId: membresia.rolId,
+      rolClave: membresia.rolClave,
     };
     return true;
   }

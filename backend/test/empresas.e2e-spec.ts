@@ -9,7 +9,8 @@ import { type Entorno, ENTORNO } from './../src/config/entorno';
 import { hashCodigo } from './../src/empresas/codigo-invitacion';
 import type { EstadoMembresia } from './../src/generated/prisma/enums';
 import type { ClaveRolBase } from './../src/permisos/catalogo';
-import { PrismaService } from './../src/prisma/prisma.service';
+import type { PrismaClient } from './../src/generated/prisma/client';
+import { bdAdmin } from './bd-admin';
 
 // B35 (empresas y espacio personal), B39 (códigos y solicitudes), B34
 // (onboarding) y B45 (switch-tenant y refresh con membresía) contra
@@ -26,7 +27,7 @@ interface Sesion {
 
 describe('Empresas, códigos, onboarding y switch-tenant (e2e)', () => {
   let app: INestApplication<App>;
-  let prisma: PrismaService;
+  let prisma: PrismaClient;
   let jwt: JwtService;
   let secreto: string;
 
@@ -125,7 +126,7 @@ describe('Empresas, códigos, onboarding y switch-tenant (e2e)', () => {
     }).compile();
     app = modulo.createNestApplication();
     await app.init();
-    prisma = app.get(PrismaService);
+    prisma = bdAdmin();
     jwt = app.get(JwtService);
     secreto = app.get<Entorno>(ENTORNO).JWT_SECRETO;
   });
@@ -133,11 +134,18 @@ describe('Empresas, códigos, onboarding y switch-tenant (e2e)', () => {
   afterAll(async () => {
     const deEstasPruebas = { correo: { endsWith: DOMINIO } };
     // Empresas donde participó alguien de estas pruebas (en cascada: roles,
-    // permisos, membresías e invitaciones), su bitácora y las personas.
-    await prisma.empresa.deleteMany({
+    // permisos, membresías e invitaciones), su bitácora y las personas. La
+    // bitácora va primero: su llave a empresas es Restrict, y desde B46 crear
+    // una empresa deja una fila con su tenant.
+    const empresas = await prisma.empresa.findMany({
       where: { membresias: { some: { usuario: deEstasPruebas } } },
+      select: { id: true },
     });
-    await prisma.auditoria.deleteMany({ where: { actor: deEstasPruebas } });
+    const ids = empresas.map((e) => e.id);
+    await prisma.auditoria.deleteMany({
+      where: { OR: [{ tenantId: { in: ids } }, { actor: deEstasPruebas }] },
+    });
+    await prisma.empresa.deleteMany({ where: { id: { in: ids } } });
     await prisma.usuario.deleteMany({ where: deEstasPruebas });
     await app.close();
   });
@@ -933,7 +941,7 @@ describe('Empresas, códigos, onboarding y switch-tenant (e2e)', () => {
       expect(espera).toBeLessThanOrEqual(3600);
       // La bitácora no guarda el código.
       const intentos = await prisma.auditoria.findMany({
-        where: { actorId: luis.usuario.id },
+        where: { actorId: luis.usuario.id, accion: 'invitacion.intento' },
       });
       expect(intentos).toHaveLength(5);
       expect(JSON.stringify(intentos)).not.toContain('ZZZ');

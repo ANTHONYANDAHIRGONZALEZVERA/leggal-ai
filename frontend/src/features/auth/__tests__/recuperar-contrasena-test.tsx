@@ -68,7 +68,8 @@ describe('¿Olvidaste tu contraseña?', () => {
 
     expect(screen.getByText('nadie@empresa.com')).toBeOnTheScreen();
     expect(screen.getByText(/Si hay una cuenta con/)).toBeOnTheScreen();
-    expect(screen.getByText('Reenviar código en 0:45')).toBeOnTheScreen();
+    // Corre con el reloj real: con la PC cargada ya puede ir en 0:44.
+    expect(screen.getByText(/^Reenviar código en 0:4[0-5]$/)).toBeOnTheScreen();
   });
 
   test('con el código y la contraseña nueva la cambia: se puede entrar con la nueva y no con la vieja', async () => {

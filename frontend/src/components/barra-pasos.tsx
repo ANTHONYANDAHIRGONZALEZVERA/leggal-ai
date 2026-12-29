@@ -1,9 +1,10 @@
 import { View } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { colors, fontFamily, gradients, motion, spacing } from '@/theme';
 
 import { Texto } from './texto';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 type Props = {
   actual: number;
@@ -22,7 +23,7 @@ const rellenar: CSSAnimationKeyframes = {
 // llena una vez al entrar (explica en qué paso estás); con "reducir
 // movimiento" aparece ya lleno.
 export function BarraPasos({ actual, total }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
 
   return (
     <View
@@ -39,7 +40,15 @@ export function BarraPasos({ actual, total }: Props) {
             {paso <= actual && (
               <Animated.View
                 style={[
-                  { position: 'absolute', left: 0, top: 0, bottom: 0, width: '100%', borderRadius: ALTO / 2, backgroundImage: gradients.progreso },
+                  {
+                    position: 'absolute',
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: '100%',
+                    borderRadius: ALTO / 2,
+                    backgroundImage: gradients.progreso,
+                  },
                   paso === actual &&
                     !reducido && {
                       animationName: rellenar,

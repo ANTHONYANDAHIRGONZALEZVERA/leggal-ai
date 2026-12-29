@@ -124,7 +124,7 @@ describe('Onboarding 4/5: unirme con código', () => {
     await user.press(solicitarAcceso());
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith('/solicitud'));
-    expect(useBorradorOnboarding.getState().solicitud).toMatchObject({ estado: 'en_espera', codigo: 'ACC-7K2' });
+    expect(useBorradorOnboarding.getState()).toMatchObject({ solicitud: { estado: 'en_espera' }, codigoSolicitud: 'ACC-7K2' });
   });
 
   test('sin permiso de notificaciones, al enviar ofrece los avisos de la aprobación y con Permitir lo pide', async () => {
@@ -183,7 +183,9 @@ describe('Onboarding 4/5: unirme con código', () => {
     await user.press(solicitarAcceso());
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith('/preferencias'));
-    expect(useBorradorOnboarding.getState().solicitud).toMatchObject({ estado: 'aprobada', codigo: 'DIR-8M3' });
+    expect(useBorradorOnboarding.getState()).toMatchObject({ solicitud: { estado: 'aprobada' }, codigoSolicitud: 'DIR-8M3' });
+    // Ya es miembro: la sesión nueva quedó guardada, con el token dentro de la empresa.
+    expect(leerCarga(useSesion.getState().tokens!.acceso)?.tid).toBe('emp-andina');
     expect(sistema.consultarPermisoNotificaciones).not.toHaveBeenCalled(); // no hay nada que esperar
   });
 

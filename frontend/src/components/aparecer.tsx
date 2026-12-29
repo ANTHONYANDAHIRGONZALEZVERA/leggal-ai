@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import Animated, { useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
+import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
 import { motion } from '@/theme';
+import { useMovimientoReducido } from './use-movimiento-reducido';
 
 type Props = {
   /** Retraso en ms para escalonar bloques, como en el diseño (0, 100, 200…). */
@@ -21,7 +22,7 @@ const subir: CSSAnimationKeyframes = {
 // la animación de layout a veces no arrancaba al llegar desde el Splash y el
 // bloque quedaba invisible. Con "reducir movimiento" se muestra directo.
 export function Aparecer({ retraso = 0, children, style }: Props) {
-  const reducido = useReducedMotion();
+  const reducido = useMovimientoReducido();
   return (
     <Animated.View
       style={[

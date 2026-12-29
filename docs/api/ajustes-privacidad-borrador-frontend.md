@@ -1,0 +1,63 @@
+# Ajustes y Privacidad: borrador del frontend
+
+> **Propuesta, no contrato.** La escribió el frontend para "Ajustes" y
+> "Privacidad y datos", y ya la usa la API simulada
+> (`frontend/src/services/api/mock-cuenta.ts`). Cuando Joel escriba el
+> contrato, ese manda: se ajusta la app y se borra este archivo.
+
+Formato de error: el de [`auth.md`](auth.md#formato-de-error-estándar). Todas
+las rutas son protegidas y **no exigen `tid`**: son de la persona, no de una
+empresa.
+
+## `GET /users/me/ajustes`
+```json
+{
+  "asistente": { "voz": "femenina", "velocidad": 2, "citarSiempre": true },
+  "notificaciones": { "plazos": true, "asignaciones": true, "resumenDiario": false }
+}
+```
+- `voz`: `femenina` | `masculina` | `neutra`.
+- `velocidad`: entero de 0 (muy lenta) a 4 (muy rápida); 2 es la normal.
+- `notificaciones.plazos` y `resumenDiario` son los mismos que el onboarding
+  (5/5) ya guarda en `Perfil` (`notificarPlazos`, `resumenDiario`). Faltan en
+  Prisma: `voz`, `velocidad`, `citarSiempre` y `notificaciones.asignaciones`.
+
+## `PATCH /users/me/ajustes`
+Parcial: solo lo que cambió (la app guarda al tocar cada opción).
+```json
+{ "notificaciones": { "resumenDiario": true } }
+```
+- **200**: los ajustes completos.
+- **400 VALIDACION**: clave desconocida o valor del tipo equivocado, con
+  `campos.asistente` o `campos.notificaciones`.
+
+**No va al servidor:** "Animaciones reducidas" (es de cada teléfono) y el tema
+(la app es solo modo claro por ahora).
+
+## `GET /users/me/consentimientos` y `PATCH` (parcial)
+```json
+{ "iaConDocumentos": true, "metricasUso": false, "novedadesCorreo": false }
+```
+LOPDP: la persona los da y los retira cuando quiera. El backend debería
+guardar **cuándo** cambió cada uno (prueba del consentimiento).
+
+## `POST /users/me/exportar-datos`
+- **202** `{ "correo": "ana@empresa.com" }`: el archivo se prepara aparte y el
+  enlace llega a ese correo (derecho de portabilidad).
+
+## `DELETE /users/me`
+Cuerpo: `{ "confirmacion": "ELIMINAR" }` (la misma palabra que escribe en la app).
+- **204**: cuenta eliminada; todas sus sesiones dejan de servir (401) y su
+  @usuario queda libre. La app borra lo guardado y vuelve al login.
+- **400 VALIDACION**, con `campos.confirmacion`, si la palabra no es exacta.
+- **409 ULTIMO_ADMINISTRADOR**: es el único Administrador activo de alguna
+  empresa. Primero tiene que pasar la administración a otra persona. Su espacio
+  personal no cuenta: se elimina con la cuenta.
+- Los registros de auditoría de cada empresa se conservan según su política
+  (texto del diseño).
+
+## Pendiente de ACCONS
+- Correo de soporte (la app usa `soporte@leggal.ai` provisional, en
+  `frontend/src/features/ayuda/soporte.ts`).
+- Texto final de Términos y Privacidad (F20): razón social, correo de
+  privacidad y fecha de vigencia, hoy entre corchetes como en el diseño.
