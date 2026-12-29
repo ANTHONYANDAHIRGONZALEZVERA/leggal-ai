@@ -84,7 +84,7 @@ const esquemaEntorno = z.object({
     .string()
     .trim()
     .min(3)
-    .default('Leggal AI <no-responder@leggal.ai>'),
+    .default('Leggal AI <no-reply@leggalia.lat>'),
 
   // B32: ID del cliente **web** de Google Cloud (termina en
   // .apps.googleusercontent.com). Es el destinatario que se exige en el
