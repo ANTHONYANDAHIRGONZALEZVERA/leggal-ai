@@ -252,6 +252,11 @@ msgstr "· out"
 msgid "\"{0}\" se subió"
 msgstr "\"{0}\" was uploaded"
 
+#. placeholder {0}: archivo.name
+#: src/features/documentos/use-subir-documento.ts
+msgid "\"{0}\": {motivo}"
+msgstr "\"{0}\": {motivo}"
+
 #: src/app/miembros.tsx
 msgid "(tú)"
 msgstr "(you)"
@@ -516,6 +521,10 @@ msgstr "Lawyers"
 msgid "Abre el caso y elige Exportar informe. Puedes generar un PDF para compartir con tu cliente."
 msgstr "Open the case and choose Export report. You can create a PDF to share with your client."
 
+#: src/features/inicio/caja-pregunta.tsx
+msgid "Abre el chat del asistente"
+msgstr "Opens the assistant chat"
+
 #: src/app/auditoria.tsx
 msgid "Abre el detalle"
 msgstr "Opens the details"
@@ -628,14 +637,6 @@ msgstr "updated"
 #: src/features/casos/formulario-caso.tsx
 msgid "Adjuntar documentos"
 msgstr "Attach documents"
-
-#: src/features/casos/formulario-caso.tsx
-msgid "Adjuntar documentos, llega pronto"
-msgstr "Attach documents, coming soon"
-
-#: src/features/casos/formulario-caso.tsx
-msgid "Adjuntar documentos: llega pronto"
-msgstr "Attach documents: coming soon"
 
 #: src/app/(tabs)/mas.tsx
 msgid "Admin"
@@ -1681,13 +1682,10 @@ msgstr "Create account"
 
 #: src/app/(onboarding)/empresa.tsx
 #: src/app/mis-empresas.tsx
+#: src/app/unirme-empresa.tsx
 #: src/features/empresas/pestana-crear.tsx
 msgid "Crear empresa"
 msgstr "Create company"
-
-#: src/app/mis-empresas.tsx
-msgid "Crear otra empresa llega pronto"
-msgstr "Creating another company is coming soon"
 
 #: src/features/auditoria/reglas.ts
 msgid "creó"
@@ -2074,10 +2072,6 @@ msgstr "The file is over 20 MB"
 msgid "El asistente está escribiendo…"
 msgstr "The assistant is typing…"
 
-#: src/features/inicio/caja-pregunta.tsx
-msgid "El asistente estará disponible pronto"
-msgstr "The assistant will be available soon"
-
 #: src/services/api/errores.ts
 msgid "El asistente llegó a su límite de uso. Inténtalo en un minuto."
 msgstr "The assistant reached its usage limit. Try again in a minute."
@@ -2089,6 +2083,14 @@ msgstr "The assistant isn't available right now. Please try again."
 #: src/app/tour.tsx
 msgid "El asistente resume documentos, extrae datos y responde sobre tus casos."
 msgstr "The assistant summarizes documents, extracts details and answers questions about your cases."
+
+#: src/features/casos/formulario-caso.tsx
+msgid "El caso se guardó, pero {fallidos} documentos no se subieron. Súbelos desde el caso."
+msgstr "The case was saved, but {fallidos} documents were not uploaded. Upload them from the case."
+
+#: src/features/casos/formulario-caso.tsx
+msgid "El caso se guardó, pero 1 documento no se subió. Súbelo desde el caso."
+msgstr "The case was saved, but 1 document was not uploaded. Upload it from the case."
 
 #: src/services/api/errores.ts
 msgid "El código no es correcto. Revísalo e inténtalo de nuevo."
@@ -2226,6 +2228,7 @@ msgstr "Start"
 
 #: src/app/(onboarding)/empresa.tsx
 #: src/app/administrar-empresa.tsx
+#: src/app/unirme-empresa.tsx
 msgid "empresa"
 msgstr "company"
 
@@ -2364,6 +2367,11 @@ msgstr "Sent for review"
 #: src/app/redactar.tsx
 msgid "Enviado a revisión. Un abogado lo aprobará en \"Validación de la IA\"."
 msgstr "Sent for review. A lawyer will approve it in \"AI review\"."
+
+#. placeholder {0}: solicitud.empresa.nombre
+#: src/app/unirme-empresa.tsx
+msgid "Enviamos tu solicitud a {0}. Te avisaremos cuando la aprueben."
+msgstr "We sent your request to {0}. We will let you know when it is approved."
 
 #: src/app/(verificacion)/verificar-correo.tsx
 msgid "Enviamos un código de 6 dígitos a"
@@ -3661,6 +3669,10 @@ msgstr "Organize cases"
 msgid "Oscuro"
 msgstr "Dark"
 
+#: src/app/unirme-empresa.tsx
+msgid "Otra"
+msgstr "Another"
+
 #: src/services/api/errores.ts
 msgid "Otra persona acaba de tomar tu nombre de usuario. Vuelve al paso 1 y elige otro."
 msgstr "Someone just took your username. Go back to step 1 and choose another one."
@@ -3709,13 +3721,13 @@ msgstr "Step {0} of {DIAPOSITIVAS}"
 msgid "Paso {actual} de {total}"
 msgstr "Step {actual} of {total}"
 
-#: src/features/casos/formulario-caso.tsx
-msgid "PDF, foto o escaneo"
-msgstr "PDF, photo or scan"
-
 #: src/features/asistente/hoja-analizar.tsx
 msgid "PDF, Word o foto, hasta 20 MB. Queda guardado en Docs para revisarlo y vincularlo a un caso."
 msgstr "PDF, Word or photo, up to 20 MB. It's saved in Docs so you can review it and link it to a case."
+
+#: src/features/casos/formulario-caso.tsx
+msgid "PDF, Word o fotos, hasta 20 MB"
+msgstr "PDF, Word or photos, up to 20 MB"
 
 #: src/app/privacidad.tsx
 msgid "Pedir"
@@ -4070,6 +4082,10 @@ msgstr "Try another search or filter."
 msgid "Prueba con otra búsqueda o pestaña."
 msgstr "Try another search or tab."
 
+#: src/features/casos/formulario-caso.tsx
+msgid "Puedes adjuntar hasta {MAXIMO_ADJUNTOS} documentos a la vez"
+msgstr "You can attach up to {MAXIMO_ADJUNTOS} documents at a time"
+
 #: src/app/(onboarding)/modo.tsx
 msgid "Puedes cambiarlo después o pertenecer a varias empresas."
 msgstr "You can change it later or belong to several companies."
@@ -4121,6 +4137,11 @@ msgstr "Removing…"
 #: src/app/miembro/[id].tsx
 msgid "Quitar"
 msgstr "Remove"
+
+#. placeholder {0}: archivo.name
+#: src/features/casos/formulario-caso.tsx
+msgid "Quitar {0}"
+msgstr "Remove {0}"
 
 #: src/app/miembro/[id].tsx
 msgid "Quitar de la empresa"
@@ -4256,10 +4277,6 @@ msgstr "Resend code"
 #: src/app/(verificacion)/verificar-correo.tsx
 msgid "Reenviar código en"
 msgstr "Resend code in"
-
-#: src/app/espacios.tsx
-msgid "Registrar otra empresa llega pronto"
-msgstr "Registering another company is coming soon"
 
 #: src/features/auditoria/reglas.ts
 msgid "registró"
@@ -4505,6 +4522,10 @@ msgstr "You were signed out of your other devices"
 #: src/app/grafo.tsx
 msgid "Se muestran los más cercanos. Toca un nodo y \"Centrar aquí\" para ver lo que hay alrededor."
 msgstr "Showing the closest ones. Tap a node and \"Center here\" to see what is around it."
+
+#: src/features/casos/formulario-caso.tsx
+msgid "Se suben al guardar el caso"
+msgstr "They upload when you save the case"
 
 #: src/app/caso/[id].tsx
 msgid "Secciones del caso"
@@ -5141,12 +5162,9 @@ msgid "Unirme a otra empresa"
 msgstr "Join another company"
 
 #: src/app/(onboarding)/empresa.tsx
+#: src/app/unirme-empresa.tsx
 msgid "Unirme con código"
 msgstr "Join with a code"
-
-#: src/app/mis-empresas.tsx
-msgid "Unirte a otra empresa llega pronto"
-msgstr "Joining another company is coming soon"
 
 #: src/features/onboarding/esquemas.ts
 msgid "Usa solo letras, números, puntos, guiones o barras"
@@ -5399,6 +5417,10 @@ msgstr "It's already taken. Try another one."
 #: src/app/(onboarding)/perfil.tsx
 msgid "Ya está en uso. Prueba una sugerencia."
 msgstr "It's already taken. Try a suggestion."
+
+#: src/app/unirme-empresa.tsx
+msgid "Ya estás en {nombre}"
+msgstr "You are now in {nombre}"
 
 #: src/services/api/errores-formulario.ts
 msgid "Ya existe una cuenta con este correo"

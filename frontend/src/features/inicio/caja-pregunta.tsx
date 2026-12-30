@@ -49,7 +49,7 @@ export function CajaPregunta({ onPreguntar, onMicrofono, pausada: pausaPedida }:
       }}>
       <Presionable
         accessibilityLabel={t`Pregunta sobre tus casos`}
-        accessibilityHint={t`El asistente estará disponible pronto`}
+        accessibilityHint={t`Abre el chat del asistente`}
         onPress={onPreguntar}
         style={{ flex: 1, alignSelf: 'stretch', justifyContent: 'center' }}>
         <Texto variante="cuerpo" numberOfLines={1} style={{ color: colors.textoSecundario }}>

@@ -15,7 +15,7 @@ import { aplicarErrorApi } from '@/services/api/errores-formulario';
 import { colors, fontFamily, spacing } from '@/theme';
 
 import { crearEmpresa } from './api';
-import { TAMANOS_EQUIPO, type TamanoEquipo } from './contrato';
+import { TAMANOS_EQUIPO, type RespuestaEmpresaCreada, type TamanoEquipo } from './contrato';
 import { esquemaEmpresa, LARGO_RUC, type DatosEmpresa, type EmpresaValidada } from './esquemas';
 
 /** Cómo se ve cada tamaño: con raya larga, como el diseño. */
@@ -28,8 +28,15 @@ const TITULO_TAMANO: Record<TamanoEquipo, string> = {
 
 // Pestaña "Crear empresa" del 4/5 (F33). Crea la empresa en el servidor (B35):
 // la persona queda como Administradora y la sesión nueva ya trae su empresa.
-export function PestanaCrear() {
-  const { empresa, guardarEmpresa } = useBorradorOnboarding();
+type Props = {
+  /** Fuera del onboarding: qué hacer con la empresa creada. Sin esto sigue al 5/5. */
+  alCrear?: (empresa: RespuestaEmpresaCreada['empresa']) => void | Promise<void>;
+};
+
+export function PestanaCrear({ alCrear }: Props = {}) {
+  const borrador = useBorradorOnboarding();
+  // El borrador es del onboarding: en la app siempre se puede crear otra.
+  const empresa = alCrear ? null : borrador.empresa;
   const campoRuc = useRef<TextInputInstance>(null);
   const [errorGeneral, setErrorGeneral] = useState<string>();
 
@@ -48,7 +55,8 @@ export function PestanaCrear() {
     try {
       // La sesión nueva (ya dentro de la empresa) la guarda el cliente de la API.
       const respuesta = await crearEmpresa(datos);
-      guardarEmpresa(respuesta.empresa);
+      if (alCrear) return await alCrear(respuesta.empresa);
+      borrador.guardarEmpresa(respuesta.empresa);
       router.push('/preferencias');
     } catch (error) {
       setErrorGeneral(aplicarErrorApi(error, setError, ['razonSocial', 'ruc', 'tamanoEquipo']));

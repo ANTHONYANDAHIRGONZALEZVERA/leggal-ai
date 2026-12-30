@@ -1,8 +1,20 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { claveYo } from '@/features/inicio/espacio';
 
 import { cambiarEspacio } from './api';
+
+/**
+ * Tras recibir tokens de otra empresa (cambiar de espacio, crear una o entrar
+ * con un código): todo lo guardado era de la anterior y se vuelve a pedir;
+ * `/auth/me` trae el espacio nuevo antes de seguir.
+ */
+export function olvidarEmpresaAnterior(clienteConsultas: QueryClient) {
+  return Promise.all([
+    clienteConsultas.resetQueries({ predicate: (consulta) => consulta.queryKey[0] !== claveYo[0] }),
+    clienteConsultas.invalidateQueries({ queryKey: claveYo }),
+  ]);
+}
 
 /**
  * Cambiar de espacio sin que quede nada del anterior:
@@ -24,10 +36,7 @@ export function useCambiarEspacio({ alTerminar }: { alTerminar?: () => void } = 
     // "Elige tu espacio" muestra su propio error (SIN_ACCESO_EMPRESA): no hace falta llevarla ahí.
     meta: { accesoPropio: true },
     onSuccess: async () => {
-      await Promise.all([
-        clienteConsultas.resetQueries({ predicate: (consulta) => consulta.queryKey[0] !== claveYo[0] }),
-        clienteConsultas.invalidateQueries({ queryKey: claveYo }),
-      ]);
+      await olvidarEmpresaAnterior(clienteConsultas);
       alTerminar?.();
     },
     onError: () => clienteConsultas.invalidateQueries({ queryKey: claveYo }),

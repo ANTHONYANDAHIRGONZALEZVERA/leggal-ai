@@ -12,14 +12,17 @@ import { AvisoError } from '@/components/aviso-error';
 import { Boton } from '@/components/boton';
 import { CampoTexto } from '@/components/campo-texto';
 import { Chip } from '@/components/chip';
-import { EtiquetaPronto } from '@/components/filas';
 import { HojaOpciones } from '@/components/hoja-opciones';
 import { Icono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { SelectorPestanas } from '@/components/selector-pestanas';
 import { Texto } from '@/components/texto';
 import { EncabezadoAdmin } from '@/features/administracion/piezas';
+import { usePuedeEditar } from '@/features/administracion/use-puede';
 import { CLAVES_CLIENTES, consultarClientes } from '@/features/clientes/api';
+import { subirDocumento, type ArchivoElegido } from '@/features/documentos/api';
+import { textoTamano } from '@/features/documentos/esquemas';
+import { elegirArchivos } from '@/features/documentos/use-subir-documento';
 import { MATERIAS } from '@/features/onboarding/esquemas';
 import { aplicarErrorApi } from '@/services/api/errores-formulario';
 import { avisar } from '@/services/avisos';
@@ -32,6 +35,8 @@ import { esquemaCaso, type DatosCaso } from './esquemas';
 
 import { SelectorResponsable } from './selector-responsable';
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/casos'));
+/** Hasta 10 a la vez: en un celular malo, más archivos seguidos es una espera larga. */
+const MAXIMO_ADJUNTOS = 10;
 const CAMPOS = ['titulo', 'materia', 'estado', 'clienteId', 'responsableId', 'numeroJudicial', 'descripcion'] as const;
 
 type Props = {
@@ -42,14 +47,17 @@ type Props = {
 };
 
 // "Nuevo caso" / "Editar caso" (diseño CasoForm). El cliente se elige de la
-// lista de la empresa y el responsable del equipo activo. Adjuntar documentos
-// llega con Docs.
+// lista de la empresa y el responsable del equipo activo. Los documentos
+// adjuntos esperan en el teléfono y se suben al guardar: un caso nuevo aún no
+// tiene id, y así un caso que no se guarda no deja archivos sueltos.
 export function FormularioCaso({ actual, clienteInicial }: Props) {
   const { top, bottom } = useSafeAreaInsets();
   const cliente = useQueryClient();
   const yo = useSesion((s) => s.usuario?.id);
   const [errorGeneral, setErrorGeneral] = useState<string>();
   const [eligiendoCliente, setEligiendoCliente] = useState(false);
+  const [adjuntos, setAdjuntos] = useState<ArchivoElegido[]>([]);
+  const puedeAdjuntar = usePuedeEditar('documentos');
   // Si su rol no ve clientes, el selector queda vacío (sin "No tienes permiso" de toda la pantalla).
   const clientes = useQuery({ queryKey: CLAVES_CLIENTES.lista, queryFn: consultarClientes, meta: { accesoPropio: true } });
   const responsables = useQuery({
@@ -81,24 +89,58 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
     ? (clientes.data?.find((c) => c.id === clienteId)?.nombre ?? actual?.cliente?.nombre ?? t`Cliente`)
     : null;
 
+  async function adjuntar() {
+    const elegidos = await elegirArchivos({ varios: true });
+    if (elegidos.length === 0) return;
+    // El mismo archivo dos veces no se sube dos veces.
+    const nuevos = elegidos.filter((a) => !adjuntos.some((b) => b.uri === a.uri));
+    const juntos = [...adjuntos, ...nuevos];
+    if (juntos.length > MAXIMO_ADJUNTOS) avisar(t`Puedes adjuntar hasta ${MAXIMO_ADJUNTOS} documentos a la vez`, 'error');
+    setAdjuntos(juntos.slice(0, MAXIMO_ADJUNTOS));
+  }
+
+  /** Sube los adjuntos de uno en uno (en gama baja, varios a la vez traban la red); devuelve cuántos fallaron. */
+  async function subirAdjuntos(casoId: string) {
+    let fallidos = 0;
+    for (const archivo of adjuntos) {
+      try {
+        await subirDocumento(archivo, casoId);
+      } catch {
+        fallidos += 1;
+      }
+    }
+    void cliente.invalidateQueries({ queryKey: ['documentos'] });
+    return fallidos;
+  }
+
   const guardar = handleSubmit(async (cambio) => {
     setErrorGeneral(undefined);
+    let caso: Caso;
     try {
-      const caso = actual ? await editarCaso(actual.id, cambio) : await crearCaso(cambio);
-      cliente.setQueryData(CLAVES_CASOS.uno(caso.id), caso);
-      void cliente.invalidateQueries({ queryKey: CLAVES_CASOS.lista });
-      // El número de casos de cada cliente cambia.
-      void cliente.invalidateQueries({ queryKey: ['clientes'] });
-      if (actual) {
-        avisar(t`Caso guardado`, 'exito');
-        volver();
-      } else {
-        avisar(t`Caso N.º ${caso.numero} creado`, 'exito');
-        router.replace({ pathname: '/caso/[id]', params: { id: caso.id } });
-      }
+      // Si solo se agregaron documentos, el caso no cambia: no se manda.
+      caso = actual && !isDirty ? actual : actual ? await editarCaso(actual.id, cambio) : await crearCaso(cambio);
     } catch (error) {
       setErrorGeneral(aplicarErrorApi(error, setError, CAMPOS));
+      return;
     }
+    const fallidos = adjuntos.length > 0 ? await subirAdjuntos(caso.id) : 0;
+    cliente.setQueryData(CLAVES_CASOS.uno(caso.id), caso);
+    // La trazabilidad del caso suma "Se agregó …" por cada documento.
+    void cliente.invalidateQueries({ queryKey: adjuntos.length > 0 ? ['casos'] : CLAVES_CASOS.lista });
+    // El número de casos de cada cliente cambia.
+    void cliente.invalidateQueries({ queryKey: ['clientes'] });
+    if (fallidos > 0) {
+      // El caso ya quedó guardado: se dice qué faltó y dónde terminarlo.
+      avisar(
+        fallidos === 1
+          ? t`El caso se guardó, pero 1 documento no se subió. Súbelo desde el caso.`
+          : t`El caso se guardó, pero ${fallidos} documentos no se subieron. Súbelos desde el caso.`,
+        'error',
+      );
+    } else if (actual) avisar(t`Caso guardado`, 'exito');
+    else avisar(t`Caso N.º ${caso.numero} creado`, 'exito');
+    if (actual) volver();
+    else router.replace({ pathname: '/caso/[id]', params: { id: caso.id } });
   });
 
   return (
@@ -253,28 +295,42 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
             )}
           />
 
-          <Presionable
-            accessibilityLabel={t`Adjuntar documentos, llega pronto`}
-            onPress={() => avisar(t`Adjuntar documentos: llega pronto`)}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-              padding: 14,
-              borderRadius: 16,
-              borderWidth: 1.5,
-              borderStyle: 'dashed',
-              borderColor: colors.bordeFuerte,
-            }}>
-            <Icono nombre="clip" tamano={18} color={colors.acento} />
-            <View style={{ flex: 1 }}>
-              <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
-                {t`Adjuntar documentos`}
-              </Texto>
-              <Texto variante="nota">{t`PDF, foto o escaneo`}</Texto>
+          {puedeAdjuntar && (
+            <View style={{ gap: 8 }}>
+              {adjuntos.map((archivo) => (
+                <FilaAdjunto
+                  key={archivo.uri}
+                  archivo={archivo}
+                  onQuitar={() => setAdjuntos((lista) => lista.filter((a) => a.uri !== archivo.uri))}
+                />
+              ))}
+              {adjuntos.length < MAXIMO_ADJUNTOS && (
+                <Presionable
+                  accessibilityLabel={t`Adjuntar documentos`}
+                  onPress={() => void adjuntar()}
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: 14,
+                    borderRadius: 16,
+                    borderWidth: 1.5,
+                    borderStyle: 'dashed',
+                    borderColor: colors.bordeFuerte,
+                  }}>
+                  <Icono nombre="clip" tamano={18} color={colors.acento} />
+                  <View style={{ flex: 1 }}>
+                    <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
+                      {t`Adjuntar documentos`}
+                    </Texto>
+                    <Texto variante="nota">
+                      {adjuntos.length > 0 ? t`Se suben al guardar el caso` : t`PDF, Word o fotos, hasta 20 MB`}
+                    </Texto>
+                  </View>
+                </Presionable>
+              )}
             </View>
-            <EtiquetaPronto />
-          </Presionable>
+          )}
         </View>
 
         <View style={{ flex: 1, minHeight: spacing.xl }} />
@@ -282,7 +338,7 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
           <AvisoError mensaje={errorGeneral} />
           <Boton
             titulo={actual ? t`Guardar cambios` : t`Guardar caso`}
-            deshabilitado={!!actual && !isDirty}
+            deshabilitado={!!actual && !isDirty && adjuntos.length === 0}
             cargando={isSubmitting}
             onPress={() => void guardar()}
           />
@@ -315,6 +371,38 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
           },
         ]}
       />
+    </View>
+  );
+}
+
+/** Un archivo elegido que aún no se sube: nombre, tamaño y "Quitar". */
+function FilaAdjunto({ archivo, onQuitar }: { archivo: ArchivoElegido; onQuitar: () => void }) {
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        paddingVertical: 10,
+        paddingLeft: 14,
+        paddingRight: 6,
+        borderRadius: 14,
+        backgroundColor: colors.superficie,
+      }}>
+      <Icono nombre="documento" tamano={18} color={colors.acento} />
+      <View style={{ flex: 1 }}>
+        <Texto variante="cuerpo" numberOfLines={1} style={{ fontSize: 14 }}>
+          {archivo.name}
+        </Texto>
+        {!!archivo.size && <Texto variante="nota">{textoTamano(archivo.size)}</Texto>}
+      </View>
+      <Presionable
+        accessibilityLabel={t`Quitar ${archivo.name}`}
+        hitSlop={6}
+        onPress={onQuitar}
+        style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+        <Icono nombre="cerrar" tamano={16} color={colors.textoSecundario} />
+      </Presionable>
     </View>
   );
 }

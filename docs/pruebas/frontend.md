@@ -49,7 +49,7 @@ workflow deja un comentario con el error.
 | `@expo/ui/community/datetime-picker` | En Android abre un diálogo nativo. `jest.setup.ts` lo cambia por un botón "Confirmar fecha/hora" que devuelve la fecha que la prueba deja en `globalThis.__fechaElegida`. |
 | Backend | Las pantallas usan la **API simulada real** (F11), no un doble: en Jest no hay `EXPO_PUBLIC_API_URL`. Cada prueba la deja en limpio con `reiniciarMock()` y cierra la sesión. El cliente se prueba aparte con un transporte falso. |
 
-## Pruebas actuales (870)
+## Pruebas actuales (878)
 
 > **Tiempos (16 dic):** `findBy`/`waitFor` esperan hasta 5 s y cada prueba hasta 20 s (`jest.setup.ts`). Con 1 s fallaban pruebas sueltas con la PC cargada (le pasó a Joel en la #73). También se arreglaron 4 pruebas que no esperaban: botones que salen al llegar los permisos (Documentos), el rol que vuelve tras un error (Miembros) y la cuenta regresiva "0:45", que corre con el reloj real. Las 66 suites pasaron 4 veces seguidas.
 
@@ -481,6 +481,18 @@ Pantalla "Conéctate a tu empresa" (F33), contra la API simulada con sesión rea
 | Ya creada | Al volver no la crea otra vez: solo deja continuar |
 | Pasos anteriores (2) | Sin el 1/5 vuelve al 1/5; en modo Personal vuelve al 3/5 |
 
+
+### Otra empresa desde la app: `src/features/empresas/__tests__/otra-empresa-test.tsx` (4)
+Pantalla `app/unirme-empresa.tsx`, desde Mis empresas ("Unirme a otra empresa", "Crear empresa") y Elige tu espacio ("+ Registrar nueva empresa"). Son las pestañas del 4/5 (diseño UnirEmpresa) sin la barra de pasos ni el borrador del onboarding; usan las rutas que el backend ya tiene (#38).
+
+| Prueba | Qué asegura |
+|---|---|
+| Código con aprobación | Envía la solicitud, vuelve atrás con "Enviamos tu solicitud a…" y sigue en su empresa (mismo `tid`); no abre el aviso de notificaciones ni "Solicitud enviada" del onboarding. Control 26 dic: seguir el camino del onboarding, falla |
+| Código sin aprobación | Entra a esa empresa (`tid` nuevo), olvida lo guardado de la anterior y vuelve al Inicio con "Ya estás en…". El código se consulta una sola vez: al vaciar la caché se volvía a consultar (se vio en el emulador, "Buscando la empresa…") y eso gasta uno de los 5 intentos por hora. Controles 26 dic: no olvidar la caché, falla; dejar que se vuelva a consultar, falla |
+| Crear empresa | Abre en la pestaña pedida, la crea, entra como Administradora y vuelve al Inicio; el borrador del onboarding no se toca. Controles 26 dic: ignorar la pestaña pedida, falla; no avisar a la pantalla, falla |
+| Empresa del onboarding | Haber creado una en el onboarding no impide crear otra ("Ya creaste…" es solo del 4/5). Control 26 dic: usar el borrador, falla |
+
+Emulador (26 dic, cuenta demo, tema claro): Mis empresas → "Unirme a otra empresa" → DIR-8M3 muestra Consultora Jurídica Andina → "Solicitar acceso" vuelve al Inicio ya en esa empresa. Elige tu espacio → "+ Registrar nueva empresa" abre en Crear empresa → "Estudio Paz" la crea y entra. En Mis empresas, "Unirme a otra empresa" casi no se veía (variante `vidrio`, letra blanca sobre el fondo claro): pasó a la variante `borde`.
 ### Solicitud enviada: `src/features/empresas/__tests__/solicitud-test.tsx` (10)
 | Prueba | Qué asegura |
 |---|---|
@@ -787,7 +799,7 @@ Contra la API simulada con sesión real (F38, B45).
 | No puede entrar | Si `switch-tenant` falla (por ejemplo `SIN_ACCESO_EMPRESA`), vuelve a pedir `/auth/me` y sigue en la empresa en la que estaba (revisión de Joel en la #36) |
 | Al espacio personal | También se puede pasar a él |
 | La que ya está en uso | Vuelve sin pedir nada al servidor |
-| Registrar nueva empresa | Avisa que llega pronto |
+| Registrar nueva empresa | Abre "Otra empresa" en la pestaña Crear empresa (antes avisaba que llegaba pronto) |
 | Sin red | Sin sus espacios cargados muestra "Sin conexión" (no "Cargando…" para siempre) y deja volver |
 
 ### Más y Mis empresas: `src/features/mas/__tests__/mas-test.tsx` (11)
@@ -803,7 +815,7 @@ Contra la API simulada con sesión real (F38, B45).
 | Cerrar sesión | Pide confirmación: con Cancelar sigue dentro, con Cerrar sesión sale |
 | Mis empresas | Todas con su estado y el espacio personal al final |
 | "En uso" | Sigue al espacio elegido |
-| Unirse o crear | Avisan que llegan pronto |
+| Unirse o crear | "Unirme a otra empresa" y "Crear empresa" abren "Otra empresa", cada una en su pestaña (antes avisaban que llegaban pronto) |
 
 ### Administración: reglas `src/features/administracion/__tests__/reglas-test.ts` (10)
 | Prueba | Qué asegura |
@@ -1067,7 +1079,7 @@ Emulador (25 dic, modo desarrollo, tema oscuro): Editar perfil → cámara → E
 | Escribir a soporte | Abre el correo; si no hay app, dice a dónde escribir |
 | Buscar en la respuesta | La búsqueda mira pregunta y respuesta |
 
-### Casos y Clientes: `src/features/casos/__tests__/casos-clientes-test.tsx` (20)
+### Casos y Clientes: `src/features/casos/__tests__/casos-clientes-test.tsx` (24)
 | Prueba | Qué asegura |
 |---|---|
 | Tus casos | Lista los de la empresa; busca por "N.º 0138"; filtra Cerrados; abre el detalle |
@@ -1080,6 +1092,10 @@ Emulador (25 dic, modo desarrollo, tema oscuro): Editar perfil → cámara → E
 | Nuevo caso | Revisa lo obligatorio y crea el N.º 0143 con cliente y responsable; el cliente suma 1 caso |
 | Desde el cliente | Llega con el cliente ya elegido |
 | Editar estado | Se guarda y queda en la trazabilidad ("Pendiente → Cerrado") |
+| Adjuntar al crear | Los archivos esperan en el teléfono (nada se sube antes de guardar); descarta el .exe con su motivo, no duplica el mismo archivo, "Quitar" lo saca; al guardar quedan en el caso N.º 0143 |
+| Adjuntar al editar | Solo agregar un documento habilita "Guardar cambios", no manda PATCH del caso y suma "Se agregó …" a la trazabilidad |
+| Adjunto que falla | El caso igual se guarda, sube el resto y dice "1 documento no se subió. Súbelo desde el caso." |
+| Sin permiso de documentos | Con "Ver" documentos no aparece "Adjuntar documentos" |
 | Servidor (casos) | Mismas reglas, cliente y responsable deben existir (400 con los campos) |
 | Tus clientes | Personas y empresas por separado; busca por RUC; "Nuevo cliente" en la pestaña elegida |
 | Ficha | Datos, WhatsApp y Llamar con las apps del teléfono, contactos y "Nuevo caso para este cliente" |
@@ -1090,6 +1106,11 @@ Emulador (25 dic, modo desarrollo, tema oscuro): Editar perfil → cámara → E
 | Buscar casos | Sin tildes ni "N.º"; orden por número |
 | Reglas de cliente | Cédula o RUC según el tipo; correo y teléfono opcionales; contacto solo en empresa |
 | WhatsApp y letras | Número con 593; grupos por letra sin tilde |
+
+Controles de "Adjuntar documentos" (cada uno hizo fallar al menos una prueba y
+se restauró): no subir al guardar, duplicar el mismo archivo, no habilitar
+"Guardar cambios" con solo adjuntos, reescribir el caso sin cambios, cortar en
+el primer fallo y mostrar el botón sin permiso de documentos.
 
 ### Docs y Agenda: `src/features/documentos/__tests__/docs-agenda-test.tsx` (19)
 | Prueba | Qué asegura |
