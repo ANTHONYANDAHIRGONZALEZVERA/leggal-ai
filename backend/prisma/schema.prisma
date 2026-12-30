@@ -98,6 +98,8 @@ enum OperacionIa {
   consultar
   analizar_documento
   redactar
+  // POST /ia/tts: leer en voz alta una respuesta del asistente.
+  sintetizar_voz
 
   @@map("operacion_ia")
 }
@@ -267,6 +269,10 @@ model Perfil {
   // Los dos interruptores del paso 5/5 (diseño Preferencias).
   notificarPlazos Boolean         @default(true) @map("notificar_plazos") // "Plazos y audiencias"
   resumenDiario   Boolean         @default(false) @map("resumen_diario") // "Resumen diario"
+  // Voz del asistente (GET/PATCH /users/me/voice, POST /ia/tts). Null: la
+  // de por defecto (Kore, velocidad 1). La lista de voces vive en src/ia/voz.ts.
+  vozAsistente    String?         @map("voz_asistente") @db.VarChar(40)
+  velocidadVoz    Float?          @map("velocidad_voz")
   actualizadoEn   DateTime        @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)

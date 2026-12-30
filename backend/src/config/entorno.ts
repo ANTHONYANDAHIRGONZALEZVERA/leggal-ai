@@ -130,6 +130,14 @@ const esquemaEntorno = z.object({
   // comportamiento no cambia solo. Google retira los modelos viejos (la
   // familia 2.5 ya responde 404 a claves nuevas): al pasar, se sube aquí.
   IA_MODELO: z.string().trim().min(1).max(100).default('gemini-3.5-flash'),
+  // Voz del asistente (POST /ia/tts): modelo de Gemini con salida de audio.
+  // Usa la misma IA_API_KEY; solo funciona si IA_BASE_URL es de Gemini.
+  IA_MODELO_VOZ: z
+    .string()
+    .trim()
+    .min(1)
+    .max(100)
+    .default('gemini-2.5-flash-preview-tts'),
   // Cuánto se espera al proveedor antes de responder 503 IA_NO_DISPONIBLE.
   IA_TIEMPO_MAXIMO_MS: z.coerce
     .number()

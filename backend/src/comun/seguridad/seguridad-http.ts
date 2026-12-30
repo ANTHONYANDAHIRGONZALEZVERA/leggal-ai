@@ -66,7 +66,14 @@ export function configurarSeguridadHttp(
       'X-Version-App',
     ],
     // Retry-After para que la app sepa cuánto esperar en un 429.
-    exposedHeaders: ['Retry-After'],
+    // Las de POST /ia/tts: la app web lee la velocidad para su reproductor.
+    exposedHeaders: [
+      'Retry-After',
+      'X-Voz',
+      'X-Velocidad-Voz',
+      'X-Duracion-Audio-Ms',
+      'X-Tokens-Usados',
+    ],
     maxAge: 600,
   });
 }

@@ -415,6 +415,7 @@ describe('IaService', () => {
       entorno,
       limites as unknown as AlmacenLimites,
       rag as unknown as RagService,
+      null,
     );
     return { servicio, consumos, eventos, claves, prisma, rag, proveedor };
   }
@@ -644,6 +645,7 @@ describe('IaService', () => {
       { operacion: 'consultar', peticiones: 3, tokensEntrada: 300, tokensSalida: 90, tokensTotales: 390 },
       { operacion: 'analizar_documento', peticiones: 0, tokensEntrada: 0, tokensSalida: 0, tokensTotales: 0 },
       { operacion: 'redactar', peticiones: 1, tokensEntrada: 50, tokensSalida: 400, tokensTotales: 450 },
+      { operacion: 'sintetizar_voz', peticiones: 0, tokensEntrada: 0, tokensSalida: 0, tokensTotales: 0 },
     ]);
   });
 });

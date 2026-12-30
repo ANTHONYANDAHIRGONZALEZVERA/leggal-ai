@@ -11,6 +11,7 @@ import {
   type DatosAnalizarDocumento,
   type DatosConsultar,
   type DatosRedactar,
+  type DatosTts,
   esquemaAnalisisModelo,
   type Fuente,
   esquemaRedaccionModelo,
@@ -37,21 +38,34 @@ import {
   type RespuestaIa,
 } from './proveedor-ia';
 import { traducirError } from './proveedores';
+import { type AudioIa, PROVEEDOR_VOZ, type ProveedorVoz } from './proveedor-voz';
 import { RagService } from './rag.service';
+import { duracionPcmMs, pcmAWav, preferenciasVoz, type VozGemini } from './voz';
 
 const MINUTO_MS = 60_000;
 const OPERACIONES: readonly OperacionIa[] = [
   'consultar',
   'analizar_documento',
   'redactar',
+  'sintetizar_voz',
 ];
 
 /** Tope de tokens de la respuesta: el chat es corto; análisis y escritos, largos. */
-const MAX_TOKENS_SALIDA: Record<OperacionIa, number> = {
+const MAX_TOKENS_SALIDA: Record<Exclude<OperacionIa, 'sintetizar_voz'>, number> = {
   consultar: 2_048,
   analizar_documento: 8_192,
   redactar: 8_192,
 };
+
+/** POST /ia/tts: el audio WAV y con qué voz y velocidad se pidió. */
+export interface AudioSintetizado {
+  wav: Buffer;
+  voz: VozGemini;
+  /** La aplica el reproductor de la app (Gemini no la recibe). */
+  velocidad: number;
+  duracionAudioMs: number;
+  tokensUsados: number;
+}
 
 /**
  * Asistente legal (docs/api/ia.md). Cada petición:
@@ -72,6 +86,8 @@ export class IaService {
     @Inject(ENTORNO) private readonly entorno: Entorno,
     private readonly limites: AlmacenLimites,
     private readonly rag: RagService,
+    /** null: no hay voz con esta configuración (503 IA_VOZ_NO_DISPONIBLE). */
+    @Inject(PROVEEDOR_VOZ) private readonly proveedorVoz: ProveedorVoz | null,
   ) {}
 
   /**
@@ -190,6 +206,73 @@ export class IaService {
     return { ...redaccion.data, advertenciaLegal: ADVERTENCIA_LEGAL, tokensUsados };
   }
 
+  /**
+   * POST /ia/tts: lee un texto en voz alta con Gemini. La voz y la velocidad
+   * salen del cuerpo o, si no vienen, del perfil de la persona (o las de por
+   * defecto). Mismo límite por minuto, consumo y bitácora que el chat.
+   */
+  async sintetizarVoz(
+    datos: DatosTts,
+    sesion: SesionActual,
+    contexto: ContextoPeticion,
+  ): Promise<AudioSintetizado> {
+    // Antes de contar el límite: no se gasta cupo en algo que no se puede hacer.
+    const proveedor = this.proveedorVoz;
+    if (!proveedor) {
+      throw new ErrorApi(
+        HttpStatus.SERVICE_UNAVAILABLE,
+        'IA_VOZ_NO_DISPONIBLE',
+        'La lectura en voz alta no está disponible en este momento.',
+      );
+    }
+    const tenantId = empresaDe(sesion);
+    const guardadas = preferenciasVoz(
+      await this.prisma.perfil.findUnique({
+        where: { usuarioId: sesion.usuarioId },
+        select: { vozAsistente: true, velocidadVoz: true },
+      }),
+    );
+    const voz = datos.voz ?? guardadas.voz;
+    const velocidad = datos.velocidad ?? guardadas.velocidad;
+
+    await this.limitar(sesion.usuarioId, tenantId);
+    const inicio = performance.now();
+    let audio: AudioIa;
+    try {
+      audio = await proveedor.sintetizar({ texto: datos.texto, voz });
+    } catch (error) {
+      throw this.errorProveedor('sintetizar_voz', traducirError(error));
+    }
+    const duracionMs = Math.round(performance.now() - inicio);
+    const duracionAudioMs = duracionPcmMs(audio.pcm, audio.frecuencia);
+
+    await this.registrar({
+      tenantId,
+      sesion,
+      contexto,
+      operacion: 'sintetizar_voz',
+      proveedor,
+      tokensEntrada: audio.tokensEntrada,
+      tokensSalida: audio.tokensSalida,
+      duracionMs,
+      // Solo cifras y la voz elegida: nunca el texto leído.
+      detalle: {
+        caracteresEntrada: datos.texto.length,
+        voz,
+        velocidad,
+        duracionAudioMs,
+      },
+    });
+
+    return {
+      wav: pcmAWav(audio.pcm, audio.frecuencia),
+      voz,
+      velocidad,
+      duracionAudioMs,
+      tokensUsados: audio.tokensEntrada + audio.tokensSalida,
+    };
+  }
+
   /** GET /ia/consumo: lo gastado por la empresa activa en el mes en curso (hora de Ecuador). */
   async consumo(sesion: SesionActual, ahora = new Date()): Promise<RespuestaConsumo> {
     const tenantId = empresaDe(sesion);
@@ -244,44 +327,22 @@ export class IaService {
     const duracionMs = Math.round(performance.now() - inicio);
 
     // Se registra aunque después la respuesta no sirva: los tokens se gastaron.
-    await this.prisma.$transaction(async (tx) => {
-      const consumo = await tx.consumoIa.create({
-        data: {
-          tenantId,
-          usuarioId: sesion.usuarioId,
-          operacion: peticion.operacion,
-          proveedor: this.proveedor.nombre,
-          modelo: this.proveedor.modelo,
-          tokensEntrada: respuesta.tokensEntrada,
-          tokensSalida: respuesta.tokensSalida,
-          duracionMs,
-        },
-        select: { id: true },
-      });
-      await tx.auditoria.createMany({
-        data: [
-          filaAuditoria({
-            tenantId,
-            actorId: sesion.usuarioId,
-            accion: `ia.${peticion.operacion}`,
-            entidad: { tipo: 'consumo_ia', id: consumo.id },
-            contexto,
-            // Solo cifras: ni la consulta ni la respuesta (datos de clientes).
-            detalle: {
-              proveedor: this.proveedor.nombre,
-              modelo: this.proveedor.modelo,
-              tokensEntrada: respuesta.tokensEntrada,
-              tokensSalida: respuesta.tokensSalida,
-              duracionMs,
-              caracteresEntrada: peticion.mensajes.reduce(
-                (total, m) => total + m.contenido.length,
-                0,
-              ),
-              ...detalleExtra,
-            },
-          }),
-        ],
-      });
+    await this.registrar({
+      tenantId,
+      sesion,
+      contexto,
+      operacion: peticion.operacion,
+      proveedor: this.proveedor,
+      tokensEntrada: respuesta.tokensEntrada,
+      tokensSalida: respuesta.tokensSalida,
+      duracionMs,
+      detalle: {
+        caracteresEntrada: peticion.mensajes.reduce(
+          (total, m) => total + m.contenido.length,
+          0,
+        ),
+        ...detalleExtra,
+      },
     });
 
     return {
@@ -289,6 +350,58 @@ export class IaService {
       tokensUsados: respuesta.tokensEntrada + respuesta.tokensSalida,
       fuentesWeb: respuesta.fuentesWeb,
     };
+  }
+
+  /**
+   * Guarda en una transacción el consumo (consumos_ia) y el evento en la
+   * bitácora. Solo cifras y etiquetas fijas: ni la consulta ni la respuesta
+   * (datos de clientes).
+   */
+  private async registrar(r: {
+    tenantId: string;
+    sesion: SesionActual;
+    contexto: ContextoPeticion;
+    operacion: OperacionIa;
+    proveedor: { nombre: string; modelo: string };
+    tokensEntrada: number;
+    tokensSalida: number;
+    duracionMs: number;
+    detalle: Record<string, string | number>;
+  }): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const consumo = await tx.consumoIa.create({
+        data: {
+          tenantId: r.tenantId,
+          usuarioId: r.sesion.usuarioId,
+          operacion: r.operacion,
+          proveedor: r.proveedor.nombre,
+          modelo: r.proveedor.modelo,
+          tokensEntrada: r.tokensEntrada,
+          tokensSalida: r.tokensSalida,
+          duracionMs: r.duracionMs,
+        },
+        select: { id: true },
+      });
+      await tx.auditoria.createMany({
+        data: [
+          filaAuditoria({
+            tenantId: r.tenantId,
+            actorId: r.sesion.usuarioId,
+            accion: `ia.${r.operacion}`,
+            entidad: { tipo: 'consumo_ia', id: consumo.id },
+            contexto: r.contexto,
+            detalle: {
+              proveedor: r.proveedor.nombre,
+              modelo: r.proveedor.modelo,
+              tokensEntrada: r.tokensEntrada,
+              tokensSalida: r.tokensSalida,
+              duracionMs: r.duracionMs,
+              ...r.detalle,
+            },
+          }),
+        ],
+      });
+    });
   }
 
   /**

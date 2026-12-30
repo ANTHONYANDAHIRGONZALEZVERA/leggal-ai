@@ -1,7 +1,18 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Res,
+  StreamableFile,
+} from '@nestjs/common';
+import type { Response } from 'express';
 import {
   ApiBody,
   ApiOperation,
+  ApiProduces,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -20,9 +31,11 @@ import {
   type DatosAnalizarDocumento,
   type DatosConsultar,
   type DatosRedactar,
+  type DatosTts,
   esquemaAnalizarDocumento,
   esquemaConsultar,
   esquemaRedactar,
+  esquemaTts,
   esquemaRespuestaAnalisis,
   esquemaRespuestaConsulta,
   esquemaRespuestaConsumo,
@@ -133,6 +146,48 @@ export class IaController {
     @Contexto() contexto: ContextoPeticion,
   ): Promise<RespuestaRedaccion> {
     return this.ia.redactar(datos, sesion, contexto);
+  }
+
+  @Post('tts')
+  @HttpCode(HttpStatus.OK)
+  @RequierePermiso('asistente_ia', 'editar')
+  @conErrores(
+    ApiOperation({
+      summary: 'Lee un texto en voz alta con Gemini (audio WAV)',
+      description:
+        'Sin voz ni velocidad en el cuerpo usa las del perfil (GET /users/me/voice). Devuelve audio/wav; la velocidad no va en el audio: viene en X-Velocidad-Voz para que el reproductor la aplique. 503 IA_VOZ_NO_DISPONIBLE si el servidor no tiene una clave de Gemini.',
+    }),
+    ApiBody({ schema: esquemaOpenApi(esquemaTts) }),
+    ApiProduces('audio/wav'),
+    ApiResponse({
+      status: 200,
+      description:
+        'Audio WAV (PCM 16 bits mono). Cabeceras: X-Voz, X-Velocidad-Voz, X-Duracion-Audio-Ms y X-Tokens-Usados',
+      content: {
+        'audio/wav': { schema: { type: 'string', format: 'binary' } },
+      },
+    }),
+  )
+  async tts(
+    @Body(new ValidacionZodPipe(esquemaTts)) datos: DatosTts,
+    @UsuarioActual() sesion: SesionActual,
+    @Contexto() contexto: ContextoPeticion,
+    @Res({ passthrough: true }) respuesta: Response,
+  ): Promise<StreamableFile> {
+    const audio = await this.ia.sintetizarVoz(datos, sesion, contexto);
+    respuesta.set({
+      'X-Voz': audio.voz,
+      'X-Velocidad-Voz': String(audio.velocidad),
+      'X-Duracion-Audio-Ms': String(audio.duracionAudioMs),
+      'X-Tokens-Usados': String(audio.tokensUsados),
+      // Audio de una respuesta con datos del cliente: que nadie lo guarde.
+      'Cache-Control': 'no-store',
+    });
+    return new StreamableFile(audio.wav, {
+      type: 'audio/wav',
+      length: audio.wav.length,
+      disposition: 'inline; filename="respuesta.wav"',
+    });
   }
 
   @Get('consumo')

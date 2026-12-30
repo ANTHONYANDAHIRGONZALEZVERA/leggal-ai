@@ -248,7 +248,7 @@ function fuentesDe(
  * Error HTTP de Google → motivo. Al log va solo el código HTTP y el estado
  * de Google (PERMISSION_DENIED, NOT_FOUND...), nunca el cuerpo completo.
  */
-async function falloHttp(respuesta: Response): Promise<FalloProveedorIa> {
+export async function falloHttp(respuesta: Response): Promise<FalloProveedorIa> {
   const cuerpo = esquemaErrorGemini.safeParse(
     await respuesta.json().catch(() => null),
   );
