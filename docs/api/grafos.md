@@ -269,6 +269,34 @@ En la base, la llave compuesta `(tenant_id, cliente_id) → clientes(tenant_id,
 id)` impide apuntar a un cliente de otra empresa aunque el código fallara, y
 el índice `(tenant_id, cliente_id)` sirve a la vista local.
 
+## Normativa base
+
+Para que el asistente no arranque vacío, cada empresa puede recibir un
+conjunto inicial y breve de normativa ecuatoriana como nodos `norma`:
+Constitución, COGEP, Código del Trabajo y LOPDP (29 nodos y 36 relaciones en
+la versión 1). Los textos están en
+`backend/src/grafos/normativa-base/normativa-ecuador.ts`.
+
+```bash
+# desde backend/
+npm run db:seed:normativa                          # todas las empresas
+npm run db:seed:normativa -- --tenant <uuid>       # una sola empresa
+SEED_TENANT_ID=<uuid> npm run db:seed:normativa    # lo mismo, por variable
+```
+
+| Qué | Cómo funciona |
+|---|---|
+| Idempotente | `INSERT ... ON CONFLICT` sobre el índice único de los nodos de la empresa. La segunda corrida no crea, no actualiza ni duplica nada (ni cambia `actualizado_en`). Las aristas usan `ON CONFLICT DO NOTHING` |
+| Nodos de la empresa | `cliente_id` y `creado_por_id` quedan en `null`: entran en la búsqueda global del RAG (`POST /ia/consultar`) y en el alcance `empresa` de `POST /tasks/rag/sincronizar`, nunca en el `propio` de nadie. No salen en la vista local de un cliente |
+| RLS | El script escribe con el rol de la API (`leggal_api`) y fija `app.tenant_id` en la transacción de cada empresa, así que PostgreSQL rechaza cualquier fila de otra. A diferencia de `npm run db:seed`, no se salta RLS |
+| Marca | `metadatos.origen = "normativa_base"`, más `version`, `cuerpo`, `articulos` y un `aviso` de que es un resumen orientativo. La app puede mostrar un distintivo con `origen` |
+| Cambiar un texto | Se edita el archivo y se sube `VERSION_NORMATIVA_BASE`. El seed actualiza solo los nodos con `origen = "normativa_base"` cuyo texto cambió |
+| Normas propias | Si la empresa ya tenía una norma con la misma etiqueta (creada por alguien), no se toca y se cuenta como "respetada" |
+| Empresas nuevas | Hoy no la reciben solas: hay que correr el seed con su `tenant_id` |
+
+Son resúmenes para orientar la búsqueda, no el texto oficial: la respuesta de
+la IA debe pedir verificar el artículo vigente en el Registro Oficial.
+
 ## Bitácora
 
 Eventos en [auditoria.md](auditoria.md): `grafo.crear_nodo`,

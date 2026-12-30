@@ -84,3 +84,28 @@ tablas con RLS activado y forzado (nueve desde `clientes`).
 
 Unitarias (`src/grafos/grafos.spec.ts`): `clienteId` opcional en el filtro, el
 nodo y el análisis (uuid; uno mal formado se rechaza) y `nodoRespuesta` lo devuelve.
+
+### Normativa base (`test/normativa-base.e2e-spec.ts`)
+
+Empresas A, B y C de `@pruebas-normativa.leggal.test`; B tiene un cliente.
+El seed se llama con el mismo cliente del script (rol `leggal_api`, con RLS).
+
+| Caso | Esperado |
+|---|---|
+| Sembrar A dos veces | La primera crea los 29 nodos y las 36 aristas; la segunda, 0 creados, 0 actualizados, 29 sin cambios y 0 aristas. Mismos nodos y mismo `actualizado_en` |
+| Nodos sembrados | Todos `norma`, `clienteId` y `creadoPorId` en null, `metadatos.origen = "normativa_base"`, con descripción y con texto de búsqueda |
+| Se cambia el texto de una norma sembrada | La siguiente corrida la actualiza (1 actualizada) y deja el texto del archivo |
+| C ya tenía una norma con la misma etiqueta | Se respeta: su texto y su autor no cambian; se crean las otras 28 |
+| `tenant_id` pedido | El de A se acepta; uno que no es uuid o que no existe da error claro |
+| Cliente del seed sin `app.tenant_id` | No ve ningún nodo (RLS) |
+| `POST /tasks/rag/sincronizar` con `alcance: "empresa"` (admin de A) | 29 nodos `norma`, 29 con descripción, 0 reindexados |
+| Mismo endpoint con alcance `propio` (abogado de A) | 0 nodos: la normativa no es de nadie |
+| `POST /ia/consultar` de A: plazo para apelar, causales de visto bueno, despido intempestivo, derechos ARCO y consentimiento, debido proceso | Cada pregunta trae entre sus fuentes la norma esperada |
+| B pregunta lo mismo | `fuentes: []`; su red y la vista local de su cliente vacías; su sincronización cuenta 0 nodos |
+
+Unitarias (`src/grafos/normativa-base/normativa-base.spec.ts`, 15 casos): los
+4 cuerpos con su nodo y al menos 4 artículos; etiquetas únicas ya
+normalizadas y de hasta 200; descripciones de 200 a 1 500 caracteres;
+aristas entre nodos del conjunto, sin repetir y hasta 5 por artículo; las
+palabras clave de cada tema están en el texto indexado; `--tenant`,
+`--tenant=` y `SEED_TENANT_ID` (el argumento manda; vacío = todas).
