@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
@@ -55,7 +56,7 @@ function Contenido({ onCerrar, titulo, children }: Omit<Props, 'visible'>) {
     <View style={{ flex: 1, justifyContent: 'flex-end' }}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Cerrar"
+        accessibilityLabel={t`Cerrar`}
         onPress={onCerrar}
         style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(23, 20, 46, 0.45)' }}
       />

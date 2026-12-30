@@ -14,8 +14,11 @@ import { DespuesDeTransicion } from './despues-de-transicion';
 const ANCHO = 220;
 const ALTO = 170;
 // Colores de Leggal: tinta, morado de la marca, morado claro y verde azulado.
-const TINTA = colors.texto;
-const ACENTO = colors.acento;
+// Fijos en los dos temas: el dibujo es una pegatina de papel blanco y en el
+// tema oscuro se ve igual (con la tinta del tema, las líneas quedarían blancas
+// sobre el papel).
+const TINTA = '#17142E';
+const ACENTO = '#4B2FE0';
 const PAPEL = '#FFFFFF';
 
 const sombra = 'M44 138 L170 138 Q166 146 150 147 Q100 152 52 146 Q44 144 44 138 Z';

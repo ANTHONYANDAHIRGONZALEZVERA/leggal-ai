@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Text, View } from 'react-native';
 
 import { AUMENTO_DESTACADO, colors, destacado, gradients, radius, spacing, type } from '@/theme';
@@ -10,7 +11,7 @@ export function Logo() {
   return (
     <View
       accessibilityRole="image"
-      accessibilityLabel="Leggal AI"
+      accessibilityLabel={t`Leggal AI`}
       style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
       <View
         style={{
@@ -25,7 +26,7 @@ export function Logo() {
         <Icono nombre="balanza" tamano={24} color={colors.sobreOscuro} />
       </View>
       <Text style={type.marca}>
-        Leggal{' '}
+        {t`Leggal`}{' '}
         <Text style={[destacado, { fontSize: type.marca.fontSize + AUMENTO_DESTACADO, color: colors.splash.acento }]}>AI</Text>
       </Text>
     </View>

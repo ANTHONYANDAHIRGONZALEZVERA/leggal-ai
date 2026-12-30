@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as DocumentPicker from 'expo-document-picker';
 import { useState } from 'react';
@@ -29,7 +30,7 @@ export function useSubirDocumento({
       // La trazabilidad del caso suma "Se agregó …".
       void cliente.invalidateQueries({ queryKey: ['casos'] });
       if (alSubir) alSubir(doc);
-      else avisar(`"${doc.nombre}" se subió`, 'exito');
+      else avisar(t`"${doc.nombre}" se subió`, 'exito');
     },
     onError: avisarFallo,
   });

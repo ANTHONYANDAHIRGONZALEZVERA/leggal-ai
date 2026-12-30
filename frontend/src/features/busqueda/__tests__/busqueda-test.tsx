@@ -107,13 +107,16 @@ describe('Buscar', () => {
     expect(await screen.findByText('Sin resultados para “zzzz”.')).toBeOnTheScreen();
   });
 
-  test('con 1 letra no pide nada al servidor', async () => {
+  test('con 1 letra no pide nada al servidor y dice cuántas faltan', async () => {
     const pedir = jest.spyOn(api, 'peticion');
     const user = userEvent.setup();
     await renderizar(<Busqueda />);
+    // Recién abierta no queda en blanco: explica qué se puede buscar.
+    expect(screen.getByText(/^Busca por número de proceso/)).toBeOnTheScreen();
 
     await user.type(screen.getByLabelText('Buscar'), 'a');
     await new Promise((r) => setTimeout(r, 400));
+    expect(screen.getByText('Escribe al menos 2 letras para buscar.')).toBeOnTheScreen();
 
     expect(pedir).not.toHaveBeenCalledWith(expect.stringContaining('/search'), expect.anything());
     pedir.mockRestore();

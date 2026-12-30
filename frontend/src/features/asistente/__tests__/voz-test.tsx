@@ -1,7 +1,7 @@
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import * as Speech from 'expo-speech';
-import { AppState, type AppStateStatus, View } from 'react-native';
+import { AppState, type AppStateStatus, Platform, View } from 'react-native';
 
 import Voz from '@/app/voz';
 import { iniciarSesion } from '@/features/auth/api';
@@ -15,7 +15,18 @@ import { useSesion } from '@/services/sesion';
 import { transcribirConIa } from '../api';
 import { MAXIMOS_IA } from '../contrato';
 import { useHistorialAsistente } from '../historial-local';
-import { movimientoEsfera, nivelDesdeDb, partirPregunta, textoParaLeer } from '../voz';
+import {
+  elegirVoz,
+  generoDeVoz,
+  movimientoEsfera,
+  nivelDesdeDb,
+  olvidarVoces,
+  opcionesDeHabla,
+  opcionesDeVoz,
+  partirPregunta,
+  prepararVoz,
+  textoParaLeer,
+} from '../voz';
 
 jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
@@ -73,12 +84,26 @@ beforeEach(async () => {
 });
 
 describe('Consulta por voz', () => {
+  test('lee la respuesta con la voz y la velocidad elegidas en Ajustes', async () => {
+    await peticionReal('/users/me/ajustes', { metodo: 'PATCH', cuerpo: { asistente: { voz: 'masculina', velocidad: 4 } } });
+    const user = userEvent.setup();
+    await renderizar(<Voz />);
+
+    await user.press(await screen.findByRole('button', { name: 'Terminar de hablar' }));
+    await screen.findByText('Respondiendo');
+    expect(Speech.speak).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ language: 'es-ES', rate: 1.4, pitch: 0.75 }),
+    );
+  });
+
   test('escucha al abrir; al terminar transcribe, pregunta, muestra y lee la respuesta, y la guarda como voz', async () => {
     const user = userEvent.setup();
     await renderizar(<Voz />);
 
     expect(await screen.findByText('Escuchando')).toBeOnTheScreen();
-    expect(screen.getByText('Espacio: ACCONS S.A.S.')).toBeOnTheScreen();
+    // El espacio llega con su propia consulta, a veces después de "Escuchando" (en CI falló con getBy).
+    expect(await screen.findByText('Espacio: ACCONS S.A.S.')).toBeOnTheScreen();
     expect(grabadora.record).toHaveBeenCalledTimes(1);
 
     await user.press(screen.getByRole('button', { name: 'Terminar de hablar' }));
@@ -218,6 +243,13 @@ describe('Voz: lo que no debe pasar', () => {
 });
 
 describe('Reglas de la voz', () => {
+  test('velocidad y tono según Ajustes; sin ajustes, la voz del teléfono tal cual', () => {
+    expect(opcionesDeVoz(undefined)).toEqual({ rate: 1, pitch: 1 });
+    expect(opcionesDeVoz({ voz: 'femenina', velocidad: 2, citarSiempre: true })).toEqual({ rate: 1, pitch: 1.1 });
+    expect(opcionesDeVoz({ voz: 'masculina', velocidad: 0, citarSiempre: true })).toEqual({ rate: 0.7, pitch: 0.75 });
+    expect(opcionesDeVoz({ voz: 'neutra', velocidad: 4, citarSiempre: true })).toEqual({ rate: 1.4, pitch: 0.95 });
+  });
+
   test('mientras escucha o responde la esfera no se deforma y solo late con la voz; en los demás estados vuelve a moverse', () => {
     expect(movimientoEsfera('escuchando')).toEqual({ quieta: true, crece: 0.12 });
     expect(movimientoEsfera('respondiendo')).toEqual({ quieta: true, crece: 0.12 });
@@ -263,5 +295,74 @@ describe('Reglas de la voz', () => {
 
     expect(textoParaLeer('**Plazo:** 10 días.\n\n# Nota')).toBe('Plazo: 10 días. Nota');
     expect(textoParaLeer('a'.repeat(5000))).toHaveLength(3900);
+  });
+});
+
+describe('Voz del teléfono', () => {
+  beforeEach(olvidarVoces);
+  const voz = (identifier: string, language: string) => ({ identifier, name: identifier, language, quality: 'Default' }) as Speech.Voice;
+  const VOCES = [
+    voz('es-es-x-eea-network', 'es-ES'),
+    voz('es-es-x-eed-local', 'es-ES'),
+    voz('es-us-x-esf-network', 'es-US'),
+    voz('es-us-x-esd-local', 'es-US'),
+    voz('en-us-x-iol-local', 'en-US'),
+    voz('en-gb-x-gbb-local', 'en_GB'),
+  ];
+
+  test('elige una voz instalada (no "por internet") con el acento preferido del idioma', () => {
+    expect(elegirVoz(VOCES, 'es')?.identifier).toBe('es-us-x-esd-local');
+    expect(elegirVoz(VOCES, 'en')?.identifier).toBe('en-us-x-iol-local');
+    // Sin el acento preferido, cualquiera instalada del idioma.
+    expect(elegirVoz([VOCES[0], VOCES[1]], 'es')?.identifier).toBe('es-es-x-eed-local');
+    // Si solo hay voces por internet, se usa una antes que ninguna.
+    expect(elegirVoz([VOCES[2]], 'es')?.identifier).toBe('es-us-x-esf-network');
+    expect(elegirVoz([], 'es')).toBeUndefined();
+  });
+
+  test('Masculina usa una voz de hombre real y Femenina una de mujer, con su tono natural', async () => {
+    const voces = [
+      voz('es-us-x-sfb-local', 'es-US'),
+      voz('es-us-x-esd-local', 'es-US'),
+      voz('en-us-x-tpc-local', 'en-US'),
+      voz('en-us-x-iom-local', 'en-US'),
+    ];
+    expect(generoDeVoz(voz('es-us-x-esf-local', 'es-US'))).toBe('hombre');
+    expect(generoDeVoz(voz('es-US-SMTf00-female', 'es-US'))).toBe('mujer');
+    expect(generoDeVoz(voz('es-US-language', 'es-US'))).toBeUndefined();
+    expect(elegirVoz(voces, 'es', 'hombre')?.identifier).toBe('es-us-x-esd-local');
+    expect(elegirVoz(voces, 'es', 'mujer')?.identifier).toBe('es-us-x-sfb-local');
+    expect(elegirVoz(voces, 'en', 'hombre')?.identifier).toBe('en-us-x-iom-local');
+
+    jest.mocked(Speech.getAvailableVoicesAsync).mockResolvedValueOnce(voces);
+    await prepararVoz();
+    const ajustes = { velocidad: 2, citarSiempre: true } as const;
+    // Voz real de hombre: tono natural (1), no la de mujer más grave.
+    expect(opcionesDeHabla('es', { ...ajustes, voz: 'masculina' })).toMatchObject({ voice: 'es-us-x-esd-local', pitch: 1 });
+    expect(opcionesDeHabla('es', { ...ajustes, voz: 'femenina' })).toMatchObject({ voice: 'es-us-x-sfb-local', pitch: 1 });
+  });
+
+  test('si el celular no tiene voz de hombre, se baja el tono como aproximación', async () => {
+    jest.mocked(Speech.getAvailableVoicesAsync).mockResolvedValueOnce([voz('es-us-x-sfb-local', 'es-US')]);
+    await prepararVoz();
+    expect(opcionesDeHabla('es', { velocidad: 2, citarSiempre: true, voz: 'masculina' })).toMatchObject({
+      voice: 'es-us-x-sfb-local',
+      pitch: 0.75,
+    });
+  });
+
+  test('en Android el idioma va como código ("es", "en"): con "es-ES" Android lo descarta', async () => {
+    jest.mocked(Speech.getAvailableVoicesAsync).mockResolvedValueOnce(VOCES);
+    await prepararVoz();
+    const original = Platform.OS;
+    try {
+      Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
+      expect(opcionesDeHabla('en', undefined)).toEqual({ language: 'en', voice: 'en-us-x-iol-local', rate: 1, pitch: 1 });
+      expect(opcionesDeHabla('es', undefined)).toMatchObject({ language: 'es', voice: 'es-us-x-esd-local' });
+    } finally {
+      Object.defineProperty(Platform, 'OS', { value: original, configurable: true });
+    }
+    // En iOS, el idioma completo de la voz elegida.
+    expect(opcionesDeHabla('es', undefined)).toMatchObject({ language: 'es-US', voice: 'es-us-x-esd-local' });
   });
 });

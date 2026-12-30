@@ -1,7 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { useId, useState, type ReactNode, type Ref } from 'react';
 import { TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
-import { colors, fontFamily, radius, shadows, sizes, spacing } from '@/theme';
+import { colors, fontFamily, radius, shadows, sizes, spacing, vivo } from '@/theme';
 
 import { Icono } from './icono';
 import { Presionable } from './presionable';
@@ -19,13 +20,13 @@ type Props = Omit<TextInputProps, 'style'> & {
 };
 
 // Estilo fijo: no cambia con el foco, así Android conserva el relleno.
-const estiloEntrada = {
+const estiloEntrada = vivo({
   flex: 1,
   paddingHorizontal: spacing.md,
   fontFamily: fontFamily.medium,
   fontSize: 15,
-  color: colors.texto,
-} as const;
+  get color() { return colors.texto; },
+} as const);
 
 // Con varias líneas (notas, instrucciones) el campo crece con el texto: arranca
 // con espacio para unas 4 líneas y se detiene en ~9; desde ahí se desplaza
@@ -93,7 +94,7 @@ export function CampoTexto({ etiqueta, error, onFocus, onBlur, ref, secureTextEn
         />
         {secureTextEntry && (
           <Presionable
-            accessibilityLabel={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            accessibilityLabel={visible ? t`Ocultar contraseña` : t`Mostrar contraseña`}
             onPress={() => setVisible((v) => !v)}
             style={{ width: sizes.tactilMinimo, height: sizes.tactilMinimo, alignItems: 'center', justifyContent: 'center', marginRight: spacing.xxs }}>
             <Icono nombre={visible ? 'ojo' : 'ojoCerrado'} color={colors.textoSecundario} />

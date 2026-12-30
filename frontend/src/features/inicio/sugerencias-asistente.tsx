@@ -1,3 +1,5 @@
+import { i18n, type MessageDescriptor } from '@lingui/core';
+import { msg, t } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -16,17 +18,18 @@ import { colors, fontFamily } from '@/theme';
 import { bucleDesde } from '@/utils/animacion';
 import { useMovimientoReducido } from '@/components/use-movimiento-reducido';
 
-type Sugerencia = { accion: string; resto: string; icono: NombreIcono; fondo: string; color: string };
+type Tono = { fondo: string; color: string };
+// Se guarda el tono entero y sus colores se leen al dibujar: así cambian con
+// el tema (copiarlos aquí los dejaría fijos en el de al abrir la app).
+type Sugerencia = { accion: string; resto: string; icono: NombreIcono; tono: Tono };
 
-const VIOLETA = { fondo: '#ECE7FF', color: '#4B2FE0' };
-const TURQUESA = { fondo: '#DDF4F6', color: '#0B7A8B' };
-const ROSA = { fondo: '#FCE7F3', color: '#B0287A' };
-const AMBAR = { fondo: '#FFF1DC', color: '#A15C00' };
-const s = (accion: string, resto: string, icono: NombreIcono, tono: { fondo: string; color: string }): Sugerencia => ({
-  accion,
-  resto,
+const { violeta: VIOLETA, turquesa: TURQUESA, rosa: ROSA, ambar: AMBAR } = colors.tonos;
+// Textos por traducir (msg): se leen al dibujar, en el idioma activo.
+const s = (accion: MessageDescriptor, resto: MessageDescriptor, icono: NombreIcono, tono: Tono): Sugerencia => ({
+  get accion() { return i18n._(accion); },
+  get resto() { return i18n._(resto); },
   icono,
-  ...tono,
+  tono,
 });
 
 // Las del diseño, sin datos inventados ("del caso 0142" → "de un caso").
@@ -34,30 +37,30 @@ type Fila = { sugerencias: Sugerencia[]; duracion: number; haciaDerecha: boolean
 export const FILAS: Fila[] = [
   {
     sugerencias: [
-      s('Resume', 'este contrato', 'documento', VIOLETA),
-      s('Extrae', 'fechas clave', 'calendario', TURQUESA),
-      s('Revisa', 'cláusulas de riesgo', 'balanza', ROSA),
-      s('Busca', 'en mis expedientes', 'lupa', AMBAR),
+      s(msg`Resume`, msg`este contrato`, 'documento', VIOLETA),
+      s(msg`Extrae`, msg`fechas clave`, 'calendario', TURQUESA),
+      s(msg`Revisa`, msg`cláusulas de riesgo`, 'balanza', ROSA),
+      s(msg`Busca`, msg`en mis expedientes`, 'lupa', AMBAR),
     ],
     duracion: 34_000,
     haciaDerecha: true,
   },
   {
     sugerencias: [
-      s('Plazos', 'de esta semana', 'reloj', TURQUESA),
-      s('Redacta', 'un escrito', 'lapiz', VIOLETA),
-      s('Compara', 'dos versiones', 'comparar', AMBAR),
-      s('Partes', 'del proceso', 'personas', ROSA),
+      s(msg`Plazos`, msg`de esta semana`, 'reloj', TURQUESA),
+      s(msg`Redacta`, msg`un escrito`, 'lapiz', VIOLETA),
+      s(msg`Compara`, msg`dos versiones`, 'comparar', AMBAR),
+      s(msg`Partes`, msg`del proceso`, 'personas', ROSA),
     ],
     duracion: 42_000,
     haciaDerecha: false,
   },
   {
     sugerencias: [
-      s('Mapa', 'de un caso', 'red', ROSA),
-      s('Audiencias', 'pendientes', 'calendario', VIOLETA),
-      s('Notifica', 'al responsable', 'campana', TURQUESA),
-      s('Genera', 'informe al cliente', 'documento', AMBAR),
+      s(msg`Mapa`, msg`de un caso`, 'red', ROSA),
+      s(msg`Audiencias`, msg`pendientes`, 'calendario', VIOLETA),
+      s(msg`Notifica`, msg`al responsable`, 'campana', TURQUESA),
+      s(msg`Genera`, msg`informe al cliente`, 'documento', AMBAR),
     ],
     duracion: 34_000,
     haciaDerecha: true,
@@ -67,11 +70,13 @@ export const FILAS: Fila[] = [
 const SEPARACION = 10;
 
 /** Texto que lee el lector de pantalla: las sugerencias una sola vez, sin el movimiento. */
-export const DESCRIPCION_SUGERENCIAS = `Ejemplos de lo que podrás pedirle al asistente: ${FILAS.flatMap((f) =>
-  f.sugerencias.map((x) => `${x.accion} ${x.resto}`),
-).join(', ')}.`;
+export const descripcionSugerencias = () => {
+  const ejemplos = FILAS.flatMap((f) => f.sugerencias.map((x) => `${x.accion} ${x.resto}`)).join(', ');
+  return t`Ejemplos de lo que podrás pedirle al asistente: ${ejemplos}.`;
+};
 
-function Chip({ accion, resto, icono, fondo, color }: Sugerencia) {
+function Chip({ accion, resto, icono, tono }: Sugerencia) {
+  const { fondo, color } = tono;
   return (
     <View
       style={{
@@ -82,9 +87,9 @@ function Chip({ accion, resto, icono, fondo, color }: Sugerencia) {
         paddingLeft: 6,
         paddingRight: 16,
         borderRadius: 999,
-        backgroundColor: 'rgba(255,255,255,0.78)',
+        backgroundColor: colors.superficieVidrio,
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.95)',
+        borderColor: colors.bordeVidrio,
         boxShadow: '0 6px 18px -10px rgba(60,40,140,0.35)',
       }}>
       <View
@@ -276,7 +281,7 @@ export function SugerenciasAsistente({ pausada: pausaPedida }: { pausada?: boole
   const pausada = useEnPausa(pausaPedida);
 
   return (
-    <View accessible accessibilityLabel={DESCRIPCION_SUGERENCIAS} style={{ gap: SEPARACION }}>
+    <View accessible accessibilityLabel={descripcionSugerencias()} style={{ gap: SEPARACION }}>
       {FILAS.map((fila, indice) =>
         reducido ? (
           <ScrollView
@@ -301,7 +306,7 @@ export function SugerenciasAsistente({ pausada: pausaPedida }: { pausada?: boole
           top: 0,
           bottom: 0,
           width: 36,
-          backgroundImage: `linear-gradient(90deg, ${colors.fondo}, rgba(244,241,250,0))`,
+          backgroundImage: `linear-gradient(90deg, ${colors.fondo}, ${colors.fondoTransparente})`,
         }}
       />
       <View
@@ -312,7 +317,7 @@ export function SugerenciasAsistente({ pausada: pausaPedida }: { pausada?: boole
           top: 0,
           bottom: 0,
           width: 36,
-          backgroundImage: `linear-gradient(270deg, ${colors.fondo}, rgba(244,241,250,0))`,
+          backgroundImage: `linear-gradient(270deg, ${colors.fondo}, ${colors.fondoTransparente})`,
         }}
       />
     </View>

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -64,7 +65,7 @@ export default function Modo() {
 
   return (
     <PantallaConEsfera>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           <BotonVolver respaldo="/area" />
@@ -73,19 +74,19 @@ export default function Modo() {
 
         <View style={{ flex: 1, paddingHorizontal: 20 }}>
           <Aparecer style={{ paddingTop: 26, paddingHorizontal: MARGEN_PANTALLA - 20, gap: 6 }}>
-            <TituloDestacado texto="¿Cómo vas a" destacado="trabajar?" variante="tituloPaso" />
-            <Texto variante="subtitulo">Puedes cambiarlo después o pertenecer a varias empresas.</Texto>
+            <TituloDestacado texto={t`¿Cómo vas a`} destacado={t`trabajar?`} variante="tituloPaso" />
+            <Texto variante="subtitulo">{t`Puedes cambiarlo después o pertenecer a varias empresas.`}</Texto>
           </Aparecer>
 
           <Controller
             control={control}
             name="modo"
             render={({ field: { onChange, value } }) => (
-              <View accessibilityRole="radiogroup" accessibilityLabel="Cómo vas a trabajar" style={{ gap: 14, paddingTop: 22 }}>
+              <View accessibilityRole="radiogroup" accessibilityLabel={t`Cómo vas a trabajar`} style={{ gap: 14, paddingTop: 22 }}>
                 <Aparecer retraso={100}>
                   <TarjetaModo
-                    titulo="Personal"
-                    descripcion="Un espacio privado para tus propios casos y documentos."
+                    titulo={t`Personal`}
+                    descripcion={t`Un espacio privado para tus propios casos y documentos.`}
                     ilustracion={ILUSTRACION_PERSONAL}
                     seleccionada={value === 'personal'}
                     onPress={() => onChange('personal')}
@@ -93,10 +94,10 @@ export default function Modo() {
                 </Aparecer>
                 <Aparecer retraso={200}>
                   <TarjetaModo
-                    titulo="Colaborativo · Empresa"
-                    descripcion="Trabaja con tu equipo: casos compartidos, roles y permisos."
+                    titulo={t`Colaborativo · Empresa`}
+                    descripcion={t`Trabaja con tu equipo: casos compartidos, roles y permisos.`}
                     ilustracion={ILUSTRACION_EQUIPO}
-                    etiquetas={['Multiempresa', 'Trazabilidad', 'Roles']}
+                    etiquetas={[t`Multiempresa`, t`Trazabilidad`, t`Roles`]}
                     seleccionada={value === 'colaborativo'}
                     onPress={() => onChange('colaborativo')}
                   />
@@ -116,7 +117,7 @@ export default function Modo() {
           <View style={{ flex: 1, minHeight: spacing.xxl }} />
 
           <View style={{ paddingHorizontal: MARGEN_PANTALLA - 20, paddingBottom: spacing.xl }}>
-            <Boton titulo="Continuar" icono="flecha" onPress={() => continuar()} />
+            <Boton titulo={t`Continuar`} icono="flecha" onPress={() => continuar()} />
           </View>
         </View>
       </ScrollView>

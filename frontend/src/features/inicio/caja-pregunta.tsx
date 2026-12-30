@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { View } from 'react-native';
 import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
@@ -47,16 +48,16 @@ export function CajaPregunta({ onPreguntar, onMicrofono, pausada: pausaPedida }:
         boxShadow: '0 14px 34px -16px rgba(60,40,140,0.45)',
       }}>
       <Presionable
-        accessibilityLabel="Pregunta sobre tus casos"
-        accessibilityHint="El asistente estará disponible pronto"
+        accessibilityLabel={t`Pregunta sobre tus casos`}
+        accessibilityHint={t`El asistente estará disponible pronto`}
         onPress={onPreguntar}
         style={{ flex: 1, alignSelf: 'stretch', justifyContent: 'center' }}>
         <Texto variante="cuerpo" numberOfLines={1} style={{ color: colors.textoSecundario }}>
-          Pregunta sobre tus casos…
+          {t`Pregunta sobre tus casos…`}
         </Texto>
       </Presionable>
       <Presionable
-        accessibilityLabel="Hablar con el asistente"
+        accessibilityLabel={t`Hablar con el asistente`}
         onPress={onMicrofono}
         style={{ width: sizes.tactilMinimo, height: sizes.tactilMinimo, alignItems: 'center', justifyContent: 'center' }}>
         {!reducido && (

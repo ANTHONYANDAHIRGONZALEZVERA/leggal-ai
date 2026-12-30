@@ -6,6 +6,8 @@ import type { UsuarioApi } from '@/services/api/contrato';
 
 export const RUTAS_PERFIL = {
   perfil: '/users/me/perfil',
+  /** POST sube o reemplaza la foto; DELETE la quita (contrato de Joel: docs/api/usuarios.md). */
+  foto: '/users/me/avatar',
   cerrarOtrasSesiones: '/auth/logout-others',
 } as const;
 
@@ -20,3 +22,6 @@ export type RespuestaPerfil = { usuario: UsuarioApi; perfil: PerfilApi };
 
 /** Cuerpo de PATCH /users/me/perfil: todo junto, como lo deja el formulario. */
 export type CambioPerfil = { nombreVisible: string; nombreUsuario: string } & PerfilApi;
+
+/** POST /users/me/avatar → el usuario con su `fotoUrl` nueva. */
+export type RespuestaFoto = { usuario: UsuarioApi };

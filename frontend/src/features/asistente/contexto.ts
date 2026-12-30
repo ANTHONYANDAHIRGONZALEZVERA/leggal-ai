@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { Caso } from '@/features/casos/contrato';
 import { tituloEstado, tituloMateria } from '@/features/casos/esquemas';
 import type { Documento } from '@/features/documentos/contrato';
@@ -14,13 +15,13 @@ const fecha = (iso: string) => iso.slice(0, 10);
 export function contextoDeCaso(caso: Caso) {
   return [
     `Caso N.º ${caso.numero}: ${caso.titulo}`,
-    linea('Materia', tituloMateria(caso.materia)),
-    linea('Estado', tituloEstado(caso.estado)),
-    linea('Número judicial', caso.numeroJudicial),
-    linea('Cliente', caso.cliente?.nombre),
-    linea('Responsable', caso.responsable.nombre),
+    linea(t`Materia`, tituloMateria(caso.materia)),
+    linea(t`Estado`, tituloEstado(caso.estado)),
+    linea(t`Número judicial`, caso.numeroJudicial),
+    linea(t`Cliente`, caso.cliente?.nombre),
+    linea(t`Responsable`, caso.responsable.nombre),
     caso.proximoPlazo && `Próximo plazo: ${caso.proximoPlazo.titulo} (${fecha(caso.proximoPlazo.fecha)})`,
-    linea('Descripción', caso.descripcion),
+    linea(t`Descripción`, caso.descripcion),
   ]
     .filter(Boolean)
     .join('\n');
@@ -29,7 +30,7 @@ export function contextoDeCaso(caso: Caso) {
 export function contextoDeDocumento(doc: Documento) {
   return [
     `Documento: ${doc.nombre}${doc.paginas ? ` (${doc.paginas} páginas)` : ''}`,
-    linea('Resumen', doc.resumen),
+    linea(t`Resumen`, doc.resumen),
     doc.datos.length > 0 && `Datos extraídos:\n${doc.datos.map((d) => `- ${d.titulo}: ${d.valor}`).join('\n')}`,
   ]
     .filter(Boolean)

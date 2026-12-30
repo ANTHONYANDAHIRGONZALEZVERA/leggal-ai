@@ -1,6 +1,8 @@
 import { renderHook } from '@testing-library/react-native';
 import { useIsFocused } from 'expo-router';
+import type { ReactNode } from 'react';
 
+import { PausaDeFondo } from '../pausa-de-fondo';
 import { useEnPausa } from '../use-en-pausa';
 
 // jest.setup lo reemplaza para las pantallas; aquí se prueba el real.
@@ -20,5 +22,16 @@ describe('useEnPausa', () => {
     const { result } = await renderHook(() => useEnPausa(pedida));
 
     expect(result.current).toBe(esperado);
+  });
+
+  // Un Modal es otra ventana: para la navegación Inicio sigue al frente, pero
+  // sus esferas no se ven y el teléfono pintaba las dos ventanas a la vez.
+  test('al frente pero tapada por un modal: quieta', async () => {
+    jest.mocked(useIsFocused).mockReturnValue(true);
+    const tapada = ({ children }: { children: ReactNode }) => <PausaDeFondo value>{children}</PausaDeFondo>;
+
+    const { result } = await renderHook(() => useEnPausa(), { wrapper: tapada });
+
+    expect(result.current).toBe(true);
   });
 });

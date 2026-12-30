@@ -1,17 +1,23 @@
+import { i18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
+import { NavigationBar } from 'expo-navigation-bar';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AvisosAnfitrion } from '@/components/aviso-flotante';
+import { CapaCambioApariencia } from '@/components/capa-cambio-apariencia';
 import { conectarConsultasALaRed } from '@/services/conexion';
 import { crearClienteConsultas, vaciarAlCambiarDeCuenta } from '@/services/consultas';
 import { marcarAppAbierta } from '@/services/entrada';
+import { useIdioma } from '@/services/idioma';
 import { useAcceso, useSesionLeida } from '@/services/sesion';
 import { useSesionAlDia } from '@/services/sesion-al-abrir';
-import { colors, fuentes } from '@/theme';
+import { avisarTemaAlSistema, useModoTema, usePreferenciasLeidas } from '@/services/tema';
+import { aplicarTema, colors, fuentes } from '@/theme';
 
 // La pantalla de carga nativa se mantiene hasta tener las fuentes y la sesión
 // guardada y confirmada con el servidor: así no se ve un instante la fuente
@@ -25,28 +31,51 @@ export default function RootLayout() {
   const [fuentesCargadas, errorFuentes] = useFonts(fuentes);
   const sesionLeida = useSesionLeida();
   const sesionAlDia = useSesionAlDia(sesionLeida);
+  // El tema guardado hace falta antes de dibujar: si no, se vería un instante el claro.
+  const preferenciasLeidas = usePreferenciasLeidas();
+  const modo = useModoTema();
+  const idioma = useIdioma();
   // Un solo cliente de consultas durante toda la vida de la app.
   const [clienteConsultas] = useState(crearClienteConsultas);
   // Lo de una cuenta no queda a la vista de la siguiente en este teléfono.
   useEffect(() => vaciarAlCambiarDeCuenta(clienteConsultas), [clienteConsultas]);
   // Si una fuente falla se sigue con la del sistema en vez de bloquear la app.
-  const listo = (fuentesCargadas || errorFuentes !== null) && sesionAlDia;
+  const listo = (fuentesCargadas || errorFuentes !== null) && sesionAlDia && preferenciasLeidas;
+
+  useEffect(() => {
+    if (preferenciasLeidas) avisarTemaAlSistema();
+  }, [preferenciasLeidas]);
 
   useEffect(() => {
     if (listo) SplashScreen.hide();
   }, [listo]);
 
   if (!listo) return null;
+  // Los colores se cambian antes de dibujar (theme/colors.ts); el idioma ya
+  // quedó activo al cambiar la preferencia (services/idioma.ts), no aquí: al
+  // dibujar, Lingui avisaría a su proveedor en medio del dibujo. La clave con
+  // los dos vuelve a montar las pantallas para que lean los nuevos; la
+  // navegación queda donde estaba.
+  aplicarTema(modo);
+  const clave = `${modo}-${idioma}`;
 
   // GestureHandlerRootView: sin él los gestos (arrastrar las sugerencias del
   // Inicio) no se reconocen.
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={clienteConsultas}>
-        <Navegacion />
-        {/* Avisos breves de toda la app (services/avisos.ts), encima de todo. */}
-        <AvisosAnfitrion />
-      </QueryClientProvider>
+      {/* Barra de botones de Android (atrás, inicio): íconos claros en el tema oscuro.
+          En Expo Go no se ve el cambio porque Expo Go vuelve a poner su estilo;
+          en la app instalada (APK) sí aplica. */}
+      <NavigationBar style={modo === 'oscuro' ? 'light' : 'dark'} />
+      <I18nProvider i18n={i18n}>
+        <QueryClientProvider client={clienteConsultas}>
+          <Navegacion key={clave} />
+          {/* Avisos breves de toda la app (services/avisos.ts), encima de todo. */}
+          <AvisosAnfitrion key={`avisos-${clave}`} />
+          {/* "Aplicando…" al cambiar el tema o el idioma: sin clave, sigue a la vista mientras todo se rearma. */}
+          <CapaCambioApariencia />
+        </QueryClientProvider>
+      </I18nProvider>
     </GestureHandlerRootView>
   );
 }
@@ -119,6 +148,9 @@ function Navegacion() {
         <Stack.Screen name="analizar" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="revision" options={{ animation: 'ios_from_right' }} />
         <Stack.Screen name="consumo-ia" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="auditoria" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="grafo" options={{ animation: 'ios_from_right' }} />
+        <Stack.Screen name="notificaciones" options={{ animation: 'ios_from_right' }} />
         {/* Voz se abre como otro "modo" del asistente: fundido, no deslizamiento. */}
         <Stack.Screen name="voz" options={{ animation: 'fade' }} />
       </Stack.Protected>

@@ -1,15 +1,16 @@
+import { t } from '@lingui/core/macro';
 import { quitarAcentos } from '@/utils/texto';
 
 import type { Miembro } from './contrato';
 
 /** Filtros de "Miembros y roles", en el orden del diseño (más Solo lectura). */
 export const FILTROS_ROL = [
-  { titulo: 'Todos', clave: null },
-  { titulo: 'Administradores', clave: 'administrador' },
-  { titulo: 'Abogados', clave: 'abogado' },
-  { titulo: 'Asistentes', clave: 'asistente_legal' },
-  { titulo: 'Contadores', clave: 'contador' },
-  { titulo: 'Solo lectura', clave: 'solo_lectura' },
+  { get titulo() { return t`Todos`; }, clave: null },
+  { get titulo() { return t`Administradores`; }, clave: 'administrador' },
+  { get titulo() { return t`Abogados`; }, clave: 'abogado' },
+  { get titulo() { return t`Asistentes`; }, clave: 'asistente_legal' },
+  { get titulo() { return t`Contadores`; }, clave: 'contador' },
+  { get titulo() { return t`Solo lectura`; }, clave: 'solo_lectura' },
 ] as const;
 
 const normal = (texto: string) => quitarAcentos(texto).toLowerCase().trim();

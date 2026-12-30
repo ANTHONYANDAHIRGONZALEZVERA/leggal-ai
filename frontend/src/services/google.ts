@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Platform } from 'react-native';
 
 // "Continuar con Google" (F28): abre el selector de cuentas de Google del
@@ -19,14 +20,27 @@ export type ResultadoGoogle =
   /** Google no se puede usar aquí; el mensaje explica qué hacer. */
   | { tipo: 'no_disponible'; mensaje: string };
 
+// Getters: el texto se traduce al leerlo, con el idioma elegido en ese momento.
 export const MENSAJES_GOOGLE = {
-  sinNativo: 'Entrar con Google necesita la app instalada (build de desarrollo). En Expo Go usa tu correo.',
-  web: 'Entrar con Google está disponible en la app del teléfono. Aquí usa tu correo.',
-  sinConfigurar: 'Entrar con Google no está configurado en esta versión. Usa tu correo.',
-  sinPlayServices: 'Este teléfono no tiene los servicios de Google Play actualizados.',
-  configuracion: 'Google rechazó la configuración de la app. Avísanos para revisarla.',
-  fallo: 'No se pudo abrir Google. Inténtalo de nuevo o usa tu correo.',
-} as const;
+  get sinNativo() {
+    return t`Entrar con Google necesita la app instalada (build de desarrollo). En Expo Go usa tu correo.`;
+  },
+  get web() {
+    return t`Entrar con Google está disponible en la app del teléfono. Aquí usa tu correo.`;
+  },
+  get sinConfigurar() {
+    return t`Entrar con Google no está configurado en esta versión. Usa tu correo.`;
+  },
+  get sinPlayServices() {
+    return t`Este teléfono no tiene los servicios de Google Play actualizados.`;
+  },
+  get configuracion() {
+    return t`Google rechazó la configuración de la app. Avísanos para revisarla.`;
+  },
+  get fallo() {
+    return t`No se pudo abrir Google. Inténtalo de nuevo o usa tu correo.`;
+  },
+};
 
 type Modulo = typeof import('@react-native-google-signin/google-signin');
 

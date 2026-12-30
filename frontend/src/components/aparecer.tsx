@@ -6,7 +6,7 @@ import { motion } from '@/theme';
 import { useMovimientoReducido } from './use-movimiento-reducido';
 
 type Props = {
-  /** Retraso en ms para escalonar bloques, como en el diseño (0, 100, 200…). */
+  /** Retraso en ms del diseño (0, 100, 200…). Se acorta: ver `retrasoCorto`. */
   retraso?: number;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -17,6 +17,13 @@ const subir: CSSAnimationKeyframes = {
   from: { opacity: 0, transform: [{ translateY: 16 }] },
   to: { opacity: 1, transform: [{ translateY: 0 }] },
 };
+
+/**
+ * El diseño escalona hasta 600 ms y anima otros 600: la pantalla tardaba más de
+ * un segundo en verse completa y se sentía lenta aunque ya estuviera lista. Se
+ * conserva el orden, pero todo se ve antes de ~0,35 s.
+ */
+export const retrasoCorto = (retraso: number) => Math.min(retraso / 4, 100);
 
 // Entrada al montar la pantalla. Usa animación CSS y no `entering`: en Android
 // la animación de layout a veces no arrancaba al llegar desde el Splash y el
@@ -29,8 +36,8 @@ export function Aparecer({ retraso = 0, children, style }: Props) {
         style,
         !reducido && {
           animationName: subir,
-          animationDuration: motion.lento,
-          animationDelay: retraso,
+          animationDuration: motion.entrada,
+          animationDelay: retrasoCorto(retraso),
           animationFillMode: 'both',
           animationTimingFunction: motion.curvaEntrada,
         },

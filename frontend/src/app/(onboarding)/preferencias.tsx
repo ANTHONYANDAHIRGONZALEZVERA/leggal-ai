@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -31,27 +32,59 @@ import {
   type PreferenciasValidadas,
   type Uso,
 } from '@/features/onboarding/esquemas';
-import { colors, fontFamily, MARGEN_PANTALLA, spacing } from '@/theme';
+import { colors, fontFamily, MARGEN_PANTALLA, spacing, vivo } from '@/theme';
 
 // Ícono y colores de cada uso, como en el diseño.
-const ESTILO_USO: Record<Uso, { icono: NombreIcono; fondo: string; color: string }> = {
-  resumir_documentos: { icono: 'documento', fondo: '#ECE7FF', color: '#4B2FE0' },
-  controlar_plazos: { icono: 'reloj', fondo: '#DDF4F6', color: '#0B7A8B' },
-  organizar_casos: { icono: 'carpeta', fondo: '#FFF1DC', color: '#A15C00' },
-  consultar_normativa: { icono: 'lupa', fondo: '#FCE7F3', color: '#B0287A' },
-  redactar_escritos: { icono: 'lapiz', fondo: '#E4ECFF', color: '#2B55C9' },
-  informes_clientes: { icono: 'grafico', fondo: '#EEEAF6', color: '#3A3560' },
-};
+const ESTILO_USO: Record<Uso, { icono: NombreIcono; fondo: string; color: string }> = vivo({
+  resumir_documentos: {
+    icono: 'documento',
+    get fondo() { return colors.tonos.violeta.fondo; },
+    get color() { return colors.acento; },
+  },
+  controlar_plazos: {
+    icono: 'reloj',
+    get fondo() { return colors.tonos.turquesa.fondo; },
+    get color() { return colors.tonos.turquesa.color; },
+  },
+  organizar_casos: {
+    icono: 'carpeta',
+    get fondo() { return colors.tonos.ambar.fondo; },
+    get color() { return colors.tonos.ambar.color; },
+  },
+  consultar_normativa: {
+    icono: 'lupa',
+    get fondo() { return colors.tonos.rosa.fondo; },
+    get color() { return colors.tonos.rosa.color; },
+  },
+  redactar_escritos: {
+    icono: 'lapiz',
+    get fondo() { return colors.tonos.azul.fondo; },
+    get color() { return colors.tonos.azul.color; },
+  },
+  informes_clientes: {
+    icono: 'grafico',
+    get fondo() { return colors.superficieSuave; },
+    get color() { return colors.etiqueta; },
+  },
+});
 const FILAS_USOS = [USOS.slice(0, 2), USOS.slice(2, 4), USOS.slice(4, 6)];
 
 type Aviso = 'plazos' | 'resumenDiario';
 const AVISOS: { campo: Aviso; titulo: string; detalle: string }[] = [
-  { campo: 'plazos', titulo: 'Plazos y audiencias', detalle: 'Recordatorios antes de cada vencimiento' },
-  { campo: 'resumenDiario', titulo: 'Resumen diario', detalle: 'Actividad de tus casos cada mañana' },
+  {
+    campo: 'plazos',
+    get titulo() { return t`Plazos y audiencias`; },
+    get detalle() { return t`Recordatorios antes de cada vencimiento`; },
+  },
+  {
+    campo: 'resumenDiario',
+    get titulo() { return t`Resumen diario`; },
+    get detalle() { return t`Actividad de tus casos cada mañana`; },
+  },
 ];
 
 /** Si el sistema falla al consultar o pedir el permiso (no debería, pero no hay que trabarse). */
-const ERROR_PERMISO = 'No pudimos activar las notificaciones. Puedes activarlas luego en Ajustes.';
+const mensajeErrorPermiso = () => t`No pudimos activar las notificaciones. Puedes activarlas luego en Ajustes.`;
 
 /** Pantalla de permiso abierta: para qué aviso, y si aún se puede pedir o solo en Ajustes. */
 type Permiso = { campo: Aviso; estado: 'preguntar' | 'bloqueado' } | null;
@@ -94,7 +127,7 @@ export default function Preferencias() {
       if (estado === 'concedido') setValue(`notificaciones.${campo}`, true);
       else setPermiso({ campo, estado });
     } catch {
-      setErrorPermiso(ERROR_PERMISO);
+      setErrorPermiso(mensajeErrorPermiso());
     }
   }
 
@@ -113,7 +146,7 @@ export default function Preferencias() {
       if (estado === 'concedido') setValue(`notificaciones.${permiso.campo}`, true);
     } catch {
       setPermiso(null);
-      setErrorPermiso(ERROR_PERMISO);
+      setErrorPermiso(mensajeErrorPermiso());
     }
   }
 
@@ -136,7 +169,7 @@ export default function Preferencias() {
   return (
     <PantallaConEsfera
       decoracion={<Esfera ancho={74} alto={66} flotar style={{ position: 'absolute', right: 16, top: top + 62 }} />}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           <BotonVolver respaldo={modo === 'personal' ? '/modo' : '/empresa'} />
@@ -145,7 +178,7 @@ export default function Preferencias() {
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ paddingTop: 24, paddingRight: 76 }}>
-            <TituloDestacado texto="¿Para qué usarás" destacado="Leggal AI?" variante="tituloPaso" />
+            <TituloDestacado texto={t`¿Para qué usarás`} destacado={t`Leggal AI?`} variante="tituloPaso" />
           </Aparecer>
 
           <Aparecer retraso={100} style={{ paddingTop: 18, gap: spacing.xs }}>
@@ -153,7 +186,7 @@ export default function Preferencias() {
               control={control}
               name="usos"
               render={({ field: { onChange, value } }) => (
-                <View accessibilityLabel="Para qué usarás Leggal AI" style={{ gap: spacing.xs }}>
+                <View accessibilityLabel={t`Para qué usarás Leggal AI`} style={{ gap: spacing.xs }}>
                   {FILAS_USOS.map((fila) => (
                     <View key={fila[0].valor} style={{ flexDirection: 'row', gap: spacing.xs }}>
                       {fila.map(({ valor, titulo }) => (
@@ -179,14 +212,14 @@ export default function Preferencias() {
           </Aparecer>
 
           <Aparecer retraso={200} style={{ paddingTop: 20, gap: spacing.xs }}>
-            <Texto variante="seccion">Habla con el asistente por</Texto>
+            <Texto variante="seccion">{t`Habla con el asistente por`}</Texto>
             <Controller
               control={control}
               name="canal"
               render={({ field: { onChange, value } }) => (
                 <SelectorPestanas
                   tipo="opciones"
-                  accessibilityLabel="Habla con el asistente por"
+                  accessibilityLabel={t`Habla con el asistente por`}
                   opciones={CANALES}
                   valor={value}
                   onCambiar={onChange}
@@ -196,7 +229,7 @@ export default function Preferencias() {
           </Aparecer>
 
           <Aparecer retraso={300} style={{ paddingTop: 20, gap: spacing.xs }}>
-            <Texto variante="seccion">Notificaciones</Texto>
+            <Texto variante="seccion">{t`Notificaciones`}</Texto>
             {AVISOS.map(({ campo, titulo, detalle }) => (
               <Controller
                 key={campo}
@@ -226,9 +259,9 @@ export default function Preferencias() {
                       accessibilityLabel={titulo}
                       value={value}
                       onValueChange={(encendido) => void cambiarAviso(campo, encendido)}
-                      trackColor={{ false: '#D6D0EA', true: colors.acento }}
-                      thumbColor={colors.superficie}
-                      ios_backgroundColor="#D6D0EA"
+                      trackColor={{ false: colors.apagado, true: colors.acentoFondo }}
+                      thumbColor={colors.sobreOscuro}
+                      ios_backgroundColor={colors.apagado}
                     />
                   </View>
                 )}
@@ -245,7 +278,7 @@ export default function Preferencias() {
 
           <View style={{ gap: 14, paddingBottom: spacing.xl }}>
             <AvisoError mensaje={errorEnvio} />
-            <Boton titulo="Empezar" variante="morado" icono="chispa" cargando={isSubmitting} onPress={() => empezar()} />
+            <Boton titulo={t`Empezar`} variante="morado" icono="chispa" cargando={isSubmitting} onPress={() => empezar()} />
           </View>
         </View>
       </ScrollView>
@@ -253,15 +286,15 @@ export default function Preferencias() {
       <Modal visible={permiso !== null} animationType="slide" statusBarTranslucent onRequestClose={() => setPermiso(null)}>
         <PantallaPermiso
           icono="campana"
-          titulo="Activa las"
-          destacado="notificaciones"
+          titulo={t`Activa las`}
+          destacado={t`notificaciones`}
           descripcion={
             permiso?.estado === 'bloqueado'
-              ? 'Las notificaciones están desactivadas para Leggal AI. Actívalas en los Ajustes del teléfono.'
-              : 'Te avisamos solo de lo importante de tus casos. Nada de publicidad.'
+              ? t`Las notificaciones están desactivadas para Leggal AI. Actívalas en los Ajustes del teléfono.`
+              : t`Te avisamos solo de lo importante de tus casos. Nada de publicidad.`
           }
           puntos={PUNTOS_NOTIFICACIONES}
-          textoPermitir={permiso?.estado === 'bloqueado' ? 'Abrir Ajustes' : 'Permitir notificaciones'}
+          textoPermitir={permiso?.estado === 'bloqueado' ? t`Abrir Ajustes` : t`Permitir notificaciones`}
           onPermitir={() => void permitir()}
           onAhoraNo={() => setPermiso(null)}
         />

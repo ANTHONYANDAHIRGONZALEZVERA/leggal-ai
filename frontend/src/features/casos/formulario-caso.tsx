@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -77,7 +78,7 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
   });
   const [clienteId, responsableId] = useWatch({ control, name: ['clienteId', 'responsableId'] });
   const nombreCliente = clienteId
-    ? (clientes.data?.find((c) => c.id === clienteId)?.nombre ?? actual?.cliente?.nombre ?? 'Cliente')
+    ? (clientes.data?.find((c) => c.id === clienteId)?.nombre ?? actual?.cliente?.nombre ?? t`Cliente`)
     : null;
 
   const guardar = handleSubmit(async (cambio) => {
@@ -89,10 +90,10 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
       // El número de casos de cada cliente cambia.
       void cliente.invalidateQueries({ queryKey: ['clientes'] });
       if (actual) {
-        avisar('Caso guardado', 'exito');
+        avisar(t`Caso guardado`, 'exito');
         volver();
       } else {
-        avisar(`Caso N.º ${caso.numero} creado`, 'exito');
+        avisar(t`Caso N.º ${caso.numero} creado`, 'exito');
         router.replace({ pathname: '/caso/[id]', params: { id: caso.id } });
       }
     } catch (error) {
@@ -102,16 +103,16 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
         <EncabezadoAdmin
-          texto={actual ? 'Editar' : 'Nuevo'}
-          destacado="caso"
+          texto={actual ? t`Editar` : t`Nuevo`}
+          destacado={t`caso`}
           respaldo="/casos"
-          subtitulo={actual ? `N.º ${actual.numero}` : undefined}
+          subtitulo={actual ? t`N.º ${actual.numero}` : undefined}
         />
 
         <View style={{ gap: spacing.md, paddingHorizontal: MARGEN_PANTALLA, paddingTop: spacing.sm }}>
@@ -120,8 +121,8 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
             name="titulo"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta="Título"
-                placeholder="Ej. Despido intempestivo"
+                etiqueta={t`Título`}
+                placeholder={t`Ej. Despido intempestivo`}
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
@@ -131,14 +132,14 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
           />
 
           <View style={{ gap: 8 }}>
-            <Texto variante="etiqueta">Materia</Texto>
+            <Texto variante="etiqueta">{t`Materia`}</Texto>
             <Controller
               control={control}
               name="materia"
               render={({ field: { onChange, value } }) => (
                 <View
                   accessibilityRole="radiogroup"
-                  accessibilityLabel="Materia"
+                  accessibilityLabel={t`Materia`}
                   style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
                   {MATERIAS.map(({ valor, titulo }) => (
                     <Chip key={valor} texto={titulo} seleccionado={value === valor} onPress={() => onChange(valor)} />
@@ -154,9 +155,9 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
           </View>
 
           <View style={{ gap: 8 }}>
-            <Texto variante="etiqueta">Cliente</Texto>
+            <Texto variante="etiqueta">{t`Cliente`}</Texto>
             <Presionable
-              accessibilityLabel={nombreCliente ? `Cliente: ${nombreCliente}. Cambiar` : 'Seleccionar cliente'}
+              accessibilityLabel={nombreCliente ? t`Cliente: ${nombreCliente}. Cambiar` : t`Seleccionar cliente`}
               onPress={() => setEligiendoCliente(true)}
               style={{
                 height: 54,
@@ -174,7 +175,7 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
                 variante="cuerpo"
                 numberOfLines={1}
                 style={{ flex: 1, color: nombreCliente ? colors.texto : colors.textoSecundario }}>
-                {nombreCliente ?? 'Seleccionar cliente'}
+                {nombreCliente ?? t`Seleccionar cliente`}
               </Texto>
               <Icono nombre="abajo" tamano={16} color={colors.textoSecundario} />
             </Presionable>
@@ -186,7 +187,7 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
           </View>
 
           <View style={{ gap: 8 }}>
-            <Texto variante="etiqueta">Responsable</Texto>
+            <Texto variante="etiqueta">{t`Responsable`}</Texto>
             <SelectorResponsable
               personas={responsables.data ?? []}
               valor={responsableId}
@@ -204,8 +205,8 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
             name="numeroJudicial"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta="N.º de proceso judicial (opcional)"
-                placeholder="Ej. 17371-2026-00412"
+                etiqueta={t`N.º de proceso judicial (opcional)`}
+                placeholder={t`Ej. 17371-2026-00412`}
                 autoCapitalize="characters"
                 autoCorrect={false}
                 maxLength={40}
@@ -218,14 +219,14 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
           />
 
           <View style={{ gap: 8 }}>
-            <Texto variante="etiqueta">Estado</Texto>
+            <Texto variante="etiqueta">{t`Estado`}</Texto>
             <Controller
               control={control}
               name="estado"
               render={({ field: { onChange, value } }) => (
                 <SelectorPestanas
                   tipo="opciones"
-                  accessibilityLabel="Estado"
+                  accessibilityLabel={t`Estado`}
                   opciones={ESTADOS_CASO}
                   valor={value}
                   onCambiar={onChange}
@@ -239,8 +240,8 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
             name="descripcion"
             render={({ field: { onChange, onBlur, value } }) => (
               <CampoTexto
-                etiqueta="Descripción (opcional)"
-                placeholder="Hechos principales y pretensión"
+                etiqueta={t`Descripción (opcional)`}
+                placeholder={t`Hechos principales y pretensión`}
                 multiline
                 textAlignVertical="top"
                 maxLength={2000}
@@ -253,8 +254,8 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
           />
 
           <Presionable
-            accessibilityLabel="Adjuntar documentos, llega pronto"
-            onPress={() => avisar('Adjuntar documentos: llega pronto')}
+            accessibilityLabel={t`Adjuntar documentos, llega pronto`}
+            onPress={() => avisar(t`Adjuntar documentos: llega pronto`)}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
@@ -268,9 +269,9 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
             <Icono nombre="clip" tamano={18} color={colors.acento} />
             <View style={{ flex: 1 }}>
               <Texto variante="cuerpo" style={{ fontFamily: fontFamily.bold, fontSize: 14 }}>
-                Adjuntar documentos
+                {t`Adjuntar documentos`}
               </Texto>
-              <Texto variante="nota">PDF, foto o escaneo</Texto>
+              <Texto variante="nota">{t`PDF, foto o escaneo`}</Texto>
             </View>
             <EtiquetaPronto />
           </Presionable>
@@ -280,7 +281,7 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
         <View style={{ gap: 10, paddingHorizontal: MARGEN_PANTALLA }}>
           <AvisoError mensaje={errorGeneral} />
           <Boton
-            titulo={actual ? 'Guardar cambios' : 'Guardar caso'}
+            titulo={actual ? t`Guardar cambios` : t`Guardar caso`}
             deshabilitado={!!actual && !isDirty}
             cargando={isSubmitting}
             onPress={() => void guardar()}
@@ -291,19 +292,22 @@ export function FormularioCaso({ actual, clienteInicial }: Props) {
       <HojaOpciones
         visible={eligiendoCliente}
         onCerrar={() => setEligiendoCliente(false)}
+        titulo={t`Cliente`}
         opciones={[
           ...(clientes.data ?? [])
             .slice()
             .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
             .map((c) => ({
               titulo: c.nombre,
+              elegida: c.id === clienteId,
               onPress: () => {
                 setValue('clienteId', c.id, { shouldDirty: true, shouldValidate: true });
                 setEligiendoCliente(false);
               },
             })),
           {
-            titulo: 'Sin cliente',
+            titulo: t`Sin cliente`,
+            elegida: clienteId === null,
             onPress: () => {
               setValue('clienteId', null, { shouldDirty: true });
               setEligiendoCliente(false);

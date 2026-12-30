@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
@@ -83,7 +84,7 @@ export default function Splash() {
       <Aparecer retraso={300} style={{ marginTop: 520 * y - spacing.xxxl, alignItems: 'center', gap: spacing.sm }}>
         <Logo />
         <Texto variante="subtitulo" style={{ color: colors.splash.texto, fontSize: 15 }}>
-          Asistencia y trazabilidad jurídica
+          {t`Asistencia y trazabilidad jurídica`}
         </Texto>
       </Aparecer>
 
@@ -93,9 +94,9 @@ export default function Splash() {
           y la firma se lean limpios sobre el fondo oscuro. */}
       <Aparecer retraso={600} style={{ alignItems: 'center', gap: 18, paddingBottom: ALTO_ONDAS }}>
         <BarraCarga activa={cargando} duracion={DURACION_CARGA} />
-        <Boton titulo="Comenzar" variante="vidrio" onPress={comenzar} />
+        <Boton titulo={t`Comenzar`} variante="vidrio" onPress={comenzar} />
         <Texto variante="nota" style={{ color: colors.splash.texto }}>
-          por ACCONS
+          {t`por ACCONS`}
         </Texto>
       </Aparecer>
     </PantallaConEsfera>

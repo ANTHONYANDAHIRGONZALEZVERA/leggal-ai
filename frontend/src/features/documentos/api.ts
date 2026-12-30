@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { api } from '@/services/api';
 
 import {
@@ -54,7 +55,7 @@ export async function subirDocumento(archivo: ArchivoElegido, casoId: string | n
       headers: { 'Content-Type': archivo.mimeType ?? 'application/octet-stream', ...cabeceras },
       body: contenido,
     });
-    if (!r.ok) throw new Error('No se pudo subir el archivo. Inténtalo de nuevo.');
+    if (!r.ok) throw new Error(t`No se pudo subir el archivo. Inténtalo de nuevo.`);
   }
   return registrarDocumento({ ...pedido, clave, casoId });
 }

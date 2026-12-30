@@ -4,6 +4,7 @@ import { TAMANOS_EQUIPO } from '@/features/empresas/contrato';
 import type { RespuestaTransporte } from './cliente';
 import type { EmpresaApi, RespuestaSesionApi } from './contrato';
 import { membresiaGuardada, type SolicitudReal } from './mock-administracion';
+import { registrarEstado } from './mock-guardado';
 
 // Empresas, códigos y solicitudes de la API simulada (B35 y B39), según el
 // contrato del backend (docs/api/empresas.md). La usa mock.ts.
@@ -168,6 +169,10 @@ export function reiniciarEmpresas() {
   contador = 0;
 }
 reiniciarEmpresas();
+// Los intentos de canje no: son un límite por hora, no algo que la persona cambió.
+registrarEstado('empresas', () => ({ solicitudes, rucs, personales, creadas, contador }), (e) => {
+  ({ solicitudes, rucs, personales, creadas, contador } = e);
+});
 
 /**
  * Borra lo que una persona hizo en el onboarding (solicitudes, espacio

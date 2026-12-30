@@ -130,7 +130,14 @@ export function mesEnEcuador(ahora = Date.now()) {
 
 const OPERACIONES: OperacionIa[] = ['consultar', 'analizar_documento', 'redactar'];
 
+// Las frases van en minúscula para poder ir después de "Con los datos del caso";
+// sin caso, la respuesta empezaba en minúscula ("los plazos dependen…").
 function responder(consulta: string, conContexto: boolean, mensajesPrevios: number) {
+  const texto = redactarRespuesta(consulta, conContexto, mensajesPrevios);
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function redactarRespuesta(consulta: string, conContexto: boolean, mensajesPrevios: number) {
   const q = quitarAcentos(consulta).toLowerCase();
   const base = conContexto ? 'Con los datos del caso que me diste: ' : '';
   if (/plazo|apelar|apelacion|termino/.test(q))

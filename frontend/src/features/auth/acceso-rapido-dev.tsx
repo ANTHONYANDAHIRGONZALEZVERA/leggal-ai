@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -13,16 +14,16 @@ import { colors, radius, spacing } from '@/theme';
 import { iniciarSesion } from './api';
 
 /**
- * Solo mientras se desarrolla con la API simulada. En la app publicada
- * `__DEV__` es false y este bloque no existe.
+ * Solo con la API simulada, que únicamente existe en desarrollo o en Expo Go
+ * (services/api/config.ts). En la app publicada este bloque no se muestra.
  */
-export const mostrarAccesoRapido = __DEV__ && configApi.usarMock;
+export const mostrarAccesoRapido = configApi.usarMock;
 
 const cuentas = [
-  { titulo: 'Demo · Empresa', cuenta: USUARIO_DEMO },
-  { titulo: 'Personal · Inicio', cuenta: USUARIO_PERSONAL },
+  { get titulo() { return t`Demo · Empresa`; }, cuenta: USUARIO_DEMO },
+  { get titulo() { return t`Personal · Inicio`; }, cuenta: USUARIO_PERSONAL },
   // Cada vez empieza el onboarding desde cero, aunque ya lo haya terminado.
-  { titulo: 'Cuenta nueva · Onboarding', cuenta: USUARIO_NUEVO, antes: reiniciarCuentaNueva },
+  { get titulo() { return t`Cuenta nueva · Onboarding`; }, cuenta: USUARIO_NUEVO, antes: reiniciarCuentaNueva },
 ] as const;
 
 // Atajo para revisar pantallas sin escribir correo y contraseña cada vez:
@@ -55,13 +56,13 @@ export function AccesoRapidoDev() {
         borderColor: colors.bordeFuerte,
       }}>
       <Texto variante="nota" style={{ textAlign: 'center' }}>
-        Solo desarrollo · entrar sin escribir
+        {t`Solo desarrollo · entrar sin escribir`}
       </Texto>
       <View style={{ flexDirection: 'row', gap: spacing.xs }}>
         {cuentas.map(({ titulo, cuenta, ...opciones }) => (
           <Presionable
             key={cuenta.correo}
-            accessibilityLabel={`Entrar como ${titulo}`}
+            accessibilityLabel={t`Entrar como ${titulo}`}
             onPress={() => void entrar(cuenta, 'antes' in opciones ? opciones.antes : undefined)}
             style={{
               flex: 1,

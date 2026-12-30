@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -58,7 +59,7 @@ export default function Registro() {
           <Ondas juego="registro" style={{ position: 'absolute', left: 0, right: 0, top: 120 }} />
         </>
       }>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           <BotonVolver respaldo="/iniciar-sesion" />
@@ -66,21 +67,21 @@ export default function Registro() {
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ paddingTop: spacing.xxl, gap: 6 }}>
-            <TituloDestacado texto="Crea tu" destacado="cuenta" style={{ transform: [{ translateY: -7 }] }} />
+            <TituloDestacado texto={t`Crea tu`} destacado={t`cuenta`} style={{ transform: [{ translateY: -7 }] }} />
             <Texto variante="subtitulo" style={{ transform: [{ translateY: -16 }] }}>
-              Toma menos de un minuto.
+              {t`Toma menos de un minuto.`}
             </Texto>
           </Aparecer>
 
           <Aparecer retraso={100} style={{ paddingTop: spacing.lg, gap: spacing.md }}>
             <Boton
-              titulo="Google"
+              titulo={t`Google`}
               variante="google"
               cargando={google.cargando}
               deshabilitado={isSubmitting}
               onPress={() => void google.entrar()}
             />
-            <SeparadorTexto texto="o regístrate con tu correo" />
+            <SeparadorTexto texto={t`o regístrate con tu correo`} />
           </Aparecer>
 
           <Aparecer retraso={200} style={{ paddingTop: 14, gap: spacing.sm }}>
@@ -89,8 +90,8 @@ export default function Registro() {
               name="nombre"
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
-                  etiqueta="Nombres y apellidos"
-                  placeholder="Tu nombre completo"
+                  etiqueta={t`Nombres y apellidos`}
+                  placeholder={t`Tu nombre completo`}
                   autoCapitalize="words"
                   autoComplete="name"
                   textContentType="name"
@@ -110,8 +111,8 @@ export default function Registro() {
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
                   ref={campoCorreo}
-                  etiqueta="Correo electrónico"
-                  placeholder="nombre@empresa.com"
+                  etiqueta={t`Correo electrónico`}
+                  placeholder={t`nombre@empresa.com`}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoComplete="email"
@@ -133,8 +134,8 @@ export default function Registro() {
                 <>
                   <CampoTexto
                     ref={campoContrasena}
-                    etiqueta="Contraseña"
-                    placeholder={`Mínimo ${MINIMO_CONTRASENA} caracteres`}
+                    etiqueta={t`Contraseña`}
+                    placeholder={t`Mínimo ${MINIMO_CONTRASENA} caracteres`}
                     secureTextEntry
                     autoComplete="new-password"
                     textContentType="newPassword"
@@ -159,27 +160,27 @@ export default function Registro() {
                   marcada={value}
                   onCambiar={onChange}
                   error={!!errors.aceptaTerminos}
-                  accessibilityLabel="Acepto los Términos y la Política de privacidad y tratamiento de datos"
+                  accessibilityLabel={t`Acepto los Términos y la Política de privacidad y tratamiento de datos`}
                   enlaces={[
-                    { nombre: 'terminos', etiqueta: 'Leer los Términos', abrir: () => router.push('/terminos') },
+                    { nombre: 'terminos', etiqueta: t`Leer los Términos`, abrir: () => router.push('/terminos') },
                     {
                       nombre: 'privacidad',
-                      etiqueta: 'Leer la Política de privacidad',
+                      etiqueta: t`Leer la Política de privacidad`,
                       abrir: () => router.push({ pathname: '/terminos', params: { pestana: 'privacidad' } }),
                     },
                   ]}>
                   {/* Los nombres abren "Términos y privacidad" en su pestaña. */}
                   <Texto variante="cuerpo" style={{ fontSize: 13, lineHeight: 19, color: colors.etiqueta }}>
-                    Acepto los{' '}
+                    {t`Acepto los`}{' '}
                     <Texto variante="enlace" accessibilityRole="link" onPress={() => router.push('/terminos')}>
-                      Términos
+                      {t`Términos`}
                     </Texto>{' '}
-                    y la{' '}
+                    {t`y la`}{' '}
                     <Texto
                       variante="enlace"
                       accessibilityRole="link"
                       onPress={() => router.push({ pathname: '/terminos', params: { pestana: 'privacidad' } })}>
-                      Política de privacidad y tratamiento de datos
+                      {t`Política de privacidad y tratamiento de datos`}
                     </Texto>
                     .
                   </Texto>
@@ -198,7 +199,7 @@ export default function Registro() {
           <View style={{ alignItems: 'center', gap: 14, paddingBottom: spacing.xl }}>
             <AvisoError mensaje={google.error ?? errorGeneral} />
             <Boton
-              titulo="Crear cuenta"
+              titulo={t`Crear cuenta`}
               variante="morado"
               icono="flecha"
               cargando={isSubmitting}
@@ -207,9 +208,9 @@ export default function Registro() {
               style={{ alignSelf: 'stretch' }}
             />
             <Texto variante="subtitulo">
-              ¿Ya tienes cuenta?{' '}
+              {t`¿Ya tienes cuenta?`}{' '}
               <Link href="/iniciar-sesion" replace style={[type.enlace, { fontSize: 14 }]}>
-                Inicia sesión
+                {t`Inicia sesión`}
               </Link>
             </Texto>
           </View>

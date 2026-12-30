@@ -2,6 +2,7 @@ import { PALABRA_ELIMINAR, VOCES, type AjustesApi, type ConsentimientosApi } fro
 
 import type { RespuestaTransporte } from './cliente';
 import type { EmpresaApi } from './contrato';
+import { registrarEstado } from './mock-guardado';
 
 // "Ajustes" y "Privacidad y datos" en la API simulada, según
 // docs/api/ajustes-privacidad-borrador-frontend.md. La usa mock.ts.
@@ -32,6 +33,9 @@ export function reiniciarCuenta() {
   ajustes = new Map();
   consentimientos = new Map();
 }
+registrarEstado('cuenta', () => ({ ajustes, consentimientos }), (e) => {
+  ({ ajustes, consentimientos } = e);
+});
 
 /** El onboarding (5/5) ya preguntó por avisos de plazos y resumen diario: Ajustes arranca con eso. */
 export function recordarAvisosOnboarding(usuarioId: string, avisos: { plazos?: unknown; resumenDiario?: unknown } | undefined) {

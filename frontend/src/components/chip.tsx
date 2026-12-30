@@ -24,8 +24,8 @@ export function Chip({ texto, seleccionado, onPress }: Props) {
         justifyContent: 'center',
         borderRadius: radius.completo,
         borderWidth: 1.5,
-        borderColor: seleccionado ? colors.acento : colors.borde,
-        backgroundColor: seleccionado ? colors.acento : colors.superficie,
+        borderColor: seleccionado ? colors.acentoFondo : colors.borde,
+        backgroundColor: seleccionado ? colors.acentoFondo : colors.superficie,
       }}>
       <Texto variante="chip" style={{ color: seleccionado ? colors.sobreOscuro : colors.etiqueta }}>
         {texto}

@@ -4,6 +4,7 @@ import type { Cliente } from '@/features/clientes/contrato';
 import type { OperacionIa } from '@/features/asistente/contrato';
 import type { Documento } from '@/features/documentos/contrato';
 import type { RevisionIa } from '@/features/revision/contrato';
+import { registrarEstado } from './mock-guardado';
 
 // Datos de trabajo de cada empresa en la API simulada: casos, clientes,
 // documentos y actividades (el historial del asistente vive en el teléfono). Juntos
@@ -476,3 +477,6 @@ export function reiniciarDatos() {
   contador = 0;
 }
 reiniciarDatos();
+registrarEstado('datos', () => ({ empresas, contador }), (e) => {
+  ({ empresas, contador } = e);
+});

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 
 import { PantallaSinPermiso } from '@/components/pantallas-estado';
@@ -20,7 +21,7 @@ export function SinPermiso({ onVolver }: { onVolver: () => void }) {
       empresa={espacio?.tipo === 'empresa' ? espacio.nombre : undefined}
       rol={mios.data?.rol.nombre}
       permisos={mios.data ? resumenPermisos(mios.data.permisos) : undefined}
-      onSolicitar={() => avisar('Pedir acceso al administrador llega pronto')}
+      onSolicitar={() => avisar(t`Pedir acceso al administrador llega pronto`)}
       onVolver={onVolver}
     />
   );

@@ -102,3 +102,22 @@ puede ir dentro de `/auth/me`, en la empresa activa.
 | `USUARIO_INACTIVO` | Avisa que la cuenta está suspendida |
 
 La app no reintenta los 4xx, porque darían lo mismo.
+
+## Bitácora de auditoría (`GET /audit`)
+La pantalla usa el contrato de [`auditoria.md`](auditoria.md) tal como está:
+tipo (`accion`), persona (`usuarioId`), fecha (`desde`) y `cursor`. Lo que
+ayudaría que agregue el backend, en orden:
+
+1. **Nombres en la respuesta.** `detalle` trae `usuarioId`, `rolId` y
+   `rolAnteriorId`, sin nombres. La app los busca en `GET /members` y
+   `GET /roles`, pero no encuentra a quien ya quitaron ni sirve para un rol sin
+   Administración: ahí se lee "quitó a un miembro". Proponemos que cada evento
+   traiga `afectado: { id, nombre } | null` y los roles con su nombre.
+2. **Qué más se registra.** El diseño también muestra casos, documentos,
+   actividades y respuestas de la IA. Hoy solo hay cambios de administración.
+   Cuando esos módulos anoten, la app ya muestra la acción aunque no la
+   conozca ("registró caso cambiar estado"); luego se le pone su texto y el
+   filtro por caso del diseño.
+3. **Exportar.** El diseño tiene "Exportar bitácora". No hay ruta, así que el
+   botón no se puso. Tendría que hacerlo el servidor: la app solo tiene las
+   páginas que se leyeron.

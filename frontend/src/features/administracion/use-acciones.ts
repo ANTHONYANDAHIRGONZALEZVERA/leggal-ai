@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { claveYo } from '@/features/inicio/espacio';
@@ -14,7 +15,7 @@ import type { CambioMiembro, Miembro, SolicitudRecibida } from './contrato';
  */
 export function avisarFallo(error: unknown) {
   if (error instanceof ErrorApi && error.estado === 403) return;
-  avisar(error instanceof Error ? error.message : 'No se pudo completar. Inténtalo de nuevo.', 'error');
+  avisar(error instanceof Error ? error.message : t`No se pudo completar. Inténtalo de nuevo.`, 'error');
 }
 
 /** Cambiar el rol o suspender: la lista se actualiza con lo que respondió el servidor. */
@@ -42,7 +43,7 @@ export function useQuitarMiembro({ alQuitar }: { alQuitar: () => void }) {
     onSuccess: (_vacio, miembro) => {
       cliente.setQueryData<Miembro[]>(CLAVES.miembros, (lista) => lista?.filter((m) => m.id !== miembro.id));
       void cliente.invalidateQueries({ queryKey: CLAVES.resumen });
-      avisar(`${miembro.nombre} ya no es parte de la empresa`, 'exito');
+      avisar(t`${miembro.nombre} ya no es parte de la empresa`, 'exito');
       alQuitar();
     },
     onError: avisarFallo,
@@ -75,7 +76,7 @@ export function useAprobarTodas() {
     onSuccess: ({ aprobadas }) => {
       void cliente.invalidateQueries({ queryKey: CLAVES.miembros });
       void cliente.invalidateQueries({ queryKey: CLAVES.resumen });
-      avisar(aprobadas === 1 ? 'Aprobaste 1 solicitud' : `Aprobaste ${aprobadas} solicitudes`, 'exito');
+      avisar(aprobadas === 1 ? t`Aprobaste 1 solicitud` : t`Aprobaste ${aprobadas} solicitudes`, 'exito');
     },
     onError: avisarFallo,
   });

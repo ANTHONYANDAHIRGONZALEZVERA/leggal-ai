@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
@@ -59,7 +60,7 @@ export function CargaEntrada({ lista }: Props) {
       pointerEvents={lista ? 'none' : 'auto'}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel="Preparando tu espacio"
+      accessibilityLabel={t`Preparando tu espacio`}
       style={[
         StyleSheet.absoluteFill,
         {
@@ -101,7 +102,7 @@ export function CargaEntrada({ lista }: Props) {
       </Animated.View>
       <View>
         <Texto variante="nota" style={{ color: colors.textoSecundario }}>
-          Preparando tu espacio…
+          {t`Preparando tu espacio…`}
         </Texto>
       </View>
     </Animated.View>

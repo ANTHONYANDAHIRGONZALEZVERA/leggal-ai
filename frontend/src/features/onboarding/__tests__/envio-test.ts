@@ -1,8 +1,10 @@
 import { iniciarSesion } from '@/features/auth/api';
 import { solicitarAcceso } from '@/features/empresas/api';
+import * as apiPerfil from '@/features/perfil/api';
 import { leerCarga } from '@/services/api/jwt';
 import { reiniciarMock, USUARIO_NUEVO } from '@/services/api/mock';
 import { CODIGOS_DE_PRUEBA } from '@/services/api/mock-empresas';
+import { useAvisos } from '@/services/avisos';
 import { entradaApp, reiniciarEntrada } from '@/services/entrada';
 import { useSesion } from '@/services/sesion';
 
@@ -120,5 +122,47 @@ describe('enviarOnboarding', () => {
     useBorradorOnboarding.getState().vaciar();
 
     await expect(enviarOnboarding(PREFERENCIAS)).rejects.toThrow('Faltan pasos del onboarding');
+  });
+});
+
+describe('enviarOnboarding: foto del paso 1/5', () => {
+  beforeEach(() => {
+    useBorradorOnboarding.getState().guardarModo('personal');
+    useAvisos.setState({ actual: null });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  test('la foto elegida se sube al terminar y queda en la cuenta', async () => {
+    useBorradorOnboarding.getState().guardarFoto('file:///cache/foto-perfil.jpg');
+    const subir = jest.spyOn(apiPerfil, 'subirFoto');
+
+    await enviarOnboarding(PREFERENCIAS);
+
+    expect(subir).toHaveBeenCalledWith('file:///cache/foto-perfil.jpg');
+    expect(useSesion.getState().usuario).toMatchObject({ onboardingCompleto: true, fotoUrl: 'file:///cache/foto-perfil.jpg' });
+    expect(useBorradorOnboarding.getState().foto).toBeNull();
+  });
+
+  test('sin foto no sube nada', async () => {
+    const subir = jest.spyOn(apiPerfil, 'subirFoto');
+
+    await enviarOnboarding(PREFERENCIAS);
+
+    expect(subir).not.toHaveBeenCalled();
+    expect(useSesion.getState().usuario?.fotoUrl).toBeNull();
+  });
+
+  test('si la foto no sube, la cuenta igual queda lista y se avisa', async () => {
+    useBorradorOnboarding.getState().guardarFoto('file:///cache/foto-perfil.jpg');
+    jest.spyOn(apiPerfil, 'subirFoto').mockRejectedValue(new Error('Sin conexión'));
+
+    await enviarOnboarding(PREFERENCIAS);
+
+    expect(useSesion.getState().usuario).toMatchObject({ onboardingCompleto: true, fotoUrl: null });
+    expect(entradaApp()).toBe('/tour');
+    expect(useAvisos.getState().actual).toMatchObject({
+      tipo: 'error',
+      mensaje: 'No se pudo subir tu foto. Súbela desde Editar perfil.',
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { View } from 'react-native';
@@ -43,23 +44,23 @@ export function HojaAnalizar({ visible, onCerrar }: { visible: boolean; onCerrar
 
   return (
     // Mientras sube o analiza no se cierra: el resultado abre el documento.
-    <HojaInferior visible={visible} onCerrar={ocupado ? () => {} : onCerrar} titulo="Analizar un documento">
+    <HojaInferior visible={visible} onCerrar={ocupado ? () => {} : onCerrar} titulo={t`Analizar un documento`}>
       {ocupado ? (
         <View style={{ gap: 10, padding: 16, borderRadius: 20, backgroundColor: colors.superficie }}>
-          <Generando texto={subir.subiendo ? 'Subiendo el archivo…' : 'Analizando…'} />
+          <Generando texto={subir.subiendo ? t`Subiendo el archivo…` : t`Analizando…`} />
         </View>
       ) : (
         <>
           <Texto variante="nota">
-            La IA lee el documento y te muestra el resumen, las partes, las fechas clave y los riesgos.
+            {t`La IA lee el documento y te muestra el resumen, las partes, las fechas clave y los riesgos.`}
           </Texto>
           <Opcion
             icono="documento"
-            titulo="Subir un archivo"
+            titulo={t`Subir un archivo`}
             detalle={
               puedeSubir
-                ? 'PDF, Word o foto, hasta 20 MB. Queda guardado en Docs para revisarlo y vincularlo a un caso.'
-                : 'Tu rol no puede subir documentos. Pide permiso a un administrador o pega el texto.'
+                ? t`PDF, Word o foto, hasta 20 MB. Queda guardado en Docs para revisarlo y vincularlo a un caso.`
+                : t`Tu rol no puede subir documentos. Pide permiso a un administrador o pega el texto.`
             }
             deshabilitada={!puedeSubir || !permisoIa.permitido}
             onPress={() => void subir.elegir()}
@@ -67,8 +68,8 @@ export function HojaAnalizar({ visible, onCerrar }: { visible: boolean; onCerrar
           {puedeSubir && <AvisoIaDocumentos permiso={permisoIa} alSalir={onCerrar} />}
           <Opcion
             icono="lapiz"
-            titulo="Pegar o escribir el texto"
-            detalle="Para un fragmento o un texto que ya tienes copiado. No se guarda."
+            titulo={t`Pegar o escribir el texto`}
+            detalle={t`Para un fragmento o un texto que ya tienes copiado. No se guarda.`}
             onPress={() => {
               onCerrar();
               router.push('/analizar');

@@ -1,10 +1,11 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { BackHandler, Modal, ScrollView, View, type TextInputInstance } from 'react-native';
+import { BackHandler, ScrollView, View, type TextInputInstance } from 'react-native';
 
 import { Aparecer } from '@/components/aparecer';
 import { AvatarEsfera } from '@/components/avatar-esfera';
@@ -15,10 +16,8 @@ import { BotonVolver } from '@/components/boton-volver';
 import { CampoTexto } from '@/components/campo-texto';
 import { Chip } from '@/components/chip';
 import { EsqueletoChips } from '@/components/esqueleto-chips';
-import { HojaOpciones } from '@/components/hoja-opciones';
 import { Icono } from '@/components/icono';
 import { PantallaConEsfera } from '@/components/pantalla-con-esfera';
-import { PantallaPermiso, type PuntoPermiso } from '@/components/pantalla-permiso';
 import { Texto } from '@/components/texto';
 import { TituloDestacado } from '@/components/titulo-destacado';
 import { cerrarSesion } from '@/features/auth/api';
@@ -26,24 +25,21 @@ import { claveDisponibilidad, consultarUsuario } from '@/features/onboarding/api
 import { useBorradorOnboarding } from '@/features/onboarding/borrador';
 import { esquemaPerfil, type DatosPerfil, type PerfilValidado } from '@/features/onboarding/esquemas';
 import { useDisponibilidad, useSugerencias, type EstadoUsuario } from '@/features/onboarding/use-disponibilidad';
-import { useFotoPerfil } from '@/features/onboarding/use-foto-perfil';
+import { HojasFotoPerfil } from '@/features/perfil/hojas-foto';
+import { useFotoPerfil } from '@/features/perfil/use-foto-perfil';
 import { aplicarErrorApi } from '@/services/api/errores-formulario';
-import { colors, fontFamily, MARGEN_PANTALLA, spacing } from '@/theme';
+import { colors, fontFamily, MARGEN_PANTALLA, spacing, vivo } from '@/theme';
 
 // Texto y color bajo el @usuario según lo que respondió el servidor.
-const avisoUsuario: Partial<Record<EstadoUsuario, { texto: string; color: string }>> = {
-  revisando: { texto: 'Revisando…', color: colors.textoSecundario },
-  disponible: { texto: 'Disponible', color: colors.exito },
-  ocupado: { texto: 'Ya está en uso. Prueba una sugerencia.', color: colors.error },
-  error: { texto: 'No se pudo revisar ahora. Se revisará al continuar.', color: colors.textoSecundario },
-};
-
-// Para qué se usa la cámara, antes de pedir el permiso (diseño PermisoSistema).
-const PUNTOS_CAMARA: PuntoPermiso[] = [
-  { icono: 'camara', texto: 'Solo para tu foto de perfil', fondo: '#ECE7FF', color: colors.acento },
-  { icono: 'candado', texto: 'Quitamos la ubicación y los datos ocultos de la foto', fondo: '#DDF4F6', color: colors.verdeAzuladoOscuro },
-  { icono: 'escudo', texto: 'Puedes desactivarla en Ajustes', fondo: '#FFF1DC', color: '#A15C00' },
-];
+const avisoUsuario: Partial<Record<EstadoUsuario, { texto: string; color: string }>> = vivo({
+  revisando: { get texto() { return t`Revisando…`; }, get color() { return colors.textoSecundario; } },
+  disponible: { get texto() { return t`Disponible`; }, get color() { return colors.exito; } },
+  ocupado: { get texto() { return t`Ya está en uso. Prueba una sugerencia.`; }, get color() { return colors.error; } },
+  error: {
+    get texto() { return t`No se pudo revisar ahora. Se revisará al continuar.`; },
+    get color() { return colors.textoSecundario; },
+  },
+});
 
 // Onboarding 1/5 "¿Cómo te llamamos?" (F30). Los campos empiezan vacíos: al
 // escribir el nombre visible aparecen @usuarios libres armados con él, y el
@@ -51,9 +47,9 @@ const PUNTOS_CAMARA: PuntoPermiso[] = [
 export default function Perfil() {
   const campoUsuario = useRef<TextInputInstance>(null);
   const clienteConsultas = useQueryClient();
-  const { perfil, guardarPerfil } = useBorradorOnboarding();
+  const { perfil, guardarPerfil, foto: fotoBorrador, guardarFoto } = useBorradorOnboarding();
   const [errorGeneral, setErrorGeneral] = useState<string>();
-  const foto = useFotoPerfil();
+  const foto = useFotoPerfil({ foto: fotoBorrador, alElegir: guardarFoto, alQuitar: () => guardarFoto(null) });
 
   // Si vuelve desde el paso 2, encuentra lo que ya había llenado.
   const {
@@ -81,7 +77,7 @@ export default function Perfil() {
         staleTime: 30_000,
       });
       if (!disponible) {
-        setError('usuario', { message: 'Ese nombre de usuario ya está en uso' }, { shouldFocus: true });
+        setError('usuario', { message: t`Ese nombre de usuario ya está en uso` }, { shouldFocus: true });
         return;
       }
     } catch (error) {
@@ -108,25 +104,25 @@ export default function Perfil() {
 
   return (
     <PantallaConEsfera>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: spacing.xs, paddingHorizontal: spacing.md }}>
           {/* Es el primer paso: volver significa salir de la cuenta recién creada. */}
-          <BotonVolver onPress={() => void cerrarSesion()} accessibilityLabel="Salir y volver al inicio de sesión" />
+          <BotonVolver onPress={() => void cerrarSesion()} accessibilityLabel={t`Salir y volver al inicio de sesión`} />
           <BarraPasos actual={1} total={5} />
         </View>
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ paddingTop: 30, gap: 6 }}>
-            <TituloDestacado texto="¿Cómo te" destacado="llamamos?" variante="tituloPaso" />
+            <TituloDestacado texto={t`¿Cómo te`} destacado={t`llamamos?`} variante="tituloPaso" />
             <Texto variante="subtitulo">
-              Tu nombre de usuario te identifica dentro de cada empresa y en la trazabilidad de los casos.
+              {t`Tu nombre de usuario te identifica dentro de cada empresa y en la trazabilidad de los casos.`}
             </Texto>
           </Aparecer>
 
           <Aparecer retraso={100} style={{ alignItems: 'center', gap: spacing.sm, paddingTop: 28 }}>
-            {/* La foto queda en el teléfono: el backend aún no tiene dónde
-                guardarla (propuesta en docs/api/foto-perfil-propuesta.md). */}
+            {/* La foto queda en el borrador del teléfono y se sube al terminar
+                el paso 5/5 (enviarOnboarding → POST /users/me/avatar). */}
             <AvatarEsfera nombre={nombre} foto={foto.foto} onSubirFoto={foto.hoja.abrir} />
             {foto.error && (
               <Texto variante="nota" accessibilityLiveRegion="polite" style={{ color: colors.error, textAlign: 'center' }}>
@@ -141,8 +137,8 @@ export default function Perfil() {
               name="nombre"
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
-                  etiqueta="Nombre visible"
-                  placeholder="Ej.: Andrea Ruiz"
+                  etiqueta={t`Nombre visible`}
+                  placeholder={t`Ej.: Andrea Ruiz`}
                   autoCapitalize="words"
                   autoComplete="name"
                   textContentType="name"
@@ -164,9 +160,9 @@ export default function Perfil() {
                 render={({ field: { onChange, onBlur, value } }) => (
                   <CampoTexto
                     ref={campoUsuario}
-                    etiqueta="Nombre de usuario"
+                    etiqueta={t`Nombre de usuario`}
                     prefijo="@"
-                    placeholder="tu.usuario"
+                    placeholder={t`tu.usuario`}
                     autoCapitalize="none"
                     autoCorrect={false}
                     autoComplete="username-new"
@@ -189,7 +185,7 @@ export default function Perfil() {
             </View>
 
             {sugerencias.length > 0 && (
-              <View accessibilityLabel="Sugerencias de nombre de usuario" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
+              <View accessibilityLabel={t`Sugerencias de nombre de usuario`} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
                 {sugerencias.map((sugerencia) => (
                   <Chip
                     key={sugerencia}
@@ -201,36 +197,19 @@ export default function Perfil() {
               </View>
             )}
             {/* Mientras llegan las primeras, su lugar: así se sabe que vienen. */}
-            {sugerencias.length === 0 && buscando && <EsqueletoChips etiqueta="Buscando sugerencias de nombre de usuario" />}
+            {sugerencias.length === 0 && buscando && <EsqueletoChips etiqueta={t`Buscando sugerencias de nombre de usuario`} />}
           </Aparecer>
 
           <View style={{ flex: 1, minHeight: spacing.xxl }} />
 
           <View style={{ gap: 14, paddingBottom: spacing.xl }}>
             <AvisoError mensaje={errorGeneral} />
-            <Boton titulo="Continuar" icono="flecha" cargando={isSubmitting} onPress={() => continuar()} />
+            <Boton titulo={t`Continuar`} icono="flecha" cargando={isSubmitting} onPress={() => continuar()} />
           </View>
         </View>
       </ScrollView>
 
-      <HojaOpciones visible={foto.hoja.visible} opciones={foto.hoja.opciones} onCerrar={foto.hoja.cerrar} />
-
-      <Modal visible={foto.permiso.aviso !== null} animationType="slide" statusBarTranslucent onRequestClose={foto.permiso.ahoraNo}>
-        <PantallaPermiso
-          icono="camara"
-          titulo="Activa la"
-          destacado="cámara"
-          descripcion={
-            foto.permiso.aviso === 'bloqueado'
-              ? 'La cámara está desactivada para Leggal AI. Actívala en los Ajustes del teléfono.'
-              : 'La usamos solo cuando tocas Tomar foto. No la abrimos en segundo plano.'
-          }
-          puntos={PUNTOS_CAMARA}
-          textoPermitir={foto.permiso.aviso === 'bloqueado' ? 'Abrir Ajustes' : 'Permitir cámara'}
-          onPermitir={() => void foto.permiso.permitir()}
-          onAhoraNo={foto.permiso.ahoraNo}
-        />
-      </Modal>
+      <HojasFotoPerfil flujo={foto} />
     </PantallaConEsfera>
   );
 }
@@ -239,7 +218,7 @@ export default function Perfil() {
 function CheckDisponible() {
   return (
     <View
-      accessibilityLabel="Disponible"
+      accessibilityLabel={t`Disponible`}
       style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: colors.verdeAzulado, alignItems: 'center', justifyContent: 'center' }}>
       <Icono nombre="check" tamano={14} color={colors.sobreOscuro} />
     </View>

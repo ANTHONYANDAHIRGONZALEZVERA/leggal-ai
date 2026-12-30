@@ -1,10 +1,9 @@
-import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from 'expo-audio';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
 
 import Inicio from '@/app/(tabs)/inicio';
-import { DURACION_AVISO_MS } from '@/components/aviso-flotante';
 import { iniciarSesion } from '@/features/auth/api';
 import { crearEmpresa, solicitarAcceso } from '@/features/empresas/api';
 import { useBorradorOnboarding } from '@/features/onboarding/borrador';
@@ -14,7 +13,7 @@ import { reiniciarMock, USUARIO_DEMO, USUARIO_NUEVO } from '@/services/api/mock'
 import { CODIGOS_DE_PRUEBA } from '@/services/api/mock-empresas';
 import { useSesion } from '@/services/sesion';
 
-import { DESCRIPCION_SUGERENCIAS, desplazamiento, FILAS } from '../sugerencias-asistente';
+import { descripcionSugerencias, desplazamiento, FILAS } from '../sugerencias-asistente';
 
 jest.mock('@/components/icono', () => ({ Icono: () => null }));
 jest.mock('@/components/esfera', () => ({ Esfera: () => null }));
@@ -60,7 +59,7 @@ describe('Inicio', () => {
     await renderizar(<Inicio />);
 
     expect(screen.getByRole('header', { name: 'Hola, Usuario' })).toBeOnTheScreen();
-    expect(screen.getByText('UD')).toBeOnTheScreen();
+    expect(screen.getByText('UD', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.getByText('¿En qué proceso trabajamos hoy?')).toBeOnTheScreen();
   });
 
@@ -81,7 +80,7 @@ describe('Inicio', () => {
     expect(await screen.findByText('Espacio personal')).toBeOnTheScreen();
     expect(screen.getByText('Personalizado para ti')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Hola, Andrea' })).toBeOnTheScreen();
-    expect(screen.getByText('AR')).toBeOnTheScreen();
+    expect(screen.getByText('AR', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   test('si creó su empresa, muestra esa empresa', async () => {
@@ -137,33 +136,14 @@ describe('Inicio', () => {
     expect(router.push).toHaveBeenCalledWith('/busqueda');
   });
 
-  test('la campana avisa que llega pronto', async () => {
+  test('la campana dice cuántos avisos hay sin leer y abre la bandeja', async () => {
     await entrar(USUARIO_DEMO);
     const user = userEvent.setup();
     await renderizar(<Inicio />);
-    await screen.findByText('ACCONS S.A.S.');
 
-    await user.press(screen.getByRole('button', { name: 'Notificaciones' }));
+    await user.press(await screen.findByRole('button', { name: 'Notificaciones, 3 sin leer' }));
 
-    expect(await screen.findByText('Las notificaciones llegan pronto')).toBeOnTheScreen();
-  });
-
-  test('el aviso se va solo', async () => {
-    await entrar(USUARIO_DEMO);
-    await renderizar(<Inicio />);
-    await screen.findByText('ACCONS S.A.S.');
-    // Relojes simulados recién aquí: la API simulada también usa setTimeout.
-    jest.useFakeTimers();
-    try {
-      await fireEvent.press(screen.getByRole('button', { name: 'Notificaciones' }));
-      expect(screen.getByText('Las notificaciones llegan pronto')).toBeOnTheScreen();
-
-      await act(() => jest.advanceTimersByTime(DURACION_AVISO_MS));
-
-      expect(screen.queryByText('Las notificaciones llegan pronto')).not.toBeOnTheScreen();
-    } finally {
-      jest.useRealTimers();
-    }
+    expect(router.push).toHaveBeenCalledWith('/notificaciones');
   });
 
   test('el avatar lleva a Más (perfil y cuenta)', async () => {
@@ -180,7 +160,7 @@ describe('Inicio', () => {
     await entrar(USUARIO_DEMO);
     await renderizar(<Inicio />);
 
-    expect(screen.getByLabelText(DESCRIPCION_SUGERENCIAS)).toBeOnTheScreen();
+    expect(screen.getByLabelText(descripcionSugerencias())).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Pregunta sobre tus casos' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Hablar con el asistente' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /Resume este contrato/ })).not.toBeOnTheScreen();

@@ -97,6 +97,8 @@ describe('Asistente jurídico (/ia/consultar)', () => {
     await user.press(screen.getByText('¿Qué puedes hacer?'));
 
     expect(await screen.findByText(ADVERTENCIA_LEGAL)).toBeOnTheScreen();
+    // Sin caso la frase empieza el mensaje: con mayúscula.
+    expect(screen.getByText(/^Puedo responder consultas legales/)).toBeOnTheScreen();
     expect(enviados('/ia/consultar')).toEqual([{ consulta: '¿Qué puedes hacer?' }]);
     // Guardada con la primera pregunta como título, también en el archivo.
     const [guardada] = useHistorialAsistente.getState().porCuenta[cuenta()];

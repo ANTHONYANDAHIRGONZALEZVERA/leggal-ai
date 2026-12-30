@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { View } from 'react-native';
 import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
 
@@ -157,7 +158,7 @@ export function PantallaPermiso({ icono, titulo, destacado, descripcion, puntos,
           paddingBottom: 40,
         }}>
         <Boton titulo={textoPermitir} onPress={onPermitir} />
-        <Boton titulo="Ahora no" variante="texto" onPress={onAhoraNo} />
+        <Boton titulo={t`Ahora no`} variante="texto" onPress={onAhoraNo} />
       </View>
     </PantallaConEsfera>
   );

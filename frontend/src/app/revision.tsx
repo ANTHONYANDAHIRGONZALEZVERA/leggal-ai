@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -33,10 +34,10 @@ import { colors, fontFamily, gradients, spacing } from '@/theme';
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/mas'));
 
 const AVISO_DECISION: Record<EstadoRevision, string> = {
-  pendiente: 'Listo',
-  aprobada: 'Escrito aprobado',
-  corregida: 'Corrección guardada',
-  rechazada: 'Escrito rechazado',
+  get pendiente() { return t`Listo`; },
+  get aprobada() { return t`Escrito aprobado`; },
+  get corregida() { return t`Corrección guardada`; },
+  get rechazada() { return t`Escrito rechazado`; },
 };
 
 /** Lo que se está decidiendo en una hoja: corregir el texto o contar por qué se rechaza. */
@@ -78,21 +79,21 @@ export default function Revision() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <EncabezadoAdmin
-        texto="Validación"
-        destacado="de la IA"
-        subtitulo={datos ? textoPendientesRevision(datos.pendientes) : 'Cargando…'}
+        texto={t`Validación`}
+        destacado={t`de la IA`}
+        subtitulo={datos ? textoPendientesRevision(datos.pendientes) : t`Cargando…`}
         respaldo="/mas"
       />
       <View style={{ gap: 12, paddingHorizontal: spacing.md, paddingBottom: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Icono nombre="escudo" tamano={16} color={colors.acento} />
           <Texto variante="nota" style={{ flex: 1 }}>
-            La IA asiste; la decisión final es del profesional responsable.
+            {t`La IA asiste; la decisión final es del profesional responsable.`}
           </Texto>
         </View>
-        <SelectorPestanas opciones={VISTAS} valor={vista} onCambiar={setVista} accessibilityLabel="Qué revisiones ver" />
+        <SelectorPestanas opciones={VISTAS} valor={vista} onCambiar={setVista} accessibilityLabel={t`Qué revisiones ver`} />
       </View>
 
       <FlatList
@@ -112,7 +113,7 @@ export default function Revision() {
         )}
         ListEmptyComponent={
           <Texto variante="subtitulo" style={{ textAlign: 'center', paddingTop: spacing.lg }}>
-            {datos ? 'No hay elementos en esta vista.' : 'Cargando…'}
+            {datos ? t`No hay elementos en esta vista.` : t`Cargando…`}
           </Texto>
         }
       />
@@ -165,7 +166,7 @@ function TarjetaRevision({ revision, puedeDecidir, ocupada, onAprobar, onCorregi
       </View>
 
       <Texto variante="cuerpo" numberOfLines={5} style={{ fontSize: 14, lineHeight: 21 }}>
-        {revision.texto || 'Sin resumen.'}
+        {revision.texto || t`Sin resumen.`}
       </Texto>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -192,25 +193,25 @@ function TarjetaRevision({ revision, puedeDecidir, ocupada, onAprobar, onCorregi
             }}>
             {sello.texto}
           </Texto>
-          {revision.motivo && <Texto variante="nota">Motivo: {revision.motivo}</Texto>}
+          {revision.motivo && <Texto variante="nota">{t`Motivo: ${revision.motivo}`}</Texto>}
         </View>
       ) : revision.tipo === 'documento' ? (
         <BotonAccion
-          titulo={puedeDecidir ? 'Revisar datos' : 'Ver documento'}
+          titulo={puedeDecidir ? t`Revisar datos` : t`Ver documento`}
           icono="flecha"
-          etiqueta={`${puedeDecidir ? 'Revisar los datos de' : 'Ver'} ${revision.titulo}`}
-          fondo={colors.texto}
+          etiqueta={`${puedeDecidir ? t`Revisar los datos de` : t`Ver`} ${revision.titulo}`}
+          fondo={colors.inverso}
           color={colors.sobreOscuro}
           onPress={abrirDocumento}
         />
       ) : puedeDecidir ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <BotonAccion titulo="Rechazar" icono="cerrar" etiqueta={`Rechazar ${revision.titulo}`} fondo="#FCE7F3" color="#9A1F69" deshabilitado={ocupada} onPress={onRechazar} />
-          <BotonAccion titulo="Corregir" icono="lapiz" etiqueta={`Corregir ${revision.titulo}`} fondo="#F3F0FF" color="#3B23C4" deshabilitado={ocupada} onPress={onCorregir} />
+          <BotonAccion titulo={t`Rechazar`} icono="cerrar" etiqueta={t`Rechazar ${revision.titulo}`} fondo={colors.tonos.rosa.fondo} color={colors.tonos.rosa.fuerte} deshabilitado={ocupada} onPress={onRechazar} />
+          <BotonAccion titulo={t`Corregir`} icono="lapiz" etiqueta={t`Corregir ${revision.titulo}`} fondo={colors.tonos.violeta.fondo} color={colors.tonos.violeta.fuerte} deshabilitado={ocupada} onPress={onCorregir} />
           <BotonAccion
-            titulo={ocupada ? 'Aprobando…' : 'Aprobar'}
+            titulo={ocupada ? t`Aprobando…` : t`Aprobar`}
             icono="check"
-            etiqueta={`Aprobar ${revision.titulo}`}
+            etiqueta={t`Aprobar ${revision.titulo}`}
             fondo={colors.verdeAzuladoOscuro}
             color={colors.sobreOscuro}
             deshabilitado={ocupada}
@@ -219,7 +220,7 @@ function TarjetaRevision({ revision, puedeDecidir, ocupada, onAprobar, onCorregi
         </View>
       ) : (
         <Texto variante="nota" style={{ color: colors.etiqueta }}>
-          Tu rol puede ver esta bandeja, pero no aprobar.
+          {t`Tu rol puede ver esta bandeja, pero no aprobar.`}
         </Texto>
       )}
     </View>
@@ -262,7 +263,7 @@ type HojaProps = {
 function HojaDecision({ hoja, enviando, onCerrar, onEnviar }: HojaProps) {
   const corregir = hoja?.accion === 'corregir';
   return (
-    <HojaInferior visible={hoja !== null} onCerrar={onCerrar} titulo={corregir ? 'Corregir el escrito' : 'Rechazar el escrito'}>
+    <HojaInferior visible={hoja !== null} onCerrar={onCerrar} titulo={corregir ? t`Corregir el escrito` : t`Rechazar el escrito`}>
       {/* La key reinicia el campo con el texto de cada revisión. */}
       {hoja && <FormularioDecision key={`${hoja.revision.id}-${hoja.accion}`} hoja={hoja} enviando={enviando} onEnviar={onEnviar} />}
     </HojaInferior>
@@ -276,20 +277,20 @@ function FormularioDecision({ hoja, enviando, onEnviar }: { hoja: Hoja; enviando
   return (
     <View style={{ gap: 12 }}>
       <CampoTexto
-        etiqueta={corregir ? 'Texto corregido' : '¿Por qué lo rechazas?'}
+        etiqueta={corregir ? t`Texto corregido` : t`¿Por qué lo rechazas?`}
         value={texto}
         onChangeText={setTexto}
         multiline
         maxLength={corregir ? MAXIMOS_REVISION.texto : MAXIMOS_REVISION.motivo}
-        placeholder={corregir ? undefined : 'Por ejemplo: cita una norma derogada'}
+        placeholder={corregir ? undefined : t`Por ejemplo: cita una norma derogada`}
       />
       <Texto variante="nota">
         {corregir
-          ? 'Quedará como corregido por ti. Completa los datos entre corchetes antes de usarlo.'
-          : 'Quien lo envió verá el motivo.'}
+          ? t`Quedará como corregido por ti. Completa los datos entre corchetes antes de usarlo.`
+          : t`Quien lo envió verá el motivo.`}
       </Texto>
       <Boton
-        titulo={corregir ? 'Guardar corrección' : 'Rechazar'}
+        titulo={corregir ? t`Guardar corrección` : t`Rechazar`}
         variante={corregir ? 'morado' : 'peligro'}
         cargando={enviando}
         deshabilitado={!listo}

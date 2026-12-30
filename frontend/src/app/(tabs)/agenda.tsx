@@ -1,3 +1,5 @@
+import { t } from '@lingui/core/macro';
+import { inicialesSemana } from '@/utils/calendario';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -18,24 +20,25 @@ import { CLAVES_AGENDA, consultarActividades } from '@/features/agenda/api';
 import {
   claveDia,
   diasDeLaSemana,
-  DIAS_SEMANA,
   fechaLarga,
   lunesDe,
-  mesDeLaSemana,
   mismoDia,
+  moverSemanas,
   porDia,
+  rangoDeLaSemana,
+  semanaRelativa,
   vencidas,
 } from '@/features/agenda/esquemas';
 import { FilaActividad } from '@/features/agenda/piezas';
 import { BotonFlotante } from '@/features/casos/piezas';
 import { colors, fontFamily, gradients, motion, spacing } from '@/theme';
 
-const SEMANA = 7 * 24 * 60 * 60 * 1000;
-
 // "Tu agenda" (diseño Agenda): la semana de lunes a domingo, con un punto en
 // los días que tienen algo; abajo, lo del día elegido. Arriba avisa los
 // plazos y audiencias vencidos sin completar. Cambiar de semana o de día no
 // pide nada al servidor: filtra en el teléfono.
+// Las flechas mueven el día elegido una semana entera (jueves 17 → jueves 24),
+// así al volver queda el mismo día y no salta al lunes.
 export default function Agenda() {
   const { top } = useSafeAreaInsets();
   const reducido = useMovimientoReducido();
@@ -54,15 +57,20 @@ export default function Agenda() {
 
   const hoy = new Date();
   const lista = verVencidas ? atrasadas : (dias.get(claveDia(dia)) ?? []);
-  const titulo = verVencidas ? 'Vencidas sin completar' : mismoDia(dia, hoy) ? `Hoy · ${fechaLarga(dia)}` : fechaLarga(dia);
+  const titulo = verVencidas ? t`Vencidas sin completar` : mismoDia(dia, hoy) ? t`Hoy · ${fechaLarga(dia)}` : fechaLarga(dia);
+  const enHoy = !verVencidas && mismoDia(dia, hoy);
   const moverSemana = (sentido: 1 | -1) => {
     setVerVencidas(false);
-    setDia(new Date(lunes.getTime() + sentido * SEMANA));
+    setDia(moverSemanas(dia, sentido));
+  };
+  const irAHoy = () => {
+    setVerVencidas(false);
+    setDia(new Date());
   };
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.sm, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View
         style={{
           flexDirection: 'row',
@@ -72,13 +80,28 @@ export default function Agenda() {
           paddingBottom: spacing.sm,
         }}>
         <View style={{ flex: 1, gap: 2 }}>
-          <Texto variante="nota" style={{ textTransform: 'capitalize' }}>
-            {mesDeLaSemana(lunes)}
+          <Texto variante="nota" numberOfLines={1}>
+            {`${semanaRelativa(lunes, hoy)} · ${rangoDeLaSemana(lunes, hoy)}`}
           </Texto>
-          <TituloDestacado texto="Tu" destacado="agenda" variante="tituloBarra" />
+          <TituloDestacado texto={t`Tu`} destacado={t`agenda`} variante="tituloBarra" />
         </View>
-        <Flecha etiqueta="Semana anterior" girada onPress={() => moverSemana(-1)} />
-        <Flecha etiqueta="Semana siguiente" onPress={() => moverSemana(1)} />
+        {!enHoy && (
+          <Presionable
+            accessibilityLabel={t`Volver a hoy`}
+            onPress={irAHoy}
+            hitSlop={4}
+            style={{
+              height: 40,
+              paddingHorizontal: 14,
+              borderRadius: 14,
+              justifyContent: 'center',
+              backgroundColor: colors.superficie,
+            }}>
+            <Texto variante="enlace">{t`Hoy`}</Texto>
+          </Presionable>
+        )}
+        <Flecha etiqueta={t`Semana anterior`} girada onPress={() => moverSemana(-1)} />
+        <Flecha etiqueta={t`Semana siguiente`} onPress={() => moverSemana(1)} />
       </View>
 
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, paddingHorizontal: spacing.md }}>
@@ -90,7 +113,7 @@ export default function Agenda() {
               key={d.toISOString()}
               accessibilityRole="tab"
               accessibilityState={{ selected: elegido }}
-              accessibilityLabel={`${fechaLarga(d)}${tiene ? ', con actividades' : ''}`}
+              accessibilityLabel={`${fechaLarga(d)}${tiene ? t`, con actividades` : ''}`}
               onPress={() => {
                 setVerVencidas(false);
                 setDia(d);
@@ -114,7 +137,7 @@ export default function Agenda() {
                     bottom: 0,
                     left: 0,
                     borderRadius: 16,
-                    backgroundColor: colors.texto,
+                    backgroundColor: colors.inverso,
                     opacity: elegido ? 1 : 0,
                   },
                   !reducido && {
@@ -125,7 +148,7 @@ export default function Agenda() {
                 ]}
               />
               <Texto variante="nota" style={{ fontSize: 11, color: elegido ? colors.splash.texto : colors.textoSecundario }}>
-                {DIAS_SEMANA[i]}
+                {inicialesSemana()[i]}
               </Texto>
               <Texto
                 variante="cuerpo"
@@ -150,7 +173,7 @@ export default function Agenda() {
 
       {atrasadas.length > 0 && !verVencidas && (
         <Presionable
-          accessibilityLabel={`${textoVencidas(atrasadas.length)}. Ver`}
+          accessibilityLabel={t`${textoVencidas(atrasadas.length)}. Ver`}
           onPress={() => setVerVencidas(true)}
           style={{
             flexDirection: 'row',
@@ -160,14 +183,14 @@ export default function Agenda() {
             marginTop: spacing.sm,
             padding: 12,
             borderRadius: 14,
-            backgroundColor: '#FCE7F3',
+            backgroundColor: colors.tonos.rosa.fondo,
           }}>
-          <Icono nombre="alerta" tamano={16} color="#B0287A" />
-          <Texto variante="nota" style={{ flex: 1, color: '#B0287A', fontFamily: fontFamily.bold }}>
+          <Icono nombre="alerta" tamano={16} color={colors.tonos.rosa.color} />
+          <Texto variante="nota" style={{ flex: 1, color: colors.tonos.rosa.color, fontFamily: fontFamily.bold }}>
             {textoVencidas(atrasadas.length)}
           </Texto>
-          <Texto variante="enlace" style={{ color: '#B0287A' }}>
-            Ver
+          <Texto variante="enlace" style={{ color: colors.tonos.rosa.color }}>
+            {t`Ver`}
           </Texto>
         </Presionable>
       )}
@@ -184,29 +207,29 @@ export default function Agenda() {
             </Texto>
             {verVencidas && (
               <Texto variante="enlace" accessibilityRole="button" onPress={() => setVerVencidas(false)}>
-                Volver al día
+                {t`Volver al día`}
               </Texto>
             )}
           </View>
         }
         ListEmptyComponent={
           !actividades.data ? (
-            <Texto variante="nota">Cargando…</Texto>
+            <Texto variante="nota">{t`Cargando…`}</Texto>
           ) : verVencidas ? (
             <EstadoVacio
               tema="agenda"
               anchoIlustracion={190}
-              texto="Todo"
-              destacado="al día"
-              descripcion="No quedan plazos ni audiencias vencidos."
+              texto={t`Todo`}
+              destacado={t`al día`}
+              descripcion={t`No quedan plazos ni audiencias vencidos.`}
             />
           ) : (
             <EstadoVacio
               tema="agenda"
               anchoIlustracion={190}
-              texto="Día"
-              destacado="libre"
-              descripcion={`Nada agendado el ${fechaLarga(dia)}.${puedeCrear ? ' Toca + para agendar.' : ''}`}
+              texto={t`Día`}
+              destacado={t`libre`}
+              descripcion={(puedeCrear ? t`Nada agendado el ${fechaLarga(dia)}. Toca + para agendar.` : t`Nada agendado el ${fechaLarga(dia)}.`)}
             />
           )
         }
@@ -214,7 +237,7 @@ export default function Agenda() {
 
       {puedeCrear && (
         <BotonFlotante
-          etiqueta="Nueva actividad"
+          etiqueta={t`Nueva actividad`}
           onPress={() => router.push({ pathname: '/actividad/nueva', params: { fecha: dia.toISOString() } })}
         />
       )}
@@ -222,7 +245,7 @@ export default function Agenda() {
   );
 }
 
-const textoVencidas = (n: number) => (n === 1 ? '1 plazo vencido sin completar' : `${n} plazos vencidos sin completar`);
+const textoVencidas = (n: number) => (n === 1 ? t`1 plazo vencido sin completar` : t`${n} plazos vencidos sin completar`);
 
 function Flecha({ etiqueta, girada, onPress }: { etiqueta: string; girada?: boolean; onPress: () => void }) {
   return (

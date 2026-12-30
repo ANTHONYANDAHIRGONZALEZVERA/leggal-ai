@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -9,13 +10,13 @@ import { BotonVolver } from '@/components/boton-volver';
 import { Icono, type NombreIcono } from '@/components/icono';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
-import { ChipFiltro, Seccion } from '@/features/administracion/piezas';
+import { ChipFiltro, FilaFiltros, Seccion } from '@/features/administracion/piezas';
 import { buscar, claveBusqueda } from '@/features/busqueda/api';
 import { MINIMO_BUSQUEDA, type GrupoBusqueda, type ResultadoBusqueda } from '@/features/busqueda/contrato';
 import { resaltar } from '@/features/busqueda/resaltar';
 import { esErrorDeRed } from '@/services/conexion';
 import { usePreferencias } from '@/services/preferencias';
-import { colors, fontFamily, gradients, spacing, type } from '@/theme';
+import { colors, fontFamily, gradients, spacing, type, vivo } from '@/theme';
 import { useConRetraso } from '@/utils/use-con-retraso';
 
 const GRUPOS: {
@@ -25,40 +26,40 @@ const GRUPOS: {
   fondo: string;
   color: string;
   ruta: (id: string) => Href;
-}[] = [
+}[] = vivo([
   {
     clave: 'casos',
-    titulo: 'Casos',
+    get titulo() { return t`Casos`; },
     icono: 'carpeta',
-    fondo: '#ECE7FF',
-    color: '#4B2FE0',
+    get fondo() { return colors.tonos.violeta.fondo; },
+    get color() { return colors.acento; },
     ruta: (id) => ({ pathname: '/caso/[id]', params: { id } }),
   },
   {
     clave: 'clientes',
-    titulo: 'Clientes',
+    get titulo() { return t`Clientes`; },
     icono: 'maletin',
-    fondo: '#DDF4F6',
-    color: '#0B7A8B',
+    get fondo() { return colors.tonos.turquesa.fondo; },
+    get color() { return colors.tonos.turquesa.color; },
     ruta: (id) => ({ pathname: '/cliente/[id]', params: { id } }),
   },
   {
     clave: 'documentos',
-    titulo: 'Documentos',
+    get titulo() { return t`Documentos`; },
     icono: 'documento',
-    fondo: '#FCE7F3',
-    color: '#B0287A',
+    get fondo() { return colors.tonos.rosa.fondo; },
+    get color() { return colors.tonos.rosa.color; },
     ruta: (id) => ({ pathname: '/documento/[id]', params: { id } }),
   },
   {
     clave: 'actividades',
-    titulo: 'Actividades',
+    get titulo() { return t`Actividades`; },
     icono: 'calendario',
-    fondo: '#E4ECFF',
-    color: '#2B55C9',
+    get fondo() { return colors.tonos.azul.fondo; },
+    get color() { return colors.tonos.azul.color; },
     ruta: (id) => ({ pathname: '/actividad/[id]', params: { id } }),
   },
-];
+]);
 
 // "Buscar" (diseño Busqueda): en casos, clientes, documentos y actividades a
 // la vez, solo en lo que su rol puede ver. Pide al servidor cuando deja de
@@ -88,7 +89,7 @@ export default function Busqueda() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.md }}>
         <BotonVolver respaldo="/inicio" />
         <View
@@ -106,8 +107,8 @@ export default function Busqueda() {
           }}>
           <Icono nombre="lupa" tamano={18} color={colors.textoSecundario} />
           <TextInput
-            accessibilityLabel="Buscar"
-            placeholder="Buscar"
+            accessibilityLabel={t`Buscar`}
+            placeholder={t`Buscar`}
             placeholderTextColor={colors.textoSecundario}
             autoFocus
             value={texto}
@@ -119,43 +120,50 @@ export default function Busqueda() {
             style={[type.cuerpo, { flex: 1, height: '100%', padding: 0 }]}
           />
           {!!texto && (
-            <Presionable accessibilityLabel="Borrar búsqueda" onPress={() => setTexto('')} hitSlop={10}>
+            <Presionable accessibilityLabel={t`Borrar búsqueda`} onPress={() => setTexto('')} hitSlop={10}>
               <Icono nombre="cerrar" tamano={14} color={colors.textoSecundario} />
             </Presionable>
           )}
         </View>
       </View>
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
-        <ChipFiltro texto="Todo" elegido={!grupo} onPress={() => setGrupo(null)} />
+      <FilaFiltros style={{ paddingTop: spacing.sm }}>
+        <ChipFiltro texto={t`Todo`} elegido={!grupo} onPress={() => setGrupo(null)} />
         {GRUPOS.map((g) => (
           <ChipFiltro key={g.clave} texto={g.titulo} elegido={grupo === g.clave} onPress={() => setGrupo(g.clave)} />
         ))}
-      </ScrollView>
+      </FilaFiltros>
 
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentContainerStyle={{ paddingBottom: spacing.xl }}>
         {!activa ? (
-          recientes.length > 0 && (
-            <>
-              <Seccion>Recientes</Seccion>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: spacing.md }}>
-                {recientes.map((r) => (
-                  <ChipFiltro key={r} texto={r} elegido={false} onPress={() => setTexto(r)} />
-                ))}
-              </View>
-            </>
-          )
+          <>
+            {recientes.length > 0 && (
+              <>
+                <Seccion>{t`Recientes`}</Seccion>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: spacing.md }}>
+                  {recientes.map((r) => (
+                    <ChipFiltro key={r} texto={r} elegido={false} onPress={() => setTexto(r)} />
+                  ))}
+                </View>
+              </>
+            )}
+            {/* Sin esto, al abrir la búsqueda la pantalla queda en blanco y no se sabe qué buscar. */}
+            <View style={{ flexDirection: 'row', gap: 10, padding: spacing.md, paddingTop: spacing.lg }}>
+              <Icono nombre="lupa" tamano={16} color={colors.textoSecundario} />
+              <Texto variante="nota" style={{ flex: 1 }}>
+                {texto.trim().length > 0 && texto.trim().length < MINIMO_BUSQUEDA
+                  ? t`Escribe al menos ${MINIMO_BUSQUEDA} letras para buscar.`
+                  : t`Busca por número de proceso, nombre del cliente o título de un documento o actividad.`}
+              </Texto>
+            </View>
+          </>
         ) : (
           <>
             <Presionable
-              accessibilityLabel={`Preguntar a la IA sobre ${q}`}
+              accessibilityLabel={t`Preguntar a la IA sobre ${q}`}
               onPress={() => {
                 recordar(q);
                 router.push({ pathname: '/chat', params: { pregunta: q } });
@@ -174,20 +182,16 @@ export default function Busqueda() {
               <Texto
                 variante="cuerpo"
                 numberOfLines={1}
-                style={{ flex: 1, color: colors.sobreOscuro, fontFamily: fontFamily.bold, fontSize: 14 }}>
-                Preguntar a la IA sobre “{q}”
-              </Texto>
+                style={{ flex: 1, color: colors.sobreOscuro, fontFamily: fontFamily.bold, fontSize: 14 }}>{t`Preguntar a la IA sobre “${q}”`}</Texto>
             </Presionable>
 
             {resultados.isError && (
               <Texto variante="nota" style={{ padding: spacing.md, textAlign: 'center' }}>
-                {esErrorDeRed(resultados.error) ? 'Sin conexión: no se pudo buscar.' : 'No se pudo buscar. Inténtalo de nuevo.'}
+                {esErrorDeRed(resultados.error) ? t`Sin conexión: no se pudo buscar.` : t`No se pudo buscar. Inténtalo de nuevo.`}
               </Texto>
             )}
             {resultados.data && visibles.length === 0 && !resultados.isFetching && (
-              <Texto variante="nota" style={{ padding: spacing.lg, textAlign: 'center' }}>
-                Sin resultados para “{q}”.
-              </Texto>
+              <Texto variante="nota" style={{ padding: spacing.lg, textAlign: 'center' }}>{t`Sin resultados para “${q}”.`}</Texto>
             )}
             {visibles.map((g) => (
               <View key={g.clave}>

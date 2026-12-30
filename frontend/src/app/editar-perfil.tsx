@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
@@ -8,6 +9,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Aparecer } from '@/components/aparecer';
+import { AvatarPersona } from '@/components/avatar-persona';
 import { AvisoError } from '@/components/aviso-error';
 import { Boton } from '@/components/boton';
 import { CampoTexto } from '@/components/campo-texto';
@@ -21,15 +23,18 @@ import { EncabezadoAdmin } from '@/features/administracion/piezas';
 import { claveYo } from '@/features/inicio/espacio';
 import { LARGO_MAX_MATRICULA, MATERIAS, ROLES } from '@/features/onboarding/esquemas';
 import { useDisponibilidad } from '@/features/onboarding/use-disponibilidad';
-import { clavePerfil, consultarPerfil, guardarPerfil } from '@/features/perfil/api';
+import { clavePerfil, consultarPerfil, guardarPerfil, quitarFoto, subirFoto } from '@/features/perfil/api';
 import type { CambioPerfil, RespuestaPerfil } from '@/features/perfil/contrato';
 import { esquemaEditarPerfil, type DatosEditarPerfil } from '@/features/perfil/esquemas';
+import { HojasFotoPerfil } from '@/features/perfil/hojas-foto';
+import { useFotoPerfil } from '@/features/perfil/use-foto-perfil';
+import type { UsuarioApi } from '@/services/api/contrato';
+import { fotoDePerfil } from '@/services/api';
 import { ErrorApi } from '@/services/api/errores';
 import { aplicarErrorApi } from '@/services/api/errores-formulario';
 import { avisar } from '@/services/avisos';
 import { useSesion } from '@/services/sesion';
 import { colors, fontFamily, gradients, MARGEN_PANTALLA, spacing } from '@/theme';
-import { iniciales } from '@/utils/texto';
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/mas'));
 
@@ -42,10 +47,10 @@ const CAMPOS_SERVIDOR: Record<string, keyof DatosEditarPerfil> = {
   matricula: 'matricula',
 };
 
-// "Editar perfil" (diseño EditarPerfil): nombre visible, @usuario, teléfono,
-// cargo, matrícula y materias, con las mismas reglas del onboarding. El correo
-// se ve pero no se cambia aquí. La foto llega cuando el backend la guarde
-// (docs/api/foto-perfil-propuesta.md).
+// "Editar perfil" (diseño EditarPerfil): foto, nombre visible, @usuario,
+// teléfono, cargo, matrícula y materias, con las mismas reglas del onboarding.
+// El correo se ve pero no se cambia aquí. La foto se guarda apenas se elige
+// (POST/DELETE /users/me/avatar), aparte del botón "Guardar cambios".
 export default function EditarPerfil() {
   const perfil = useQuery({ queryKey: clavePerfil, queryFn: consultarPerfil });
   const estado = usePantallaDeEstado(perfil, { onVolver: volver });
@@ -60,6 +65,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
   const [errorGeneral, setErrorGeneral] = useState<string>();
   const [eligiendoCargo, setEligiendoCargo] = useState(false);
   const { usuario, perfil } = actual;
+  const foto = useFotoGuardada(usuario);
 
   const {
     control,
@@ -86,7 +92,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
   const guardar = handleSubmit(async (cambio) => {
     setErrorGeneral(undefined);
     if (cambioUsuario && disponibilidad === 'ocupado') {
-      setError('usuario', { message: 'Ya está en uso. Prueba otro.' }, { shouldFocus: true });
+      setError('usuario', { message: t`Ya está en uso. Prueba otro.` }, { shouldFocus: true });
       return;
     }
     try {
@@ -94,7 +100,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
       useSesion.getState().actualizarUsuario(respuesta.usuario);
       cliente.setQueryData(clavePerfil, respuesta);
       void cliente.invalidateQueries({ queryKey: claveYo });
-      avisar('Perfil guardado', 'exito');
+      avisar(t`Perfil guardado`, 'exito');
       volver();
     } catch (error) {
       // Los campos del servidor se llaman distinto que los del formulario.
@@ -106,25 +112,23 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
     }
   });
 
-  const cargo = ROLES.find((r) => r.valor === rol)?.titulo ?? 'Elige tu cargo';
+  const cargo = ROLES.find((r) => r.valor === rol)?.titulo ?? t`Elige tu cargo`;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1, paddingTop: top + spacing.xs, paddingBottom: bottom + spacing.xl }}>
-        <EncabezadoAdmin texto="Editar" destacado="perfil" respaldo="/mas" />
+        <EncabezadoAdmin texto={t`Editar`} destacado={t`perfil`} respaldo="/mas" />
 
-        <Aparecer style={{ alignItems: 'center', paddingVertical: spacing.sm }}>
-          <View
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={{ width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', backgroundImage: gradients.botonMorado }}>
-            <Texto variante="titulo" style={{ color: colors.sobreOscuro, fontSize: 28 }}>
-              {iniciales(nombre)}
+        <Aparecer style={{ alignItems: 'center', gap: 10, paddingVertical: spacing.sm }}>
+          <AvatarPersona nombre={nombre} foto={foto.url} tamano={96} cargando={foto.guardando} onCambiar={foto.flujo.hoja.abrir} />
+          {foto.error && (
+            <Texto variante="nota" accessibilityLiveRegion="polite" style={{ color: colors.error, textAlign: 'center', paddingHorizontal: MARGEN_PANTALLA }}>
+              {foto.error}
             </Texto>
-          </View>
+          )}
         </Aparecer>
 
         <Aparecer retraso={60} style={{ gap: 14, paddingHorizontal: MARGEN_PANTALLA }}>
@@ -132,7 +136,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
             control={control}
             name="nombre"
             render={({ field: { onChange, onBlur, value } }) => (
-              <CampoTexto etiqueta="Nombre visible" autoCapitalize="words" autoComplete="name" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.nombre?.message} />
+              <CampoTexto etiqueta={t`Nombre visible`} autoCapitalize="words" autoComplete="name" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.nombre?.message} />
             )}
           />
           <View style={{ gap: 6 }}>
@@ -141,7 +145,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
               name="usuario"
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
-                  etiqueta="Usuario"
+                  etiqueta={t`Usuario`}
                   prefijo="@"
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -158,25 +162,25 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
                 variante="nota"
                 accessibilityLiveRegion="polite"
                 style={{ fontFamily: fontFamily.bold, color: disponibilidad === 'disponible' ? colors.exito : disponibilidad === 'ocupado' ? colors.error : colors.textoSecundario }}>
-                {disponibilidad === 'disponible' ? 'Disponible' : disponibilidad === 'ocupado' ? 'Ya está en uso. Prueba otro.' : 'Revisando…'}
+                {disponibilidad === 'disponible' ? t`Disponible` : disponibilidad === 'ocupado' ? t`Ya está en uso. Prueba otro.` : t`Revisando…`}
               </Texto>
             )}
           </View>
 
           <View style={{ gap: 6 }}>
-            <Texto variante="etiqueta">Correo</Texto>
+            <Texto variante="etiqueta">{t`Correo`}</Texto>
             <View
               accessible
-              accessibilityLabel={`Correo: ${usuario.correo}${usuario.correoVerificado ? ', verificado' : ''}`}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 54, paddingHorizontal: spacing.md, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borde, backgroundColor: '#FBFAFE' }}>
+              accessibilityLabel={usuario.correoVerificado ? t`Correo: ${usuario.correo}, verificado` : t`Correo: ${usuario.correo}`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 54, paddingHorizontal: spacing.md, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borde, backgroundColor: colors.superficieTenue }}>
               <Texto variante="cuerpo" numberOfLines={1} style={{ flex: 1, color: colors.textoSecundario }}>
                 {usuario.correo}
               </Texto>
               {usuario.correoVerificado && (
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: '#DDF4F6' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: colors.tonos.turquesa.fondo }}>
                   <Icono nombre="check" tamano={11} color={colors.exito} />
                   <Texto variante="nota" style={{ fontSize: 11, color: colors.exito, fontFamily: fontFamily.extrabold }}>
-                    Verificado
+                    {t`Verificado`}
                   </Texto>
                 </View>
               )}
@@ -187,14 +191,14 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
             control={control}
             name="telefono"
             render={({ field: { onChange, onBlur, value } }) => (
-              <CampoTexto etiqueta="Teléfono (opcional)" placeholder="+593 …" keyboardType="phone-pad" autoComplete="tel" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.telefono?.message} />
+              <CampoTexto etiqueta={t`Teléfono (opcional)`} placeholder="+593 …" keyboardType="phone-pad" autoComplete="tel" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.telefono?.message} />
             )}
           />
 
           <View style={{ gap: 6 }}>
-            <Texto variante="etiqueta">Cargo</Texto>
+            <Texto variante="etiqueta">{t`Cargo`}</Texto>
             <Presionable
-              accessibilityLabel={`Cargo: ${cargo}. Cambiar`}
+              accessibilityLabel={t`Cargo: ${cargo}. Cambiar`}
               onPress={() => setEligiendoCargo(true)}
               style={{ flexDirection: 'row', alignItems: 'center', height: 54, paddingHorizontal: spacing.md, borderRadius: 16, borderWidth: 1.5, borderColor: colors.borde, backgroundColor: colors.superficie }}>
               <Texto variante="cuerpo" style={{ flex: 1 }}>
@@ -210,8 +214,8 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
               name="matricula"
               render={({ field: { onChange, onBlur, value } }) => (
                 <CampoTexto
-                  etiqueta="Matrícula profesional (opcional)"
-                  placeholder="N.º de matrícula del Foro de Abogados"
+                  etiqueta={t`Matrícula profesional (opcional)`}
+                  placeholder={t`N.º de matrícula del Foro de Abogados`}
                   autoCapitalize="characters"
                   maxLength={LARGO_MAX_MATRICULA}
                   value={value}
@@ -224,7 +228,7 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
           )}
 
           <View style={{ gap: 8 }}>
-            <Texto variante="etiqueta">Materias</Texto>
+            <Texto variante="etiqueta">{t`Materias`}</Texto>
             <Controller
               control={control}
               name="materias"
@@ -244,17 +248,21 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
         <View style={{ gap: 10, paddingHorizontal: MARGEN_PANTALLA }}>
           <AvisoError mensaje={errorGeneral} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Boton titulo="Cancelar" variante="blanco" onPress={volver} style={{ flex: 1 }} />
-            <Boton titulo="Guardar cambios" variante="morado" deshabilitado={!isDirty} cargando={isSubmitting} onPress={() => void guardar()} style={{ flex: 1.4 }} />
+            <Boton titulo={t`Cancelar`} variante="blanco" onPress={volver} style={{ flex: 1 }} />
+            <Boton titulo={t`Guardar cambios`} variante="morado" deshabilitado={!isDirty} cargando={isSubmitting} onPress={() => void guardar()} style={{ flex: 1.4 }} />
           </View>
         </View>
       </ScrollView>
 
+      <HojasFotoPerfil flujo={foto.flujo} />
+
       <HojaOpciones
         visible={eligiendoCargo}
         onCerrar={() => setEligiendoCargo(false)}
+        titulo={t`Cargo`}
         opciones={ROLES.map((r) => ({
           titulo: r.titulo,
+          elegida: r.valor === rol,
           onPress: () => {
             setValue('rol', r.valor, { shouldDirty: true, shouldValidate: true });
             setEligiendoCargo(false);
@@ -263,4 +271,46 @@ function Formulario({ actual }: { actual: RespuestaPerfil }) {
       />
     </View>
   );
+}
+
+/**
+ * Foto de "Editar perfil": la sube o la quita apenas se elige y deja al día la
+ * sesión (Más e Inicio la muestran) y la consulta del perfil.
+ */
+function useFotoGuardada(usuario: UsuarioApi) {
+  const cliente = useQueryClient();
+  const [guardando, setGuardando] = useState(false);
+  const [error, setError] = useState<string>();
+  const url = fotoDePerfil(usuario.fotoUrl);
+
+  function alDia(nuevo: UsuarioApi) {
+    useSesion.getState().actualizarUsuario(nuevo);
+    cliente.setQueryData<RespuestaPerfil>(clavePerfil, (antes) => antes && { ...antes, usuario: nuevo });
+  }
+
+  async function guardar(accion: () => Promise<void>, exito: string) {
+    setError(undefined);
+    setGuardando(true);
+    try {
+      await accion();
+      avisar(exito, 'exito');
+    } catch (e) {
+      // Un 400 trae el motivo en campos.foto (tipo de archivo): se dice con las palabras de la app.
+      setError(e instanceof ErrorApi && e.campos?.foto ? t`Elige una foto en JPG, PNG o WEBP.` : e instanceof Error ? e.message : t`No se pudo guardar la foto.`);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  const flujo = useFotoPerfil({
+    foto: url,
+    alElegir: (uri) => void guardar(async () => alDia((await subirFoto(uri)).usuario), t`Foto actualizada`),
+    alQuitar: () =>
+      void guardar(async () => {
+        await quitarFoto();
+        alDia({ ...usuario, fotoUrl: null });
+      }, t`Foto quitada`),
+  });
+
+  return { url, guardando, error: error ?? flujo.error, flujo };
 }

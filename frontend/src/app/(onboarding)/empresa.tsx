@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Redirect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
@@ -16,8 +17,8 @@ import { MARGEN_PANTALLA, spacing } from '@/theme';
 
 type Pestana = 'unirme' | 'crear';
 const PESTANAS = [
-  { valor: 'unirme', titulo: 'Unirme con código' },
-  { valor: 'crear', titulo: 'Crear empresa' },
+  { valor: 'unirme', get titulo() { return t`Unirme con código`; } },
+  { valor: 'crear', get titulo() { return t`Crear empresa`; } },
 ] as const satisfies readonly { valor: Pestana; titulo: string }[];
 
 // Onboarding 4/5 "Conéctate a tu empresa" (F33). Solo en modo Colaborativo:
@@ -34,7 +35,7 @@ export default function Empresa() {
 
   return (
     <PantallaConEsfera>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={{ flexGrow: 1 }}>
         <View
           style={{
@@ -50,7 +51,7 @@ export default function Empresa() {
 
         <View style={{ flex: 1, paddingHorizontal: MARGEN_PANTALLA }}>
           <Aparecer style={{ paddingTop: 24, gap: 16 }}>
-            <TituloDestacado texto="Conéctate a tu" destacado="empresa" variante="tituloPaso" />
+            <TituloDestacado texto={t`Conéctate a tu`} destacado={t`empresa`} variante="tituloPaso" />
             <SelectorPestanas opciones={PESTANAS} valor={pestana} onCambiar={setPestana} />
           </Aparecer>
 

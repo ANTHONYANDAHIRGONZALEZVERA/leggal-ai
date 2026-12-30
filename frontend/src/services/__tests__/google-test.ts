@@ -32,6 +32,8 @@ const ID_WEB = '123456789012-abc.apps.googleusercontent.com';
 function servicio(idWeb = ID_WEB) {
   let modulo!: typeof import('../google');
   jest.isolateModules(() => {
+    // Los mensajes se traducen al leerlos: el Lingui aislado necesita su idioma.
+    require('../idioma');
     modulo = require('../google');
   });
   return { ...modulo, pedirTokenGoogle: () => modulo.pedirTokenGoogle(idWeb) };
@@ -114,6 +116,7 @@ describe('pedirTokenGoogle', () => {
     jest.doMock('@react-native-google-signin/google-signin', () => {
       throw new Error("TurboModuleRegistry.getEnforcing(...): 'RNGoogleSignin' could not be found");
     });
+    require('../idioma');
     const modulo: typeof import('../google') = require('../google');
     await expect(modulo.pedirTokenGoogle(ID_WEB)).resolves.toEqual({
       tipo: 'no_disponible',

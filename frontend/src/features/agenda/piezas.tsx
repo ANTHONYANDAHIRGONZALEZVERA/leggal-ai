@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
@@ -32,8 +33,8 @@ export function EtiquetaTipo({ tipo }: { tipo: TipoActividad }) {
 
 /** Fila de la agenda: hora a la izquierda y la tarjeta con el color de su tipo. Sin animaciones por fila. */
 export function FilaActividad({ actividad, conFecha }: { actividad: ActividadResumen; conFecha?: string }) {
-  const t = TONOS_ACTIVIDAD[actividad.tipo];
-  const detalle = [actividad.caso && `Proceso ${actividad.caso.numero}`, actividad.lugar, iniciales(actividad.responsable.nombre)]
+  const tono = TONOS_ACTIVIDAD[actividad.tipo];
+  const detalle = [actividad.caso && t`Proceso ${actividad.caso.numero}`, actividad.lugar, iniciales(actividad.responsable.nombre)]
     .filter(Boolean)
     .join(' · ');
   return (
@@ -61,7 +62,7 @@ export function FilaActividad({ actividad, conFecha }: { actividad: ActividadRes
           borderRadius: 16,
           borderCurve: 'continuous',
           borderLeftWidth: 4,
-          borderLeftColor: t.color,
+          borderLeftColor: tono.color,
           backgroundColor: colors.superficie,
           opacity: actividad.completada ? 0.6 : 1,
         }}>

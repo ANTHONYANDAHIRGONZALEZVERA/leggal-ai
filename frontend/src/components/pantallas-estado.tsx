@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 import Animated, { type CSSAnimationKeyframes } from 'react-native-reanimated';
@@ -102,7 +103,7 @@ function PantallaEstado({ escena, titulo, destacado, descripcion, extra, accione
                   width: nube.width,
                   height: 26,
                   borderRadius: 999,
-                  backgroundColor: 'rgba(255,255,255,0.75)',
+                  backgroundColor: colors.superficieVidrio,
                 },
                 anim({
                   animationName: cruzar,
@@ -139,7 +140,7 @@ function PantallaEstado({ escena, titulo, destacado, descripcion, extra, accione
                 borderCurve: 'continuous',
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: colors.texto,
+                backgroundColor: colors.inverso,
                 boxShadow: '0 16px 34px -12px rgba(23,20,46,0.7)',
               },
               anim({
@@ -223,11 +224,11 @@ export function PantallaSinConexion({ onReintentar, reintentando, onVolver }: Re
   return (
     <PantallaEstado
       escena="sinRed"
-      titulo="Sin"
-      destacado="conexión"
-      descripcion="Revisa tu internet. Cuando vuelva la red, seguimos donde estabas."
+      titulo={t`Sin`}
+      destacado={t`conexión`}
+      descripcion={t`Revisa tu internet. Cuando vuelva la red, seguimos donde estabas.`}
       onVolver={onVolver}
-      acciones={<Boton titulo="Reintentar" icono="reintentar" iconoAlInicio cargando={reintentando} onPress={onReintentar} />}
+      acciones={<Boton titulo={t`Reintentar`} icono="reintentar" iconoAlInicio cargando={reintentando} onPress={onReintentar} />}
     />
   );
 }
@@ -244,9 +245,9 @@ export function PantallaError({ codigo, onReintentar, reintentando, onReportar, 
   return (
     <PantallaEstado
       escena="error"
-      titulo="Algo salió"
-      destacado="mal"
-      descripcion="No pudimos completar la acción. Tu información está a salvo; intenta de nuevo."
+      titulo={t`Algo salió`}
+      destacado={t`mal`}
+      descripcion={t`No pudimos completar la acción. Tu información está a salvo; intenta de nuevo.`}
       onVolver={onVolver}
       extra={
         codigo ? (
@@ -258,21 +259,19 @@ export function PantallaError({ codigo, onReintentar, reintentando, onReportar, 
               paddingHorizontal: 12,
               borderRadius: 10,
               overflow: 'hidden',
-              backgroundColor: '#EEEAF6',
+              backgroundColor: colors.superficieSuave,
               color: colors.etiqueta,
               fontFamily: fontFamily.semibold,
               fontVariant: ['tabular-nums'],
-            }}>
-            Código: {codigo}
-          </Texto>
+            }}>{t`Código: ${codigo}`}</Texto>
         ) : undefined
       }
       acciones={
         <>
-          <Boton titulo="Reintentar" icono="reintentar" iconoAlInicio cargando={reintentando} onPress={onReintentar} />
+          <Boton titulo={t`Reintentar`} icono="reintentar" iconoAlInicio cargando={reintentando} onPress={onReintentar} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <Boton titulo="Reportar problema" variante="blanco" onPress={onReportar} style={{ flex: 1 }} />
-            <Boton titulo="Ir al inicio" variante="blanco" onPress={onIrAlInicio} style={{ flex: 1 }} />
+            <Boton titulo={t`Reportar problema`} variante="blanco" onPress={onReportar} style={{ flex: 1 }} />
+            <Boton titulo={t`Ir al inicio`} variante="blanco" onPress={onIrAlInicio} style={{ flex: 1 }} />
           </View>
         </>
       }
@@ -357,10 +356,10 @@ export function PantallaSinPermiso({ empresa, rol, permisos = [], onSolicitar, o
   return (
     <PantallaEstado
       escena="sinPermiso"
-      titulo="No tienes"
-      destacado="permiso"
+      titulo={t`No tienes`}
+      destacado={t`permiso`}
       descripcion={
-        empresa ? `Este contenido está restringido para tu rol en ${empresa}.` : 'Este contenido está restringido para tu rol.'
+        empresa ? t`Este contenido está restringido para tu rol en ${empresa}.` : t`Este contenido está restringido para tu rol.`
       }
       onVolver={onVolver}
       extra={
@@ -376,7 +375,7 @@ export function PantallaSinPermiso({ empresa, rol, permisos = [], onSolicitar, o
             }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
               <Texto variante="nota" style={{ fontFamily: fontFamily.extrabold, letterSpacing: 0.7, textTransform: 'uppercase' }}>
-                Tu rol
+                {t`Tu rol`}
               </Texto>
               <Texto
                 variante="nota"
@@ -385,7 +384,7 @@ export function PantallaSinPermiso({ empresa, rol, permisos = [], onSolicitar, o
                   paddingHorizontal: 10,
                   borderRadius: 999,
                   overflow: 'hidden',
-                  backgroundColor: '#DDF4F6',
+                  backgroundColor: colors.tonos.turquesa.fondo,
                   color: colors.exito,
                   fontFamily: fontFamily.bold,
                 }}>
@@ -396,7 +395,7 @@ export function PantallaSinPermiso({ empresa, rol, permisos = [], onSolicitar, o
               <View
                 key={clave}
                 accessible
-                accessibilityLabel={puede ? texto : `Sin acceso: ${texto}`}
+                accessibilityLabel={puede ? texto : t`Sin acceso: ${texto}`}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                 <Icono
                   nombre={puede ? 'check' : 'cerrar'}
@@ -419,8 +418,8 @@ export function PantallaSinPermiso({ empresa, rol, permisos = [], onSolicitar, o
       }
       acciones={
         <>
-          <Boton titulo="Solicitar acceso al administrador" onPress={onSolicitar} />
-          <Boton titulo="Volver" variante="texto" onPress={onVolver} />
+          <Boton titulo={t`Solicitar acceso al administrador`} onPress={onSolicitar} />
+          <Boton titulo={t`Volver`} variante="texto" onPress={onVolver} />
         </>
       }
     />

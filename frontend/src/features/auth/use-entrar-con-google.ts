@@ -1,7 +1,8 @@
+import { t } from '@lingui/core/macro';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 
-import { ErrorApi, MENSAJE_GENERICO } from '@/services/api';
+import { ErrorApi, mensajeGenerico } from '@/services/api';
 import { pedirTokenGoogle } from '@/services/google';
 import { useSesion } from '@/services/sesion';
 
@@ -22,11 +23,11 @@ type Opciones = {
 export function confirmarTerminos(): Promise<boolean> {
   return new Promise((resolver) => {
     Alert.alert(
-      'Crea tu cuenta con Google',
-      'Para continuar, acepta los Términos y la Política de privacidad y tratamiento de datos de Leggal AI.',
+      t`Crea tu cuenta con Google`,
+      t`Para continuar, acepta los Términos y la Política de privacidad y tratamiento de datos de Leggal AI.`,
       [
-        { text: 'Cancelar', style: 'cancel', onPress: () => resolver(false) },
-        { text: 'Acepto', onPress: () => resolver(true) },
+        { text: t`Cancelar`, style: 'cancel', onPress: () => resolver(false) },
+        { text: t`Acepto`, onPress: () => resolver(true) },
       ],
       { cancelable: true, onDismiss: () => resolver(false) },
     );
@@ -62,7 +63,7 @@ export function useEntrarConGoogle({ terminosAceptados }: Opciones = {}) {
         iniciar(await entrarConGoogle(resultado.idToken, true));
       }
     } catch (fallo) {
-      setError(fallo instanceof ErrorApi ? fallo.message : MENSAJE_GENERICO);
+      setError(fallo instanceof ErrorApi ? fallo.message : mensajeGenerico());
     } finally {
       setCargando(false);
     }

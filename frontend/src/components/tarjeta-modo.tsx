@@ -95,7 +95,7 @@ export function TarjetaModo({ titulo, descripcion, ilustracion, etiquetas, selec
             height: LADO_CIRCULO,
             borderRadius: LADO_CIRCULO / 2,
             borderWidth: 2,
-            borderColor: '#C9C0EE',
+            borderColor: colors.apagado,
             backgroundColor: colors.superficie,
           }}>
           <Animated.View
@@ -104,7 +104,7 @@ export function TarjetaModo({ titulo, descripcion, ilustracion, etiquetas, selec
               position: 'absolute',
               inset: -2,
               borderRadius: LADO_CIRCULO / 2,
-              backgroundColor: colors.acento,
+              backgroundColor: colors.acentoFondo,
               alignItems: 'center',
               justifyContent: 'center',
               ...aparecer(seleccionada),

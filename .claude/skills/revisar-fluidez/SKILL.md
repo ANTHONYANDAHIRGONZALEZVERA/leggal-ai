@@ -99,7 +99,9 @@ Canvas la usa en `<Group opacity={aparicion}>`.
   `useMovimientoReducido()` (`components/use-movimiento-reducido.ts`), nunca
   `useReducedMotion` de Reanimated directo: así también respeta "Animaciones
   reducidas" de Ajustes.
-- **`Icono` es un Canvas de Skia**: en listas largas, a lo sumo uno por fila.
+- **`Icono` es SVG** (`react-native-svg`), nunca un Canvas de Skia: cada lienzo
+  es una superficie aparte en Android (Inicio abría 31). Skia, solo para lo que
+  se anima.
 - **Skia y pestañas en Android: `androidWarmup` en todo Canvas estático.**
   Al ocultar una pestaña, Android destruye la superficie (`TextureView`) de
   cada Canvas y al volver la recrea: sin esto se ve vacío unos milisegundos

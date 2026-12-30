@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import type { EmpresaApi } from '@/services/api/contrato';
 
 /**
@@ -25,6 +26,13 @@ export function misEmpresas(espacios: EmpresaApi[]) {
 
 export type EstadoEmpresa = 'En uso' | 'Activa' | 'Solicitud pendiente';
 
+/** Cómo se muestra cada estado (la clave queda en español). */
+export const TITULO_ESTADO_EMPRESA: Record<EstadoEmpresa, string> = {
+  get 'En uso'() { return t`En uso`; },
+  get Activa() { return t`Activa`; },
+  get 'Solicitud pendiente'() { return t`Solicitud pendiente`; },
+};
+
 /** Estado de cada empresa en "Mis empresas": la que está en uso, otra activa o una solicitud pendiente. */
 export function estadoEmpresa(empresa: EmpresaApi, activaId: string | undefined): EstadoEmpresa {
   if (empresa.estadoMembresia === 'en_espera') return 'Solicitud pendiente';
@@ -33,7 +41,7 @@ export function estadoEmpresa(empresa: EmpresaApi, activaId: string | undefined)
 
 /** Lo que va debajo del nombre: el rol en la empresa, o "Solo tú · privado" en el espacio personal. */
 export function descripcionEspacio(espacio: EmpresaApi) {
-  return espacio.tipo === 'personal' ? 'Solo tú · privado' : espacio.rol;
+  return espacio.tipo === 'personal' ? t`Solo tú · privado` : espacio.rol;
 }
 
 /** Sufijos legales y conectores que no cuentan para las iniciales. */

@@ -16,6 +16,12 @@ export type UsuarioApi = {
   onboardingCompleto: boolean;
   /** Fecha ISO 8601 en UTC. */
   creadoEn: string;
+  /**
+   * Foto de perfil (docs/api/usuarios.md); null = iniciales. Relativa a la API
+   * con el almacenamiento local, absoluta con R2/S3: se lee con `urlDeFoto`.
+   * Opcional porque una sesión guardada por una versión anterior no la trae.
+   */
+  fotoUrl?: string | null;
 };
 
 /** Respuesta de register, login y refresh. */

@@ -67,8 +67,16 @@ Solo para desarrollo (`devDependencies`, no van dentro de la app):
 | 2026-11-15 | jest | 30.5.2 | Correr las pruebas automáticas; jest-expo 58 exige Jest 30 (F13) | Tony |
 | 2026-12-13 | jest-expo | 58.0.16 | Configuración de Jest para Expo y React Native (F13) | Dependabot (#43) |
 | 2026-12-02 | expo-document-picker | 58.0.5 | Elegir un archivo del teléfono (PDF, Word o foto) para subirlo a Docs, a un caso o para analizarlo con la IA. Abre el selector del sistema; no pide permisos | Tony |
+| 2026-12-21 | react-native-svg | 15.16.0 | Dibujar los íconos sin abrir un lienzo de Skia por cada uno (Inicio abría 31), que frenaba la app en Android. También servirá para el grafo. Es la versión que trae Expo Go del SDK 58 | Tony |
 | 2026-12-15 | expo-file-system | 58.0.13 | Guardar en el teléfono el historial del asistente de IA (el servidor no guarda las consultas y el almacén seguro tiene un límite de ~2 KB por valor). Ya venía con `expo`; ahora se importa directo | Tony |
 | 2026-12-15 | expo-speech | 58.0.4 | Leer en voz alta la respuesta del asistente en la consulta por voz. Usa la voz del propio teléfono: sin servidor ni costo, y funciona en Expo Go | Tony |
+| 2026-12-23 | @lingui/core | 6.13.0 | Traducir la app (español e inglés): guarda los textos de cada idioma y elige el activo | Tony |
+| 2026-12-23 | @lingui/react | 6.13.0 | Lo mismo en React: los textos cambian al cambiar de idioma en Ajustes | Tony |
+| 2026-12-23 | expo-localization | 58.0.5 | Saber el idioma del celular para abrir la app en ese idioma la primera vez. Es de Expo. En Expo Go no se ve el cambio (Expo Go vuelve a poner su estilo); en la APK sí | Tony |
+| 2026-12-23 | @lingui/format-po (desarrollo) | 6.13.0 | Formato de los archivos de traducción (`.po`) sin números de línea, para que mover código no los cambie. Ya venía con `@lingui/cli`; se declara para no depender de algo indirecto | Tony |
+| 2026-12-23 | @lingui/cli (desarrollo) | 6.13.0 | Junta todos los textos de la app en un archivo para traducirlos al inglés (`lingui extract`). Solo en la computadora; su dependencia `@parcel/watcher` no corre su script de instalación (solo sirve para el modo "watch", que no usamos) | Tony |
+| 2026-12-23 | @lingui/babel-plugin-lingui-macro (desarrollo) | 6.13.0 | Permite escribir los textos en español tal cual (`` t`Guardar` ``) sin inventar claves | Tony |
+| 2026-12-23 | expo-navigation-bar | 58.0.4 | Poner claros los íconos de la barra de botones de Android (atrás, inicio) en el tema oscuro. Es de Expo y funciona en Expo Go | Tony |
 
 Quitados en F04 (solo los usaba el ejemplo de la plantilla): expo-device, expo-glass-effect, expo-web-browser.
 
@@ -136,6 +144,13 @@ cuando el paquete que la trae ya use una versión corregida.
 |---|---|---|---|---|---|---|
 | 2026-12-08 | effect | 3.22.5 | `prisma` 7.10.1 → `@prisma/config` 7.10.1 (fija `3.20.0`) | [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw): ReDoS en `Schema.TemplateLiteral` (alta, `<=3.22.0`). Issue #27. Es la última versión con más de dos semanas publicada | Salga un Prisma 7.x cuyo `@prisma/config` traiga `effect` > 3.22.0 (`npm view @prisma/config dependencies.effect`) | Joel |
 | 2026-12-12 | cross-spawn | 7.1.1 | `argon2` 0.45.2 → `cross-env` 10.1.0 (producción); también `jest` → `execa` y `@prisma/dev` → `foreground-child` (desarrollo) | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh) y [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f): inyección de comandos y argumentos en Windows (crítica, `7.0.0 - 7.1.0`). Publicada el 28 de noviembre: cumple los 14 días | El lock resuelva `cross-spawn` >= 7.1.1 sin el override (`npm ls cross-spawn --all` después de quitarlo) | Joel |
+
+### Versiones forzadas (`overrides` en `frontend/package.json`)
+Mismas reglas que las del backend.
+
+| Fecha | Paquete | Versión | Lo trae | Por qué | Quitar cuando | Quién |
+|---|---|---|---|---|---|---|
+| 2026-12-30 | css-select | 7.0.0 (solo dentro de `react-native-svg`) | `react-native-svg` 15.16.0 (pide `^5.1.0`) | `css-select` 5 solo acepta `domutils` 3, que tiene [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf), [GHSA-qx47-vpjg-465w](https://github.com/advisories/GHSA-qx47-vpjg-465w) y [GHSA-f3vc-4w2g-4762](https://github.com/advisories/GHSA-f3vc-4w2g-4762) (alta) sin arreglo en 3.x. La 7.0.0 trae `domutils` 4.1.2 (corregida). Todo lo nuevo tiene más de 14 días. La app solo usa `Svg` y `Path` (`components/icono.tsx`): la entrada de `react-native-svg` no carga `css-select`, así que el salto mayor no cambia nada al correr. Probado en el emulador: Inicio y Más con todos los íconos | `react-native-svg` pida `css-select` >= 7 o un `domutils` corregido (`npm view react-native-svg dependencies`) | Anthony |
 
 Quitado en B01: `@nestjs/observe` (lo agregó la plantilla de Nest, nunca se
 instaló y enviaba telemetría a un servicio externo). La observabilidad se

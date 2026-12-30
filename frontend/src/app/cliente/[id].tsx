@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -24,9 +25,9 @@ import { colors, fontFamily, gradients, spacing } from '@/theme';
 
 type Pestana = 'casos' | 'documentos' | 'contactos';
 const PESTANAS = [
-  { valor: 'casos', titulo: 'Casos' },
-  { valor: 'documentos', titulo: 'Documentos' },
-  { valor: 'contactos', titulo: 'Contactos' },
+  { valor: 'casos', get titulo() { return t`Casos`; } },
+  { valor: 'documentos', get titulo() { return t`Documentos`; } },
+  { valor: 'contactos', get titulo() { return t`Contactos`; } },
 ] as const;
 
 const volver = () => (router.canGoBack() ? router.back() : router.replace('/clientes'));
@@ -36,7 +37,7 @@ async function abrir(url: string) {
   try {
     await Linking.openURL(url);
   } catch {
-    avisar('No encontramos una app para abrirlo', 'error');
+    avisar(t`No encontramos una app para abrirlo`, 'error');
   }
 }
 
@@ -56,14 +57,14 @@ export default function FichaCliente() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, paddingBottom: spacing.sm }}>
         <BotonVolver respaldo="/clientes" />
         <View style={{ flex: 1 }} />
         {puedeEditar && cliente && (
           <BotonCircular
             icono="lapiz"
-            accessibilityLabel="Editar cliente"
+            accessibilityLabel={t`Editar cliente`}
             onPress={() => router.push({ pathname: '/cliente/editar/[id]', params: { id: cliente.id } })}
           />
         )}
@@ -71,7 +72,7 @@ export default function FichaCliente() {
 
       {!cliente ? (
         <Texto variante="nota" style={{ padding: spacing.lg }}>
-          Cargando…
+          {t`Cargando…`}
         </Texto>
       ) : (
         <ScrollView contentContainerStyle={{ gap: 14, paddingHorizontal: spacing.md, paddingBottom: bottom + spacing.xl }}>
@@ -81,22 +82,31 @@ export default function FichaCliente() {
             opciones={PESTANAS}
             valor={pestana}
             onCambiar={setPestana}
-            accessibilityLabel="Secciones del cliente"
+            accessibilityLabel={t`Secciones del cliente`}
           />
 
           {pestana === 'casos' && (
             <View style={{ gap: 10 }}>
               {cliente.casos.length === 0 && (
                 <Texto variante="nota" style={{ textAlign: 'center', paddingVertical: spacing.md }}>
-                  Este cliente aún no tiene casos.
+                  {t`Este cliente aún no tiene casos.`}
                 </Texto>
               )}
               {cliente.casos.map((c) => (
                 <TarjetaCaso key={c.id} caso={c} sinCliente />
               ))}
+              {cliente.casos.length > 0 && (
+                <Boton
+                  titulo={t`Ver mapa del cliente`}
+                  variante="blanco"
+                  icono="red"
+                  iconoAlInicio
+                  onPress={() => router.push({ pathname: '/grafo', params: { tipo: 'cliente', id: cliente.id } })}
+                />
+              )}
               {puedeCrearCaso && (
                 <Boton
-                  titulo="Nuevo caso para este cliente"
+                  titulo={t`Nuevo caso para este cliente`}
                   variante="blanco"
                   icono="mas"
                   iconoAlInicio
@@ -110,7 +120,7 @@ export default function FichaCliente() {
               style={{ alignItems: 'center', gap: 6, padding: spacing.lg, borderRadius: 18, backgroundColor: colors.superficie }}>
               <Icono nombre="documento" tamano={26} color={colors.acento} />
               <Texto variante="nota" style={{ textAlign: 'center' }}>
-                Los documentos del cliente llegan con la biblioteca de Docs.
+                {t`Los documentos del cliente llegan con la biblioteca de Docs.`}
               </Texto>
             </View>
           )}
@@ -122,7 +132,7 @@ export default function FichaCliente() {
 }
 
 function Cabecera({ cliente }: { cliente: Cliente }) {
-  const tipo = cliente.tipo === 'empresa' ? 'Empresa' : 'Persona natural';
+  const tipo = cliente.tipo === 'empresa' ? t`Empresa` : t`Persona natural`;
   return (
     <View
       style={{
@@ -130,14 +140,14 @@ function Cabecera({ cliente }: { cliente: Cliente }) {
         padding: 18,
         borderRadius: 24,
         borderCurve: 'continuous',
-        backgroundColor: colors.texto,
+        backgroundColor: colors.inverso,
         backgroundImage: gradients.fondoOscuro,
       }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <CuadroIniciales nombre={cliente.nombre} tamano={52} />
         <View style={{ flex: 1 }}>
           <Texto variante="nota" style={{ color: colors.splash.texto }}>
-            {tipo} · Cliente desde {new Date(cliente.creadoEn).getFullYear()}
+            {tipo}{' '}{t`· Cliente desde`}{' '}{new Date(cliente.creadoEn).getFullYear()}
           </Texto>
           <Texto
             variante="titulo"
@@ -149,8 +159,8 @@ function Cabecera({ cliente }: { cliente: Cliente }) {
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Dato titulo={cliente.tipo === 'empresa' ? 'RUC' : 'Cédula'} valor={cliente.identificacion} />
-        <Dato titulo="Responsable" valor={cliente.responsable?.nombre ?? 'Sin asignar'} />
+        <Dato titulo={cliente.tipo === 'empresa' ? 'RUC' : t`Cédula`} valor={cliente.identificacion} />
+        <Dato titulo={t`Responsable`} valor={cliente.responsable?.nombre ?? t`Sin asignar`} />
       </View>
     </View>
   );
@@ -172,13 +182,13 @@ function Dato({ titulo, valor }: { titulo: string; valor: string }) {
 function AccionesRapidas({ cliente }: { cliente: Cliente }) {
   const { telefono, correo, direccion } = cliente;
   const acciones: { icono: NombreIcono; titulo: string; falta: string; url: string | null }[] = [
-    { icono: 'telefono', titulo: 'Llamar', falta: 'teléfono', url: telefono && `tel:${telefono.replace(/[^\d+]/g, '')}` },
-    { icono: 'sobre', titulo: 'Correo', falta: 'correo', url: correo && `mailto:${correo}` },
-    { icono: 'mensaje', titulo: 'WhatsApp', falta: 'teléfono', url: telefono && `https://wa.me/${numeroWhatsApp(telefono)}` },
+    { icono: 'telefono', titulo: t`Llamar`, falta: t`teléfono`, url: telefono && `tel:${telefono.replace(/[^\d+]/g, '')}` },
+    { icono: 'sobre', titulo: t`Correo`, falta: 'correo', url: correo && `mailto:${correo}` },
+    { icono: 'mensaje', titulo: t`WhatsApp`, falta: t`teléfono`, url: telefono && `https://wa.me/${numeroWhatsApp(telefono)}` },
     {
       icono: 'ubicacion',
-      titulo: 'Mapa',
-      falta: 'dirección',
+      titulo: t`Mapa`,
+      falta: t`dirección`,
       url: direccion && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`,
     },
   ];
@@ -187,8 +197,8 @@ function AccionesRapidas({ cliente }: { cliente: Cliente }) {
       {acciones.map((a) => (
         <Presionable
           key={a.titulo}
-          accessibilityLabel={a.url ? a.titulo : `${a.titulo}: falta ${a.falta}`}
-          onPress={() => (a.url ? void abrir(a.url) : avisar(`Este cliente no tiene ${a.falta}`))}
+          accessibilityLabel={a.url ? a.titulo : t`${a.titulo}: falta ${a.falta}`}
+          onPress={() => (a.url ? void abrir(a.url) : avisar(t`Este cliente no tiene ${a.falta}`))}
           style={{ flex: 1, paddingVertical: 12, borderRadius: 16, backgroundColor: colors.superficie }}>
           {/* Sin el dato se ve apagado (Presionable maneja su propia opacidad: va adentro). */}
           <View style={{ alignItems: 'center', gap: 6, opacity: a.url ? 1 : 0.5 }}>
@@ -205,16 +215,16 @@ function AccionesRapidas({ cliente }: { cliente: Cliente }) {
 
 function Contactos({ cliente }: { cliente: Cliente }) {
   const filas: [string, string | null][] = [
-    ['Contacto principal', cliente.contactoPrincipal],
-    ['Correo', cliente.correo],
-    ['Teléfono', cliente.telefono],
-    ['Dirección', cliente.direccion],
-    ['Notas', cliente.notas],
+    [t`Contacto principal`, cliente.contactoPrincipal],
+    [t`Correo`, cliente.correo],
+    [t`Teléfono`, cliente.telefono],
+    [t`Dirección`, cliente.direccion],
+    [t`Notas`, cliente.notas],
   ];
   const visibles = filas.filter(([, v]) => v);
   return (
     <View style={{ padding: 14, gap: 12, borderRadius: 18, backgroundColor: colors.superficie }}>
-      {visibles.length === 0 && <Texto variante="nota">Sin datos de contacto todavía.</Texto>}
+      {visibles.length === 0 && <Texto variante="nota">{t`Sin datos de contacto todavía.`}</Texto>}
       {visibles.map(([titulo, valor]) => (
         <View key={titulo} style={{ gap: 2 }}>
           <Texto variante="nota">{titulo}</Texto>

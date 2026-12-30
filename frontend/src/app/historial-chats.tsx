@@ -1,14 +1,15 @@
+import { t } from '@lingui/core/macro';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useDeferredValue, useState } from 'react';
-import { ScrollView, SectionList, View } from 'react-native';
+import { SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Boton } from '@/components/boton';
 import { CampoBusqueda } from '@/components/campo-busqueda';
 import { Presionable } from '@/components/presionable';
 import { Texto } from '@/components/texto';
-import { ChipFiltro, EncabezadoAdmin } from '@/features/administracion/piezas';
+import { ChipFiltro, EncabezadoAdmin, FilaFiltros } from '@/features/administracion/piezas';
 import type { ConversacionResumen, TipoConversacion } from '@/features/asistente/contrato';
 import { agruparHistorial, cuando, FILTROS_HISTORIAL, TIPOS_CONVERSACION } from '@/features/asistente/historial';
 import { resumir, useConversaciones } from '@/features/asistente/historial-local';
@@ -27,23 +28,19 @@ export default function HistorialChats() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + spacing.xs, backgroundColor: colors.fondo, backgroundImage: gradients.fondoClaro }}>
-      <StatusBar style="dark" />
-      <EncabezadoAdmin texto="Tus" destacado="conversaciones" respaldo="/mas" />
+      <StatusBar style="auto" />
+      <EncabezadoAdmin texto={t`Tus`} destacado={t`conversaciones`} respaldo="/mas" />
       <CampoBusqueda
         valor={busqueda}
         onCambiar={setBusqueda}
-        placeholder="Buscar en el historial"
-        accessibilityLabel="Buscar en el historial"
+        placeholder={t`Buscar en el historial`}
+        accessibilityLabel={t`Buscar en el historial`}
       />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={{ flexGrow: 0 }}
-        contentContainerStyle={{ gap: 6, paddingHorizontal: spacing.md, paddingTop: spacing.sm }}>
+      <FilaFiltros style={{ paddingTop: spacing.sm }}>
         {FILTROS_HISTORIAL.map((f) => (
           <ChipFiltro key={f.titulo} texto={f.titulo} elegido={tipo === f.tipo} onPress={() => setTipo(f.tipo)} />
         ))}
-      </ScrollView>
+      </FilaFiltros>
 
       <SectionList
         sections={grupos}
@@ -61,19 +58,19 @@ export default function HistorialChats() {
         ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
         ListEmptyComponent={
           <Texto variante="nota" style={{ textAlign: 'center', paddingTop: spacing.xl }}>
-            {conversaciones.length === 0 ? 'Aún no tienes conversaciones.' : 'Ninguna conversación coincide.'}
+            {conversaciones.length === 0 ? t`Aún no tienes conversaciones.` : t`Ninguna conversación coincide.`}
           </Texto>
         }
       />
       <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: bottom + spacing.sm }}>
-        <Boton titulo="Nuevo chat" variante="morado" icono="chispa" iconoAlInicio onPress={() => router.push('/chat')} />
+        <Boton titulo={t`Nuevo chat`} variante="morado" icono="chispa" iconoAlInicio onPress={() => router.push('/chat')} />
       </View>
     </View>
   );
 }
 
 function FilaConversacion({ conversacion: c }: { conversacion: ConversacionResumen }) {
-  const etiquetas = [c.caso ? `Proceso ${c.caso.numero}` : 'General', TIPOS_CONVERSACION[c.tipo]];
+  const etiquetas = [c.caso ? t`Proceso ${c.caso.numero}` : t`General`, TIPOS_CONVERSACION[c.tipo]];
   return (
     <Presionable
       accessibilityLabel={`${c.titulo}, ${cuando(c.actualizadaEn)}, ${etiquetas.join(', ')}`}
@@ -99,8 +96,8 @@ function FilaConversacion({ conversacion: c }: { conversacion: ConversacionResum
               borderRadius: 999,
               overflow: 'hidden',
               fontSize: 11,
-              backgroundColor: '#EFEBFF',
-              color: '#3B23C4',
+              backgroundColor: colors.tonos.violeta.fondo,
+              color: colors.tonos.violeta.fuerte,
               fontFamily: fontFamily.bold,
             }}>
             {e}

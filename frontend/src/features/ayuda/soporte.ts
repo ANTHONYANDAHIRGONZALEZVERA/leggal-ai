@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import Constants from 'expo-constants';
 import { Linking, Platform } from 'react-native';
 
@@ -17,11 +18,11 @@ async function escribir(asunto: string, cuerpo: string) {
   try {
     await Linking.openURL(url);
   } catch {
-    avisar(`No encontramos una app de correo. Escríbenos a ${CORREO_SOPORTE}`, 'error');
+    avisar(t`No encontramos una app de correo. Escríbenos a ${CORREO_SOPORTE}`, 'error');
   }
 }
 
-export const escribirASoporte = () => escribir('Ayuda con Leggal AI', '');
+export const escribirASoporte = () => escribir(t`Ayuda con Leggal AI`, '');
 
 /**
  * "Reportar un problema": el correo ya lleva la versión, el sistema y, si
@@ -29,11 +30,11 @@ export const escribirASoporte = () => escribir('Ayuda con Leggal AI', '');
  */
 export function reportarProblema(codigo?: string) {
   const detalles = [
-    `Versión: ${versionApp()}`,
-    `Sistema: ${[Platform.OS, Platform.Version].filter(Boolean).join(' ')}`,
-    codigo && `Código: ${codigo}`,
+    t`Versión: ${versionApp()}`,
+    t`Sistema: ${[Platform.OS, Platform.Version].filter(Boolean).join(' ')}`,
+    codigo && t`Código: ${codigo}`,
   ]
     .filter(Boolean)
     .join('\n');
-  return escribir('Reportar un problema', `Cuéntanos qué pasó:\n\n\n---\n${detalles}`);
+  return escribir(t`Reportar un problema`, t`Cuéntanos qué pasó:\n\n\n---\n${detalles}`);
 }

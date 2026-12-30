@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -19,7 +20,7 @@ export function MedidorContrasena({ contrasena }: { contrasena: string }) {
   return (
     <View
       accessible
-      accessibilityLabel={etiqueta ? `Seguridad de la contraseña: ${etiqueta}` : 'Seguridad de la contraseña'}
+      accessibilityLabel={etiqueta ? t`Seguridad de la contraseña: ${etiqueta}` : t`Seguridad de la contraseña`}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       {Array.from({ length: BARRAS }, (_, i) => (
         <View
