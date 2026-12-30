@@ -80,6 +80,7 @@ en `crearProveedorIa` (`ia.module.ts`).
 | `IA_MOCK` | `false` | `true` fuerza el simulado aunque haya clave. Prohibido en producción |
 | `IA_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` | Con Gemini, solo se usan el host y la versión (API nativa). Con otro host, URL compatible con OpenAI |
 | `IA_MODELO` | `gemini-3.5-flash` | Modelo. `gemini-2.5-flash` responde 404 con claves nuevas. Si `gemini-3.5-flash` tarda 30–60 s o responde 503 por demanda, `gemini-3.5-flash-lite` responde en 1–2 s |
+| `IA_MODELO_VOZ` | `gemini-2.5-flash-preview-tts` | Modelo de voz de `POST /ia/tts` (Gemini con salida de audio). Usa la misma `IA_API_KEY`; con un `IA_BASE_URL` que no es de Gemini no hay voz |
 | `IA_TIEMPO_MAXIMO_MS` | `60000` | Tiempo máximo por llamada (1 000 a 300 000) |
 | `IA_LIMITE_USUARIO_POR_MINUTO` | `10` | Peticiones de IA por persona y minuto |
 | `IA_LIMITE_EMPRESA_POR_MINUTO` | `60` | Peticiones de IA por empresa y minuto |
@@ -253,6 +254,44 @@ Permiso: Asistente IA en `editar`.
 Donde falta un dato, el modelo deja un marcador entre corchetes (por ejemplo
 `[NOMBRE DEL JUEZ]`) en vez de inventarlo, y lo anota en `notasRevision`.
 
+### POST /ia/tts
+
+Permiso: Asistente IA en `editar`, como el chat. Lee un texto en voz alta con
+**Gemini TTS** y devuelve el audio. Usa la misma `IA_API_KEY` que el chat y el
+modelo `IA_MODELO_VOZ`. Cuenta para el mismo límite por minuto, se registra
+en `consumos_ia` (operación `sintetizar_voz`) y en la bitácora
+(`ia.sintetizar_voz`, sin el texto).
+
+**Cuerpo**
+
+| Campo | Obligatorio | Qué es |
+|---|---|---|
+| `texto` | Sí | Lo que se lee, de 1 a 2 000 caracteres. El tope cuida la cuota |
+| `voz` | No | Una de las 30 voces de Gemini (`Kore`, `Puck`, `Charon`…; lista en `GET /users/me/voice`). Sin valor, la del perfil o `Kore` |
+| `velocidad` | No | De `0.5` a `2` (dos decimales). Sin valor, la del perfil o `1` |
+
+```json
+{ "texto": "El término para apelar es de diez días.", "voz": "Puck", "velocidad": 1.25 }
+```
+
+**200 OK**: el cuerpo es el audio, no un JSON.
+
+| Cabecera | Valor |
+|---|---|
+| `Content-Type` | `audio/wav`: PCM de 16 bits, mono, 24 kHz. Lo reproducen el navegador, Android e iOS |
+| `X-Voz` | La voz usada |
+| `X-Velocidad-Voz` | La velocidad pedida. **No va dentro del audio**: Gemini no tiene un parámetro exacto de velocidad, así que la aplica el reproductor (`playbackRate` en la web, `rate` en `expo-audio`) |
+| `X-Duracion-Audio-Ms` | Duración del audio a velocidad 1 |
+| `X-Tokens-Usados` | Tokens de entrada más salida |
+| `Cache-Control` | `no-store`: puede leer datos de un cliente |
+
+CORS expone estas cabeceras para la app web.
+
+Errores: los de la tabla de abajo. Además, `503 IA_VOZ_NO_DISPONIBLE` si el
+servidor no tiene voz: sin `IA_API_KEY`, o con un proveedor de chat que no es
+Gemini. La API arranca igual; solo esta ruta responde 503, sin gastar cupo.
+Con `IA_MOCK=true` (pruebas y CI) responde un tono corto simulado.
+
 ### GET /ia/consumo
 
 Permiso: Administración en `ver` (de los roles base, el Administrador). El
@@ -274,12 +313,13 @@ mes en curso de la empresa del token, en hora de Ecuador.
   "porOperacion": [
     { "operacion": "consultar", "peticiones": 2, "tokensEntrada": 400, "tokensSalida": 200, "tokensTotales": 600 },
     { "operacion": "analizar_documento", "peticiones": 1, "tokensEntrada": 500, "tokensSalida": 400, "tokensTotales": 900 },
-    { "operacion": "redactar", "peticiones": 0, "tokensEntrada": 0, "tokensSalida": 0, "tokensTotales": 0 }
+    { "operacion": "redactar", "peticiones": 0, "tokensEntrada": 0, "tokensSalida": 0, "tokensTotales": 0 },
+    { "operacion": "sintetizar_voz", "peticiones": 0, "tokensEntrada": 0, "tokensSalida": 0, "tokensTotales": 0 }
   ]
 }
 ```
 
-`hasta` no se incluye. `porOperacion` trae siempre las tres, aunque estén en 0.
+`hasta` no se incluye. `porOperacion` trae siempre las cuatro, aunque estén en 0.
 
 ### Errores
 
@@ -296,6 +336,7 @@ Formato común de la API (`{ codigo, mensaje, campos? }`).
 | 502 | `IA_ERROR_PROVEEDOR` | El proveedor falló (401/403 de clave, 404 de modelo, otros 5xx, respuesta bloqueada o vacía) o devolvió algo ilegible |
 | 503 | `IA_NO_DISPONIBLE` | No respondió dentro de `IA_TIEMPO_MAXIMO_MS`, no hubo conexión o respondió 503 por demanda (en ese caso `Retry-After: 10`) |
 | 503 | `IA_BUSQUEDA_NO_DISPONIBLE` | `buscarActualizado: true` con un proveedor que no busca en internet (no es Gemini) |
+| 503 | `IA_VOZ_NO_DISPONIBLE` | `POST /ia/tts` en un servidor sin voz: sin `IA_API_KEY` o con un proveedor de chat que no es Gemini |
 | 503 | `IA_CUOTA_AGOTADA` | El proveedor respondió 429 (cuota de la clave). `Retry-After` con su valor, o 60 |
 
 Las fallas del proveedor no dejan fila en `consumos_ia` (salvo la respuesta

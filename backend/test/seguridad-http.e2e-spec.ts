@@ -96,7 +96,9 @@ describe('B12: seguridad HTTP (e2e)', () => {
         .set('Origin', LAN)
         .expect(200);
       expect(headers['access-control-allow-origin']).toBe(LAN);
-      expect(headers['access-control-expose-headers']).toBe('Retry-After');
+      expect(headers['access-control-expose-headers']).toBe(
+        'Retry-After,X-Voz,X-Velocidad-Voz,X-Duracion-Audio-Ms,X-Tokens-Usados',
+      );
       expect(headers['access-control-allow-credentials']).toBeUndefined();
     });
 

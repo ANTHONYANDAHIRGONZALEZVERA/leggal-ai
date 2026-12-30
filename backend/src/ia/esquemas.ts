@@ -1,4 +1,5 @@
 import { z } from '../comun/validacion/zod-es';
+import { VELOCIDAD_VOZ, VOCES_GEMINI } from './voz';
 
 // Cuerpos y respuestas de /ia (contrato: docs/api/ia.md). Los topes de
 // tamaño cuidan la cuota y el tiempo de respuesta del proveedor; el cuerpo
@@ -14,6 +15,7 @@ export const MAXIMOS_IA = {
   instrucciones: 4_000,
   datosPartes: 20,
   valorParte: 500,
+  tts: 2_000,
 } as const;
 
 const texto = (maximo: number) => z.string().trim().min(1).max(maximo);
@@ -163,9 +165,86 @@ export const esquemaRespuestaConsumo = z.object({
   ...totales,
   porOperacion: z.array(
     z.object({
-      operacion: z.enum(['consultar', 'analizar_documento', 'redactar']),
+      operacion: z.enum([
+        'consultar',
+        'analizar_documento',
+        'redactar',
+        'sintetizar_voz',
+      ]),
       ...totales,
     }),
   ),
 });
 export type RespuestaConsumo = z.output<typeof esquemaRespuestaConsumo>;
+
+// Voz del asistente: POST /ia/tts y GET/PATCH /users/me/voice.
+
+/** Voz prebuilt de Gemini (lista en src/ia/voz.ts). */
+export const esquemaVoz = z.enum(VOCES_GEMINI, {
+  error: `Voz no disponible. Elige una de: ${VOCES_GEMINI.join(', ')}`,
+});
+
+/** Velocidad de reproducción, con dos decimales como máximo. */
+export const esquemaVelocidadVoz = z
+  .number({ error: 'La velocidad es un número' })
+  .min(
+    VELOCIDAD_VOZ.minimo,
+    `La velocidad va de ${VELOCIDAD_VOZ.minimo} a ${VELOCIDAD_VOZ.maximo}`,
+  )
+  .max(
+    VELOCIDAD_VOZ.maximo,
+    `La velocidad va de ${VELOCIDAD_VOZ.minimo} a ${VELOCIDAD_VOZ.maximo}`,
+  )
+  .transform((v) => Math.round(v * 100) / 100);
+
+export const esquemaTts = z.strictObject({
+  texto: texto(MAXIMOS_IA.tts).meta({
+    description: `Lo que se lee en voz alta (hasta ${MAXIMOS_IA.tts} caracteres: cuida la cuota)`,
+    example: 'El término para apelar es de diez días desde la notificación.',
+  }),
+  voz: esquemaVoz.optional().meta({
+    description: 'Sin valor: la voz guardada en el perfil (o Kore)',
+  }),
+  velocidad: esquemaVelocidadVoz.optional().meta({
+    description:
+      'Sin valor: la del perfil (o 1). Se devuelve en X-Velocidad-Voz para que el reproductor la aplique',
+  }),
+});
+export type DatosTts = z.output<typeof esquemaTts>;
+
+export const esquemaPreferenciasVoz = z.object({
+  vozAsistente: esquemaVoz,
+  velocidadVoz: z.number(),
+});
+export type PreferenciasVoz = z.output<typeof esquemaPreferenciasVoz>;
+
+export const esquemaRespuestaPreferenciasVoz = z.object({
+  preferencias: esquemaPreferenciasVoz,
+  /** Para armar el selector de la app sin copiar la lista. */
+  opciones: z.object({
+    voces: z.array(esquemaVoz),
+    velocidad: z.object({
+      minimo: z.number(),
+      maximo: z.number(),
+      porDefecto: z.number(),
+    }),
+    vozPorDefecto: esquemaVoz,
+  }),
+});
+export type RespuestaPreferenciasVoz = z.output<
+  typeof esquemaRespuestaPreferenciasVoz
+>;
+
+/** PATCH: uno o los dos campos; null vuelve al valor por defecto. */
+export const esquemaCambioPreferenciasVoz = z
+  .strictObject({
+    vozAsistente: esquemaVoz.nullable().optional(),
+    velocidadVoz: esquemaVelocidadVoz.nullable().optional(),
+  })
+  .refine(
+    (d) => d.vozAsistente !== undefined || d.velocidadVoz !== undefined,
+    { message: 'Envía vozAsistente, velocidadVoz o los dos' },
+  );
+export type CambioPreferenciasVoz = z.output<
+  typeof esquemaCambioPreferenciasVoz
+>;

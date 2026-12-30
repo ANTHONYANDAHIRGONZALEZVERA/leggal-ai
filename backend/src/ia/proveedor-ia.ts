@@ -11,7 +11,7 @@ export interface MensajeIa {
 
 export interface PeticionIa {
   /** Para qué es: el simulado arma la respuesta según esto. */
-  operacion: OperacionIa;
+  operacion: Exclude<OperacionIa, 'sintetizar_voz'>;
   mensajes: MensajeIa[];
   /** json: el proveedor tiene que devolver un objeto JSON (y nada más). */
   formato: 'texto' | 'json';

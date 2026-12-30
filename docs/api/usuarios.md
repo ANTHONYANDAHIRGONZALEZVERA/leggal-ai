@@ -1,4 +1,4 @@
-# Contrato de la API: foto de perfil y avisos push
+# Contrato de la API: foto de perfil, avisos push y voz del asistente
 
 Datos de la persona y de sus teléfonos. No dependen de la empresa activa:
 funcionan con o sin `tid` en el token. Todas las rutas son privadas
@@ -177,6 +177,46 @@ Reglas:
 - Revisar los recibos de Expo (llegan minutos después): hace falta una cola
   (BullMQ). Hoy solo se leen los tickets de la respuesta, que ya traen la
   mayoría de los `DeviceNotRegistered`.
+
+## Voz del asistente
+
+Con qué voz y a qué velocidad el asistente lee sus respuestas
+([`POST /ia/tts`](ia.md#post-iatts)). Es de la persona, no de la empresa, y
+no necesita clave de IA para guardarse. Se guarda en `perfiles`
+(`voz_asistente`, `velocidad_voz`); null es el valor por defecto.
+
+### GET /users/me/voice
+
+**200 OK**
+
+```json
+{
+  "preferencias": { "vozAsistente": "Kore", "velocidadVoz": 1 },
+  "opciones": {
+    "voces": ["Achernar", "Achird", "…", "Zubenelgenubi"],
+    "velocidad": { "minimo": 0.5, "maximo": 2, "porDefecto": 1 },
+    "vozPorDefecto": "Kore"
+  }
+}
+```
+
+Sin nada guardado devuelve `Kore` y `1`. `opciones` sirve para armar el
+selector sin copiar la lista en la app.
+
+### PATCH /users/me/voice
+
+```json
+{ "vozAsistente": "Puck", "velocidadVoz": 1.25 }
+```
+
+Uno o los dos campos; `null` vuelve al valor por defecto y un campo que no se
+manda no cambia. Idempotente. Responde lo mismo que el GET. Crea el perfil si
+la persona todavía no terminó el onboarding.
+
+| Estado | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `VALIDACION` | Voz fuera de la lista (`campos.vozAsistente`), velocidad fuera de 0.5–2 (`campos.velocidadVoz`), cuerpo vacío o campo desconocido |
+| 401 | `NO_AUTENTICADO`… | Sin sesión |
 
 ## Configuración (backend)
 

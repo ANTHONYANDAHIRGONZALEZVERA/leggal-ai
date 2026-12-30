@@ -76,6 +76,53 @@ cuelga de `@pruebas-ia.leggal.test` y se borra al terminar.
 | `buscarActualizado` que no es booleano | 400 `VALIDACION` |
 | 11 consultas seguidas de la misma persona | Las 10 primeras 200; la 11.ª 429 `DEMASIADOS_INTENTOS` con `Retry-After` |
 
+## Voz del asistente (TTS)
+
+Actualizado: 2026-12-29 · Rama: `feat/ia-tts-gemini`
+
+| Tipo | Archivo | Casos | Resultado |
+|---|---|---|---|
+| Unitarias | `src/ia/voz.spec.ts` | 41 | ✅ |
+| E2E (PostgreSQL real) | `test/voz.e2e-spec.ts` | 27 | ✅ |
+
+Ninguna llama a Gemini de verdad: el proveedor de voz es el simulado
+(`IA_MOCK=true`) o `ProveedorVozGemini` contra `fetch` falso o un servidor HTTP
+local. Cuelga de `@pruebas-voz.leggal.test` y `@pruebas-voz-sin-clave.leggal.test`.
+
+### Unitarias
+
+| Qué se prueba | Esperado |
+|---|---|
+| Preferencias guardadas | Las del perfil si valen; sin perfil, en null, voz retirada o velocidad fuera de rango → `Kore` y `1` |
+| WAV | Cabecera RIFF/WAVE de 44 bytes, PCM 16 bits mono, frecuencia del `mimeType` (o 24 kHz), duración correcta |
+| Validación de `POST /ia/tts` | Texto vacío, de más de 2 000, voz fuera de la lista o en minúsculas, velocidad < 0.5, > 2 o en texto, campo desconocido → error en el campo; 2 000 exactos pasan; velocidad a dos decimales |
+| Validación de `PATCH /users/me/voice` | Uno o los dos campos; `null` restablece; cuerpo vacío o valores inválidos se rechazan |
+| Proveedor Gemini (`fetch` falso) | Cuerpo con `responseModalities: ['AUDIO']` y `voiceName`; URL del modelo de voz sin la clave (va en `x-goog-api-key`); 429 → cuota, 503 → saturado, 403 → externo, sin audio, audio impar o no JSON → externo, tiempo agotado → tiempo; la clave nunca en el error |
+| `crearProveedorVoz` | `IA_MOCK` → simulado; sin clave → null; clave con Groq → null; clave de Gemini → Gemini con `IA_MODELO_VOZ` |
+| `IaService.sintetizarVoz` | Voz y velocidad del perfil, por defecto o del cuerpo (manda el cuerpo); WAV válido; consumo `sintetizar_voz` y bitácora sin el texto; sin proveedor → 503 `IA_VOZ_NO_DISPONIBLE` sin cupo ni consumo; fallas de Gemini → 503/502 sin consumo; límite → 429 sin llamar a Gemini |
+
+### E2E
+
+| Caso | Esperado |
+|---|---|
+| `GET`/`PATCH /users/me/voice` sin token | 401 |
+| `GET` sin nada guardado | `Kore`, `1` y las opciones (30 voces, rango 0.5–2) |
+| `PATCH` (también sin empresa elegida) | Guarda; un campo solo no borra el otro; `null` restablece; la fila de `perfiles` queda igual |
+| `PATCH` con voz inválida, velocidad 0.4, 2.5 o en texto, vacío o con campos de más | 400 `VALIDACION` en el campo |
+| `POST /ia/tts` sin token, sin empresa, contador | 401, 403 `EMPRESA_NO_ELEGIDA`, 403 `SIN_PERMISO` sin consumo |
+| Sin texto, en blanco, de más, voz o velocidad inválidas, `tenantId` | 400 `VALIDACION` en el campo, sin consumo |
+| Sin voz ni velocidad | `audio/wav` válido con `X-Voz` y `X-Velocidad-Voz` del perfil, `no-store`, duración y tokens |
+| Voz y velocidad en el cuerpo | Mandan sobre el perfil |
+| Consumo | Fila `sintetizar_voz` en la empresa del token y evento sin el texto; sale en `/ia/consumo` de A y no en el de B |
+| 11 lecturas seguidas | La 11.ª 429 `DEMASIADOS_INTENTOS` con `Retry-After` |
+| Gemini (servidor falso) con audio | Lo pide con `AUDIO` y la voz, con la clave en la cabecera; WAV de 44 + PCM bytes, 100 ms, 10 tokens |
+| Gemini 429, 503, 500 o sin audio | 503 `IA_CUOTA_AGOTADA` (`Retry-After: 30`), 503 `IA_NO_DISPONIBLE` (10), 502 `IA_ERROR_PROVEEDOR`; sin consumo ni la clave en la respuesta |
+| App sin `IA_API_KEY` ni `IA_MOCK` | Arranca; `POST /ia/tts` 503 `IA_VOZ_NO_DISPONIBLE` sin consumo; `PATCH /users/me/voice` sigue funcionando |
+
+También se ajustaron `/ia/consumo` (ahora trae `sintetizar_voz`) en
+`test/ia.e2e-spec.ts` y las cabeceras CORS expuestas en
+`test/seguridad-http.e2e-spec.ts`.
+
 ## Prueba de humo con Gemini real
 
 No corre en `npm run test:e2e` (patrón `humo-spec`). Usa la `IA_API_KEY` del

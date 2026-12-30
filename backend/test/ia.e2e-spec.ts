@@ -217,6 +217,7 @@ describe('IA: asistente legal (e2e)', () => {
         ['consultar', 1],
         ['analizar_documento', 1],
         ['redactar', 1],
+        ['sintetizar_voz', 0],
       ]);
     });
 
