@@ -122,6 +122,8 @@ pruebas e2e sí lo necesitan.
    muestre los dos servicios como `healthy`.
 9. En backend/: `npx prisma migrate dev` (aplica las migraciones), luego
    `npx prisma generate`, `npm run db:seed` (módulos y roles base; se puede
-   repetir sin problema) y `npm run start:dev`.
+   repetir sin problema), `npm run db:seed:normativa` (normativa base de
+   Ecuador para el RAG en todas las empresas; también se puede repetir) y
+   `npm run start:dev`.
    Prisma necesita el `.env` del paso 7: sin `DATABASE_URL` falla con
    `Cannot resolve environment variable: DATABASE_URL`.

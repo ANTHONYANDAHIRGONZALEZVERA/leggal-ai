@@ -186,6 +186,11 @@ nada que "sincronizar" a mano: se actualiza solo. La revisión de las 03:00 y
 ([tareas.md](tareas.md)). No hay embeddings: la búsqueda es por palabras, no
 por significado.
 
+Para que una empresa nueva no empiece con el grafo vacío existe la
+[normativa base](grafos.md#normativa-base) (Constitución, COGEP, Código del
+Trabajo y LOPDP): nodos `norma` de la empresa que este RAG encuentra como
+cualquier otro. Se siembran con `npm run db:seed:normativa`.
+
 ### POST /ia/analizar-documento
 
 Permiso: Asistente IA en `editar`.
