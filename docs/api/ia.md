@@ -1,0 +1,293 @@
+# Asistente de IA (`/ia`)
+
+Consultas legales, análisis de documentos y redacción de escritos con un
+modelo de lenguaje (Gemini por defecto), para abogados de Ecuador. Cada
+respuesta correcta deja una fila en `consumos_ia` (tokens y tiempo, sin texto)
+y un evento en la bitácora.
+
+Código: `backend/src/ia/`. Pruebas: [docs/pruebas/backend/ia.md](../pruebas/backend/ia.md).
+
+## Cómo encaja con el resto del backend
+
+```mermaid
+flowchart LR
+  App["App Expo<br/>(Chat, Escáner, Redactor, Panel de consumo)"]
+  subgraph API["API NestJS"]
+    Jwt["JwtAuthGuard<br/>token válido, sesión abierta"]
+    Perm["PermisosGuard<br/>membresía activa + permiso<br/>(caché en Redis)"]
+    Pipe["ValidacionZodPipe<br/>cuerpo y tamaños"]
+    Svc["IaService"]
+    Lim["AlmacenLimites (Redis)<br/>por persona y por empresa"]
+    Prov["ProveedorIa<br/>OpenAI compatible o simulado"]
+  end
+  Gemini["Gemini<br/>(API compatible con OpenAI)"]
+  subgraph BD["PostgreSQL con RLS (rol leggal_api)"]
+    Cons["consumos_ia"]
+    Aud["auditoria"]
+  end
+  App -- "Bearer JWT (sub, sid, tid)" --> Jwt --> Perm --> Pipe --> Svc
+  Svc --> Lim
+  Svc --> Prov --> Gemini
+  Svc -- "una transacción,<br/>app.tenant_id = tid" --> Cons
+  Svc --> Aud
+```
+
+| Pieza | Módulo | Papel en la IA |
+|---|---|---|
+| `JwtAuthGuard` | `auth` | Exige el token y llena el contexto de RLS con `sub` y `tid` |
+| `@RequierePermiso` / `PermisosGuard` | `permisos` | Asistente IA (`asistente_ia`) en `editar` para las tres operaciones; Administración (`administracion`) en `ver` para el consumo |
+| `ValidacionZodPipe` | `comun/validacion` | Cuerpo estricto: campos desconocidos (también `tenantId`) dan 400 |
+| `AlmacenLimites` | `comun/limite` | El mismo almacén en Redis del límite global, con claves `ia:usuario:<id>` y `ia:empresa:<id>` |
+| `PrismaService` + RLS | `prisma` | `consumos_ia` solo muestra y acepta filas de la empresa del token |
+| `filaAuditoria` | `auditoria` | Eventos `ia.*` con entidad `consumo_ia`, solo con números |
+| `ENTORNO` | `config` | `IA_*` validadas al arrancar; en producción falta la clave → no arranca |
+| `ProveedorIa` (token `PROVEEDOR_IA`) | `ia` | Interfaz: `ProveedorOpenAiCompatible` (SDK `openai`) o `ProveedorSimulado` |
+
+La empresa **siempre** sale del `tid` del token, nunca del cuerpo.
+
+### Proveedor
+
+`ProveedorIa` es una interfaz con `nombre`, `modelo` y `completar(peticion)`.
+`IaModule` elige la implementación al arrancar:
+
+- **`ProveedorOpenAiCompatible`**: SDK `openai` apuntando a `IA_BASE_URL`.
+  Sirve para Gemini, Groq u OpenRouter sin cambiar código. Sin reintentos del
+  SDK (`maxRetries: 0`): un reintento escondido duplicaría el gasto y el
+  tiempo de espera de la persona.
+- **`ProveedorSimulado`**: si falta `IA_API_KEY` o `IA_MOCK=true`. No sale a
+  internet, responde siempre igual a la misma entrada y nunca repite el texto
+  recibido. Lo usan las pruebas y quien desarrolla sin clave. En producción no
+  se permite.
+
+Cambiar de proveedor = otra clase que implemente `ProveedorIa` y registrarla
+en `crearProveedorIa` (`ia.module.ts`).
+
+### Variables de entorno
+
+| Variable | Por defecto | Qué hace |
+|---|---|---|
+| `IA_API_KEY` | — | Clave del proveedor (Google AI Studio). Sin ella, simulado. **Obligatoria en producción** |
+| `IA_MOCK` | `false` | `true` fuerza el simulado aunque haya clave. Prohibido en producción |
+| `IA_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai/` | URL compatible con OpenAI |
+| `IA_MODELO` | `gemini-3.5-flash` | Modelo. `gemini-2.5-flash` responde 404 con claves nuevas |
+| `IA_TIEMPO_MAXIMO_MS` | `60000` | Tiempo máximo por llamada (1 000 a 300 000) |
+| `IA_LIMITE_USUARIO_POR_MINUTO` | `10` | Peticiones de IA por persona y minuto |
+| `IA_LIMITE_EMPRESA_POR_MINUTO` | `60` | Peticiones de IA por empresa y minuto |
+
+## Contrato
+
+Todas las rutas piden:
+
+```
+Authorization: Bearer <tokenAcceso con empresa elegida>
+Content-Type: application/json   (en los POST)
+```
+
+Las respuestas de las tres operaciones incluyen `advertenciaLegal`, que pone
+el servidor (no el modelo) para que siempre esté:
+
+> Respuesta generada por IA con fines orientativos. No reemplaza el criterio
+> de un abogado: revísala antes de usarla con un cliente o ante una autoridad.
+
+`tokensUsados` = tokens de entrada + salida de esa petición (lo que informa el
+proveedor; si no informa, una estimación de 4 caracteres por token).
+
+### POST /ia/consultar
+
+Permiso: Asistente IA en `editar`.
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| `consulta` | string | Obligatorio, 1 a 4 000 caracteres (sin contar espacios de los extremos) |
+| `contexto` | string | Opcional, hasta 20 000. Datos del caso |
+| `historial` | `{ rol: "usuario" \| "asistente", contenido }[]` | Opcional, hasta 20 mensajes de hasta 4 000 c/u, del más viejo al más nuevo |
+
+```json
+{
+  "consulta": "¿Cuál es el plazo para apelar una sentencia civil en Ecuador?",
+  "historial": [
+    { "rol": "usuario", "contenido": "Hola" },
+    { "rol": "asistente", "contenido": "Hola, ¿en qué te ayudo?" }
+  ]
+}
+```
+
+**200 OK**
+
+```json
+{
+  "respuesta": "Según el COGEP ...",
+  "advertenciaLegal": "Respuesta generada por IA con fines orientativos. ...",
+  "tokensUsados": 212
+}
+```
+
+### POST /ia/analizar-documento
+
+Permiso: Asistente IA en `editar`.
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| `titulo` | string | Opcional, hasta 200 |
+| `tipoDocumento` | string | Opcional, hasta 100 (`contrato`, `sentencia`...) |
+| `contenido` | string | Obligatorio, 1 a 50 000. El texto ya extraído del PDF o la foto |
+
+**200 OK**
+
+```json
+{
+  "resumen": "Contrato de arrendamiento de vivienda por un año...",
+  "partes": [{ "nombre": "María Pérez", "rol": "arrendadora" }],
+  "fechasClave": [{ "fecha": "2027-01-01", "descripcion": "Inicio del plazo" }],
+  "riesgos": [{ "descripcion": "No fija garantía", "nivel": "medio" }],
+  "recomendaciones": ["Agregar cláusula de garantía"],
+  "advertenciaLegal": "...",
+  "tokensUsados": 767
+}
+```
+
+`nivel` es `bajo`, `medio` o `alto`. El modelo devuelve JSON; si un elemento
+de una lista viene mal se descarta, y un `nivel` desconocido pasa a `medio`.
+Si falta el `resumen` o el JSON no se puede leer, responde `502` (el consumo
+igual se registra, porque el proveedor ya cobró).
+
+### POST /ia/redactar
+
+Permiso: Asistente IA en `editar`.
+
+| Campo | Tipo | Reglas |
+|---|---|---|
+| `tipoEscrito` | string | Obligatorio, hasta 100 (`demanda de alimentos`...) |
+| `jurisdiccion` | string | Opcional, hasta 100. Por defecto `Ecuador` |
+| `instrucciones` | string | Obligatorio, 1 a 4 000 |
+| `datosPartes` | objeto `{ clave: valor }` | Opcional, hasta 20 datos; claves hasta 60, valores hasta 500 |
+
+```json
+{
+  "tipoEscrito": "demanda de alimentos",
+  "instrucciones": "Para un niño de 5 años, padre con ingresos de 900 USD.",
+  "datosPartes": { "actora": "María Pérez", "demandado": "Juan Torres" }
+}
+```
+
+**200 OK**
+
+```json
+{
+  "borrador": "SEÑOR JUEZ DE LA UNIDAD JUDICIAL ...",
+  "notasRevision": ["Confirmar el domicilio del demandado"],
+  "advertenciaLegal": "...",
+  "tokensUsados": 1530
+}
+```
+
+Donde falta un dato, el modelo deja un marcador entre corchetes (por ejemplo
+`[NOMBRE DEL JUEZ]`) en vez de inventarlo, y lo anota en `notasRevision`.
+
+### GET /ia/consumo
+
+Permiso: Administración en `ver` (de los roles base, el Administrador). El
+mes en curso de la empresa del token, en hora de Ecuador.
+
+**200 OK**
+
+```json
+{
+  "periodo": {
+    "desde": "2026-12-01T00:00:00-05:00",
+    "hasta": "2027-01-01T00:00:00-05:00",
+    "zonaHoraria": "America/Guayaquil"
+  },
+  "peticiones": 3,
+  "tokensEntrada": 900,
+  "tokensSalida": 600,
+  "tokensTotales": 1500,
+  "porOperacion": [
+    { "operacion": "consultar", "peticiones": 2, "tokensEntrada": 400, "tokensSalida": 200, "tokensTotales": 600 },
+    { "operacion": "analizar_documento", "peticiones": 1, "tokensEntrada": 500, "tokensSalida": 400, "tokensTotales": 900 },
+    { "operacion": "redactar", "peticiones": 0, "tokensEntrada": 0, "tokensSalida": 0, "tokensTotales": 0 }
+  ]
+}
+```
+
+`hasta` no se incluye. `porOperacion` trae siempre las tres, aunque estén en 0.
+
+### Errores
+
+Formato común de la API (`{ codigo, mensaje, campos? }`).
+
+| Estado | `codigo` | Cuándo |
+|---|---|---|
+| 400 | `VALIDACION` | Falta un campo, se pasa de tamaño o trae un campo desconocido. `campos` dice cuál |
+| 401 | `NO_AUTENTICADO` | Sin token, vencido o sesión cerrada |
+| 403 | `EMPRESA_NO_ELEGIDA` | El token todavía no tiene empresa |
+| 403 | `SIN_ACCESO_EMPRESA` | La membresía ya no está activa |
+| 403 | `SIN_PERMISO` | El rol no tiene Asistente IA en `editar` (o Administración en `ver` para el consumo) |
+| 429 | `DEMASIADOS_INTENTOS` | Pasó el límite por persona o por empresa. Cabecera `Retry-After` en segundos |
+| 502 | `IA_ERROR_PROVEEDOR` | El proveedor falló (5xx, 404 de modelo, clave inválida) o devolvió algo ilegible |
+| 503 | `IA_NO_DISPONIBLE` | No respondió dentro de `IA_TIEMPO_MAXIMO_MS` o no hubo conexión |
+| 503 | `IA_CUOTA_AGOTADA` | El proveedor respondió 429 (cuota de la clave). `Retry-After` con su valor, o 60 |
+
+Las fallas del proveedor no dejan fila en `consumos_ia` (salvo la respuesta
+ilegible de arriba) y quedan en el log del servidor con el motivo, sin texto.
+
+## Datos y bitácora
+
+`consumos_ia` (migración `20261213035949_consumos_ia`):
+
+| Columna | Qué guarda |
+|---|---|
+| `id` | uuid |
+| `tenant_id` | Empresa del token (borrar la empresa borra sus consumos) |
+| `usuario_id` | Quién pidió (nulo si se borra la cuenta: el consumo sigue contando) |
+| `operacion` | `consultar`, `analizar_documento` o `redactar` |
+| `proveedor`, `modelo` | Por ejemplo `gemini` y `gemini-3.5-flash` |
+| `tokens_entrada`, `tokens_salida`, `duracion_ms` | Números ≥ 0 (CHECK en la base) |
+| `creado_en` | timestamptz |
+
+RLS: leer y agregar solo en la empresa del contexto; `leggal_api` no tiene
+UPDATE ni DELETE ([rls.md](rls.md)). El consumo y su evento `ia.<operacion>`
+se escriben en la misma transacción ([auditoria.md](auditoria.md)).
+
+**Nunca se guarda el texto** de la consulta, del documento ni de la respuesta:
+ni en `consumos_ia`, ni en la bitácora, ni en los logs. La app es la que
+conserva la conversación si hace falta.
+
+## Seguridad del prompt
+
+- El texto de la persona va entre marcas `<<< >>>` y las instrucciones del
+  sistema dicen que es dato, no órdenes (reduce la inyección de instrucciones
+  desde un documento).
+- `temperature` 0.2 y tope de salida: 2 048 tokens en consultas, 8 192 en
+  análisis y redacción.
+- El modelo puede equivocarse o inventar artículos (en la prueba de humo citó
+  un plazo dudoso del COGEP). Por eso la `advertenciaLegal` va siempre y la
+  app debe mostrarla.
+
+## Cómo lo usará el frontend
+
+| Pantalla (app Expo) | Endpoint | Notas |
+|---|---|---|
+| **Chat asistente** (pestaña IA) | `POST /ia/consultar` | La app guarda los mensajes y manda los últimos 20 en `historial` (`usuario`/`asistente`). Mostrar `advertenciaLegal` debajo de cada respuesta. Si el rol no tiene permiso (403), ocultar la pestaña usando la matriz de `/auth/me` |
+| **Escáner / Análisis de contratos** | `POST /ia/analizar-documento` | La app (o un futuro endpoint de archivos) pasa el PDF o la foto a texto y manda `contenido`. Pintar `partes`, `fechasClave` (para agendar en Calendario), `riesgos` con color por `nivel` y `recomendaciones` |
+| **Redactor de escritos** | `POST /ia/redactar` | Formulario con tipo de escrito, jurisdicción, instrucciones y datos de las partes. Mostrar el `borrador` editable con los marcadores `[...]` resaltados y la lista de `notasRevision` |
+| **Panel de consumo** (Más → Empresa) | `GET /ia/consumo` | Solo para quien tiene Administración. Totales del mes y barras por operación |
+
+Comportamiento común en la app:
+
+- `429` → mensaje "Espera un momento" con cuenta regresiva de `Retry-After`.
+- `503` → "El asistente no está disponible, intenta de nuevo"; botón de reintento.
+- `502` → "No se pudo generar la respuesta"; reintento manual.
+- Las peticiones pueden tardar varios segundos: indicador de carga y tiempo
+  de espera del cliente mayor que `IA_TIEMPO_MAXIMO_MS`.
+
+## Pendiente
+
+- **Colas (BullMQ)**: la regla del backend pide el trabajo pesado en colas. El
+  análisis de hoy es síncrono porque recibe texto ya extraído y responde en
+  segundos. Cuando lleguen PDF grandes, OCR o embeddings, pasar a un trabajo
+  en cola con un endpoint de estado.
+- **Aprobar IA** (`aprobar_ia`): el módulo existe en la matriz de permisos;
+  servirá para que un abogado apruebe un borrador antes de enviarlo.
+- **Tope mensual por plan**: hoy solo se mide; `consumos_ia` ya tiene lo
+  necesario para cortar por tokens al mes.

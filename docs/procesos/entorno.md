@@ -74,6 +74,10 @@ Notas de security-guidance:
 - Expo (expo.dev), para EAS.
 - Claude, para iniciar sesión en Claude Code.
 - Google Play Console (pendiente de decidir si es personal o de organización).
+- Google AI Studio (aistudio.google.com), para la clave del asistente de IA
+  (`IA_API_KEY`, docs/api/ia.md). Cada persona usa la suya en su `.env`; la
+  de producción va solo en el `.env` del VPS. Sin clave, la API usa un
+  proveedor simulado.
 
 ## Google Cloud: "Continuar con Google" (B32, F27–F29)
 - Credencial **web** (OAuth): su ID va en `GOOGLE_CLIENT_ID` del backend y en

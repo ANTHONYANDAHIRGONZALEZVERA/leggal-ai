@@ -31,6 +31,11 @@ process.env.CORREO_TRANSPORTE = 'memoria';
 process.env.NOTIFICACIONES_TRANSPORTE = 'memoria';
 process.env.ALMACENAMIENTO_TRANSPORTE = 'memoria';
 
+// La IA, con el proveedor simulado: sin red ni cuota, aunque el .env local
+// tenga una clave real. La prueba de humo con la clave real (npm run
+// test:ia-real) reemplaza el proveedor a propósito.
+process.env.IA_MOCK = 'true';
+
 // Todas las e2e salen de 127.0.0.1 y, con Redis, comparten la cuenta del
 // límite global: se sube para que no se estorben. test/seguridad-http.e2e-spec.ts
 // arma su propia app con un límite bajo.
