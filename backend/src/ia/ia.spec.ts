@@ -117,6 +117,11 @@ describe('proveedores', () => {
     ['https://openrouter.ai/api/v1', 'openrouter'],
     ['https://api.openai.com/v1', 'openai'],
     ['http://localhost:11434/v1', 'localhost'],
+    ['https://groq.com/v1', 'groq'],
+    // Un host que solo termina en el mismo texto no es el proveedor.
+    ['https://malgroq.com/v1', 'malgroq.com'],
+    ['https://falsoopenai.com/v1', 'falsoopenai.com'],
+    ['https://openai.com.atacante.net/v1', 'openai.com.atacante.net'],
   ])('%s → %s', (url, nombre) => {
     expect(nombreProveedor(url)).toBe(nombre);
   });

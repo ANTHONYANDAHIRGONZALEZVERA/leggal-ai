@@ -12,13 +12,21 @@ import {
   type RespuestaIa,
 } from './proveedor-ia';
 
+/**
+ * El host es el dominio o uno de sus subdominios. Comparar con el punto delante
+ * evita que un host como `malgroq.com` pase por `groq.com`.
+ */
+function esDominio(host: string, dominio: string): boolean {
+  return host === dominio || host.endsWith(`.${dominio}`);
+}
+
 /** Nombre corto del proveedor según la URL, para consumos_ia.proveedor. */
 export function nombreProveedor(baseUrl: string): string {
   const host = new URL(baseUrl).hostname;
-  if (host.endsWith('generativelanguage.googleapis.com')) return 'gemini';
-  if (host.endsWith('groq.com')) return 'groq';
-  if (host.endsWith('openrouter.ai')) return 'openrouter';
-  if (host.endsWith('openai.com')) return 'openai';
+  if (esDominio(host, 'generativelanguage.googleapis.com')) return 'gemini';
+  if (esDominio(host, 'groq.com')) return 'groq';
+  if (esDominio(host, 'openrouter.ai')) return 'openrouter';
+  if (esDominio(host, 'openai.com')) return 'openai';
   return host.slice(0, 40);
 }
 
